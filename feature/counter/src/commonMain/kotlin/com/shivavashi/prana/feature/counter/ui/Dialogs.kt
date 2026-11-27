@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,9 +50,15 @@ internal fun NewCountDialog(
     onCreate: (title: String, goal: Int?) -> Unit,
     onDismiss: () -> Unit,
     heading: String = "New count",
+    defaultTitle: String = "",
+    /** Pre-filled goal, e.g. a group's daily pace; null leaves it empty (it's optional). */
+    defaultGoal: Int? = null,
 ) {
-    var title by remember { mutableStateOf("") }
-    var goal by remember { mutableStateOf("") }
+    // Pre-filled and fully selected, so typing replaces it and "Create" accepts it.
+    var title by remember {
+        mutableStateOf(TextFieldValue(defaultTitle, selection = TextRange(0, defaultTitle.length)))
+    }
+    var goal by remember { mutableStateOf(defaultGoal?.toString().orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(heading) },
@@ -58,7 +66,9 @@ internal fun NewCountDialog(
             Column {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it.take(MAX_TITLE) },
+                    onValueChange = {
+                        title = if (it.text.length > MAX_TITLE) it.copy(text = it.text.take(MAX_TITLE)) else it
+                    },
                     singleLine = true,
                     label = { Text("Title") },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.TITLE_FIELD),
@@ -74,8 +84,8 @@ internal fun NewCountDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onCreate(title.trim(), goal.toIntOrNull()) },
-                enabled = title.isNotBlank(),
+                onClick = { onCreate(title.text.trim(), goal.toIntOrNull()) },
+                enabled = title.text.isNotBlank(),
                 modifier = Modifier.testTag(TestTags.CONFIRM),
             ) { Text("Create") }
         },

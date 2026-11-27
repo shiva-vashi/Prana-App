@@ -58,6 +58,10 @@ import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
 import com.shivavashi.prana.feature.counter.ui.NewCountDialog
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.Clock
+import com.shivavashi.prana.feature.counter.ui.defaultCountTitle
 import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
 import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
@@ -162,11 +166,21 @@ fun CountListScreen(
     ListDialogs(state, onIntent)
 }
 
+/** The current date and time, made unique among existing count titles. */
+@Composable
+private fun rememberNewTitle(state: CountListState): String = remember(state.counts) {
+    defaultCountTitle(
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        state.counts.map { it.title },
+    )
+}
+
 @Composable
 private fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Unit) {
     when (val dialog = state.dialog) {
         null -> Unit
         ListDialog.NewCount -> NewCountDialog(
+            defaultTitle = rememberNewTitle(state),
             onCreate = { title, goal -> onIntent(CountListIntent.Create(title, goal)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
         )
@@ -226,9 +240,11 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
             onDismiss = dismiss,
         )
         is ListDialog.NewCountInGroup -> NewCountDialog(
+            defaultTitle = rememberNewTitle(state),
             onCreate = { title, goal -> onIntent(CountListIntent.Create(title, goal, dialog.group.id)) },
             onDismiss = dismiss,
             heading = "New count in \u201C${dialog.group.name}\u201D",
+            defaultGoal = state.allGroups.firstOrNull { it.group.id == dialog.group.id }?.dailyPace,
         )
         is ListDialog.ResetGroup -> ResetGroupDialog(
             group = dialog.group,

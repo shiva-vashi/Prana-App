@@ -2,10 +2,12 @@ package com.shivavashi.prana.feature.counter.ui
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.absoluteValue
 
@@ -27,5 +29,24 @@ private val startedFormat = LocalDate.Format {
 /** "Started 3 Nov 2026". */
 internal fun formatStarted(instant: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): String =
     "Started " + instant.toLocalDateTime(zone).date.format(startedFormat)
+
+private val titleFormat = LocalDateTime.Format {
+    date(LocalDate.Formats.ISO)
+    char('T')
+    hour()
+    char(':')
+    minute()
+}
+
+/**
+ * Default title for a new count: the moment it's made ("2026-11-27T14:05"), or with "_1", "_2"…
+ * appended in the rare case that title is already taken (case-insensitive).
+ */
+internal fun defaultCountTitle(now: LocalDateTime, existing: Collection<String>): String {
+    val base = now.format(titleFormat)
+    val taken = existing.map { it.trim().lowercase() }.toSet()
+    if (base.lowercase() !in taken) return base
+    return generateSequence(1) { it + 1 }.map { "${base}_$it" }.first { it.lowercase() !in taken }
+}
 
 private const val GROUP = 3
