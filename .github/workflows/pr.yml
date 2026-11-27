@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests + coverage (Kover)
         run: ./gradlew test koverXmlReport --no-daemon --stacktrace
 
+      - name: Screenshot verification (Roborazzi)
+        run: ./gradlew verifyRoborazziDebug --no-daemon --stacktrace
+
       - name: Android Lint
         run: ./gradlew :composeApp:lintDebug --no-daemon --stacktrace
 

@@ -18,8 +18,13 @@ complexity:
   LongMethod:
     active: true
     threshold: 60
+    # Compose screen functions are declarative and legitimately long.
+    ignoreAnnotated: ['Composable']
 
 naming:
   FunctionNaming:
     # @Composable functions are PascalCase by convention.
     ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    # Allow files that group related declarations (e.g. a route + its section).
+    active: false
