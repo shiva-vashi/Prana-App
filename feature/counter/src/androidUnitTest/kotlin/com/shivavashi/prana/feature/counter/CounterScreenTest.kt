@@ -34,16 +34,33 @@ class CounterScreenTest {
     @Test
     fun minusEmitsDecrement() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+        setContent {
+            PranaTheme {
+                CounterScreen(state().copy(selectedView = CounterView.REMOVE), onIntent = { intents.add(it) })
+            }
+        }
 
         onNodeWithTag(TestTags.DECREMENT).performClick()
         assertTrue(CounterIntent.Decrement in intents)
     }
 
     @Test
-    fun resetTapRequestsConfirmation() = runComposeUiTest {
+    fun navBarSwitchesView() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
         setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+
+        onNodeWithTag(TestTags.NAV_REMOVE).performClick()
+        assertTrue(CounterIntent.SelectView(CounterView.REMOVE) in intents)
+    }
+
+    @Test
+    fun resetTapRequestsConfirmation() = runComposeUiTest {
+        val intents = mutableListOf<CounterIntent>()
+        setContent {
+            PranaTheme {
+                CounterScreen(state().copy(selectedView = CounterView.HISTORY), onIntent = { intents.add(it) })
+            }
+        }
 
         onNodeWithTag(TestTags.RESET).performScrollTo().performClick()
         assertTrue(CounterIntent.Reset in intents)
@@ -52,7 +69,11 @@ class CounterScreenTest {
     @Test
     fun goalChipOpensSettings() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+        setContent {
+            PranaTheme {
+                CounterScreen(state().copy(selectedView = CounterView.HISTORY), onIntent = { intents.add(it) })
+            }
+        }
 
         onNodeWithTag(TestTags.SETTINGS).performClick()
         assertTrue(CounterIntent.OpenSettings in intents)
@@ -61,7 +82,11 @@ class CounterScreenTest {
     @Test
     fun tappingCountOpensDirectEntry() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+        setContent {
+            PranaTheme {
+                CounterScreen(state().copy(selectedView = CounterView.HISTORY), onIntent = { intents.add(it) })
+            }
+        }
 
         onNodeWithTag(TestTags.COUNT).performClick()
         assertTrue(CounterIntent.EditCount in intents)

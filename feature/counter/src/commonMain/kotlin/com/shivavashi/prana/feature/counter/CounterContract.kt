@@ -3,6 +3,9 @@ package com.shivavashi.prana.feature.counter
 import com.shivavashi.prana.model.Goal
 import com.shivavashi.prana.model.JapaSession
 
+/** The three full-screen destinations in the bottom navigation bar. */
+enum class CounterView { ADD, REMOVE, HISTORY }
+
 /** Immutable UI state the screen renders (Section 7). */
 data class CounterState(
     val todayCount: Int = 0,
@@ -10,6 +13,7 @@ data class CounterState(
     val totalDays: Int = Goal.DEFAULT_TOTAL_DAYS,
     val daysCompleted: Int = 0,
     val history: List<JapaSession> = emptyList(),
+    val selectedView: CounterView = CounterView.ADD,
     val isLoading: Boolean = true,
     val showResetConfirm: Boolean = false,
     val showSettings: Boolean = false,
@@ -41,6 +45,7 @@ enum class UiError {
 sealed interface CounterIntent {
     data object Increment : CounterIntent
     data object Decrement : CounterIntent
+    data class SelectView(val view: CounterView) : CounterIntent
     data object Reset : CounterIntent
     data object ConfirmReset : CounterIntent
     data object DismissReset : CounterIntent

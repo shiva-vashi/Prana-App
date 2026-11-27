@@ -50,4 +50,13 @@ class CounterScreenScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun historyLight() {
+        captureRoboImage("counter_history_light.png") {
+            PranaTheme(darkTheme = false) {
+                CounterScreen(state = sample.copy(selectedView = CounterView.HISTORY), onIntent = {})
+            }
+        }
+    }
 }

@@ -60,6 +60,7 @@ class CounterViewModel(
         when (intent) {
             CounterIntent.Increment -> runWrite { increment() }
             CounterIntent.Decrement -> runWrite { decrement() }
+            is CounterIntent.SelectView -> _state.update { it.copy(selectedView = intent.view) }
             CounterIntent.Reset -> _state.update { it.copy(showResetConfirm = true) }
             CounterIntent.ConfirmReset -> {
                 _state.update { it.copy(showResetConfirm = false) }
