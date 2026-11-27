@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.JapaCount
+import com.shivavashi.prana.model.ThemeMode
 
 internal val CounterViewMode.label: String
     get() = when (this) {
@@ -146,12 +147,13 @@ internal fun ConfirmResetDialog(title: String, onConfirm: () -> Unit, onDismiss:
 @Composable
 internal fun GlobalSettingsDialog(
     settings: CounterSettings,
-    onSave: (view: CounterViewMode, sound: Boolean, haptics: Boolean) -> Unit,
+    onSave: (CounterViewMode, sound: Boolean, haptics: Boolean, ThemeMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var view by remember { mutableStateOf(settings.defaultView) }
     var sound by remember { mutableStateOf(settings.sound) }
     var haptics by remember { mutableStateOf(settings.haptics) }
+    var theme by remember { mutableStateOf(settings.theme) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Settings") },
@@ -167,10 +169,24 @@ internal fun GlobalSettingsDialog(
                 )
                 SwitchRow("Click sound", sound, TestTags.SOUND_SWITCH) { sound = it }
                 SwitchRow("Haptics", haptics, TestTags.HAPTICS_SWITCH) { haptics = it }
+                Spacer(Modifier.height(8.dp))
+                ChoiceRow(
+                    label = "Theme",
+                    options = listOf(
+                        ThemeMode.SYSTEM to "Phone setting",
+                        ThemeMode.LIGHT to "Light",
+                        ThemeMode.DARK to "Night",
+                    ),
+                    selected = theme,
+                    onSelect = { theme = it },
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(view, sound, haptics) }, modifier = Modifier.testTag(TestTags.CONFIRM)) {
+            TextButton(
+                onClick = { onSave(view, sound, haptics, theme) },
+                modifier = Modifier.testTag(TestTags.CONFIRM),
+            ) {
                 Text("Save")
             }
         },

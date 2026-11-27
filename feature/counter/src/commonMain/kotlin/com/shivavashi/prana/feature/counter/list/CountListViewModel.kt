@@ -82,7 +82,12 @@ class CountListViewModel(
                 val current = _state.value.settings
                 runWrite {
                     updateSettings(
-                        current.copy(defaultView = intent.defaultView, sound = intent.sound, haptics = intent.haptics),
+                        current.copy(
+                            defaultView = intent.defaultView,
+                            sound = intent.sound,
+                            haptics = intent.haptics,
+                            theme = intent.theme,
+                        ),
                     )
                 }
             }

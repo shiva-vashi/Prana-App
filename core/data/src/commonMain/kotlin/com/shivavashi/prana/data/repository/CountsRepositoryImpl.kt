@@ -15,6 +15,7 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -90,6 +91,7 @@ class CountsRepositoryImpl(
             haptics = settings.haptics.toLong(),
             sortField = settings.sort.field.name,
             sortDescending = settings.sort.descending.toLong(),
+            themeMode = settings.theme.name,
         )
     }
 
@@ -139,4 +141,5 @@ private fun CounterSettingsEntity.toDomain() = CounterSettings(
         field = enumOrNull<SortField>(sortField) ?: SortField.STARTED,
         descending = sortDescending != 0L,
     ),
+    theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
 )

@@ -8,6 +8,7 @@ import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -93,6 +94,7 @@ class CountsRepositoryImplTest {
             sound = false,
             haptics = true,
             sort = SortOption(SortField.TITLE, false),
+            theme = ThemeMode.DARK,
         )
         repository.updateSettings(custom)
         assertEquals(custom, repository.observeSettings().first())

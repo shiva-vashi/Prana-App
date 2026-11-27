@@ -9,6 +9,7 @@ import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.JapaGroup
 import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.model.ThemeMode
 
 /** Which dialog the list screen is showing, if any. */
 sealed interface ListDialog {
@@ -59,6 +60,7 @@ sealed interface CountListIntent {
         val defaultView: CounterViewMode,
         val sound: Boolean,
         val haptics: Boolean,
+        val theme: ThemeMode = ThemeMode.SYSTEM,
     ) : CountListIntent
     data class SetSort(val sort: SortOption) : CountListIntent
     data class Delete(val count: JapaCount) : CountListIntent

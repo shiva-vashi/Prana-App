@@ -38,6 +38,9 @@ data class JapaCount(
 
 enum class SortField { COUNT, STARTED, TITLE }
 
+/** App appearance: follow the phone, or force light / night mode. */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
 data class SortOption(val field: SortField = SortField.STARTED, val descending: Boolean = true)
 
 /** Global defaults, plus the remembered list sort. */
@@ -46,6 +49,7 @@ data class CounterSettings(
     val sound: Boolean = true,
     val haptics: Boolean = true,
     val sort: SortOption = SortOption(),
+    val theme: ThemeMode = ThemeMode.SYSTEM,
 )
 
 /** Sorts counts by [option]; ties fall back to newest first. */

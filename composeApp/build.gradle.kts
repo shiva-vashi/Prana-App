@@ -21,6 +21,7 @@ kotlin {
             implementation(projects.core.analytics)
             implementation(projects.feature.counter)
             implementation(libs.jetbrains.navigation.compose)
+            implementation(libs.koin.compose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
