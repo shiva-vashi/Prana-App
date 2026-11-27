@@ -40,8 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +55,7 @@ import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.EditDoneDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
+import com.shivavashi.prana.feature.counter.ui.rememberHaptics
 import com.shivavashi.prana.feature.counter.ui.rememberTapFeedback
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.JapaCount
@@ -152,11 +151,11 @@ fun CounterScreen(
 /** A stronger haptic the moment the goal is first crossed on this screen. */
 @Composable
 private fun GoalReachedPulse(count: JapaCount, enabled: Boolean) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     var previous by remember(count.id) { mutableStateOf<Boolean?>(null) }
     val reached = count.isGoalReached
     LaunchedEffect(reached) {
-        if (enabled && previous == false && reached) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (enabled && previous == false && reached) haptics.goalReached()
         previous = reached
     }
 }
