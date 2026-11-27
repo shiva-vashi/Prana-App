@@ -72,6 +72,13 @@ class CounterRepositoryImpl(
 
     override suspend fun reset(): Outcome<Unit> = storageCatching { queries.resetForDate(today().toString()) }
 
+    override suspend fun setCount(count: Int): Outcome<Unit> = storageCatching {
+        val dailyTarget = goalQueries.selectGoal().executeAsOneOrNull()?.dailyTarget
+            ?: Goal.DEFAULT_DAILY_TARGET.toLong()
+        val clamped = count.toLong().coerceIn(0L, dailyTarget)
+        queries.setCountForDate(date = today().toString(), count = clamped)
+    }
+
     override suspend fun setGoal(dailyTarget: Int, totalDays: Int): Outcome<Unit> =
         storageCatching { goalQueries.upsertGoal(dailyTarget.toLong(), totalDays.toLong()) }
 

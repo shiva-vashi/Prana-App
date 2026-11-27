@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,11 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -34,18 +37,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -55,6 +63,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun CounterScreen(state: CounterState, onIntent: (CounterIntent) -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
     Scaffold(modifier = modifier) { padding ->
         Column(
             modifier = Modifier
@@ -75,25 +84,33 @@ fun CounterScreen(state: CounterState, onIntent: (CounterIntent) -> Unit, modifi
             }
 
             Spacer(Modifier.height(8.dp))
-            ProgressRing(state = state)
+            ProgressRing(state = state, onEditCount = { onIntent(CounterIntent.EditCount) })
 
             Spacer(Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircleButton(
                     symbol = "−",
                     enabled = state.canDecrement,
-                    onClick = { onIntent(CounterIntent.Decrement) },
+                    size = SIZE_MINUS,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onIntent(CounterIntent.Decrement)
+                    },
                     description = "Decrease count",
                     tag = TestTags.DECREMENT,
                 )
                 CircleButton(
                     symbol = "+",
                     enabled = state.canIncrement,
-                    onClick = { onIntent(CounterIntent.Increment) },
+                    size = SIZE_PLUS,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onIntent(CounterIntent.Increment)
+                    },
                     description = "Increase count",
                     tag = TestTags.INCREMENT,
                 )
@@ -143,11 +160,14 @@ fun CounterScreen(state: CounterState, onIntent: (CounterIntent) -> Unit, modifi
         if (state.showSettings) {
             GoalSettingsDialog(state = state, onIntent = onIntent)
         }
+        if (state.showEditCount) {
+            EditCountDialog(state = state, onIntent = onIntent)
+        }
     }
 }
 
 @Composable
-private fun ProgressRing(state: CounterState) {
+private fun ProgressRing(state: CounterState, onEditCount: () -> Unit) {
     val animatedProgress by animateFloatAsState(targetValue = state.progress, label = "progress")
     val ringColor = if (state.isDailyTargetReached) {
         MaterialTheme.colorScheme.secondary
@@ -174,10 +194,13 @@ private fun ProgressRing(state: CounterState) {
                     text = value.toString(),
                     style = MaterialTheme.typography.displayLarge,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics {
-                        liveRegion = LiveRegionMode.Polite
-                        contentDescription = "$value of ${state.dailyTarget}"
-                    }.testTag(TestTags.COUNT),
+                    modifier = Modifier
+                        .clickable(onClick = onEditCount)
+                        .semantics {
+                            liveRegion = LiveRegionMode.Polite
+                            contentDescription = "$value of ${state.dailyTarget}. Tap to edit."
+                        }
+                        .testTag(TestTags.COUNT),
                 )
             }
             val reachedColor = if (state.isDailyTargetReached) {
@@ -195,7 +218,14 @@ private fun ProgressRing(state: CounterState) {
 }
 
 @Composable
-private fun CircleButton(symbol: String, enabled: Boolean, onClick: () -> Unit, description: String, tag: String) {
+private fun CircleButton(
+    symbol: String,
+    enabled: Boolean,
+    size: Dp,
+    onClick: () -> Unit,
+    description: String,
+    tag: String,
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(targetValue = if (pressed && enabled) 1.18f else 1f, label = "press")
@@ -206,7 +236,7 @@ private fun CircleButton(symbol: String, enabled: Boolean, onClick: () -> Unit, 
         shape = CircleShape,
         color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
-            .size(104.dp)
+            .size(size)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -300,10 +330,43 @@ private fun GoalSettingsDialog(state: CounterState, onIntent: (CounterIntent) ->
     )
 }
 
+@Composable
+private fun EditCountDialog(state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    var text by remember { mutableStateOf(state.todayCount.toString()) }
+    val parsed = text.toIntOrNull()
+    AlertDialog(
+        onDismissRequest = { onIntent(CounterIntent.DismissEditCount) },
+        title = { Text("Set count") },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { input -> text = input.filter { it.isDigit() }.take(MAX_COUNT_DIGITS) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                label = { Text("Count (0…${state.dailyTarget})") },
+                modifier = Modifier.testTag(TestTags.EDIT_COUNT_FIELD),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { parsed?.let { onIntent(CounterIntent.SaveCount(it)) } },
+                enabled = parsed != null,
+                modifier = Modifier.testTag(TestTags.SAVE_COUNT),
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = { onIntent(CounterIntent.DismissEditCount) }) { Text("Cancel") }
+        },
+    )
+}
+
 private const val MIN_TARGET = 1f
 private const val MAX_TARGET = 1080f
 private const val MIN_DAYS = 1f
 private const val MAX_DAYS = 108f
+private const val MAX_COUNT_DIGITS = 5
+private val SIZE_MINUS = 88.dp
+private val SIZE_PLUS = 156.dp
 
 /** Stable tags for UI tests. */
 object TestTags {
@@ -314,6 +377,8 @@ object TestTags {
     const val CONFIRM_RESET = "counter_confirm_reset"
     const val SETTINGS = "counter_settings"
     const val SAVE_GOAL = "counter_save_goal"
+    const val EDIT_COUNT_FIELD = "counter_edit_count_field"
+    const val SAVE_COUNT = "counter_save_count"
     const val DAYS_PROGRESS = "counter_days_progress"
     const val HISTORY = "counter_history"
     const val ERROR = "counter_error"

@@ -59,6 +59,25 @@ class CounterScreenTest {
     }
 
     @Test
+    fun tappingCountOpensDirectEntry() = runComposeUiTest {
+        val intents = mutableListOf<CounterIntent>()
+        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+
+        onNodeWithTag(TestTags.COUNT).performClick()
+        assertTrue(CounterIntent.EditCount in intents)
+    }
+
+    @Test
+    fun saveButtonVisibleWhenEditCountRequested() = runComposeUiTest {
+        setContent {
+            PranaTheme {
+                CounterScreen(state().copy(showEditCount = true), onIntent = {})
+            }
+        }
+        onNodeWithTag(TestTags.SAVE_COUNT).assertIsDisplayed()
+    }
+
+    @Test
     fun confirmButtonVisibleWhenDialogRequested() = runComposeUiTest {
         setContent {
             PranaTheme {

@@ -29,6 +29,9 @@ interface CounterRepository {
     /** Resets today's count to zero. */
     suspend fun reset(): Outcome<Unit>
 
+    /** Sets today's count directly, clamped to 0..dailyTarget. */
+    suspend fun setCount(count: Int): Outcome<Unit>
+
     /** Updates the goal configuration. */
     suspend fun setGoal(dailyTarget: Int, totalDays: Int): Outcome<Unit>
 }

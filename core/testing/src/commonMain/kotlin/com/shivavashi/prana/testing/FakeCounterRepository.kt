@@ -40,6 +40,10 @@ class FakeCounterRepository(
 
     override suspend fun reset(): Outcome<Unit> = mutate { it.copy(count = 0) }
 
+    override suspend fun setCount(count: Int): Outcome<Unit> = mutate {
+        it.copy(count = count.coerceIn(0, goalState.value.dailyTarget))
+    }
+
     override suspend fun setGoal(dailyTarget: Int, totalDays: Int): Outcome<Unit> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         goalState.value = Goal(dailyTarget, totalDays)

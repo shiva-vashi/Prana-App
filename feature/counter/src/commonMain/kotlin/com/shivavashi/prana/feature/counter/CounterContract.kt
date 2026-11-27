@@ -13,6 +13,7 @@ data class CounterState(
     val isLoading: Boolean = true,
     val showResetConfirm: Boolean = false,
     val showSettings: Boolean = false,
+    val showEditCount: Boolean = false,
     val error: UiError? = null,
 ) {
     /** Progress toward today's target, 0f..1f. */
@@ -46,5 +47,8 @@ sealed interface CounterIntent {
     data object OpenSettings : CounterIntent
     data object DismissSettings : CounterIntent
     data class SaveGoal(val dailyTarget: Int, val totalDays: Int) : CounterIntent
+    data object EditCount : CounterIntent
+    data object DismissEditCount : CounterIntent
+    data class SaveCount(val count: Int) : CounterIntent
     data object DismissError : CounterIntent
 }

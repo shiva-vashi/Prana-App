@@ -34,6 +34,10 @@ class ResetCountUseCase(private val repository: CounterRepository) {
     suspend operator fun invoke(): Outcome<Unit> = repository.reset()
 }
 
+class SetCountUseCase(private val repository: CounterRepository) {
+    suspend operator fun invoke(count: Int): Outcome<Unit> = repository.setCount(count)
+}
+
 class SetGoalUseCase(private val repository: CounterRepository) {
     suspend operator fun invoke(dailyTarget: Int, totalDays: Int): Outcome<Unit> =
         repository.setGoal(dailyTarget, totalDays)

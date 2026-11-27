@@ -10,6 +10,7 @@ import com.shivavashi.prana.domain.usecase.ObserveGoalUseCase
 import com.shivavashi.prana.domain.usecase.ObserveHistoryUseCase
 import com.shivavashi.prana.domain.usecase.ObserveTodayUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.SetCountUseCase
 import com.shivavashi.prana.domain.usecase.SetGoalUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ class CounterViewModel(
     private val increment: IncrementCountUseCase,
     private val decrement: DecrementCountUseCase,
     private val reset: ResetCountUseCase,
+    private val setCount: SetCountUseCase,
     private val setGoal: SetGoalUseCase,
 ) : ViewModel() {
 
@@ -69,6 +71,12 @@ class CounterViewModel(
             is CounterIntent.SaveGoal -> {
                 _state.update { it.copy(showSettings = false) }
                 runWrite { setGoal(intent.dailyTarget, intent.totalDays) }
+            }
+            CounterIntent.EditCount -> _state.update { it.copy(showEditCount = true) }
+            CounterIntent.DismissEditCount -> _state.update { it.copy(showEditCount = false) }
+            is CounterIntent.SaveCount -> {
+                _state.update { it.copy(showEditCount = false) }
+                runWrite { setCount(intent.count) }
             }
             CounterIntent.DismissError -> _state.update { it.copy(error = null) }
         }

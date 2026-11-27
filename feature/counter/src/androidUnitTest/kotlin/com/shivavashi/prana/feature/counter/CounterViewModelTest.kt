@@ -6,6 +6,7 @@ import com.shivavashi.prana.domain.usecase.ObserveGoalUseCase
 import com.shivavashi.prana.domain.usecase.ObserveHistoryUseCase
 import com.shivavashi.prana.domain.usecase.ObserveTodayUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.SetCountUseCase
 import com.shivavashi.prana.domain.usecase.SetGoalUseCase
 import com.shivavashi.prana.testing.FakeCounterRepository
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class CounterViewModelTest {
         IncrementCountUseCase(repository),
         DecrementCountUseCase(repository),
         ResetCountUseCase(repository),
+        SetCountUseCase(repository),
         SetGoalUseCase(repository),
     )
 
@@ -81,6 +83,18 @@ class CounterViewModelTest {
         assertEquals(54, state.dailyTarget)
         assertEquals(40, state.totalDays)
         assertFalse(state.showSettings)
+    }
+
+    @Test
+    fun saveCountSetsValueClampedToTarget() = runTest {
+        val vm = viewModel()
+        vm.onIntent(CounterIntent.SaveGoal(dailyTarget = 10, totalDays = 7))
+        vm.onIntent(CounterIntent.SaveCount(5))
+        assertEquals(5, vm.state.first().todayCount)
+        vm.onIntent(CounterIntent.SaveCount(99))
+        val state = vm.state.first()
+        assertEquals(10, state.todayCount)
+        assertFalse(state.showEditCount)
     }
 
     @Test
