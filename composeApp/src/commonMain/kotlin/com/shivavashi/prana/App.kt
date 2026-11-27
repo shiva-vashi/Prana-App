@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.model.PranaInfo
 
 /**
@@ -22,7 +23,7 @@ import com.shivavashi.prana.model.PranaInfo
  */
 @Composable
 fun App() {
-    MaterialTheme {
+    PranaTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -35,7 +36,7 @@ fun App() {
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Phase 1 — convention plugins wired.",
+                    text = "Phase 3 — theme + DI wired.",
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                 )

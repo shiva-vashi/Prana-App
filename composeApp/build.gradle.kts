@@ -11,9 +11,17 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(projects.core.model)
+            implementation(projects.core.common)
+            implementation(projects.core.designsystem)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.koin.android)
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        androidUnitTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.koin.test)
         }
     }
 }
