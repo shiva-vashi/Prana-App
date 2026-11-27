@@ -1,0 +1,25 @@
+# Project Detekt ruleset. buildUponDefaultConfig = true, so this only overrides
+# the defaults. Tighten over time (Section 11 of the plan).
+build:
+  maxIssues: 0
+  excludeCorrectable: false
+
+style:
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+    # Compose layouts use dp/sp literals heavily; don't treat those as magic.
+    excludes: ['**/commonMain/**', '**/androidMain/**']
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 60
+
+naming:
+  FunctionNaming:
+    # @Composable functions are PascalCase by convention.
+    ignoreAnnotated: ['Composable']

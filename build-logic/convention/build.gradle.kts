@@ -24,6 +24,9 @@ dependencies {
     compileOnly(buildLibs.kotlin.gradlePlugin)
     compileOnly(buildLibs.compose.gradlePlugin)
     compileOnly(buildLibs.composeCompiler.gradlePlugin)
+    compileOnly(buildLibs.detekt.gradlePlugin)
+    compileOnly(buildLibs.ktlint.gradlePlugin)
+    compileOnly(buildLibs.kover.gradlePlugin)
 }
 
 // Register each convention plugin under a stable id so modules apply it with
@@ -41,6 +44,10 @@ gradlePlugin {
         register("androidApplication") {
             id = "prana.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
+        }
+        register("quality") {
+            id = "prana.quality"
+            implementationClass = "QualityConventionPlugin"
         }
     }
 }

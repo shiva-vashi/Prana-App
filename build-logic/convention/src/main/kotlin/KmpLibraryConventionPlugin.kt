@@ -14,6 +14,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         with(pluginManager) {
             apply("org.jetbrains.kotlin.multiplatform")
             apply("com.android.library")
+            apply("prana.quality")
         }
 
         extensions.configure<KotlinMultiplatformExtension> {
