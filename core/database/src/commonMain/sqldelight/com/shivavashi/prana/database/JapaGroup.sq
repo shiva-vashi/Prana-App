@@ -1,0 +1,75 @@
+CREATE TABLE japaGroupEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    target INTEGER NOT NULL,
+    targetDate TEXT,
+    createdAt INTEGER NOT NULL,
+    collapsed INTEGER NOT NULL DEFAULT 0
+);
+
+-- Memberships outlive a deleted count on purpose, so undoing the delete restores
+-- them; reads join against existing counts.
+CREATE TABLE groupMemberEntity (
+    groupId INTEGER NOT NULL,
+    countId INTEGER NOT NULL,
+    baseline INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (groupId, countId)
+);
+
+selectGroups:
+SELECT *
+FROM japaGroupEntity;
+
+selectMembers:
+SELECT m.*
+FROM groupMemberEntity m
+JOIN japaCountEntity c ON c.id = m.countId;
+
+insertGroup:
+INSERT INTO japaGroupEntity(name, description, target, targetDate, createdAt)
+VALUES (:name, :description, :target, :targetDate, :createdAt);
+
+lastInsertId:
+SELECT last_insert_rowid();
+
+updateGroup:
+UPDATE japaGroupEntity
+SET name = :name, description = :description, target = :target, targetDate = :targetDate
+WHERE id = :id;
+
+setCollapsed:
+UPDATE japaGroupEntity
+SET collapsed = :collapsed
+WHERE id = :id;
+
+deleteGroup:
+DELETE FROM japaGroupEntity
+WHERE id = :id;
+
+-- Enroll with the count's current total as baseline (no-op if already a member).
+enroll:
+INSERT OR IGNORE INTO groupMemberEntity(groupId, countId, baseline)
+SELECT :groupId, id, done FROM japaCountEntity WHERE id = :countId;
+
+unenroll:
+DELETE FROM groupMemberEntity
+WHERE groupId = :groupId AND countId = :countId;
+
+deleteMembersOfGroup:
+DELETE FROM groupMemberEntity
+WHERE groupId = :groupId;
+
+deleteCountsOfGroup:
+DELETE FROM japaCountEntity
+WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
+
+resetCountsOfGroup:
+UPDATE japaCountEntity
+SET done = 0
+WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
+
+resetBaselinesOfGroup:
+UPDATE groupMemberEntity
+SET baseline = 0
+WHERE groupId = :groupId;

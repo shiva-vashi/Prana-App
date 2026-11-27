@@ -26,8 +26,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionThree() {
-        assertEquals(3L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionFour() {
+        assertEquals(4L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -43,7 +43,7 @@ class PranaDatabaseSchemaTest {
     fun migrationFromV1CarriesCounterOver() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 3)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 4)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals("My Japa", count.title)
@@ -61,7 +61,7 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
         exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 3)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 4)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals(10L, count.done)
@@ -71,7 +71,24 @@ class PranaDatabaseSchemaTest {
     @Test
     fun migrationWithNoHistoryCreatesNothing() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 3)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 4)
         assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
+    }
+
+    @Test
+    fun migrationFromV3AddsGroupsAndKeepsCounts() {
+        exec(
+            "CREATE TABLE japaCountEntity (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, " +
+                "done INTEGER NOT NULL DEFAULT 0, goal INTEGER, startedAt INTEGER NOT NULL, viewMode TEXT, " +
+                "sound INTEGER, haptics INTEGER);",
+        )
+        exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('Gayatri', 40, 0);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 4)
+
+        val db = PranaDatabase(driver)
+        db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
+        db.japaGroupQueries.enroll(groupId = 1, countId = 1)
+        val member = db.japaGroupQueries.selectMembers().executeAsOne()
+        assertEquals(40L, member.baseline)
     }
 }

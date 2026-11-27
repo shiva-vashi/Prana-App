@@ -12,6 +12,14 @@ import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
+import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
+import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
+import com.shivavashi.prana.domain.usecase.TodayProvider
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
@@ -28,4 +36,12 @@ val domainModule = module {
     factoryOf(::DeleteCountUseCase)
     factoryOf(::RestoreCountUseCase)
     factoryOf(::UpdateCounterSettingsUseCase)
+    single { TodayProvider.System }
+    factoryOf(::ObserveCountListUseCase)
+    factoryOf(::ObserveGroupProgressUseCase)
+    factoryOf(::SaveGroupUseCase)
+    factoryOf(::SetGroupCollapsedUseCase)
+    factoryOf(::SetGroupsForCountUseCase)
+    factoryOf(::ResetGroupUseCase)
+    factoryOf(::DeleteGroupUseCase)
 }

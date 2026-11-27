@@ -1,6 +1,6 @@
 # Count Groups — Shared Targets Across Counts
 
-Status: **Design approved — not yet implemented** (wait for go-ahead before coding)
+Status: **Implemented** (core/model JapaGroup, GroupsRepository, DB migration 3.sqm, feature/counter group UI)
 
 Builds on [counter-redesign.md](counter-redesign.md).
 

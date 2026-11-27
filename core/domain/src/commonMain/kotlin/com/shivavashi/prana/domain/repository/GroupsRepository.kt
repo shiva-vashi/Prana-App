@@ -1,0 +1,45 @@
+package com.shivavashi.prana.domain.repository
+
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.GroupMember
+import com.shivavashi.prana.model.JapaGroup
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
+
+/** Groups and their many-to-many memberships with counts. */
+@Suppress("TooManyFunctions") // one function per repository operation
+interface GroupsRepository {
+    fun observeGroups(): Flow<List<JapaGroup>>
+
+    /** Memberships of counts that still exist. */
+    fun observeMembers(): Flow<List<GroupMember>>
+
+    /** Creates a group and enrolls [countIds] at their current totals. */
+    suspend fun create(
+        name: String,
+        description: String?,
+        target: Int,
+        targetDate: LocalDate?,
+        countIds: Set<Long>,
+    ): Outcome<Long>
+
+    /** Updates fields and syncs membership: new counts enroll now, missing ones unenroll. */
+    suspend fun update(
+        id: Long,
+        name: String,
+        description: String?,
+        target: Int,
+        targetDate: LocalDate?,
+        countIds: Set<Long>,
+    ): Outcome<Unit>
+
+    suspend fun setCollapsed(id: Long, collapsed: Boolean): Outcome<Unit>
+
+    /** Syncs which groups one count belongs to. */
+    suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>): Outcome<Unit>
+
+    /** Resets every member count to 0 and its baseline in this group to 0. */
+    suspend fun reset(id: Long): Outcome<Unit>
+
+    suspend fun delete(id: Long, deleteCounts: Boolean): Outcome<Unit>
+}

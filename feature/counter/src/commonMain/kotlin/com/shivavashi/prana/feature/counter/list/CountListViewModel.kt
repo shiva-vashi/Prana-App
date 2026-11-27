@@ -5,8 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
+import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
+import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
@@ -23,9 +28,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** MVI holder for the count list: sorted counts, dialogs, delete + undo. */
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
 class CountListViewModel(
-    observeCounts: ObserveSortedCountsUseCase,
+    observeList: ObserveCountListUseCase,
     observeSettings: ObserveCounterSettingsUseCase,
     private val create: CreateCountUseCase,
     private val rename: RenameCountUseCase,
@@ -34,15 +39,20 @@ class CountListViewModel(
     private val updateSettings: UpdateCounterSettingsUseCase,
     private val delete: DeleteCountUseCase,
     private val restore: RestoreCountUseCase,
+    private val saveGroup: SaveGroupUseCase,
+    private val setGroupCollapsed: SetGroupCollapsedUseCase,
+    private val resetGroup: ResetGroupUseCase,
+    private val deleteGroup: DeleteGroupUseCase,
+    private val setGroupsForCount: SetGroupsForCountUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CountListState())
     val state: StateFlow<CountListState> = _state.asStateFlow()
 
     init {
-        combine(observeCounts(), observeSettings()) { counts, settings -> counts to settings }
-            .onEach { (counts, settings) ->
-                _state.update { it.copy(counts = counts, settings = settings, isLoading = false) }
+        combine(observeList(), observeSettings()) { overview, settings -> overview to settings }
+            .onEach { (overview, settings) ->
+                _state.update { it.copy(overview = overview, settings = settings, isLoading = false) }
             }
             .launchIn(viewModelScope)
     }
@@ -91,6 +101,30 @@ class CountListViewModel(
             }
             CountListIntent.ClearDeleted -> _state.update { it.copy(lastDeleted = null) }
             CountListIntent.DismissError -> _state.update { it.copy(error = null) }
+            else -> onGroupIntent(intent)
+        }
+    }
+
+    private fun onGroupIntent(intent: CountListIntent) {
+        when (intent) {
+            is CountListIntent.SaveGroup -> {
+                closeDialog()
+                runWrite { saveGroup(intent.id, intent.input) }
+            }
+            is CountListIntent.SetGroupCollapsed -> runWrite { setGroupCollapsed(intent.id, intent.collapsed) }
+            is CountListIntent.ConfirmResetGroup -> {
+                closeDialog()
+                runWrite { resetGroup(intent.id) }
+            }
+            is CountListIntent.DeleteGroup -> {
+                closeDialog()
+                runWrite { deleteGroup(intent.id, intent.deleteCounts) }
+            }
+            is CountListIntent.SaveCountGroups -> {
+                closeDialog()
+                runWrite { setGroupsForCount(intent.countId, intent.groupIds) }
+            }
+            else -> Unit
         }
     }
 

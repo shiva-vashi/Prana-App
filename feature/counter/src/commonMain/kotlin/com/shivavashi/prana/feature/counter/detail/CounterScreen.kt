@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.counter.detail
 
@@ -52,12 +53,18 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.message
 import com.shivavashi.prana.feature.counter.ui.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
+import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.ui.EditDoneDialog
+import com.shivavashi.prana.feature.counter.ui.GroupDialog
+import com.shivavashi.prana.feature.counter.ui.japaLine
+import com.shivavashi.prana.feature.counter.ui.statusColor
+import com.shivavashi.prana.feature.counter.ui.statusLine
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
 import com.shivavashi.prana.feature.counter.ui.rememberHaptics
 import com.shivavashi.prana.feature.counter.ui.rememberTapFeedback
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 
 /** One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic). */
@@ -107,44 +114,95 @@ fun CounterScreen(
     ) { padding ->
         if (count != null) {
             GoalReachedPulse(count, enabled = state.haptics)
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                when {
-                    state.needsGoal -> NeedsGoal(
-                        onSetGoal = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) },
-                    )
-                    state.view == CounterViewMode.BIG_PLUS -> BigButtonLayout(count, state, onIntent, minus = false)
-                    state.view == CounterViewMode.BIG_MINUS -> BigButtonLayout(count, state, onIntent, minus = true)
-                    else -> ClassicLayout(count, state, onIntent)
-                }
+            GroupsCompletedPulse(state.memberGroups, enabled = state.haptics)
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                GroupLines(state.memberGroups)
+                Box(Modifier.weight(1f)) { CounterBody(count, state, onIntent) }
             }
         }
     }
 
-    if (count != null) {
-        when (state.dialog) {
-            null -> Unit
-            CounterDialog.EditCount -> EditDoneDialog(
-                current = count.done,
-                onSave = { onIntent(CounterIntent.SaveDone(it)) },
-                onDismiss = { onIntent(CounterIntent.DismissDialog) },
-            )
-            CounterDialog.Settings -> CountSettingsDialog(
-                count = count,
-                globals = state.settings,
-                onSave = { goal, view, sound, haptics -> onIntent(CounterIntent.SaveSettings(
-                    goal,
-                    view,
-                    sound,
-                    haptics,
-                )) },
-                onDismiss = { onIntent(CounterIntent.DismissDialog) },
-            )
-            CounterDialog.ConfirmReset -> ConfirmResetDialog(
-                title = count.title,
-                onConfirm = { onIntent(CounterIntent.ConfirmReset) },
-                onDismiss = { onIntent(CounterIntent.DismissDialog) },
+    if (count != null) CounterDialogs(count, state, onIntent)
+}
+
+@Composable
+private fun CounterBody(count: JapaCount, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    when {
+        state.needsGoal -> NeedsGoal(onSetGoal = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) })
+        state.view == CounterViewMode.BIG_PLUS -> BigButtonLayout(count, state, onIntent, minus = false)
+        state.view == CounterViewMode.BIG_MINUS -> BigButtonLayout(count, state, onIntent, minus = true)
+        else -> ClassicLayout(count, state, onIntent)
+    }
+}
+
+/** One small line per group this count is in. */
+@Composable
+private fun GroupLines(groups: List<GroupProgress>) {
+    if (groups.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        groups.forEach { p ->
+            Text(
+                listOfNotNull(p.group.name, p.japaLine(), p.statusLine()).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = statusColor(p),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** Goal haptic when any of this count's groups becomes completed while counting. */
+@Composable
+private fun GroupsCompletedPulse(groups: List<GroupProgress>, enabled: Boolean) {
+    val haptics = rememberHaptics()
+    val completed = groups.filter { it.isCompleted }.map { it.group.id }.toSet()
+    var previous by remember { mutableStateOf<Set<Long>?>(null) }
+    LaunchedEffect(completed) {
+        val before = previous
+        if (enabled && before != null && (completed - before).isNotEmpty()) haptics.goalReached()
+        previous = completed
+    }
+}
+
+@Composable
+private fun CounterDialogs(count: JapaCount, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    val dismiss = { onIntent(CounterIntent.DismissDialog) }
+    when (state.dialog) {
+        null -> Unit
+        CounterDialog.EditCount -> EditDoneDialog(
+            current = count.done,
+            onSave = { onIntent(CounterIntent.SaveDone(it)) },
+            onDismiss = dismiss,
+        )
+        CounterDialog.Settings -> CountSettingsDialog(
+            count = count,
+            globals = state.settings,
+            onSave = { goal, view, sound, haptics ->
+                onIntent(CounterIntent.SaveSettings(goal, view, sound, haptics))
+            },
+            onDismiss = dismiss,
+            onOpenGroups = { onIntent(CounterIntent.OpenDialog(CounterDialog.Groups)) },
+        )
+        CounterDialog.ConfirmReset -> ConfirmResetDialog(
+            title = count.title,
+            onConfirm = { onIntent(CounterIntent.ConfirmReset) },
+            onDismiss = dismiss,
+        )
+        CounterDialog.Groups -> CountGroupsDialog(
+            count = count,
+            groups = state.groups,
+            onSave = { onIntent(CounterIntent.SaveGroups(it)) },
+            onNewGroup = { onIntent(CounterIntent.OpenDialog(CounterDialog.NewGroup)) },
+            onDismiss = dismiss,
+        )
+        CounterDialog.NewGroup -> GroupDialog(
+            group = null,
+            memberIds = setOf(count.id),
+            allCounts = listOf(count),
+            onSave = { onIntent(CounterIntent.CreateGroup(it)) },
+            onDismiss = dismiss,
+        )
     }
 }
 

@@ -6,8 +6,11 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.toUiError
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,18 +32,28 @@ class CounterViewModel(
     private val setDone: SetDoneUseCase,
     private val reset: ResetCountUseCase,
     private val updateCountSettings: UpdateCountSettingsUseCase,
+    observeGroups: ObserveGroupProgressUseCase,
+    private val setGroups: SetGroupsForCountUseCase,
+    private val saveGroup: SaveGroupUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CounterState())
     val state: StateFlow<CounterState> = _state.asStateFlow()
 
     init {
-        combine(observeCount(countId), observeSettings()) { count, settings -> count to settings }
-            .onEach { (count, settings) ->
-                _state.update {
-                    it.copy(count = count, settings = settings, isLoading = false, isMissing = count == null)
-                }
+        combine(observeCount(countId), observeSettings(), observeGroups()) { count, settings, groups ->
+            Triple(count, settings, groups)
+        }.onEach { (count, settings, groups) ->
+            _state.update {
+                it.copy(
+                    count = count,
+                    settings = settings,
+                    groups = groups,
+                    isLoading = false,
+                    isMissing = count == null,
+                )
             }
+        }
             .launchIn(viewModelScope)
     }
 
@@ -63,6 +76,14 @@ class CounterViewModel(
                 runWrite { reset(countId) }
             }
             CounterIntent.DismissError -> _state.update { it.copy(error = null) }
+            is CounterIntent.SaveGroups -> {
+                closeDialog()
+                runWrite { setGroups(countId, intent.groupIds) }
+            }
+            is CounterIntent.CreateGroup -> {
+                closeDialog()
+                runWrite { saveGroup(null, intent.input.copy(countIds = intent.input.countIds + countId)) }
+            }
         }
     }
 

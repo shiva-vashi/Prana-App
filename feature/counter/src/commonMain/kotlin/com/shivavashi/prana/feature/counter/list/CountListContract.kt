@@ -1,9 +1,13 @@
 package com.shivavashi.prana.feature.counter.list
 
+import com.shivavashi.prana.domain.usecase.CountListOverview
+import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.UiError
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
+import com.shivavashi.prana.model.JapaGroup
 import com.shivavashi.prana.model.SortOption
 
 /** Which dialog the list screen is showing, if any. */
@@ -13,17 +17,30 @@ sealed interface ListDialog {
     data class Rename(val count: JapaCount) : ListDialog
     data class ConfirmReset(val count: JapaCount) : ListDialog
     data class CountSettings(val count: JapaCount) : ListDialog
+    data class CountGroups(val count: JapaCount) : ListDialog
+
+    /** New group, optionally pre-enrolling counts (e.g. from a count's Groups dialog). */
+    data class NewGroup(val countIds: Set<Long> = emptySet()) : ListDialog
+    data class EditGroup(val progress: GroupProgress) : ListDialog
+    data class ResetGroup(val group: JapaGroup) : ListDialog
+    data class DeleteGroup(val group: JapaGroup) : ListDialog
 }
 
 data class CountListState(
-    val counts: List<JapaCount> = emptyList(),
+    val overview: CountListOverview = CountListOverview(emptyList(), emptyList(), emptyList(), emptyList()),
     val settings: CounterSettings = CounterSettings(),
     val isLoading: Boolean = true,
     val dialog: ListDialog? = null,
     /** Just-deleted count, kept so the snackbar can undo it. */
     val lastDeleted: JapaCount? = null,
     val error: UiError? = null,
-)
+) {
+    /** Every count, sorted. */
+    val counts: List<JapaCount> get() = overview.all
+
+    /** Active then finished groups. */
+    val allGroups: List<GroupProgress> get() = overview.groups + overview.completed
+}
 
 sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : CountListIntent
@@ -48,4 +65,11 @@ sealed interface CountListIntent {
     data object UndoDelete : CountListIntent
     data object ClearDeleted : CountListIntent
     data object DismissError : CountListIntent
+
+    /** Create when [id] is null, otherwise edit. */
+    data class SaveGroup(val id: Long?, val input: GroupInput) : CountListIntent
+    data class SetGroupCollapsed(val id: Long, val collapsed: Boolean) : CountListIntent
+    data class ConfirmResetGroup(val id: Long) : CountListIntent
+    data class DeleteGroup(val id: Long, val deleteCounts: Boolean) : CountListIntent
+    data class SaveCountGroups(val countId: Long, val groupIds: Set<Long>) : CountListIntent
 }

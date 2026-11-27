@@ -3,13 +3,21 @@ package com.shivavashi.prana.feature.counter
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
+import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.GroupInput
+import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
+import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
+import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
+import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
@@ -22,12 +30,7 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,11 +38,20 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelsTest {
 
     private val repository = FakeCountsRepository()
+    private val groups = FakeGroupsRepository(repository)
+    private val today = TodayProvider { LocalDate(2026, 11, 27) }
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -48,7 +60,7 @@ class CounterViewModelsTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun listVm() = CountListViewModel(
-        ObserveSortedCountsUseCase(repository),
+        ObserveCountListUseCase(repository, groups, today),
         ObserveCounterSettingsUseCase(repository),
         CreateCountUseCase(repository),
         RenameCountUseCase(repository),
@@ -57,6 +69,11 @@ class CounterViewModelsTest {
         UpdateCounterSettingsUseCase(repository),
         DeleteCountUseCase(repository),
         RestoreCountUseCase(repository),
+        SaveGroupUseCase(groups),
+        SetGroupCollapsedUseCase(groups),
+        ResetGroupUseCase(groups),
+        DeleteGroupUseCase(groups),
+        SetGroupsForCountUseCase(groups),
     )
 
     private fun counterVm(id: Long) = CounterViewModel(
@@ -67,7 +84,83 @@ class CounterViewModelsTest {
         SetDoneUseCase(repository),
         ResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
+        ObserveGroupProgressUseCase(repository, groups, today),
+        SetGroupsForCountUseCase(groups),
+        SaveGroupUseCase(groups),
     )
+
+    private fun input(name: String, target: Int, date: LocalDate? = null, counts: Set<Long> = emptySet()) =
+        GroupInput(name, description = null, target = target, targetDate = date, countIds = counts)
+
+    @Test
+    fun groupCountsOnlyJapaAfterEnrolling() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.setDone(1, 100)
+        list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 1000, counts = setOf(1))))
+        val counter = counterVm(1)
+        repeat(5) { counter.onIntent(CounterIntent.Increment) }
+        val group = list.state.value.overview.groups.single()
+        assertEquals(5, group.done)
+        assertEquals(listOf("Navaratri"), counter.state.value.memberGroups.map { it.group.name })
+        assertTrue(list.state.value.overview.ungrouped.isEmpty())
+    }
+
+    @Test
+    fun countInTwoGroupsFeedsBoth() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.Create("Gayatri", null))
+        list.onIntent(CountListIntent.SaveGroup(null, input("A", 10)))
+        list.onIntent(CountListIntent.SaveGroup(null, input("B", 10)))
+        list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
+        repeat(3) { counterVm(1).onIntent(CounterIntent.Increment) }
+        assertEquals(listOf(3, 3), list.state.value.overview.groups.map { it.done })
+        // Unenroll from B; re-enroll starts fresh.
+        list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1)))
+        list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
+        assertEquals(listOf(3, 0), list.state.value.overview.groups.map { it.done })
+    }
+
+    @Test
+    fun completedAndEndedGroupsMoveToCompleted() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.Create("Gayatri", null))
+        list.onIntent(CountListIntent.SaveGroup(null, input("Done", 2, counts = setOf(1))))
+        list.onIntent(CountListIntent.SaveGroup(null, input("Late", 100, date = LocalDate(2026, 11, 1))))
+        list.onIntent(CountListIntent.SaveGroup(null, input("Open", 100, date = LocalDate(2026, 12, 6))))
+        repeat(2) { counterVm(1).onIntent(CounterIntent.Increment) }
+        val overview = list.state.value.overview
+        assertEquals(listOf("Open"), overview.groups.map { it.group.name })
+        assertEquals(listOf("Done", "Late"), overview.completed.map { it.group.name })
+        val open = overview.groups.single()
+        assertEquals(9, open.daysLeft)
+        assertEquals(10, open.dailyPace) // 100 over 10 days including today
+    }
+
+    @Test
+    fun resetAndDeleteGroup() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.Create("Gayatri", null))
+        list.onIntent(CountListIntent.Create("Hanuman", null))
+        list.onIntent(CountListIntent.SaveGroup(null, input("G", 100, counts = setOf(1, 2))))
+        repeat(4) { counterVm(1).onIntent(CounterIntent.Increment) }
+        list.onIntent(CountListIntent.ConfirmResetGroup(1))
+        assertEquals(0, list.state.value.overview.groups.single().done)
+        assertEquals(0, repository.counts.first { it.id == 1L }.done)
+        list.onIntent(CountListIntent.DeleteGroup(1, deleteCounts = false))
+        assertEquals(2, list.state.value.overview.ungrouped.size)
+        list.onIntent(CountListIntent.SaveGroup(null, input("H", 100, counts = setOf(2))))
+        list.onIntent(CountListIntent.DeleteGroup(2, deleteCounts = true))
+        assertEquals(listOf("Gayatri"), list.state.value.counts.map { it.title })
+    }
+
+    @Test
+    fun createGroupFromCounterEnrollsCount() = runTest {
+        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        val counter = counterVm(1)
+        counter.onIntent(CounterIntent.CreateGroup(input("Yearly", 100000)))
+        assertEquals(listOf("Yearly"), counter.state.value.memberGroups.map { it.group.name })
+    }
 
     @Test
     fun createRenameAndSort() = runTest {

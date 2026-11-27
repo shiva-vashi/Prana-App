@@ -1,11 +1,13 @@
 package com.shivavashi.prana.feature.counter.detail
 
+import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.UiError
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 
-enum class CounterDialog { EditCount, Settings, ConfirmReset }
+enum class CounterDialog { EditCount, Settings, ConfirmReset, Groups, NewGroup }
 
 data class CounterState(
     val count: JapaCount? = null,
@@ -13,6 +15,8 @@ data class CounterState(
     val isLoading: Boolean = true,
     /** True once the count no longer exists (deleted elsewhere). */
     val isMissing: Boolean = false,
+    /** Every group (by name); the ones holding this count are [memberGroups]. */
+    val groups: List<GroupProgress> = emptyList(),
     val dialog: CounterDialog? = null,
     val error: UiError? = null,
 ) {
@@ -22,6 +26,9 @@ data class CounterState(
 
     /** Big Minus counts down from the goal, so it can't run without one. */
     val needsGoal: Boolean get() = view == CounterViewMode.BIG_MINUS && count?.goal == null
+
+    val memberGroups: List<GroupProgress>
+        get() = count?.let { c -> groups.filter { p -> p.counts.any { it.id == c.id } } }.orEmpty()
 }
 
 sealed interface CounterIntent {
@@ -40,5 +47,7 @@ sealed interface CounterIntent {
         val haptics: Boolean?,
     ) : CounterIntent
     data object ConfirmReset : CounterIntent
+    data class SaveGroups(val groupIds: Set<Long>) : CounterIntent
+    data class CreateGroup(val input: GroupInput) : CounterIntent
     data object DismissError : CounterIntent
 }

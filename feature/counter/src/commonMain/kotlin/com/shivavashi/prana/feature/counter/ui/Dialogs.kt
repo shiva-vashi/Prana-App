@@ -188,6 +188,7 @@ internal fun CountSettingsDialog(
     globals: CounterSettings,
     onSave: (goal: Int?, view: CounterViewMode?, sound: Boolean?, haptics: Boolean?) -> Unit,
     onDismiss: () -> Unit,
+    onOpenGroups: (() -> Unit)? = null,
 ) {
     var goal by remember { mutableStateOf(count.goal?.toString() ?: "") }
     var view by remember { mutableStateOf(count.view) }
@@ -202,6 +203,11 @@ internal fun CountSettingsDialog(
         title = { Text(count.title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (onOpenGroups != null) {
+                    TextButton(onClick = onOpenGroups, modifier = Modifier.testTag(TestTags.OPEN_GROUPS)) {
+                        Text("Groups…")
+                    }
+                }
                 NumberField(
                     value = goal,
                     onValueChange = { goal = it },
@@ -308,4 +314,13 @@ object TestTags {
     const val SET_GOAL = "counter_set_goal"
     const val BACK = "counter_back"
     const val ERROR = "counter_error"
+    const val GROUP_NAME = "field_group_name"
+    const val GROUP_TARGET = "field_group_target"
+    const val GROUP_HEADER = "group_header"
+    const val GROUP_MENU = "group_menu"
+    const val NEW_GROUP = "counts_new_group"
+    const val NEW_GROUP_FROM_COUNT = "count_new_group"
+    const val DELETE_WITH_COUNTS = "group_delete_counts"
+    const val COMPLETED = "groups_completed"
+    const val OPEN_GROUPS = "count_open_groups"
 }

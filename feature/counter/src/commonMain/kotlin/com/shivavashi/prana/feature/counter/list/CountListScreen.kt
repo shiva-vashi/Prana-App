@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.counter.list
 
@@ -14,8 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +53,11 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.detail.goalColor
 import com.shivavashi.prana.feature.counter.message
 import com.shivavashi.prana.feature.counter.ui.ConfirmResetDialog
+import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
+import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
+import com.shivavashi.prana.feature.counter.ui.GroupDialog
+import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
+import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
 import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.NewCountDialog
@@ -57,6 +65,7 @@ import com.shivavashi.prana.feature.counter.ui.RenameDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
 import com.shivavashi.prana.feature.counter.ui.formatStarted
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -70,6 +79,7 @@ fun CountListScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    var showCompleted by remember { mutableStateOf(false) }
     LaunchedEffect(state.lastDeleted) {
         val deleted = state.lastDeleted ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(
@@ -101,14 +111,14 @@ fun CountListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onIntent(CountListIntent.OpenDialog(ListDialog.NewCount)) },
-                modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = "New count" },
-            ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+            AddMenuFab(
+                onNewCount = { onIntent(CountListIntent.OpenDialog(ListDialog.NewCount)) },
+                onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup())) },
+            )
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        if (!state.isLoading && state.counts.isEmpty()) {
+        if (!state.isLoading && state.counts.isEmpty() && state.allGroups.isEmpty()) {
             EmptyState(Modifier.padding(padding))
         } else {
             LazyColumn(
@@ -116,7 +126,7 @@ fun CountListScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.LIST),
             ) {
-                items(state.counts, key = { it.id }) { count ->
+                val countItem: @Composable (JapaCount) -> Unit = { count ->
                     SwipeToDeleteRow(onDelete = { onIntent(CountListIntent.Delete(count)) }) {
                         CountRow(
                             count = count,
@@ -125,10 +135,30 @@ fun CountListScreen(
                         )
                     }
                 }
+                groupSections(state.overview.groups, onIntent, countItem)
+                if (state.overview.ungrouped.isNotEmpty() && state.allGroups.isNotEmpty()) {
+                    item(key = "ungrouped") { SectionLabel("Counts") }
+                }
+                items(state.overview.ungrouped, key = { "c${it.id}" }) { countItem(it) }
+                if (state.overview.completed.isNotEmpty()) {
+                    item(key = "completed") {
+                        SectionToggle(
+                            label = "Completed (${state.overview.completed.size})",
+                            expanded = showCompleted,
+                            onToggle = { showCompleted = !showCompleted },
+                        )
+                    }
+                    if (showCompleted) groupSections(state.overview.completed, onIntent, countItem)
+                }
             }
         }
     }
 
+    ListDialogs(state, onIntent)
+}
+
+@Composable
+private fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Unit) {
     when (val dialog = state.dialog) {
         null -> Unit
         ListDialog.NewCount -> NewCountDialog(
@@ -157,12 +187,179 @@ fun CountListScreen(
                 onIntent(CountListIntent.SaveCountSettings(dialog.count.id, goal, view, sound, haptics))
             },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
+            onOpenGroups = { onIntent(CountListIntent.OpenDialog(ListDialog.CountGroups(dialog.count))) },
         )
+        else -> GroupDialogs(dialog, state, onIntent)
+    }
+}
+
+@Composable
+private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (CountListIntent) -> Unit) {
+    val dismiss = { onIntent(CountListIntent.DismissDialog) }
+    when (dialog) {
+        is ListDialog.CountGroups -> CountGroupsDialog(
+            count = dialog.count,
+            groups = state.allGroups,
+            onSave = { onIntent(CountListIntent.SaveCountGroups(dialog.count.id, it)) },
+            onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup(setOf(dialog.count.id)))) },
+            onDismiss = dismiss,
+        )
+        is ListDialog.NewGroup -> GroupDialog(
+            group = null,
+            memberIds = dialog.countIds,
+            allCounts = state.counts,
+            onSave = { onIntent(CountListIntent.SaveGroup(null, it)) },
+            onDismiss = dismiss,
+        )
+        is ListDialog.EditGroup -> GroupDialog(
+            group = dialog.progress.group,
+            memberIds = dialog.progress.counts.map { it.id }.toSet(),
+            allCounts = state.counts,
+            onSave = { onIntent(CountListIntent.SaveGroup(dialog.progress.group.id, it)) },
+            onDismiss = dismiss,
+        )
+        is ListDialog.ResetGroup -> ResetGroupDialog(
+            group = dialog.group,
+            onConfirm = { onIntent(CountListIntent.ConfirmResetGroup(dialog.group.id)) },
+            onDismiss = dismiss,
+        )
+        is ListDialog.DeleteGroup -> DeleteGroupDialog(
+            group = dialog.group,
+            onDelete = { onIntent(CountListIntent.DeleteGroup(dialog.group.id, it)) },
+            onDismiss = dismiss,
+        )
+        else -> Unit
+    }
+}
+
+/** One header + (when expanded) member rows per group. Row keys include the group, since a count can repeat. */
+private fun LazyListScope.groupSections(
+    groups: List<GroupProgress>,
+    onIntent: (CountListIntent) -> Unit,
+    countItem: @Composable (JapaCount) -> Unit,
+) {
+    groups.forEach { progress ->
+        val group = progress.group
+        item(key = "g${group.id}") {
+            GroupHeader(
+                progress = progress,
+                onToggle = { onIntent(CountListIntent.SetGroupCollapsed(group.id, !group.collapsed)) },
+                onMenu = { action ->
+                    val dialog = when (action) {
+                        GroupAction.Edit -> ListDialog.EditGroup(progress)
+                        GroupAction.Reset -> ListDialog.ResetGroup(group)
+                        GroupAction.Delete -> ListDialog.DeleteGroup(group)
+                    }
+                    onIntent(CountListIntent.OpenDialog(dialog))
+                },
+            )
+        }
+        if (!group.collapsed) {
+            items(progress.counts, key = { "g${group.id}c${it.id}" }) { count ->
+                Box(Modifier.padding(start = 16.dp)) { countItem(count) }
+            }
+        }
+    }
+}
+
+private enum class GroupAction(val label: String) {
+    Edit("Edit"),
+    Reset("Reset all to 0"),
+    Delete("Delete"),
+}
+
+@Composable
+private fun GroupHeader(progress: GroupProgress, onToggle: () -> Unit, onMenu: (GroupAction) -> Unit) {
+    Card(
+        onClick = onToggle,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_HEADER),
+    ) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+        ) {
+            Text(
+                if (progress.group.collapsed) "▸" else "▾",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            GroupHeaderContent(progress, Modifier.weight(1f))
+            GroupMenu(onMenu)
+        }
+    }
+}
+
+@Composable
+private fun GroupMenu(onMenu: (GroupAction) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = "Group options" },
+        ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            GroupAction.entries.forEach { action ->
+                DropdownMenuItem(
+                    text = { Text(action.label) },
+                    onClick = {
+                        open = false
+                        onMenu(action)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+    )
+}
+
+@Composable
+private fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit) {
+    TextButton(onClick = onToggle, modifier = Modifier.testTag(TestTags.COMPLETED)) {
+        Text((if (expanded) "▾ " else "▸ ") + label, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@Composable
+private fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FloatingActionButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = "Add" },
+        ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("New count") },
+                onClick = {
+                    open = false
+                    onNewCount()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("New group") },
+                onClick = {
+                    open = false
+                    onNewGroup()
+                },
+                modifier = Modifier.testTag(TestTags.NEW_GROUP),
+            )
+        }
     }
 }
 
 private enum class RowAction(val label: String) {
     Rename("Rename"),
+    Groups("Groups…"),
     Settings("Settings"),
     Reset("Reset to 0"),
     Delete("Delete"),
@@ -170,6 +367,7 @@ private enum class RowAction(val label: String) {
 
 private fun RowAction.toIntent(count: JapaCount): CountListIntent = when (this) {
     RowAction.Rename -> CountListIntent.OpenDialog(ListDialog.Rename(count))
+    RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
     RowAction.Settings -> CountListIntent.OpenDialog(ListDialog.CountSettings(count))
     RowAction.Reset -> CountListIntent.OpenDialog(ListDialog.ConfirmReset(count))
     RowAction.Delete -> CountListIntent.Delete(count)

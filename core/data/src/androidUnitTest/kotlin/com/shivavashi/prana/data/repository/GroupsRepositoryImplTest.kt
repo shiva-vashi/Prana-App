@@ -1,0 +1,112 @@
+package com.shivavashi.prana.data.repository
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.database.PranaDatabase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Real SQLDelight queries for groups and memberships. */
+class GroupsRepositoryImplTest {
+
+    private val dispatchers = object : DispatcherProvider {
+        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
+        override val io = immediate
+        override val default = immediate
+        override val main = immediate
+    }
+
+    private lateinit var driver: JdbcSqliteDriver
+    private lateinit var counts: CountsRepositoryImpl
+    private lateinit var groups: GroupsRepositoryImpl
+
+    @BeforeTest
+    fun setUp() {
+        driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        PranaDatabase.Schema.create(driver)
+        val db = PranaDatabase(driver)
+        counts = CountsRepositoryImpl(db, dispatchers)
+        groups = GroupsRepositoryImpl(db, dispatchers)
+    }
+
+    @AfterTest
+    fun tearDown() = driver.close()
+
+    private suspend fun count(title: String, done: Int): Long {
+        val id = (counts.create(title, null) as Outcome.Success).value
+        counts.setDone(id, done)
+        return id
+    }
+
+    @Test
+    fun createEnrollsAtCurrentTotalAndRoundTripsFields() = runTest {
+        val a = count("Gayatri", 50)
+        val id = (groups.create(
+            "Navaratri",
+            "Family",
+            1000,
+            LocalDate(2026, 12, 20),
+            setOf(a),
+        ) as Outcome.Success).value
+        val group = groups.observeGroups().first().single()
+        assertEquals(id, group.id)
+        assertEquals("Family", group.description)
+        assertEquals(LocalDate(2026, 12, 20), group.targetDate)
+        assertEquals(50, groups.observeMembers().first().single().baseline)
+    }
+
+    @Test
+    fun updateAndSetGroupsForCountSyncMembership() = runTest {
+        val a = count("A", 5)
+        val b = count("B", 7)
+        val g1 = (groups.create("G1", null, 10, null, setOf(a)) as Outcome.Success).value
+        val g2 = (groups.create("G2", null, 10, null, emptySet()) as Outcome.Success).value
+        groups.update(g1, "G1", null, 20, null, setOf(b))
+        groups.setGroupsForCount(a, setOf(g2))
+        val members = groups.observeMembers().first().map { it.groupId to it.countId }.toSet()
+        assertEquals(setOf(g1 to b, g2 to a), members)
+        assertEquals(20, groups.observeGroups().first().first { it.id == g1 }.target)
+    }
+
+    @Test
+    fun resetZeroesCountsAndBaselines() = runTest {
+        val a = count("A", 30)
+        val g = (groups.create("G", null, 10, null, setOf(a)) as Outcome.Success).value
+        groups.reset(g)
+        assertEquals(0, counts.observeCount(a).first()!!.done)
+        assertEquals(0, groups.observeMembers().first().single().baseline)
+    }
+
+    @Test
+    fun deleteKeepsOrDeletesCounts() = runTest {
+        val a = count("A", 1)
+        val b = count("B", 1)
+        val g1 = (groups.create("G1", null, 10, null, setOf(a)) as Outcome.Success).value
+        val g2 = (groups.create("G2", null, 10, null, setOf(b)) as Outcome.Success).value
+        groups.delete(g1, deleteCounts = false)
+        groups.delete(g2, deleteCounts = true)
+        assertEquals(listOf("A"), counts.observeCounts().first().map { it.title })
+        assertTrue(groups.observeGroups().first().isEmpty())
+        assertTrue(groups.observeMembers().first().isEmpty())
+    }
+
+    @Test
+    fun deletedCountDropsFromMembersButUndoRestoresIt() = runTest {
+        val a = count("A", 3)
+        groups.create("G", null, 10, null, setOf(a))
+        val before = counts.observeCount(a).first()!!
+        counts.delete(a)
+        assertTrue(groups.observeMembers().first().isEmpty())
+        counts.restore(before)
+        assertEquals(1, groups.observeMembers().first().size)
+    }
+}
