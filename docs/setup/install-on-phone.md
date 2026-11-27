@@ -118,24 +118,81 @@ Or launch it from the PC:
 
 ---
 
+## Shortcut: one-command install with `secrets.json`
+
+Instead of typing long adb commands, save your phone's details once and use the helper script.
+
+1. In the project folder, copy the example file:
+   ```powershell
+   Copy-Item secrets.example.json secrets.json
+   ```
+2. Open `secrets.json` and fill in your values:
+
+   | Field | Where to find it |
+   |---|---|
+   | `name` | Any name, e.g. `Pixel 10 Pro XL` |
+   | `usbSerial` | The ID from `adb devices` (Step 4), e.g. `ABC123XYZ` |
+   | `ip` | The phone's IPv4 address from **Wireless debugging**, e.g. `192.168.1.23` |
+   | `pairPort`, `pairCode` | From **Pair device with pairing code**. Both change every time the popup opens. |
+   | `connectPort` | The port under **IP address & Port** on the main Wireless debugging screen. It's **not** the pairing port. |
+
+   > 🔒 `secrets.json` is **gitignored**: it stays on your PC and is never committed. Only `secrets.example.json` is in the repo.
+
+3. Install (uses Wi-Fi if connected, otherwise USB):
+   ```powershell
+   .\deployments\phone\phone.ps1 install
+   ```
+
+Other commands: `phone.ps1 pair`, `phone.ps1 connect`, `phone.ps1 status`.
+
+If PowerShell says scripts are disabled, run this once:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+---
+
 ## Optional: install without a cable (Wi-Fi)
 
 Needs **Android 11 or newer**. Your phone and PC must be on the **same Wi-Fi**.
 
-1. On the phone, open **Developer options → Wireless debugging** and turn it on.
-2. Tap **Pair device with pairing code**. It shows an **IP:port** and a **6-digit code**.
-3. On the PC, pair using the IP:port and code shown:
-   ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pair 192.168.1.23:37099
-   ```
-   Enter the 6-digit code when asked.
-4. Back on the **Wireless debugging** screen, note the IP:port under **IP address & Port**. It's different from the pairing one. Connect to it:
-   ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect 192.168.1.23:41235
-   ```
-5. Run Step 5.
+**First time: pair (once per PC)**
 
-You only pair once. After that, just do step 4 again each time; the port can change.
+1. On the phone, open **Developer options → Wireless debugging** and turn it on. Tap **Allow** if it asks about this network.
+2. Tap **Pair device with pairing code**. It shows an **IP address & Port** (e.g. `192.168.1.23:45263`) and a **6-digit code**.
+   - Use the **IPv4** address (`10.x.x.x` or `192.168.x.x`), not a long IPv6 one.
+   - **Keep this popup open** until pairing finishes. Closing it cancels the code.
+3. Put the IP, port and code in `secrets.json` (`ip`, `pairPort`, `pairCode`), then run:
+   ```powershell
+   .\deployments\phone\phone.ps1 pair
+   ```
+   Or without the script (note the `&` at the start):
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-toolsdb.exe" pair 192.168.1.23:45263 123456
+   ```
+   You should see **Successfully paired**.
+
+**Every time: connect, then install**
+
+4. On the main **Wireless debugging** screen, read **IP address & Port** (e.g. `192.168.1.23:41235`). Put that port in `connectPort` in `secrets.json`, then:
+   ```powershell
+   .\deployments\phone\phone.ps1 connect
+   ```
+   ```powershell
+   .\deployments\phone\phone.ps1 install
+   ```
+
+The connect port can change when Wi-Fi or the phone restarts. If `connect` fails, check the port again and update `secrets.json`.
+
+**Wi-Fi problems**
+
+| Error | Fix |
+|---|---|
+| `Unexpected token 'pair'` | The command is missing the `&` at the start. |
+| `adb.exe is not recognized` | Type the command fresh instead of pasting it, or use `phone.ps1`. |
+| `protocol fault (couldn't read status message)` | The pairing popup closed or the code expired. Open it again and use the **new** port and code. |
+| `failed to connect` | You used the pairing port. Use the port from the main Wireless debugging screen. |
+| Nothing happens | Check the phone and PC are on the same Wi-Fi, and that it's not guest Wi-Fi. |
 
 ---
 

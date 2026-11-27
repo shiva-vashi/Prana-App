@@ -19,6 +19,7 @@ captures/
 *.keystore
 *.jks
 secrets.*
+!secrets.example.json
 keystore.properties
 *.p8
 *.p12
