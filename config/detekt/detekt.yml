@@ -8,8 +8,8 @@ style:
   MagicNumber:
     active: true
     ignoreNumbers: ['-1', '0', '1', '2']
-    # Compose layouts use dp/sp literals heavily; don't treat those as magic.
-    excludes: ['**/commonMain/**', '**/androidMain/**']
+    # Compose layouts use dp/sp literals heavily; tests use literal expecteds.
+    excludes: ['**/commonMain/**', '**/androidMain/**', '**/androidUnitTest/**', '**/commonTest/**', '**/*Test.kt']
   MaxLineLength:
     active: true
     maxLineLength: 120

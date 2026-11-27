@@ -1,6 +1,9 @@
 package com.shivavashi.prana.di
 
 import com.shivavashi.prana.common.di.commonModule
+import com.shivavashi.prana.data.di.dataModule
+import com.shivavashi.prana.database.di.databaseModule
+import com.shivavashi.prana.database.di.driverModule
 import org.koin.core.module.Module
 
 /**
@@ -10,4 +13,7 @@ import org.koin.core.module.Module
  */
 val appModules: List<Module> = listOf(
     commonModule,
+    driverModule,
+    databaseModule,
+    dataModule,
 )

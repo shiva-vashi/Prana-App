@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.common)
             implementation(projects.core.designsystem)
+            implementation(projects.core.data)
+            implementation(projects.core.database)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
