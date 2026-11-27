@@ -1,93 +1,229 @@
 <#
 .SYNOPSIS
-    One-shot developer setup for the Prana App (KMP + Compose Multiplatform).
+    One-shot, idempotent developer setup for the Prana App
+    (Kotlin Multiplatform + Compose Multiplatform, Android-first).
 
 .DESCRIPTION
-    Installs the JDK and Android SDK if missing, sets JAVA_HOME / ANDROID_HOME,
-    writes local.properties, and verifies the build. Safe to re-run (idempotent).
+    Takes a fresh Windows 10/11 machine from zero to a built — and optionally
+    running — app. Every step is self-contained and safe to re-run:
+
+        1. Verify prerequisites (winget, git, PowerShell).
+        2. Install JDK 17 (Microsoft OpenJDK) and set JAVA_HOME.
+        3. Install the Android command-line tools.
+        4. Install SDK packages (platform-tools, platform 35, build-tools) and
+           accept all licenses; set ANDROID_HOME.
+        5. Write local.properties (gitignored, machine-specific).
+        6. Build the debug APK.
+        7. (optional, -WithEmulator) install an emulator + system image, create
+           an AVD, boot it, install and launch the app.
+        8. Print a verification summary.
+
+    Re-running skips anything already present. Nothing here needs the repo's
+    Gradle wrapper to be regenerated — gradlew/gradlew.bat and the wrapper jar
+    are committed.
+
+.PARAMETER SkipBuild
+    Set up the toolchain but do not run the Gradle build.
+
+.PARAMETER WithEmulator
+    Also install an emulator + system image, create the AVD, boot it, and
+    install + launch the app. First run downloads ~4 GB.
+
+.PARAMETER SdkRoot
+    Override the Android SDK location (default: %LOCALAPPDATA%\Android\Sdk).
 
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\setup.ps1
+
+.EXAMPLE
+    pwsh -ExecutionPolicy Bypass -File .\setup.ps1 -WithEmulator
+
+.NOTES
+    Run in PowerShell 7 (pwsh) if possible; Windows PowerShell 5.1 also works.
+    The JDK install triggers a UAC elevation prompt — approve it.
 #>
 [CmdletBinding()]
 param(
     [switch]$SkipBuild,
-    [switch]$WithEmulator
+    [switch]$WithEmulator,
+    [string]$SdkRoot = "$env:LOCALAPPDATA\Android\Sdk"
 )
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
-function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+# ---- Pinned versions (keep in sync with gradle/libs.versions.toml) ----------
+$PLATFORM      = "platforms;android-35"
+$BUILD_TOOLS   = "build-tools;35.0.0"
+$SYSTEM_IMAGE  = "system-images;android-35;google_apis;x86_64"
+$AVD_NAME      = "prana_pixel"
+$AVD_DEVICE    = "pixel_6"
+$CMDLINE_URL   = "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip"
+$APK           = "$root\composeApp\build\outputs\apk\debug\composeApp-debug.apk"
+$APP_ID        = "com.shivavashi.prana.dev"   # debug has the .dev suffix
+$ACTIVITY      = "com.shivavashi.prana.MainActivity"
 
-# --- 1. JDK 17 ---------------------------------------------------------------
-Write-Step "Checking for JDK 17"
-$jdk = Get-ChildItem "$env:ProgramFiles\Microsoft" -Directory -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -like "jdk-17*" } | Select-Object -First 1
+function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+function Write-Ok($msg)   { Write-Host "    [ok] $msg" -ForegroundColor Green }
+function Write-Info($msg) { Write-Host "    $msg" -ForegroundColor Gray }
+function Fail($msg)       { Write-Host "`n[FAILED] $msg" -ForegroundColor Red; exit 1 }
+
+# ============================================================================
+# 1. Prerequisites
+# ============================================================================
+Write-Step "Checking prerequisites"
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Fail "winget not found. Install 'App Installer' from the Microsoft Store, then re-run."
+}
+Write-Ok "winget present"
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Info "git not found — installing Git for Windows..."
+    winget install --id Git.Git --accept-package-agreements --accept-source-agreements --disable-interactivity -e
+}
+Write-Ok "git present"
+Write-Info "PowerShell edition: $($PSVersionTable.PSEdition) $($PSVersionTable.PSVersion)"
+
+# ============================================================================
+# 2. JDK 17
+# ============================================================================
+Write-Step "Ensuring JDK 17 (Microsoft OpenJDK)"
+function Find-Jdk17 {
+    Get-ChildItem "$env:ProgramFiles\Microsoft" -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like "jdk-17*" } |
+        Sort-Object Name -Descending | Select-Object -First 1
+}
+$jdk = Find-Jdk17
 if (-not $jdk) {
-    Write-Host "JDK 17 not found; installing Microsoft.OpenJDK.17 via winget..."
+    Write-Info "Installing Microsoft.OpenJDK.17 (expect a UAC prompt)..."
     winget install --id Microsoft.OpenJDK.17 --accept-package-agreements --accept-source-agreements --disable-interactivity -e
-    $jdk = Get-ChildItem "$env:ProgramFiles\Microsoft" -Directory |
-        Where-Object { $_.Name -like "jdk-17*" } | Select-Object -First 1
+    $jdk = Find-Jdk17
+    if (-not $jdk) { Fail "JDK 17 still not found after install." }
 }
 $env:JAVA_HOME = $jdk.FullName
 [Environment]::SetEnvironmentVariable("JAVA_HOME", $jdk.FullName, "User")
-Write-Host "JAVA_HOME = $($jdk.FullName)"
+$javaExe = "$($jdk.FullName)\bin\java.exe"
+if (-not (Test-Path $javaExe)) { Fail "java.exe not found under $($jdk.FullName)." }
+Write-Ok "JAVA_HOME = $($jdk.FullName)"
+Write-Info ((& $javaExe -version 2>&1) -join " ")
 
-# --- 2. Android SDK ----------------------------------------------------------
-Write-Step "Checking for Android SDK"
-$sdk = "$env:LOCALAPPDATA\Android\Sdk"
-$sm  = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
-if (-not (Test-Path $sm)) {
-    Write-Host "Command-line tools not found; downloading..."
+# ============================================================================
+# 3. Android command-line tools
+# ============================================================================
+Write-Step "Ensuring Android command-line tools"
+$sdk = $SdkRoot
+$sdkmanager = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
+$avdmanager = "$sdk\cmdline-tools\latest\bin\avdmanager.bat"
+if (-not (Test-Path $sdkmanager)) {
+    Write-Info "Downloading command-line tools..."
     $tmp = "$env:TEMP\cmdline-tools.zip"
     New-Item -ItemType Directory -Force -Path "$sdk\cmdline-tools" | Out-Null
-    Invoke-WebRequest "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip" -OutFile $tmp -UseBasicParsing
+    Invoke-WebRequest $CMDLINE_URL -OutFile $tmp -UseBasicParsing
     Expand-Archive -Path $tmp -DestinationPath "$sdk\cmdline-tools" -Force
-    if (Test-Path "$sdk\cmdline-tools\cmdline-tools") { Rename-Item "$sdk\cmdline-tools\cmdline-tools" "latest" -Force }
+    if (Test-Path "$sdk\cmdline-tools\cmdline-tools") {
+        if (Test-Path "$sdk\cmdline-tools\latest") { Remove-Item "$sdk\cmdline-tools\latest" -Recurse -Force }
+        Rename-Item "$sdk\cmdline-tools\cmdline-tools" "latest" -Force
+    }
     Remove-Item $tmp -Force
 }
-$env:ANDROID_HOME = $sdk
+if (-not (Test-Path $sdkmanager)) { Fail "sdkmanager not found at $sdkmanager." }
+$env:ANDROID_HOME     = $sdk
+$env:ANDROID_SDK_ROOT = $sdk
 [Environment]::SetEnvironmentVariable("ANDROID_HOME", $sdk, "User")
+[Environment]::SetEnvironmentVariable("ANDROID_SDK_ROOT", $sdk, "User")
+Write-Ok "ANDROID_HOME = $sdk"
 
-Write-Step "Installing SDK packages + accepting licenses"
-("y`n" * 50) | & $sm --licenses --sdk_root="$sdk" | Out-Null
-& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-Write-Host "ANDROID_HOME = $sdk"
+# ============================================================================
+# 4. SDK packages + licenses
+# ============================================================================
+Write-Step "Accepting SDK licenses"
+# Feed plenty of 'y' answers; sdkmanager asks once per outstanding license.
+("y`n" * 100) | & $sdkmanager --licenses --sdk_root="$sdk" | Out-Null
+Write-Ok "licenses accepted"
 
-# --- 3. local.properties -----------------------------------------------------
+Write-Step "Installing SDK packages ($PLATFORM, $BUILD_TOOLS, platform-tools)"
+("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" "platform-tools" $PLATFORM $BUILD_TOOLS | Out-Null
+foreach ($p in @("$sdk\platform-tools\adb.exe", "$sdk\platforms\android-35", "$sdk\build-tools\35.0.0")) {
+    if (-not (Test-Path $p)) { Fail "Expected SDK component missing: $p" }
+}
+Write-Ok "platform-tools + platform 35 + build-tools 35 installed"
+
+# ============================================================================
+# 5. local.properties
+# ============================================================================
 Write-Step "Writing local.properties"
-"sdk.dir=$($sdk -replace '\\','\\' -replace ':','\:')" | Set-Content "$root\local.properties" -Encoding ascii
+# Forward slashes are valid on Windows and avoid .properties backslash-escaping.
+"sdk.dir=$($sdk -replace '\\','/')" | Set-Content "$root\local.properties" -Encoding ascii
+Write-Ok "local.properties -> $root\local.properties"
 
-# --- 4. Build ----------------------------------------------------------------
+# ============================================================================
+# 6. Build
+# ============================================================================
 if (-not $SkipBuild) {
-    Write-Step "Building debug APK (./gradlew assembleDebug)"
+    Write-Step "Building debug APK (gradlew assembleDebug)"
     Push-Location $root
-    try { & "$root\gradlew.bat" assembleDebug --no-daemon } finally { Pop-Location }
+    try {
+        & "$root\gradlew.bat" assembleDebug --no-daemon --console=plain
+        if ($LASTEXITCODE -ne 0) { Fail "Gradle build failed (exit $LASTEXITCODE)." }
+    } finally { Pop-Location }
+    if (-not (Test-Path $APK)) { Fail "Build reported success but APK not found at $APK." }
+    Write-Ok "APK -> $APK ($([math]::Round((Get-Item $APK).Length/1MB,1)) MB)"
 }
 
-# --- 5. Emulator (optional) --------------------------------------------------
+# ============================================================================
+# 7. Emulator (optional)
+# ============================================================================
 if ($WithEmulator) {
-    Write-Step "Installing emulator + system image"
-    $image = "system-images;android-35;google_apis;x86_64"
-    ("y`n" * 50) | & $sm --sdk_root="$sdk" "emulator" $image | Out-Null
-
-    $am = "$sdk\cmdline-tools\latest\bin\avdmanager.bat"
-    $avd = "prana_pixel"
-    if (-not ((& $am list avd) -match $avd)) {
-        Write-Host "Creating AVD '$avd'..."
-        "no" | & $am create avd -n $avd -k $image -d pixel_6
+    Write-Step "Installing emulator + system image ($SYSTEM_IMAGE)"
+    ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" "emulator" $SYSTEM_IMAGE | Out-Null
+    # Integrity check: a truncated download leaves no system.img. Repair once.
+    $imgDir = "$sdk\system-images\android-35\google_apis\x86_64"
+    if (-not (Test-Path "$imgDir\system.img")) {
+        Write-Info "system.img missing (truncated download) — repairing..."
+        Remove-Item "$sdk\system-images\android-35" -Recurse -Force -ErrorAction SilentlyContinue
+        ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" $SYSTEM_IMAGE | Out-Null
     }
-    Write-Host "Booting emulator (background)..."
-    Start-Process "$sdk\emulator\emulator.exe" -ArgumentList "-avd", $avd, "-no-snapshot", "-no-boot-anim"
+    if (-not (Test-Path "$imgDir\system.img")) { Fail "system image incomplete at $imgDir." }
+    if (-not (Test-Path "$sdk\emulator\emulator.exe")) { Fail "emulator.exe not installed." }
+    Write-Ok "emulator + system image ready"
 
+    Write-Step "Creating AVD '$AVD_NAME'"
+    $haveAvd = (& $avdmanager list avd 2>$null) -match "Name:\s*$AVD_NAME"
+    if (-not $haveAvd) {
+        "no" | & $avdmanager create avd -n $AVD_NAME -k $SYSTEM_IMAGE -d $AVD_DEVICE --force
+    }
+    Write-Ok "AVD '$AVD_NAME' present"
+
+    Write-Step "Booting emulator and launching app"
     $adb = "$sdk\platform-tools\adb.exe"
+    & $adb start-server | Out-Null
+    if (-not ((& $adb devices) -match "emulator-\d+\s+device")) {
+        Start-Process "$sdk\emulator\emulator.exe" -ArgumentList "-avd",$AVD_NAME,"-no-snapshot","-no-boot-anim","-gpu","auto"
+    }
     & $adb wait-for-device
-    Write-Host "Waiting for boot to complete..."
-    do { Start-Sleep 2; $booted = (& $adb shell getprop sys.boot_completed 2>$null).Trim() } until ($booted -eq "1")
-    & $adb install -r "$root\composeApp\build\outputs\apk\debug\composeApp-debug.apk"
-    & $adb shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
+    Write-Info "Waiting for Android to finish booting (up to 5 min)..."
+    $deadline = (Get-Date).AddMinutes(5)
+    do {
+        Start-Sleep 3
+        $booted = "$(& $adb shell getprop sys.boot_completed 2>$null)".Trim()
+    } until ($booted -eq "1" -or (Get-Date) -gt $deadline)
+    if ($booted -ne "1") { Fail "Emulator did not finish booting. Check virtualization (see SETUP.md troubleshooting)." }
+    Write-Ok "emulator booted"
+
+    & $adb install -r $APK
+    & $adb shell am start -n "$APP_ID/$ACTIVITY"
+    Write-Ok "app installed and launched ($APP_ID)"
 }
 
-Write-Host "`nSetup complete." -ForegroundColor Green
-Write-Host "Open the folder in Android Studio, or run: .\gradlew.bat assembleDebug"
+# ============================================================================
+# 8. Summary
+# ============================================================================
+Write-Step "Setup complete — summary"
+Write-Info "JAVA_HOME     = $env:JAVA_HOME"
+Write-Info "ANDROID_HOME  = $env:ANDROID_HOME"
+if (-not $SkipBuild) { Write-Info "APK           = $APK" }
+Write-Host ""
+Write-Host "Next:" -ForegroundColor Yellow
+Write-Host "  - Open this folder in Android Studio and press Run, or" -ForegroundColor Yellow
+Write-Host "  - Re-run with -WithEmulator to launch on an emulator, or" -ForegroundColor Yellow
+Write-Host "  - adb install -r `"$APK`"  (on a connected device)" -ForegroundColor Yellow
+Write-Host "`nNote: open a NEW terminal so the persisted JAVA_HOME/ANDROID_HOME take effect." -ForegroundColor DarkGray
