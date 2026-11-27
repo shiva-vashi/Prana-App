@@ -1,6 +1,8 @@
 rootProject.name = "PranaApp"
 
 pluginManagement {
+    // Convention plugins (prana.*) come from the build-logic included build.
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -13,6 +15,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
+// Lets modules reference each other as `projects.core.model` instead of strings.
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 dependencyResolutionManagement {
     repositories {
@@ -27,7 +32,6 @@ dependencyResolutionManagement {
     }
 }
 
-// Phase 0: only the application module is wired. The core/* and feature/*
-// module directories exist (Section 4) but are declared as later phases
-// add their build scripts.
+// Modules are wired as each phase delivers them.
 include(":composeApp")
+include(":core:model")
