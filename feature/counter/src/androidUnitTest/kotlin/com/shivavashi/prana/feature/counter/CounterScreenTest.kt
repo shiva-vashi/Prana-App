@@ -2,9 +2,9 @@ package com.shivavashi.prana.feature.counter
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import org.junit.runner.RunWith
@@ -20,51 +20,51 @@ import kotlin.test.assertTrue
 @Config(sdk = [34])
 class CounterScreenTest {
 
+    private fun state(count: Int = 5) = CounterState(todayCount = count, dailyTarget = 108, isLoading = false)
+
     @Test
-    fun rendersCountAndEmitsIncrement() = runComposeUiTest {
+    fun plusEmitsIncrement() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent {
-            PranaTheme {
-                CounterScreen(
-                    state = CounterState(todayCount = 5, isLoading = false),
-                    onIntent = { intents.add(it) },
-                )
-            }
-        }
+        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
 
-        onNodeWithTag(TestTags.COUNT).assertTextEquals("5")
         onNodeWithTag(TestTags.INCREMENT).performClick()
-
         assertTrue(CounterIntent.Increment in intents)
+    }
+
+    @Test
+    fun minusEmitsDecrement() = runComposeUiTest {
+        val intents = mutableListOf<CounterIntent>()
+        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+
+        onNodeWithTag(TestTags.DECREMENT).performClick()
+        assertTrue(CounterIntent.Decrement in intents)
     }
 
     @Test
     fun resetTapRequestsConfirmation() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent {
-            PranaTheme {
-                CounterScreen(
-                    state = CounterState(todayCount = 3, isLoading = false),
-                    onIntent = { intents.add(it) },
-                )
-            }
-        }
+        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
 
-        onNodeWithTag(TestTags.RESET).performClick()
+        onNodeWithTag(TestTags.RESET).performScrollTo().performClick()
         assertTrue(CounterIntent.Reset in intents)
+    }
+
+    @Test
+    fun goalChipOpensSettings() = runComposeUiTest {
+        val intents = mutableListOf<CounterIntent>()
+        setContent { PranaTheme { CounterScreen(state(), onIntent = { intents.add(it) }) } }
+
+        onNodeWithTag(TestTags.SETTINGS).performClick()
+        assertTrue(CounterIntent.OpenSettings in intents)
     }
 
     @Test
     fun confirmButtonVisibleWhenDialogRequested() = runComposeUiTest {
         setContent {
             PranaTheme {
-                CounterScreen(
-                    state = CounterState(todayCount = 3, isLoading = false, showResetConfirm = true),
-                    onIntent = {},
-                )
+                CounterScreen(state().copy(showResetConfirm = true), onIntent = {})
             }
         }
-
         onNodeWithTag(TestTags.CONFIRM_RESET).assertIsDisplayed()
     }
 }

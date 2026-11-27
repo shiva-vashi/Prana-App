@@ -4,50 +4,72 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.domain.usecase.DecrementCountUseCase
 import com.shivavashi.prana.domain.usecase.IncrementCountUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGoalUseCase
 import com.shivavashi.prana.domain.usecase.ObserveHistoryUseCase
 import com.shivavashi.prana.domain.usecase.ObserveTodayUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.SetGoalUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * MVI holder: observes the repository into [CounterState] and turns
- * [CounterIntent]s into use-case calls. No business logic in the composable.
+ * MVI holder: combines today's count, the goal, and history into [CounterState]
+ * and turns [CounterIntent]s into use-case calls. No business logic in the UI.
  */
 class CounterViewModel(
     observeToday: ObserveTodayUseCase,
     observeHistory: ObserveHistoryUseCase,
+    observeGoal: ObserveGoalUseCase,
     private val increment: IncrementCountUseCase,
+    private val decrement: DecrementCountUseCase,
     private val reset: ResetCountUseCase,
+    private val setGoal: SetGoalUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CounterState())
     val state: StateFlow<CounterState> = _state.asStateFlow()
 
     init {
-        observeToday()
-            .onEach { session -> _state.update { it.copy(todayCount = session.count, isLoading = false) } }
-            .launchIn(viewModelScope)
-        observeHistory()
-            .onEach { history -> _state.update { it.copy(history = history) } }
-            .launchIn(viewModelScope)
+        combine(observeToday(), observeGoal(), observeHistory()) { today, goal, history ->
+            Snapshot(today.count, goal.dailyTarget, goal.totalDays, history)
+        }.onEach { snapshot ->
+            _state.update {
+                it.copy(
+                    todayCount = snapshot.todayCount,
+                    dailyTarget = snapshot.dailyTarget,
+                    totalDays = snapshot.totalDays,
+                    daysCompleted = snapshot.history.count { day -> day.count >= snapshot.dailyTarget },
+                    history = snapshot.history,
+                    isLoading = false,
+                )
+            }
+        }.launchIn(viewModelScope)
     }
 
     fun onIntent(intent: CounterIntent) {
         when (intent) {
             CounterIntent.Increment -> runWrite { increment() }
+            CounterIntent.Decrement -> runWrite { decrement() }
             CounterIntent.Reset -> _state.update { it.copy(showResetConfirm = true) }
             CounterIntent.ConfirmReset -> {
                 _state.update { it.copy(showResetConfirm = false) }
                 runWrite { reset() }
             }
             CounterIntent.DismissReset -> _state.update { it.copy(showResetConfirm = false) }
+            CounterIntent.OpenSettings -> _state.update { it.copy(showSettings = true) }
+            CounterIntent.DismissSettings -> _state.update { it.copy(showSettings = false) }
+            is CounterIntent.SaveGoal -> {
+                _state.update { it.copy(showSettings = false) }
+                runWrite { setGoal(intent.dailyTarget, intent.totalDays) }
+            }
             CounterIntent.DismissError -> _state.update { it.copy(error = null) }
         }
     }
@@ -60,6 +82,13 @@ class CounterViewModel(
             }
         }
     }
+
+    private data class Snapshot(
+        val todayCount: Int,
+        val dailyTarget: Int,
+        val totalDays: Int,
+        val history: List<com.shivavashi.prana.model.JapaSession>,
+    )
 }
 
 private fun AppError.toUiError(): UiError = when (this) {

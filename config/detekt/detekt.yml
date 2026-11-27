@@ -20,6 +20,10 @@ complexity:
     threshold: 60
     # Compose screen functions are declarative and legitimately long.
     ignoreAnnotated: ['Composable']
+  LongParameterList:
+    # ViewModels aggregate one use case per constructor param.
+    functionThreshold: 8
+    constructorThreshold: 8
 
 naming:
   FunctionNaming:

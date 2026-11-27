@@ -1,6 +1,7 @@
 package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.Goal
 import com.shivavashi.prana.model.JapaSession
 import kotlinx.coroutines.flow.Flow
 
@@ -16,9 +17,18 @@ interface CounterRepository {
     /** All recorded days, newest first. */
     fun observeHistory(): Flow<List<JapaSession>>
 
-    /** Increments today's count by one. */
+    /** The current goal (daily target + number of days). */
+    fun observeGoal(): Flow<Goal>
+
+    /** Increments today's count by one, clamped at the daily target. */
     suspend fun increment(): Outcome<Unit>
+
+    /** Decrements today's count by one, clamped at zero. */
+    suspend fun decrement(): Outcome<Unit>
 
     /** Resets today's count to zero. */
     suspend fun reset(): Outcome<Unit>
+
+    /** Updates the goal configuration. */
+    suspend fun setGoal(dailyTarget: Int, totalDays: Int): Outcome<Unit>
 }

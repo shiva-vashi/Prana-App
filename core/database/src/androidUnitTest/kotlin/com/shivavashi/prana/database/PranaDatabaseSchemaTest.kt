@@ -7,10 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Migration/schema test (Section 8): a fresh database is created from the
- * current schema and must come up at the expected version with a working table.
- * When real migrations are added, extend this to upgrade from each prior
- * version and assert the result.
+ * Migration/schema test (Section 8): verifies the current schema version and
+ * that the v1 -> v2 migration (adding the goal table) applies cleanly.
  */
 class PranaDatabaseSchemaTest {
 
@@ -19,22 +17,39 @@ class PranaDatabaseSchemaTest {
     @BeforeTest
     fun setUp() {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        PranaDatabase.Schema.create(driver)
     }
 
     @AfterTest
     fun tearDown() = driver.close()
 
     @Test
-    fun schemaIsAtVersionOne() {
-        assertEquals(1L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionTwo() {
+        assertEquals(2L, PranaDatabase.Schema.version)
     }
 
     @Test
-    fun tableIsUsableAfterCreate() {
-        val queries = PranaDatabase(driver).japaSessionQueries
-        queries.ensureRow("2026-11-27")
-        queries.incrementForDate("2026-11-27")
-        assertEquals(1, queries.selectByDate("2026-11-27").executeAsOne().count.toInt())
+    fun freshSchemaHasBothTables() {
+        PranaDatabase.Schema.create(driver)
+        val db = PranaDatabase(driver)
+        db.japaSessionQueries.ensureRow("2026-11-27")
+        db.goalQueries.upsertGoal(108, 21)
+        assertEquals(108, db.goalQueries.selectGoal().executeAsOne().dailyTarget.toInt())
+    }
+
+    @Test
+    fun migrationFromV1AddsGoalTable() {
+        // Build a v1 database (counter table only), then migrate to v2.
+        driver.execute(
+            identifier = null,
+            sql = "CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);",
+            parameters = 0,
+        )
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 2)
+
+        val db = PranaDatabase(driver)
+        db.goalQueries.upsertGoal(54, 40)
+        val goal = db.goalQueries.selectGoal().executeAsOne()
+        assertEquals(54, goal.dailyTarget.toInt())
+        assertEquals(40, goal.totalDays.toInt())
     }
 }

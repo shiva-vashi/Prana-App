@@ -22,11 +22,14 @@ import kotlin.test.Test
 class CounterScreenScreenshotTest {
 
     private val sample = CounterState(
-        todayCount = 108,
+        todayCount = 72,
+        dailyTarget = 108,
+        totalDays = 21,
+        daysCompleted = 5,
         isLoading = false,
         history = listOf(
-            JapaSession(LocalDate(2026, 11, 27), 108),
-            JapaSession(LocalDate(2026, 11, 26), 54),
+            JapaSession(LocalDate(2026, 11, 27), 72),
+            JapaSession(LocalDate(2026, 11, 26), 108),
         ),
     )
 

@@ -1,27 +1,53 @@
 package com.shivavashi.prana.feature.counter
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /**
  * Stateless counter screen (Section 7): renders [CounterState] and emits
@@ -31,42 +57,76 @@ import androidx.compose.ui.unit.dp
 fun CounterScreen(state: CounterState, onIntent: (CounterIntent) -> Unit, modifier: Modifier = Modifier) {
     Scaffold(modifier = modifier) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top,
         ) {
-            Text(
-                text = "Japa",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = state.todayCount.toString(),
-                style = MaterialTheme.typography.displayLarge,
-                modifier = Modifier.testTag(TestTags.COUNT),
-            )
-            Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = { onIntent(CounterIntent.Increment) },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.INCREMENT),
+            Spacer(Modifier.height(12.dp))
+            Text("Japa", style = MaterialTheme.typography.titleMedium)
+
+            TextButton(
+                onClick = { onIntent(CounterIntent.OpenSettings) },
+                modifier = Modifier.testTag(TestTags.SETTINGS),
             ) {
-                Text("Chant")
+                Text("Daily target ${state.dailyTarget} · ${state.totalDays} days")
             }
+
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { onIntent(CounterIntent.Reset) },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.RESET),
-            ) {
-                Text("Reset")
-            }
+            ProgressRing(state = state)
+
             Spacer(Modifier.height(24.dp))
-            Text(
-                text = "History",
-                style = MaterialTheme.typography.titleSmall,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
-            LazyColumn(modifier = Modifier.fillMaxWidth().testTag(TestTags.HISTORY)) {
-                items(state.history) { session ->
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircleButton(
+                    symbol = "−",
+                    enabled = state.canDecrement,
+                    onClick = { onIntent(CounterIntent.Decrement) },
+                    description = "Decrease count",
+                    tag = TestTags.DECREMENT,
+                )
+                CircleButton(
+                    symbol = "+",
+                    enabled = state.canIncrement,
+                    onClick = { onIntent(CounterIntent.Increment) },
+                    description = "Increase count",
+                    tag = TestTags.INCREMENT,
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
+            DaysProgress(daysCompleted = state.daysCompleted, totalDays = state.totalDays)
+
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = { onIntent(CounterIntent.Reset) },
+                modifier = Modifier.testTag(TestTags.RESET),
+            ) {
+                Text("Reset today")
+            }
+
+            state.error?.let { error ->
+                val message = when (error) {
+                    UiError.Storage -> "Couldn't save — please try again."
+                    UiError.Unknown -> "Something went wrong."
+                }
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(8.dp).testTag(TestTags.ERROR),
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text("History", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+            Column(modifier = Modifier.fillMaxWidth().testTag(TestTags.HISTORY)) {
+                state.history.forEach { session ->
                     Text(
                         text = "${session.date}  —  ${session.count}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -74,50 +134,187 @@ fun CounterScreen(state: CounterState, onIntent: (CounterIntent) -> Unit, modifi
                     )
                 }
             }
+            Spacer(Modifier.height(24.dp))
         }
 
         if (state.showResetConfirm) {
-            AlertDialog(
-                onDismissRequest = { onIntent(CounterIntent.DismissReset) },
-                title = { Text("Reset today's count?") },
-                text = { Text("This sets today's japa count back to zero.") },
-                confirmButton = {
-                    TextButton(
-                        onClick = { onIntent(CounterIntent.ConfirmReset) },
-                        modifier = Modifier.testTag(TestTags.CONFIRM_RESET),
-                    ) {
-                        Text("Reset")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { onIntent(CounterIntent.DismissReset) }) {
-                        Text("Cancel")
-                    }
-                },
-            )
+            ResetConfirmDialog(onIntent)
         }
+        if (state.showSettings) {
+            GoalSettingsDialog(state = state, onIntent = onIntent)
+        }
+    }
+}
 
-        state.error?.let { error ->
-            val message = when (error) {
-                UiError.Storage -> "Couldn't save — please try again."
-                UiError.Unknown -> "Something went wrong."
+@Composable
+private fun ProgressRing(state: CounterState) {
+    val animatedProgress by animateFloatAsState(targetValue = state.progress, label = "progress")
+    val ringColor = if (state.isDailyTargetReached) {
+        MaterialTheme.colorScheme.secondary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(240.dp)) {
+        CircularProgressIndicator(
+            progress = { animatedProgress },
+            modifier = Modifier.fillMaxSize(),
+            color = ringColor,
+            strokeWidth = 12.dp,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            AnimatedContent(
+                targetState = state.todayCount,
+                transitionSpec = {
+                    (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut())
+                },
+                label = "count",
+            ) { value ->
+                Text(
+                    text = value.toString(),
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        contentDescription = "$value of ${state.dailyTarget}"
+                    }.testTag(TestTags.COUNT),
+                )
+            }
+            val reachedColor = if (state.isDailyTargetReached) {
+                MaterialTheme.colorScheme.secondary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
             }
             Text(
-                text = message,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).testTag(TestTags.ERROR),
+                text = if (state.isDailyTargetReached) "Target reached ✓" else "of ${state.dailyTarget}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = reachedColor,
             )
         }
     }
 }
 
+@Composable
+private fun CircleButton(symbol: String, enabled: Boolean, onClick: () -> Unit, description: String, tag: String) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(targetValue = if (pressed && enabled) 1.18f else 1f, label = "press")
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interaction,
+        shape = CircleShape,
+        color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .size(104.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .semantics { contentDescription = description }
+            .testTag(tag),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            val symbolColor = if (enabled) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Text(
+                text = symbol,
+                style = MaterialTheme.typography.displayMedium,
+                color = symbolColor,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DaysProgress(daysCompleted: Int, totalDays: Int) {
+    val fraction = if (totalDays > 0) (daysCompleted.toFloat() / totalDays).coerceIn(0f, 1f) else 0f
+    val animated by animateFloatAsState(targetValue = fraction, label = "days")
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "$daysCompleted of $totalDays days complete",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { animated },
+            modifier = Modifier.fillMaxWidth().testTag(TestTags.DAYS_PROGRESS),
+        )
+    }
+}
+
+@Composable
+private fun ResetConfirmDialog(onIntent: (CounterIntent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onIntent(CounterIntent.DismissReset) },
+        title = { Text("Reset today's count?") },
+        text = { Text("This sets today's japa count back to zero.") },
+        confirmButton = {
+            TextButton(
+                onClick = { onIntent(CounterIntent.ConfirmReset) },
+                modifier = Modifier.testTag(TestTags.CONFIRM_RESET),
+            ) { Text("Reset") }
+        },
+        dismissButton = {
+            TextButton(onClick = { onIntent(CounterIntent.DismissReset) }) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+private fun GoalSettingsDialog(state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    var target by remember { mutableIntStateOf(state.dailyTarget) }
+    var days by remember { mutableIntStateOf(state.totalDays) }
+    AlertDialog(
+        onDismissRequest = { onIntent(CounterIntent.DismissSettings) },
+        title = { Text("Set your goal") },
+        text = {
+            Column {
+                Text("Daily target: $target")
+                Slider(
+                    value = target.toFloat(),
+                    onValueChange = { target = it.roundToInt() },
+                    valueRange = MIN_TARGET..MAX_TARGET,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("Number of days: $days")
+                Slider(
+                    value = days.toFloat(),
+                    onValueChange = { days = it.roundToInt() },
+                    valueRange = MIN_DAYS..MAX_DAYS,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onIntent(CounterIntent.SaveGoal(target, days)) },
+                modifier = Modifier.testTag(TestTags.SAVE_GOAL),
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = { onIntent(CounterIntent.DismissSettings) }) { Text("Cancel") }
+        },
+    )
+}
+
+private const val MIN_TARGET = 1f
+private const val MAX_TARGET = 1080f
+private const val MIN_DAYS = 1f
+private const val MAX_DAYS = 108f
+
 /** Stable tags for UI tests. */
 object TestTags {
     const val COUNT = "counter_count"
     const val INCREMENT = "counter_increment"
+    const val DECREMENT = "counter_decrement"
     const val RESET = "counter_reset"
     const val CONFIRM_RESET = "counter_confirm_reset"
+    const val SETTINGS = "counter_settings"
+    const val SAVE_GOAL = "counter_save_goal"
+    const val DAYS_PROGRESS = "counter_days_progress"
     const val HISTORY = "counter_history"
     const val ERROR = "counter_error"
 }

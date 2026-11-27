@@ -20,7 +20,12 @@ VALUES (:date, 0);
 incrementForDate:
 UPDATE japaSessionEntity
 SET count = count + 1
-WHERE date = :date;
+WHERE date = :date AND count < :maxCount;
+
+decrementForDate:
+UPDATE japaSessionEntity
+SET count = count - 1
+WHERE date = :date AND count > 0;
 
 resetForDate:
 INSERT OR REPLACE INTO japaSessionEntity(date, count)

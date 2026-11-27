@@ -1,0 +1,14 @@
+CREATE TABLE goalEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    dailyTarget INTEGER NOT NULL DEFAULT 108,
+    totalDays INTEGER NOT NULL DEFAULT 21
+);
+
+selectGoal:
+SELECT dailyTarget, totalDays
+FROM goalEntity
+WHERE id = 0;
+
+upsertGoal:
+INSERT OR REPLACE INTO goalEntity(id, dailyTarget, totalDays)
+VALUES (0, :dailyTarget, :totalDays);

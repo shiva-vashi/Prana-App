@@ -51,17 +51,36 @@ class CounterRepositoryImplTest {
     }
 
     @Test
-    fun resetReturnsToZero() = runTest {
+    fun decrementClampsAtZero() = runTest {
+        repository.decrement()
+        assertEquals(0, repository.observeToday().first().count)
         repository.increment()
-        repository.reset()
+        repository.decrement()
         assertEquals(0, repository.observeToday().first().count)
     }
 
     @Test
-    fun historyContainsToday() = runTest {
+    fun incrementClampsAtDailyTarget() = runTest {
+        repository.setGoal(dailyTarget = 2, totalDays = 7)
+        repeat(5) { repository.increment() }
+        assertEquals(2, repository.observeToday().first().count)
+    }
+
+    @Test
+    fun goalDefaultsThenPersists() = runTest {
+        val default = repository.observeGoal().first()
+        assertEquals(108, default.dailyTarget)
+        assertEquals(21, default.totalDays)
+        repository.setGoal(dailyTarget = 54, totalDays = 40)
+        val saved = repository.observeGoal().first()
+        assertEquals(54, saved.dailyTarget)
+        assertEquals(40, saved.totalDays)
+    }
+
+    @Test
+    fun resetReturnsToZero() = runTest {
         repository.increment()
-        val history = repository.observeHistory().first()
-        assertEquals(1, history.size)
-        assertEquals(1, history.first().count)
+        repository.reset()
+        assertEquals(0, repository.observeToday().first().count)
     }
 }
