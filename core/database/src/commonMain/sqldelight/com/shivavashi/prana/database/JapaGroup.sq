@@ -47,10 +47,10 @@ deleteGroup:
 DELETE FROM japaGroupEntity
 WHERE id = :id;
 
--- Enroll with the count's current total as baseline (no-op if already a member).
+-- Enroll a count (no-op if already a member). The group counts its full total.
 enroll:
 INSERT OR IGNORE INTO groupMemberEntity(groupId, countId, baseline)
-SELECT :groupId, id, done FROM japaCountEntity WHERE id = :countId;
+SELECT :groupId, id, 0 FROM japaCountEntity WHERE id = :countId;
 
 unenroll:
 DELETE FROM groupMemberEntity

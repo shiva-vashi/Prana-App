@@ -93,7 +93,7 @@ class CounterViewModelsTest {
         GroupInput(name, description = null, target = target, targetDate = date, countIds = counts)
 
     @Test
-    fun groupCountsOnlyJapaAfterEnrolling() = runTest {
+    fun groupCountsFullTotalOfItsCounts() = runTest {
         val list = listVm()
         list.onIntent(CountListIntent.Create("Gayatri", null))
         repository.setDone(1, 100)
@@ -101,7 +101,7 @@ class CounterViewModelsTest {
         val counter = counterVm(1)
         repeat(5) { counter.onIntent(CounterIntent.Increment) }
         val group = list.state.value.overview.groups.single()
-        assertEquals(5, group.done)
+        assertEquals(105, group.done)
         assertEquals(listOf("Navaratri"), counter.state.value.memberGroups.map { it.group.name })
         assertTrue(list.state.value.overview.ungrouped.isEmpty())
     }
@@ -115,10 +115,11 @@ class CounterViewModelsTest {
         list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
         repeat(3) { counterVm(1).onIntent(CounterIntent.Increment) }
         assertEquals(listOf(3, 3), list.state.value.overview.groups.map { it.done })
-        // Unenroll from B; re-enroll starts fresh.
+        // Removing from B takes its japa out of B; adding back brings it all back.
         list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1)))
-        list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
         assertEquals(listOf(3, 0), list.state.value.overview.groups.map { it.done })
+        list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
+        assertEquals(listOf(3, 3), list.state.value.overview.groups.map { it.done })
     }
 
     @Test
@@ -152,6 +153,17 @@ class CounterViewModelsTest {
         list.onIntent(CountListIntent.SaveGroup(null, input("H", 100, counts = setOf(2))))
         list.onIntent(CountListIntent.DeleteGroup(2, deleteCounts = true))
         assertEquals(listOf("Gayatri"), list.state.value.counts.map { it.title })
+    }
+
+    @Test
+    fun newCountFromGroupMenuIsEnrolled() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 100)))
+        list.onIntent(CountListIntent.Create("Gayatri", 108, groupId = 1))
+        val group = list.state.value.overview.groups.single()
+        assertEquals(listOf("Gayatri"), group.counts.map { it.title })
+        assertEquals(0, group.done)
+        assertTrue(list.state.value.overview.ungrouped.isEmpty())
     }
 
     @Test

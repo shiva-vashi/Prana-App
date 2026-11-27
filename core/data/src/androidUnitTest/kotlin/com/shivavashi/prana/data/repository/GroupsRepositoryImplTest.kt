@@ -48,7 +48,7 @@ class GroupsRepositoryImplTest {
     }
 
     @Test
-    fun createEnrollsAtCurrentTotalAndRoundTripsFields() = runTest {
+    fun createEnrollsWithFullTotalAndRoundTripsFields() = runTest {
         val a = count("Gayatri", 50)
         val id = (groups.create(
             "Navaratri",
@@ -61,7 +61,7 @@ class GroupsRepositoryImplTest {
         assertEquals(id, group.id)
         assertEquals("Family", group.description)
         assertEquals(LocalDate(2026, 12, 20), group.targetDate)
-        assertEquals(50, groups.observeMembers().first().single().baseline)
+        assertEquals(0, groups.observeMembers().first().single().baseline)
     }
 
     @Test

@@ -15,14 +15,17 @@ data class JapaGroup(
     val collapsed: Boolean = false,
 )
 
-/** A count's enrollment in a group; [baseline] is the count's done when enrolled. */
+/**
+ * A count's membership in a group. Groups count each member's full total, so
+ * [baseline] is 0 (kept in storage from an earlier design; subtracted if set).
+ */
 data class GroupMember(val groupId: Long, val countId: Long, val baseline: Int)
 
 /** A group with its members and everything derived for display. */
 data class GroupProgress(
     val group: JapaGroup,
     val counts: List<JapaCount>,
-    /** Japa done since each member enrolled (never negative per member). */
+    /** Sum of the member counts' totals. */
     val done: Int,
     /** Days from today to the target date; null without a date. Negative once passed. */
     val daysLeft: Int?,

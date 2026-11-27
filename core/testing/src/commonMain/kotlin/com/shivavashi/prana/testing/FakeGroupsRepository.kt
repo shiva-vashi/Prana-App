@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 
-/** In-memory [GroupsRepository]; reads baselines from [counts] like the real one. */
+/** In-memory [GroupsRepository]; groups count each member's full total, like the real one. */
 @Suppress("TooManyFunctions") // one function per repository operation
 class FakeGroupsRepository(
     private val counts: FakeCountsRepository,
@@ -97,8 +97,8 @@ class FakeGroupsRepository(
 
     private fun enroll(groupId: Long, countId: Long) {
         if (membersState.value.any { it.groupId == groupId && it.countId == countId }) return
-        val done = counts.counts.find { it.id == countId }?.done ?: return
-        membersState.value += GroupMember(groupId, countId, baseline = done)
+        if (counts.counts.none { it.id == countId }) return
+        membersState.value += GroupMember(groupId, countId, baseline = 0)
     }
 
     private fun unenroll(groupId: Long, countId: Long) {

@@ -20,6 +20,9 @@ sealed interface ListDialog {
     data class CountSettings(val count: JapaCount) : ListDialog
     data class CountGroups(val count: JapaCount) : ListDialog
 
+    /** New count created straight into [group]. */
+    data class NewCountInGroup(val group: JapaGroup) : ListDialog
+
     /** New group, optionally pre-enrolling counts (e.g. from a count's Groups dialog). */
     data class NewGroup(val countIds: Set<Long> = emptySet()) : ListDialog
     data class EditGroup(val progress: GroupProgress) : ListDialog
@@ -46,7 +49,8 @@ data class CountListState(
 sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : CountListIntent
     data object DismissDialog : CountListIntent
-    data class Create(val title: String, val goal: Int?) : CountListIntent
+    /** Creates a count; with [groupId] it is enrolled in that group right away. */
+    data class Create(val title: String, val goal: Int?, val groupId: Long? = null) : CountListIntent
     data class Rename(val id: Long, val title: String) : CountListIntent
     data class ConfirmReset(val id: Long) : CountListIntent
     data class SaveCountSettings(

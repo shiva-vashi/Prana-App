@@ -44,12 +44,16 @@ internal val CounterViewMode.label: String
 
 /** Title + optional goal, for creating a count. */
 @Composable
-internal fun NewCountDialog(onCreate: (title: String, goal: Int?) -> Unit, onDismiss: () -> Unit) {
+internal fun NewCountDialog(
+    onCreate: (title: String, goal: Int?) -> Unit,
+    onDismiss: () -> Unit,
+    heading: String = "New count",
+) {
     var title by remember { mutableStateOf("") }
     var goal by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New count") },
+        title = { Text(heading) },
         text = {
             Column {
                 OutlinedTextField(

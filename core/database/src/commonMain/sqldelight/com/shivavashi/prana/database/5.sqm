@@ -1,0 +1,2 @@
+-- Migration v5 -> v6: groups now count each member's full total.
+UPDATE groupMemberEntity SET baseline = 0;

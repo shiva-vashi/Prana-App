@@ -6,7 +6,7 @@ Builds on [counter-redesign.md](counter-redesign.md).
 
 ## Summary
 
-A **group** collects several counts toward one shared target, optionally by a target date. A count can belong to **many** groups. A group's progress counts only japa done **after** the count was enrolled in it.
+A **group** collects several counts toward one shared target, optionally by a target date. A count can belong to **many** groups. A group's progress is the **full total** of its counts; removing a count takes its total back out.
 
 ## 1. Group fields
 
@@ -17,7 +17,7 @@ A **group** collects several counts toward one shared target, optionally by a ta
 | Target count | yes    | Fixed number; never changes as counts are added |
 | Target date  | yes    | Optional |
 | Counts       | yes    | Any number, via membership (many-to-many) |
-| Japas done   | derived | Sum over members of `count.done − baseline` |
+| Japas done   | derived | Sum of member counts' `done` |
 | Days left    | derived | Today → target date (only if a date is set) |
 | Daily pace   | derived | `ceil((target − done) / daysLeft)` (only if a date is set) |
 
@@ -94,9 +94,9 @@ Count ⋮ menu (list) and ⚙ on the counter screen get **Groups…**:
 
 - Tick = enroll, untick = unenroll. `+ New group…` creates a group and enrolls this count.
 - Completed groups are not offered (existing memberships stay).
-- **Enroll** records a baseline = the count's current `done`, so the group starts counting this count from 0.
-- **Unenroll** removes the membership; that count's contribution leaves the group total. The count itself is untouched.
-- **Re-enroll** starts fresh with a new baseline.
+- **Enroll** adds the count's full total to the group.
+- **Unenroll** removes the membership; that count's total leaves the group. The count itself is untouched.
+- **Re-enroll** brings the full total back.
 
 ## 6. Counter screen
 
@@ -147,7 +147,7 @@ DB: new tables `japaGroupEntity` and `groupMemberEntity (groupId, countId, basel
 - No target date: hide days/pace; show only japas.
 - Daily pace line: **yes**.
 - Finished or expired groups: move to **Completed**.
-- Japa before enrolling: **not counted** (baseline at enroll time).
+- Japa before enrolling: **counted** — groups always use each count's full total (changed after first release; was baseline-at-enroll).
 - Enroll/unenroll available from each count.
 - Group-level view/sound/haptics settings: **no** (global + per-count only).
 - Nested groups: **no**.

@@ -14,7 +14,7 @@ interface GroupsRepository {
     /** Memberships of counts that still exist. */
     fun observeMembers(): Flow<List<GroupMember>>
 
-    /** Creates a group and enrolls [countIds] at their current totals. */
+    /** Creates a group with [countIds]; each brings its full total. */
     suspend fun create(
         name: String,
         description: String?,
@@ -23,7 +23,7 @@ interface GroupsRepository {
         countIds: Set<Long>,
     ): Outcome<Long>
 
-    /** Updates fields and syncs membership: new counts enroll now, missing ones unenroll. */
+    /** Updates fields and syncs membership: added counts bring their total, removed ones take it away. */
     suspend fun update(
         id: Long,
         name: String,

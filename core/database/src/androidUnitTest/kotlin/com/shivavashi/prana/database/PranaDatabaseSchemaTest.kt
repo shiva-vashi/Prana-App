@@ -26,8 +26,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionFive() {
-        assertEquals(5L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionSix() {
+        assertEquals(6L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -43,7 +43,7 @@ class PranaDatabaseSchemaTest {
     fun migrationFromV1CarriesCounterOver() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 5)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 6)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals("My Japa", count.title)
@@ -61,7 +61,7 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
         exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 5)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 6)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals(10L, count.done)
@@ -71,7 +71,7 @@ class PranaDatabaseSchemaTest {
     @Test
     fun migrationWithNoHistoryCreatesNothing() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 5)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 6)
         assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
     }
 
@@ -84,13 +84,13 @@ class PranaDatabaseSchemaTest {
         )
         exec("CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY);")
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('Gayatri', 40, 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 5)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 6)
 
         val db = PranaDatabase(driver)
         db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
         db.japaGroupQueries.enroll(groupId = 1, countId = 1)
         val member = db.japaGroupQueries.selectMembers().executeAsOne()
-        assertEquals(40L, member.baseline)
+        assertEquals(0L, member.baseline)
     }
 
     @Test
@@ -101,11 +101,25 @@ class PranaDatabaseSchemaTest {
                 "haptics INTEGER NOT NULL DEFAULT 1, sortField TEXT NOT NULL DEFAULT 'STARTED', " +
                 "sortDescending INTEGER NOT NULL DEFAULT 1);",
         )
+        exec("CREATE TABLE groupMemberEntity (groupId INTEGER, countId INTEGER, baseline INTEGER);")
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 5)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 6)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
         assertEquals("SYSTEM", row.themeMode)
+    }
+
+    @Test
+    fun migrationFromV5CountsFullTotals() {
+        exec("CREATE TABLE groupMemberEntity (groupId INTEGER NOT NULL, countId INTEGER NOT NULL, " +
+            "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));")
+        exec("INSERT INTO groupMemberEntity VALUES (1, 1, 33);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 6)
+        val baseline = driver.executeQuery(null, "SELECT baseline FROM groupMemberEntity", { c ->
+            c.next()
+            app.cash.sqldelight.db.QueryResult.Value(c.getLong(0))
+        }, 0).value
+        assertEquals(0L, baseline)
     }
 }

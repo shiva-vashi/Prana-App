@@ -63,7 +63,7 @@ class CountListViewModel(
             CountListIntent.DismissDialog -> closeDialog()
             is CountListIntent.Create -> {
                 closeDialog()
-                runWrite { create(intent.title, intent.goal) }
+                runWrite { createCount(intent) }
             }
             is CountListIntent.Rename -> {
                 closeDialog()
@@ -130,6 +130,17 @@ class CountListViewModel(
                 runWrite { setGroupsForCount(intent.countId, intent.groupIds) }
             }
             else -> Unit
+        }
+    }
+
+    /** Creates the count, then enrolls it when it was made from a group's menu. */
+    private suspend fun createCount(intent: CountListIntent.Create): Outcome<*> {
+        val created = create(intent.title, intent.goal)
+        val groupId = intent.groupId
+        return if (created is Outcome.Success && groupId != null) {
+            setGroupsForCount(created.value, setOf(groupId))
+        } else {
+            created
         }
     }
 

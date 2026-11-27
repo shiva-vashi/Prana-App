@@ -57,10 +57,10 @@ import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
+import com.shivavashi.prana.feature.counter.ui.NewCountDialog
 import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
 import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
-import com.shivavashi.prana.feature.counter.ui.NewCountDialog
 import com.shivavashi.prana.feature.counter.ui.RenameDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
@@ -220,6 +220,11 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
             onSave = { onIntent(CountListIntent.SaveGroup(dialog.progress.group.id, it)) },
             onDismiss = dismiss,
         )
+        is ListDialog.NewCountInGroup -> NewCountDialog(
+            onCreate = { title, goal -> onIntent(CountListIntent.Create(title, goal, dialog.group.id)) },
+            onDismiss = dismiss,
+            heading = "New count in \u201C${dialog.group.name}\u201D",
+        )
         is ListDialog.ResetGroup -> ResetGroupDialog(
             group = dialog.group,
             onConfirm = { onIntent(CountListIntent.ConfirmResetGroup(dialog.group.id)) },
@@ -248,6 +253,7 @@ private fun LazyListScope.groupSections(
                 onToggle = { onIntent(CountListIntent.SetGroupCollapsed(group.id, !group.collapsed)) },
                 onMenu = { action ->
                     val dialog = when (action) {
+                        GroupAction.NewCount -> ListDialog.NewCountInGroup(group)
                         GroupAction.Edit -> ListDialog.EditGroup(progress)
                         GroupAction.Reset -> ListDialog.ResetGroup(group)
                         GroupAction.Delete -> ListDialog.DeleteGroup(group)
@@ -265,6 +271,7 @@ private fun LazyListScope.groupSections(
 }
 
 private enum class GroupAction(val label: String) {
+    NewCount("New count"),
     Edit("Edit"),
     Reset("Reset all to 0"),
     Delete("Delete"),
