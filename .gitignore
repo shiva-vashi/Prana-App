@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android / IDE
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+
+# KMP / Native
+.konan/
+
+# Secrets — never commit (Section 13)
+*.keystore
+*.jks
+secrets.*
+keystore.properties
+*.p8
+*.p12
+play-service-account*.json
+
+# OS
+.DS_Store
+Thumbs.db
