@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -167,9 +169,31 @@ private fun GoalReachedPulse(count: JapaCount, enabled: Boolean) {
 @Composable
 private fun BigButtonLayout(count: JapaCount, state: CounterState, onIntent: (CounterIntent) -> Unit, minus: Boolean) {
     val feedback = rememberTapFeedback(state.sound, state.haptics)
-    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        CountHeader(count, countDown = minus, onEdit = { onIntent(CounterIntent.OpenDialog(CounterDialog.EditCount)) })
-        Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        // Compact header: count + goal on the left, the small opposite button on the right.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            CountHeader(
+                count,
+                countDown = minus,
+                onEdit = { onIntent(CounterIntent.OpenDialog(CounterDialog.EditCount)) },
+                compact = true,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            OutlinedButton(
+                onClick = {
+                    feedback()
+                    onIntent(CounterIntent.Decrement)
+                },
+                enabled = count.done > 0,
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier
+                    .size(width = 64.dp, height = 48.dp)
+                    .testTag(TestTags.SMALL_BUTTON)
+                    .semantics { contentDescription = "Undo one" },
+            ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.titleLarge) }
+        }
+        Spacer(Modifier.height(8.dp))
         BigPad(
             symbol = if (minus) "−" else "+",
             description = if (minus) "Count one down" else "Add one",
@@ -180,18 +204,6 @@ private fun BigButtonLayout(count: JapaCount, state: CounterState, onIntent: (Co
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(
-            onClick = {
-                feedback()
-                onIntent(CounterIntent.Decrement)
-            },
-            enabled = count.done > 0,
-            modifier = Modifier
-                .size(width = 120.dp, height = 56.dp)
-                .testTag(TestTags.SMALL_BUTTON)
-                .semantics { contentDescription = "Undo one" },
-        ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.headlineSmall) }
     }
 }
 
@@ -239,13 +251,20 @@ private fun ClassicLayout(count: JapaCount, state: CounterState, onIntent: (Coun
 
 /** The big number (tap to edit) plus its goal line. */
 @Composable
-private fun CountHeader(count: JapaCount, countDown: Boolean, onEdit: () -> Unit) {
+private fun CountHeader(
+    count: JapaCount,
+    countDown: Boolean,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    compact: Boolean = false,
+) {
     val shown = if (countDown) count.remaining ?: count.done else count.done
     val goal = count.goal
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+    val align = if (compact) Alignment.Start else Alignment.CenterHorizontally
+    Column(horizontalAlignment = align, modifier = modifier) {
         Text(
             text = formatCount(shown),
-            style = MaterialTheme.typography.displayLarge,
+            style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .clickable(onClick = onEdit)
@@ -257,8 +276,8 @@ private fun CountHeader(count: JapaCount, countDown: Boolean, onEdit: () -> Unit
         )
         Text(
             text = subline(count, countDown),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            textAlign = if (compact) TextAlign.Start else TextAlign.Center,
             color = if (count.isGoalReached) {
                 MaterialTheme.colorScheme.tertiary
             } else {
@@ -267,7 +286,7 @@ private fun CountHeader(count: JapaCount, countDown: Boolean, onEdit: () -> Unit
         )
         if (goal != null) {
             val progress by animateFloatAsState(count.progress, label = "progress")
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 color = goalColor(count.isGoalReached),
