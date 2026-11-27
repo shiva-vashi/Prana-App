@@ -40,6 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -367,6 +370,9 @@ private fun subline(count: JapaCount, countDown: Boolean): String {
     }
 }
 
+private val NightPadText = Color(0xFF9E9E9E)
+private const val NIGHT_LUMINANCE = 0.5f
+
 @Composable
 private fun BigPad(
     symbol: String,
@@ -378,11 +384,22 @@ private fun BigPad(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, label = "press")
+    // Night mode: a black pad with grey text, so the big button doesn't glare in the dark.
+    val night = MaterialTheme.colorScheme.background.luminance() < NIGHT_LUMINANCE
     Surface(
         onClick = onTap,
         interactionSource = interaction,
         shape = RoundedCornerShape(28.dp),
-        color = if (reached) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+        color = when {
+            night -> Color.Black
+            reached -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.primary
+        },
+        border = if (night) {
+            BorderStroke(1.dp, if (reached) MaterialTheme.colorScheme.tertiary else NightPadText.copy(alpha = 0.4f))
+        } else {
+            null
+        },
         modifier = modifier
             .graphicsLayer {
                 scaleX = scale
@@ -395,7 +412,11 @@ private fun BigPad(
             Text(
                 symbol,
                 style = MaterialTheme.typography.displayLarge.let { it.copy(fontSize = it.fontSize * 2) },
-                color = if (reached) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary,
+                color = when {
+                    night -> NightPadText
+                    reached -> MaterialTheme.colorScheme.onTertiary
+                    else -> MaterialTheme.colorScheme.onPrimary
+                },
             )
         }
     }

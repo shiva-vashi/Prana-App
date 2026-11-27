@@ -184,13 +184,19 @@ Needs **Android 11 or newer**. Your phone and PC must be on the **same Wi-Fi**.
 
 The connect port can change when Wi-Fi or the phone restarts. If `connect` fails, check the port again and update `secrets.json`.
 
+**Not sure which port is which?** With the pairing popup open, run:
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-toolsdb.exe" mdns services
+```
+`_adb-tls-pairing` is the **pair** port, and `_adb-tls-connect` is the **connect** port.
+
 **Wi-Fi problems**
 
 | Error | Fix |
 |---|---|
 | `Unexpected token 'pair'` | The command is missing the `&` at the start. |
 | `adb.exe is not recognized` | Type the command fresh instead of pasting it, or use `phone.ps1`. |
-| `protocol fault (couldn't read status message)` | The pairing popup closed or the code expired. Open it again and use the **new** port and code. |
+| `protocol fault (couldn't read status message)` | You used the **connect** port instead of the **pairing** port, or the popup closed. Run `adb mdns services` while the popup is open: the `_adb-tls-pairing` line shows the right pairing port. |
 | `failed to connect` | You used the pairing port. Use the port from the main Wireless debugging screen. |
 | Nothing happens | Check the phone and PC are on the same Wi-Fi, and that it's not guest Wi-Fi. |
 
