@@ -1,0 +1,43 @@
+# Release Checklist
+
+Gate every release on this list (Section 16). Cutting a release is: bump the
+version, tag, and let the [Release workflow](../../.github/workflows/release.yml)
+do the rest.
+
+## Cutting a release
+
+1. Ensure `main` is green and releasable (trunk-based; `main` is always shippable).
+2. Bump `appVersionName` in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml)
+   following SemVer. `versionCode` is set from the CI run number automatically.
+3. Update [`CHANGELOG.md`](../../CHANGELOG.md) (move items out of *Unreleased*).
+4. Commit, then tag: `git tag v0.1.0 && git push origin v0.1.0`.
+5. The Release workflow runs the full gate, builds the signed `.aab`, and
+   publishes a GitHub Release with generated notes and the bundle attached.
+
+## Pre-release gate (enforced by CI, verify before widening rollout)
+
+- [ ] CI green on the tagged commit (build, tests, lint, coverage, screenshots)
+- [ ] `appVersionName` bumped; `versionCode` monotonic (CI run number)
+- [ ] Changelog updated
+- [ ] Release `.aab` built with R8 and signed with the upload key
+- [ ] Smoke-tested on a physical device (install, core flow, no crash)
+- [ ] Play Data Safety form + store listing current (see `play-publishing.md`)
+- [ ] R8 mapping file archived for this version (crash de-obfuscation)
+- [ ] Rolled out to the internal track first, then staged to production
+
+## Rollout discipline
+
+Use Play's staged rollout (10% → 50% → 100%), watching the crash-free rate
+before widening. Keep the ability to halt. Upload the R8 `mapping.txt`
+(`composeApp/build/outputs/mapping/release/mapping.txt`) every release or crash
+reports are unreadable.
+
+## Secrets (GitHub Actions encrypted secrets — never in VCS)
+
+| Secret | Purpose |
+| --- | --- |
+| `KEYSTORE_BASE64` | base64 of the upload keystore (`base64 -w0 upload.jks`) |
+| `KEYSTORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | upload key alias |
+| `KEY_PASSWORD` | key password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Play publisher service account (when automating upload) |

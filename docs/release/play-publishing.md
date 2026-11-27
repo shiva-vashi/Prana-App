@@ -1,0 +1,62 @@
+# Play Publishing
+
+How Prana reaches the Play Store. The Release workflow produces a signed `.aab`
+and a GitHub Release; this doc covers the one-time Play setup and the per-release
+upload (Section 12/13/16).
+
+## One-time: upload key + Play App Signing
+
+1. Generate an **upload key** (kept offline, never committed):
+
+   ```bash
+   keytool -genkeypair -v -keystore upload.jks -alias prana-upload \
+     -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Enroll in **Play App Signing** when creating the app in the Play Console.
+   Google holds the real app-signing key; you sign uploads with the upload key.
+
+3. Add the keystore to CI as secrets (see the release checklist). Locally, create
+   a gitignored `keystore.properties` at the repo root:
+
+   ```properties
+   storeFile=/absolute/path/to/upload.jks
+   storePassword=…
+   keyAlias=prana-upload
+   keyPassword=…
+   ```
+
+   Without it, release builds fall back to the debug key (fine for local smoke
+   tests, not for Play).
+
+## Per-release upload (internal track first)
+
+**Manual (start here):** download the `.aab` from the GitHub Release and upload
+it to the Play Console **Internal testing** track. Promote to Closed → Production
+with a staged rollout.
+
+**Automated (later):** add a `PLAY_SERVICE_ACCOUNT_JSON` secret and a publish
+step (e.g. `r0adkll/upload-google-play`) to the Release workflow targeting the
+`internal` track. Gate production promotion on a manual approval.
+
+## Data Safety form
+
+Complete truthfully. Prana is **local-first**, which is its biggest privacy
+asset:
+
+- **Data collected:** none, by default. The japa count and history stay **on the
+  device** (SQLDelight) and are never transmitted.
+- **Analytics:** the app ships vendor-neutral analytics interfaces with a no-op
+  default. If a real analytics/crash vendor is wired later, it must be **opt-in
+  or anonymous**, declared here, and gated behind consent. Treat devotional
+  usage data as sensitive-by-association.
+- **Permissions:** none requested for the counter slice. Each new permission is
+  justified in code review and reflected here.
+- **Account / sync:** none. If sync is added, update this form before shipping it.
+
+## Crash symbols
+
+Upload the R8 `mapping.txt`
+(`composeApp/build/outputs/mapping/release/mapping.txt`) for every version so
+crash reports de-obfuscate. The Play Console accepts it per release; a crash
+vendor (Crashlytics/Sentry) can ingest it directly once wired.

@@ -52,8 +52,11 @@ android {
 
     defaultConfig {
         applicationId = "com.shivavashi.prana"
-        versionCode = 1
-        versionName = "0.1.0"
+        // Version is single-sourced in the catalog; CI can override versionCode
+        // with a monotonic build number via -PversionCode=<n> (Section 16).
+        versionName = libs.versions.appVersionName.get()
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt()
+            ?: libs.versions.appVersionCode.get().toInt()
     }
 
     signingConfigs {
