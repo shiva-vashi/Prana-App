@@ -33,10 +33,10 @@
     Override the Android SDK location (default: %LOCALAPPDATA%\Android\Sdk).
 
 .EXAMPLE
-    pwsh -ExecutionPolicy Bypass -File .\setup.ps1
+    pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1
 
 .EXAMPLE
-    pwsh -ExecutionPolicy Bypass -File .\setup.ps1 -WithEmulator
+    pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1 -WithEmulator
 
 .NOTES
     Run in PowerShell 7 (pwsh) if possible; Windows PowerShell 5.1 also works.
@@ -50,7 +50,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = $PSScriptRoot
+# This script lives in deployments/setup/ — the repo root is two levels up.
+$root = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 # ---- Pinned versions (keep in sync with gradle/libs.versions.toml) ----------
 $PLATFORM      = "platforms;android-35"

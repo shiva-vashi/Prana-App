@@ -10,7 +10,7 @@ builds and launches.
 ## Getting started
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup.ps1
+pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1
 ```
 
 Full instructions: [docs/setup/setup.md](docs/setup/setup.md).
