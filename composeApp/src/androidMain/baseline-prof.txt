@@ -1,0 +1,11 @@
+# Baseline profile (Section 15) — a cheap cold-start win. This is a hand-written
+# starter covering app startup and the counter screen. Regenerate an optimized
+# profile later with the androidx.baselineprofile plugin + a macrobenchmark run.
+HSPLcom/shivavashi/prana/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/shivavashi/prana/PranaApplication;->onCreate()V
+HSPLcom/shivavashi/prana/AppKt;->App(Landroidx/compose/runtime/Composer;I)V
+HSPLcom/shivavashi/prana/AppNavHostKt;->AppNavHost(Landroidx/compose/runtime/Composer;I)V
+HSPLcom/shivavashi/prana/feature/counter/CounterScreenKt;->CounterScreen(Lcom/shivavashi/prana/feature/counter/CounterState;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+HSPLcom/shivavashi/prana/feature/counter/CounterViewModel;-><init>(Lcom/shivavashi/prana/domain/usecase/ObserveTodayUseCase;Lcom/shivavashi/prana/domain/usecase/ObserveHistoryUseCase;Lcom/shivavashi/prana/domain/usecase/IncrementCountUseCase;Lcom/shivavashi/prana/domain/usecase/ResetCountUseCase;)V
+Lcom/shivavashi/prana/designsystem/theme/PranaThemeKt;
+Lcom/shivavashi/prana/data/repository/CounterRepositoryImpl;

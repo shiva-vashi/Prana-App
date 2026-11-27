@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("prana.android.application")
 }
@@ -16,6 +18,7 @@ kotlin {
             implementation(projects.core.domain)
             implementation(projects.core.data)
             implementation(projects.core.database)
+            implementation(projects.core.analytics)
             implementation(projects.feature.counter)
             implementation(libs.jetbrains.navigation.compose)
         }
@@ -23,6 +26,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.androidx.profileinstaller)
         }
         androidUnitTest.dependencies {
             implementation(kotlin("test"))
@@ -30,6 +34,17 @@ kotlin {
         }
     }
 }
+
+// Release signing reads from keystore.properties (gitignored) or the CI secret
+// store. Falls back to the debug key so release builds work locally for smoke
+// testing without the real upload key (Section 13).
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
     // compileSdk, minSdk, targetSdk and Java 17 come from the convention plugin.
@@ -41,13 +56,34 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".dev"
             isDebuggable = true
         }
         getByName("release") {
-            isMinifyEnabled = false // R8 wired in Phase 6
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
