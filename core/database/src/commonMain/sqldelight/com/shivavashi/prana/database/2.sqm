@@ -1,0 +1,33 @@
+-- Migration v2 -> v3: named counts replace the single daily counter.
+CREATE TABLE japaCountEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    goal INTEGER,
+    startedAt INTEGER NOT NULL,
+    viewMode TEXT,
+    sound INTEGER,
+    haptics INTEGER
+);
+
+CREATE TABLE counterSettingsEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    defaultView TEXT NOT NULL DEFAULT 'BIG_PLUS',
+    sound INTEGER NOT NULL DEFAULT 1,
+    haptics INTEGER NOT NULL DEFAULT 1,
+    sortField TEXT NOT NULL DEFAULT 'STARTED',
+    sortDescending INTEGER NOT NULL DEFAULT 1
+);
+
+-- Carry the existing counter over as "My Japa": latest day's count, the old
+-- daily target as its goal, and the first recorded day as its start date.
+INSERT INTO japaCountEntity(title, done, goal, startedAt)
+SELECT
+    'My Japa',
+    (SELECT count FROM japaSessionEntity ORDER BY date DESC LIMIT 1),
+    coalesce((SELECT dailyTarget FROM goalEntity WHERE id = 0), 108),
+    CAST(strftime('%s', (SELECT min(date) FROM japaSessionEntity)) AS INTEGER) * 1000
+WHERE EXISTS (SELECT 1 FROM japaSessionEntity);
+
+DROP TABLE japaSessionEntity;
+DROP TABLE goalEntity;

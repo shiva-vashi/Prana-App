@@ -1,30 +1,57 @@
 package com.shivavashi.prana.feature.counter
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.shivavashi.prana.feature.counter.detail.CounterScreen
+import com.shivavashi.prana.feature.counter.detail.CounterViewModel
+import com.shivavashi.prana.feature.counter.list.CountListScreen
+import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-/** Type-safe route for the counter screen (Section 6). */
+/** The default page: the list of counts. */
 @Serializable
-data object CounterRoute
+data object CountListRoute
+
+/** One count's counter screen. */
+@Serializable
+data class CounterRoute(val countId: Long)
 
 /**
  * The feature's navigation entry point. The app module calls this inside its
  * NavHost; features never reference each other's routes directly.
  */
-fun NavGraphBuilder.counterSection() {
-    composable<CounterRoute> {
-        CounterScreenHost()
+fun NavGraphBuilder.counterSection(navController: NavController) {
+    composable<CountListRoute> {
+        CountListHost(onOpenCount = { navController.navigate(CounterRoute(it)) })
+    }
+    composable<CounterRoute> { entry ->
+        val route = entry.toRoute<CounterRoute>()
+        CounterHost(countId = route.countId, onBack = { navController.popBackStack() })
     }
 }
 
-/** Stateful wrapper: binds the ViewModel (via Koin) to the stateless screen. */
 @Composable
-fun CounterScreenHost(viewModel: CounterViewModel = koinViewModel()) {
+private fun CountListHost(onOpenCount: (Long) -> Unit, viewModel: CountListViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
-    CounterScreen(state = state, onIntent = viewModel::onIntent)
+    CountListScreen(state = state, onIntent = viewModel::onIntent, onOpenCount = onOpenCount)
+}
+
+@Composable
+private fun CounterHost(
+    countId: Long,
+    onBack: () -> Unit,
+    viewModel: CounterViewModel = koinViewModel(key = "counter-$countId") { parametersOf(countId) },
+) {
+    val state by viewModel.state.collectAsState()
+    // Leave if the count disappears (e.g. deleted).
+    LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
+    CounterScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
 }

@@ -1,0 +1,54 @@
+CREATE TABLE japaCountEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    goal INTEGER,
+    startedAt INTEGER NOT NULL,
+    viewMode TEXT,
+    sound INTEGER,
+    haptics INTEGER
+);
+
+selectAll:
+SELECT *
+FROM japaCountEntity;
+
+selectById:
+SELECT *
+FROM japaCountEntity
+WHERE id = :id;
+
+insertCount:
+INSERT INTO japaCountEntity(title, done, goal, startedAt)
+VALUES (:title, 0, :goal, :startedAt);
+
+lastInsertId:
+SELECT last_insert_rowid();
+
+restoreCount:
+INSERT OR REPLACE INTO japaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics)
+VALUES ?;
+
+rename:
+UPDATE japaCountEntity
+SET title = :title
+WHERE id = :id;
+
+adjust:
+UPDATE japaCountEntity
+SET done = max(0, done + :delta)
+WHERE id = :id;
+
+setDone:
+UPDATE japaCountEntity
+SET done = max(0, :done)
+WHERE id = :id;
+
+updateCountSettings:
+UPDATE japaCountEntity
+SET goal = :goal, viewMode = :viewMode, sound = :sound, haptics = :haptics
+WHERE id = :id;
+
+deleteById:
+DELETE FROM japaCountEntity
+WHERE id = :id;

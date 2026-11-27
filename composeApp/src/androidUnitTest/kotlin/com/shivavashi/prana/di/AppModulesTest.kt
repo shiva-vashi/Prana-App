@@ -15,6 +15,6 @@ class AppModulesTest {
     @Test
     fun koinGraphResolves() {
         val graph = module { includes(appModules) }
-        graph.verify()
+        graph.verify(extraTypes = listOf(Long::class))
     }
 }

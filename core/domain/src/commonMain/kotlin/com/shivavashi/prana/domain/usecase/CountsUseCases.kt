@@ -1,0 +1,73 @@
+package com.shivavashi.prana.domain.usecase
+
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.JapaCount
+import com.shivavashi.prana.model.sortedBy
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+/**
+ * One action per use case (Section 7): presentation depends on intentions,
+ * not on the repository directly.
+ */
+class ObserveSortedCountsUseCase(private val repository: CountsRepository) {
+    /** Counts ordered by the remembered sort option. */
+    operator fun invoke(): Flow<List<JapaCount>> =
+        combine(repository.observeCounts(), repository.observeSettings()) { counts, settings ->
+            counts.sortedBy(settings.sort)
+        }
+}
+
+class ObserveCountUseCase(private val repository: CountsRepository) {
+    operator fun invoke(id: Long): Flow<JapaCount?> = repository.observeCount(id)
+}
+
+class ObserveCounterSettingsUseCase(private val repository: CountsRepository) {
+    operator fun invoke(): Flow<CounterSettings> = repository.observeSettings()
+}
+
+class CreateCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(title: String, goal: Int?): Outcome<Long> =
+        repository.create(title.trim(), goal?.takeIf { it > 0 })
+}
+
+class RenameCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(id: Long, title: String): Outcome<Unit> = repository.rename(id, title.trim())
+}
+
+class AdjustCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(id: Long, delta: Int): Outcome<Unit> = repository.adjust(id, delta)
+}
+
+class SetDoneUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(id: Long, done: Int): Outcome<Unit> = repository.setDone(id, done)
+}
+
+class ResetCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.setDone(id, 0)
+}
+
+class UpdateCountSettingsUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(
+        id: Long,
+        goal: Int?,
+        view: CounterViewMode?,
+        sound: Boolean?,
+        haptics: Boolean?,
+    ): Outcome<Unit> = repository.updateCountSettings(id, goal?.takeIf { it > 0 }, view, sound, haptics)
+}
+
+class DeleteCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.delete(id)
+}
+
+class RestoreCountUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(count: JapaCount): Outcome<Unit> = repository.restore(count)
+}
+
+class UpdateCounterSettingsUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(settings: CounterSettings): Outcome<Unit> = repository.updateSettings(settings)
+}

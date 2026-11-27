@@ -3,7 +3,7 @@ package com.shivavashi.prana
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.shivavashi.prana.feature.counter.CounterRoute
+import com.shivavashi.prana.feature.counter.CountListRoute
 import com.shivavashi.prana.feature.counter.counterSection
 
 /**
@@ -15,8 +15,8 @@ fun AppNavHost() {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = CounterRoute,
+        startDestination = CountListRoute,
     ) {
-        counterSection()
+        counterSection(navController)
     }
 }

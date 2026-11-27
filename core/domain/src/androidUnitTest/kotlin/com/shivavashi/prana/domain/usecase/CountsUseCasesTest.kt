@@ -1,0 +1,57 @@
+package com.shivavashi.prana.domain.usecase
+
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.SortField
+import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.testing.FakeCountsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CountsUseCasesTest {
+
+    private val repository = FakeCountsRepository()
+    private val observe = ObserveSortedCountsUseCase(repository)
+
+    private suspend fun seed() {
+        val create = CreateCountUseCase(repository)
+        create("gayatri", null) // id 1, done 5
+        create("Om Namah Shivaya", 108) // id 2, done 50
+        create("Hanuman", null) // id 3, done 1
+        repository.setDone(1, 5)
+        repository.setDone(2, 50)
+        repository.setDone(3, 1)
+    }
+
+    private suspend fun titles(sort: SortOption): List<String> {
+        repository.updateSettings(CounterSettings(sort = sort))
+        return observe().first().map { it.title }
+    }
+
+    @Test
+    fun sortsByCountTitleAndStarted() = runTest {
+        seed()
+        assertEquals(
+            listOf("Om Namah Shivaya", "gayatri", "Hanuman"),
+            titles(SortOption(SortField.COUNT, descending = true)),
+        )
+        assertEquals(
+            listOf("gayatri", "Hanuman", "Om Namah Shivaya"),
+            titles(SortOption(SortField.TITLE, descending = false)),
+        )
+        // Same start time in the fake -> ties break newest id first.
+        assertEquals(
+            listOf("Hanuman", "Om Namah Shivaya", "gayatri"),
+            titles(SortOption(SortField.STARTED, descending = true)),
+        )
+    }
+
+    @Test
+    fun createTrimsTitleAndDropsNonPositiveGoal() = runTest {
+        CreateCountUseCase(repository).invoke("  Japa  ", 0)
+        val count = repository.counts.single()
+        assertEquals("Japa", count.title)
+        assertEquals(null, count.goal)
+    }
+}

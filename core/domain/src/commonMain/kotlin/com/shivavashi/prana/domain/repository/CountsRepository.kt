@@ -1,0 +1,49 @@
+package com.shivavashi.prana.domain.repository
+
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.JapaCount
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * The data boundary for japa counts and counter settings. Interface in
+ * :core:domain, SQLDelight implementation in :core:data (Section 8).
+ */
+@Suppress("TooManyFunctions") // one function per repository operation
+interface CountsRepository {
+    /** All counts, unsorted. */
+    fun observeCounts(): Flow<List<JapaCount>>
+
+    /** One count, or null once it is deleted. */
+    fun observeCount(id: Long): Flow<JapaCount?>
+
+    fun observeSettings(): Flow<CounterSettings>
+
+    /** Creates a count starting at 0; returns its id. */
+    suspend fun create(title: String, goal: Int?): Outcome<Long>
+
+    suspend fun rename(id: Long, title: String): Outcome<Unit>
+
+    /** Adds [delta] to done, never going below zero. */
+    suspend fun adjust(id: Long, delta: Int): Outcome<Unit>
+
+    /** Sets done directly (clamped at zero). */
+    suspend fun setDone(id: Long, done: Int): Outcome<Unit>
+
+    /** Goal and per-count overrides; null means none / use default. */
+    suspend fun updateCountSettings(
+        id: Long,
+        goal: Int?,
+        view: CounterViewMode?,
+        sound: Boolean?,
+        haptics: Boolean?,
+    ): Outcome<Unit>
+
+    suspend fun delete(id: Long): Outcome<Unit>
+
+    /** Re-inserts a deleted count as it was (undo). */
+    suspend fun restore(count: JapaCount): Outcome<Unit>
+
+    suspend fun updateSettings(settings: CounterSettings): Outcome<Unit>
+}

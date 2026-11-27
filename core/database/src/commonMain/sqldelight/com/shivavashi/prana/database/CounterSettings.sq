@@ -1,0 +1,17 @@
+CREATE TABLE counterSettingsEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    defaultView TEXT NOT NULL DEFAULT 'BIG_PLUS',
+    sound INTEGER NOT NULL DEFAULT 1,
+    haptics INTEGER NOT NULL DEFAULT 1,
+    sortField TEXT NOT NULL DEFAULT 'STARTED',
+    sortDescending INTEGER NOT NULL DEFAULT 1
+);
+
+selectSettings:
+SELECT *
+FROM counterSettingsEntity
+WHERE id = 0;
+
+upsertSettings:
+INSERT OR REPLACE INTO counterSettingsEntity(id, defaultView, sound, haptics, sortField, sortDescending)
+VALUES (0, :defaultView, :sound, :haptics, :sortField, :sortDescending);

@@ -5,10 +5,11 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
- * Migration/schema test (Section 8): verifies the current schema version and
- * that the v1 -> v2 migration (adding the goal table) applies cleanly.
+ * Migration/schema test (Section 8): current version, and that the v1 -> v3
+ * path carries the old daily counter over as a "My Japa" count.
  */
 class PranaDatabaseSchemaTest {
 
@@ -22,34 +23,55 @@ class PranaDatabaseSchemaTest {
     @AfterTest
     fun tearDown() = driver.close()
 
+    private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
+
     @Test
-    fun schemaIsAtVersionTwo() {
-        assertEquals(2L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionThree() {
+        assertEquals(3L, PranaDatabase.Schema.version)
     }
 
     @Test
-    fun freshSchemaHasBothTables() {
+    fun freshSchemaStartsEmpty() {
         PranaDatabase.Schema.create(driver)
         val db = PranaDatabase(driver)
-        db.japaSessionQueries.ensureRow("2026-11-27")
-        db.goalQueries.upsertGoal(108, 21)
-        assertEquals(108, db.goalQueries.selectGoal().executeAsOne().dailyTarget.toInt())
+        assertTrue(db.japaCountQueries.selectAll().executeAsList().isEmpty())
+        db.japaCountQueries.insertCount("Gayatri", 108, 0)
+        assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
     }
 
     @Test
-    fun migrationFromV1AddsGoalTable() {
-        // Build a v1 database (counter table only), then migrate to v2.
-        driver.execute(
-            identifier = null,
-            sql = "CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);",
-            parameters = 0,
-        )
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 2)
+    fun migrationFromV1CarriesCounterOver() {
+        exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
+        exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 3)
 
-        val db = PranaDatabase(driver)
-        db.goalQueries.upsertGoal(54, 40)
-        val goal = db.goalQueries.selectGoal().executeAsOne()
-        assertEquals(54, goal.dailyTarget.toInt())
-        assertEquals(40, goal.totalDays.toInt())
+        val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
+        assertEquals("My Japa", count.title)
+        assertEquals(54L, count.done)
+        assertEquals(108L, count.goal)
+        assertEquals(1_793_664_000_000L, count.startedAt) // 2026-11-03T00:00Z
+    }
+
+    @Test
+    fun migrationFromV2KeepsCustomGoal() {
+        exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
+        exec(
+            "CREATE TABLE goalEntity (id INTEGER NOT NULL PRIMARY KEY, " +
+                "dailyTarget INTEGER NOT NULL DEFAULT 108, totalDays INTEGER NOT NULL DEFAULT 21);",
+        )
+        exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
+        exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 3)
+
+        val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
+        assertEquals(10L, count.done)
+        assertEquals(1080L, count.goal)
+    }
+
+    @Test
+    fun migrationWithNoHistoryCreatesNothing() {
+        exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 3)
+        assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
     }
 }

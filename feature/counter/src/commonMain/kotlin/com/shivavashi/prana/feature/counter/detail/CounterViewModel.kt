@@ -1,0 +1,77 @@
+package com.shivavashi.prana.feature.counter.detail
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
+import com.shivavashi.prana.domain.usecase.ResetCountUseCase
+import com.shivavashi.prana.domain.usecase.SetDoneUseCase
+import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
+import com.shivavashi.prana.feature.counter.toUiError
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** MVI holder for one count's counter screen. */
+@Suppress("LongParameterList")
+class CounterViewModel(
+    private val countId: Long,
+    observeCount: ObserveCountUseCase,
+    observeSettings: ObserveCounterSettingsUseCase,
+    private val adjust: AdjustCountUseCase,
+    private val setDone: SetDoneUseCase,
+    private val reset: ResetCountUseCase,
+    private val updateCountSettings: UpdateCountSettingsUseCase,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(CounterState())
+    val state: StateFlow<CounterState> = _state.asStateFlow()
+
+    init {
+        combine(observeCount(countId), observeSettings()) { count, settings -> count to settings }
+            .onEach { (count, settings) ->
+                _state.update {
+                    it.copy(count = count, settings = settings, isLoading = false, isMissing = count == null)
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun onIntent(intent: CounterIntent) {
+        when (intent) {
+            CounterIntent.Increment -> runWrite { adjust(countId, 1) }
+            CounterIntent.Decrement -> runWrite { adjust(countId, -1) }
+            is CounterIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
+            CounterIntent.DismissDialog -> closeDialog()
+            is CounterIntent.SaveDone -> {
+                closeDialog()
+                runWrite { setDone(countId, intent.done) }
+            }
+            is CounterIntent.SaveSettings -> {
+                closeDialog()
+                runWrite { updateCountSettings(countId, intent.goal, intent.view, intent.sound, intent.haptics) }
+            }
+            CounterIntent.ConfirmReset -> {
+                closeDialog()
+                runWrite { reset(countId) }
+            }
+            CounterIntent.DismissError -> _state.update { it.copy(error = null) }
+        }
+    }
+
+    private fun closeDialog() = _state.update { it.copy(dialog = null) }
+
+    private fun runWrite(action: suspend () -> Outcome<*>) {
+        viewModelScope.launch {
+            val outcome = action()
+            if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
+        }
+    }
+}

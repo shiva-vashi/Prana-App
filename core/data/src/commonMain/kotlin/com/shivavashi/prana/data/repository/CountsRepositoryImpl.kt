@@ -1,0 +1,142 @@
+package com.shivavashi.prana.data.repository
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.error.AppError
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.database.CounterSettingsEntity
+import com.shivavashi.prana.database.JapaCountEntity
+import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.JapaCount
+import com.shivavashi.prana.model.SortField
+import com.shivavashi.prana.model.SortOption
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+
+/**
+ * Local-first [CountsRepository]: the device DB is the source of truth, reads
+ * are reactive SQLDelight flows, and storage failures become [AppError.Storage].
+ */
+@Suppress("TooManyFunctions") // one function per repository operation
+class CountsRepositoryImpl(
+    database: PranaDatabase,
+    private val dispatchers: DispatcherProvider,
+    private val clock: Clock = Clock.System,
+) : CountsRepository {
+
+    private val counts = database.japaCountQueries
+    private val settings = database.counterSettingsQueries
+
+    override fun observeCounts(): Flow<List<JapaCount>> = counts.selectAll()
+        .asFlow()
+        .mapToList(dispatchers.io)
+        .map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeCount(id: Long): Flow<JapaCount?> = counts.selectById(id)
+        .asFlow()
+        .mapToOneOrNull(dispatchers.io)
+        .map { it?.toDomain() }
+
+    override fun observeSettings(): Flow<CounterSettings> = settings.selectSettings()
+        .asFlow()
+        .mapToOneOrNull(dispatchers.io)
+        .map { it?.toDomain() ?: CounterSettings() }
+
+    override suspend fun create(title: String, goal: Int?): Outcome<Long> = storageCatching {
+        counts.transactionWithResult {
+            counts.insertCount(title, goal?.toLong(), clock.now().toEpochMilliseconds())
+            counts.lastInsertId().executeAsOne()
+        }
+    }
+
+    override suspend fun rename(id: Long, title: String) = storageCatching { counts.rename(title, id) }
+
+    override suspend fun adjust(id: Long, delta: Int) = storageCatching { counts.adjust(delta.toLong(), id) }
+
+    override suspend fun setDone(id: Long, done: Int) = storageCatching { counts.setDone(done.toLong(), id) }
+
+    override suspend fun updateCountSettings(
+        id: Long,
+        goal: Int?,
+        view: CounterViewMode?,
+        sound: Boolean?,
+        haptics: Boolean?,
+    ) = storageCatching {
+        counts.updateCountSettings(
+            goal = goal?.toLong(),
+            viewMode = view?.name,
+            sound = sound?.toLong(),
+            haptics = haptics?.toLong(),
+            id = id,
+        )
+    }
+
+    override suspend fun delete(id: Long) = storageCatching { counts.deleteById(id) }
+
+    override suspend fun restore(count: JapaCount) = storageCatching { counts.restoreCount(count.toEntity()) }
+
+    override suspend fun updateSettings(settings: CounterSettings) = storageCatching {
+        this.settings.upsertSettings(
+            defaultView = settings.defaultView.name,
+            sound = settings.sound.toLong(),
+            haptics = settings.haptics.toLong(),
+            sortField = settings.sort.field.name,
+            sortDescending = settings.sort.descending.toLong(),
+        )
+    }
+
+    private suspend inline fun <T> storageCatching(crossinline block: () -> T): Outcome<T> =
+        withContext(dispatchers.io) {
+            @Suppress("TooGenericExceptionCaught")
+            try {
+                Outcome.Success(block())
+            } catch (error: Exception) {
+                Outcome.Failure(AppError.Storage(error))
+            }
+        }
+}
+
+private fun Boolean.toLong(): Long = if (this) 1L else 0L
+
+private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
+    name?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
+
+private fun JapaCountEntity.toDomain() = JapaCount(
+    id = id,
+    title = title,
+    done = done.toInt(),
+    goal = goal?.toInt(),
+    startedAt = Instant.fromEpochMilliseconds(startedAt),
+    view = enumOrNull<CounterViewMode>(viewMode),
+    sound = sound?.let { it != 0L },
+    haptics = haptics?.let { it != 0L },
+)
+
+private fun JapaCount.toEntity() = JapaCountEntity(
+    id = id,
+    title = title,
+    done = done.toLong(),
+    goal = goal?.toLong(),
+    startedAt = startedAt.toEpochMilliseconds(),
+    viewMode = view?.name,
+    sound = sound?.toLong(),
+    haptics = haptics?.toLong(),
+)
+
+private fun CounterSettingsEntity.toDomain() = CounterSettings(
+    defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
+    sound = sound != 0L,
+    haptics = haptics != 0L,
+    sort = SortOption(
+        field = enumOrNull<SortField>(sortField) ?: SortField.STARTED,
+        descending = sortDescending != 0L,
+    ),
+)
