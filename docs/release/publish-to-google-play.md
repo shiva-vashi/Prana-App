@@ -78,7 +78,7 @@ cd "D:\Work\Orgs\shiva-vashi\Prana App"
 Your file is here:
 `composeApp\build\outputs\bundle\release\composeApp-release.aab`
 
-Optional but recommended: also install the release version on your phone to check it works (Step 6 of [install-on-phone.md](../setup/install-on-phone.md), using `installRelease` instead of `installDebug`).
+Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
 
 ## Step 5 — Make screenshots and the feature graphic
 

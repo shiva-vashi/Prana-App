@@ -8,7 +8,7 @@ A first-time, step-by-step guide to putting the app on your own phone straight f
 
 ## What you need
 
-- ✅ An Android phone running **Android 7.0 or newer**
+- ✅ An Android phone running **Android 7.0 or newer**. To check, open **Settings → About phone → Android version**.
 - ✅ A **USB cable that carries data**. Some cheap cables only charge. If the phone isn't detected later, try a different cable first.
 - ✅ This project on your PC, already building. If you've run the emulator before, you're set. If not, see [setup.md](setup.md) first.
 
@@ -19,7 +19,8 @@ A first-time, step-by-step guide to putting the app on your own phone straight f
 Android hides the developer settings until you unlock them.
 
 1. Open **Settings** on your phone.
-2. Go to **About phone**.
+2. Go to **About phone**. It's usually at the very bottom of Settings.
+   - On Pixel: **Settings → About phone**, then scroll to the bottom
    - On Samsung: **Settings → About phone → Software information**
    - On Xiaomi/Redmi: **Settings → About phone**
 3. Find **Build number** (on Xiaomi it's **MIUI version** or **OS version**).
@@ -31,7 +32,8 @@ Android hides the developer settings until you unlock them.
 1. Go back to **Settings**.
 2. Open **System → Developer options**. On Samsung it's at the bottom of **Settings**.
 3. Turn on **USB debugging**, then tap **OK**.
-4. **Xiaomi/Redmi/POCO only:** also turn on **Install via USB**. This may ask you to sign in to a Mi account.
+4. **Xiaomi/Redmi/POCO only:** also turn on **Install via USB**. This may ask you to sign in to a Mi account, and needs a SIM card in the phone.
+5. **Samsung (One UI 6 or newer) only:** go to **Settings → Security and privacy → Auto Blocker** and turn it **off**. While it's on, it blocks USB debugging and app installs from a PC. You can turn it back on when you're done.
 
 ## Step 3 — Connect the phone
 
@@ -85,9 +87,15 @@ $env:ANDROID_SERIAL = "R58M12ABCDE"; .\gradlew.bat :composeApp:installDebug
 
 Wait for **`BUILD SUCCESSFUL`** and **`Installed on 1 device.`**
 
+- The **first build can take 5–10 minutes** while it downloads tools. Later builds take under a minute.
+- **Keep the phone unlocked** while it installs.
+- Watch the phone for a popup:
+  - **"Blocked by Play Protect"** or **"Unsafe app blocked"**: tap **More details → Install anyway**. Google shows this for any app that didn't come from the Play Store. It's your own app, so it's safe.
+  - **"Install via USB?"** (Xiaomi, Oppo, Vivo): tap **Install** within 10 seconds, or the install fails.
+
 ## Step 6 — Open the app
 
-The **Prana** icon is now in your app drawer. Tap it.
+The **Prana** icon (a white ॐ on saffron) is now in your app drawer. Swipe up from the home screen to see all apps, then tap it. To keep it handy, long-press the icon and drag it to your home screen.
 
 Or launch it from the PC:
 
@@ -164,8 +172,17 @@ Grab the crash log and share it:
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" logcat -d -b crash
 ```
 
+**Two Prana icons on the phone**
+You installed both the test version (`com.shivavashi.prana.dev`) and the release or Play Store version (`com.shivavashi.prana`). They are separate apps with separate counts. Remove the one you don't use from the phone's app settings. Uninstalling deletes that copy's counts.
+
+**Install hangs at `Installing APK`, or fails with `INSTALL_FAILED_ABORTED`**
+The phone is waiting for you. Unlock it and accept the install popup (see Step 5). On Samsung, check that Auto Blocker is off (Step 2).
+
 **No click sound**
 The click plays at your phone's **ring/system volume**. Turn the ring volume up and make sure the phone isn't on silent.
+
+**No vibration**
+Turn on **Settings → Sound and vibration → Touch feedback** (or **Vibration and haptics**), and check that haptics are on in Prana's settings.
 
 ---
 
