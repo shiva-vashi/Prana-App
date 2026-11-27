@@ -7,7 +7,7 @@ androidCompileSdk = "35"
 androidMinSdk = "24"
 androidTargetSdk = "35"
 # App version — the single source of truth (Section 16).
-appVersionName = "0.1.0"
+appVersionName = "1.0.0"
 appVersionCode = "1"
 
 # --- Libraries (scaffolded for later phases; unused in Phase 0) ---

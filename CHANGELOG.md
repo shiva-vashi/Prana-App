@@ -8,6 +8,24 @@ workflow.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-27
+
+First public release.
+
+### Added
+- Named japa counts with optional goals; Big Plus, Big Minus (counts down
+  from the goal, past zero) and Classic views; type a count directly.
+- Sort by count, start date or title; rename, reset and delete with undo.
+- Groups: shared targets across counts with optional target date, days left
+  and daily pace; counts can be in several groups; Completed section.
+- Click sound and haptics, per count or as defaults; night mode.
+- More page: send feedback, rate, share, privacy policy, about, licences.
+- App icon.
+
+### Privacy
+- Fully offline: no internet permission, no analytics, no accounts.
+
+
 ### Added
 - KMP + Compose Multiplatform enterprise foundation (Phases 0–7):
   modularized architecture with a compiler-enforced dependency rule,
@@ -19,4 +37,5 @@ workflow.
 - Release hardening: R8/ProGuard, signed App Bundle, vendor-neutral
   crash/analytics interfaces, baseline profile, and secret scanning.
 
-[Unreleased]: https://github.com/shiva-vashi/Prana-App/commits/main
+[Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...main
+[1.0.0]: https://github.com/shiva-vashi/Prana-App/releases/tag/v1.0.0

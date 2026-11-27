@@ -1,5 +1,7 @@
 # Play Publishing
 
+> **First time?** Follow [publish-to-google-play.md](publish-to-google-play.md), a step-by-step walkthrough. This page is the technical reference.
+
 How Prana reaches the Play Store. The Release workflow produces a signed `.aab`
 and a GitHub Release; this doc covers the one-time Play setup and the per-release
 upload (Section 12/13/16).
@@ -50,7 +52,7 @@ asset:
   default. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
-- **Permissions:** none requested for the counter slice. Each new permission is
+- **Permissions:** only `VIBRATE` (tap and goal haptics). No internet. Each new permission is
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.
 

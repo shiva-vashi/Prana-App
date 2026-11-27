@@ -1,0 +1,79 @@
+package com.shivavashi.prana.more
+
+/**
+ * Public-facing app details, in one place so they're easy to change before
+ * publishing. Keep the privacy policy text in sync with docs/privacy-policy.md.
+ */
+object AppInfo {
+    const val NAME = "Prana"
+    const val TAGLINE = "A simple, private japa counter."
+    const val DEVELOPER = "Shiva Vashi"
+    const val SUPPORT_EMAIL = "shiva.vashi.hari@gmail.com"
+
+    /** The Play Store package (release build), used for Rate and Share links. */
+    const val PACKAGE = "com.shivavashi.prana"
+    const val PLAY_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
+
+    /** Public privacy policy: a small public GitHub Pages repo (docs/release/publish-to-google-play.md). */
+    const val PRIVACY_URL = "https://shiva-vashi.github.io/prana-privacy/"
+    const val PRIVACY_UPDATED = "27 November 2026"
+}
+
+/** A titled block of plain text. */
+data class InfoSection(val title: String, val body: String)
+
+/** The in-app privacy policy. Mirrors docs/privacy-policy.md. */
+val privacyPolicy: List<InfoSection> = listOf(
+    InfoSection(
+        "In short",
+        "${AppInfo.NAME} does not collect, send or share any of your data. Everything you enter stays on your phone.",
+    ),
+    InfoSection(
+        "What the app stores",
+        "Your counts, groups, goals, target dates and settings (view, sound, haptics, theme). " +
+            "They are saved only in the app's private storage on your device.",
+    ),
+    InfoSection(
+        "What the app sends",
+        "Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.",
+    ),
+    InfoSection(
+        "Feedback emails",
+        "If you tap Send feedback, your own email app opens with a pre-filled message that includes the " +
+            "app version, Android version and phone model. Nothing is sent unless you send it, and you can " +
+            "edit or remove any of it first. We use emails only to reply and improve the app.",
+    ),
+    InfoSection(
+        "Deleting your data",
+        "Delete counts and groups in the app, or remove everything by uninstalling the app or clearing " +
+            "its storage in your phone's settings. Uninstalling cannot be undone.",
+    ),
+    InfoSection(
+        "Backups",
+        "If Android's own device backup is turned on, your phone may include the app's data in its backup " +
+            "to your Google account. This is handled by Android, not by the app.",
+    ),
+    InfoSection(
+        "Children",
+        "The app is suitable for everyone and collects no information from anyone, including children.",
+    ),
+    InfoSection(
+        "Changes",
+        "If this policy changes, the new version will appear in the app and at ${AppInfo.PRIVACY_URL}.",
+    ),
+    InfoSection("Contact", "Questions? Email ${AppInfo.SUPPORT_EMAIL}."),
+)
+
+/** Open-source libraries shipped in the app. */
+data class Library(val name: String, val owner: String, val license: String)
+
+val libraries: List<Library> = listOf(
+    Library("Kotlin & Kotlin Coroutines", "JetBrains", "Apache License 2.0"),
+    Library("kotlinx-datetime", "JetBrains", "Apache License 2.0"),
+    Library("kotlinx-serialization", "JetBrains", "Apache License 2.0"),
+    Library("Compose Multiplatform", "JetBrains / Google", "Apache License 2.0"),
+    Library("Jetpack Compose & Material 3", "Google", "Apache License 2.0"),
+    Library("AndroidX Lifecycle, Navigation & Activity", "Google", "Apache License 2.0"),
+    Library("Koin", "Kotzilla", "Apache License 2.0"),
+    Library("SQLDelight", "Cash App (Block, Inc.)", "Apache License 2.0"),
+)

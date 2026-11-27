@@ -318,6 +318,7 @@ object TestTags {
     const val NEW_COUNT = "counts_new"
     const val SORT = "counts_sort"
     const val SETTINGS = "counter_settings"
+    const val MORE = "counts_more"
     const val ROW_MENU = "count_row_menu"
     const val TITLE_FIELD = "field_title"
     const val GOAL_FIELD = "field_goal"

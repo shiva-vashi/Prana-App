@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     id("prana.android.application")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -22,6 +23,7 @@ kotlin {
             implementation(projects.feature.counter)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
+            implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

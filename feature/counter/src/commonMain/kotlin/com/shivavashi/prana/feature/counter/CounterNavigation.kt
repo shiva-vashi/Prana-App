@@ -28,9 +28,9 @@ data class CounterRoute(val countId: Long)
  * The feature's navigation entry point. The app module calls this inside its
  * NavHost; features never reference each other's routes directly.
  */
-fun NavGraphBuilder.counterSection(navController: NavController) {
+fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () -> Unit = {}) {
     composable<CountListRoute> {
-        CountListHost(onOpenCount = { navController.navigate(CounterRoute(it)) })
+        CountListHost(onOpenCount = { navController.navigate(CounterRoute(it)) }, onOpenMore = onOpenMore)
     }
     composable<CounterRoute> { entry ->
         val route = entry.toRoute<CounterRoute>()
@@ -39,9 +39,18 @@ fun NavGraphBuilder.counterSection(navController: NavController) {
 }
 
 @Composable
-private fun CountListHost(onOpenCount: (Long) -> Unit, viewModel: CountListViewModel = koinViewModel()) {
+private fun CountListHost(
+    onOpenCount: (Long) -> Unit,
+    onOpenMore: () -> Unit,
+    viewModel: CountListViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
-    CountListScreen(state = state, onIntent = viewModel::onIntent, onOpenCount = onOpenCount)
+    CountListScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onOpenCount = onOpenCount,
+        onOpenMore = onOpenMore,
+    )
 }
 
 @Composable

@@ -77,6 +77,7 @@ fun CountListScreen(
     onIntent: (CountListIntent) -> Unit,
     onOpenCount: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMore: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     var showCompleted by remember { mutableStateOf(false) }
@@ -107,6 +108,10 @@ fun CountListScreen(
                         onClick = { onIntent(CountListIntent.OpenDialog(ListDialog.GlobalSettings)) },
                         modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = "Settings" },
                     ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
+                    IconButton(
+                        onClick = onOpenMore,
+                        modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = "More" },
+                    ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
                 },
             )
         },
