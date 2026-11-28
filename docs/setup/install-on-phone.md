@@ -168,7 +168,7 @@ Needs **Android 11 or newer**. Your phone and PC must be on the **same Wi-Fi**.
    ```
    Or without the script (note the `&` at the start):
    ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-toolsdb.exe" pair 192.168.1.23:45263 123456
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pair 192.168.1.23:45263 123456
    ```
    You should see **Successfully paired**.
 
@@ -186,7 +186,7 @@ The connect port can change when Wi-Fi or the phone restarts. If `connect` fails
 
 **Not sure which port is which?** With the pairing popup open, run:
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-toolsdb.exe" mdns services
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" mdns services
 ```
 `_adb-tls-pairing` is the **pair** port, and `_adb-tls-connect` is the **connect** port.
 
