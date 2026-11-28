@@ -17,7 +17,7 @@ object AppInfo {
     /** Where people download the app: the latest GitHub Release (Prana.apk). */
     const val RELEASES_URL = "https://github.com/shiva-vashi/Prana-App/releases/latest"
 
-    /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see publish-to-google-play.md). */
+    /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see docs/README.md). */
     const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"
     const val PRIVACY_UPDATED = "28 November 2026"
 }

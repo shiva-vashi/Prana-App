@@ -251,7 +251,7 @@ All library/plugin versions are pinned in
 - `core/*`, `feature/counter/`, `build-logic/`, `iosApp/` — placeholder
   directories matching Section 4 of the plan; their build scripts land in later
   phases.
-- `docs/plan/`, `docs/setup/`, `docs/adr/` — plan, this guide, decision records.
+- `docs/` — guides, plans and release notes; see [docs/README.md](../README.md).
 
 ---
 

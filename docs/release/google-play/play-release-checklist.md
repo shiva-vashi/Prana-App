@@ -1,15 +1,15 @@
 # Release Checklist
 
 Gate every release on this list (Section 16). Cutting a release is: bump the
-version, tag, and let the [Release workflow](../../.github/workflows/release.yml)
+version, tag, and let the [Release workflow](../../../.github/workflows/release.yml)
 do the rest.
 
 ## Cutting a release
 
 1. Ensure `main` is green and releasable (trunk-based; `main` is always shippable).
-2. Bump `appVersionName` in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml)
+2. Bump `appVersionName` in [`gradle/libs.versions.toml`](../../../gradle/libs.versions.toml)
    following SemVer. `versionCode` is set from the CI run number automatically.
-3. Update [`CHANGELOG.md`](../../CHANGELOG.md) (move items out of *Unreleased*).
+3. Update [`CHANGELOG.md`](../../../CHANGELOG.md) (move items out of *Unreleased*).
 4. Commit, then tag: `git tag v0.1.0 && git push origin v0.1.0`.
 5. The Release workflow runs the full gate, builds the signed `.aab`, and
    publishes a GitHub Release with generated notes and the bundle attached.

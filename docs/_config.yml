@@ -1,0 +1,8 @@
+# GitHub Pages (main branch, /docs folder). Only the privacy policy (served at /)
+# and g.html (group share links) are public pages; internal guides are left out.
+exclude:
+  - README.md
+  - ci
+  - plan
+  - release
+  - setup

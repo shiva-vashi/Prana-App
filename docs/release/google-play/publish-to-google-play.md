@@ -1,5 +1,7 @@
 # Publish Prana to Google Play — First-Time Guide
 
+> **On hold.** Prana is released on GitHub for now ([release-on-github.md](../release-on-github.md)). Google Play needs a developer account and, for a personal account, a 14-day closed test with 12+ testers. This guide is kept for when that changes.
+
 Everything from "I have the app on my phone" to "anyone can install it from the Play Store", in order. Plan on **an afternoon of work**, then **about 2–3 weeks of waiting** (Google requires a 14-day test for new personal accounts, see Step 7).
 
 > You'll do the Play Console steps yourself in a browser. Every file and text you need is already in this project.
@@ -11,8 +13,8 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | Item | Where | Status |
 |---|---|---|
 | App version 1.0.0 | `gradle/libs.versions.toml` | ✅ |
-| App icon (in-app + 512 px) | `docs/store/play-icon-512.png` | ✅ |
-| Store text | `docs/store/listing.md` | ✅ |
+| App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
+| Store text | `docs/release/google-play/store-listing.md` | ✅ |
 | Privacy policy text | `docs/privacy-policy.md` | ✅ needs hosting (Step 2) |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Screenshots + feature graphic | — | ❌ you'll make these (Step 5) |
@@ -76,12 +78,12 @@ cd "D:\Work\Orgs\shiva-vashi\Prana App"
 Your file is here:
 `composeApp\build\outputs\bundle\release\composeApp-release.aab`
 
-Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
+Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
 
 ## Step 5 — Make screenshots and the feature graphic
 
 - **Screenshots (2–8):** on your phone, press **Power + Volume down**. Good shots: the count list with a group, Big Plus, Big Minus, a group with days left, and night mode.
-- **Feature graphic (1024 × 500):** make it free on canva.com. Use a saffron (#FF9933) background, `docs/store/play-icon-512.png`, and the text "Prana – Japa Counter".
+- **Feature graphic (1024 × 500):** make it free on canva.com. Use a saffron (#FF9933) background, `docs/release/google-play/play-icon-512.png`, and the text "Prana – Japa Counter".
 
 ## Step 6 — Create the app in Play Console
 
@@ -105,7 +107,7 @@ Optional but recommended: also install the release version on your phone to chec
 | **Government app** | No |
 | **Financial features** | None |
 | **Health** | No health features |
-| **Store listing** | Paste from `docs/store/listing.md`, upload the icon, feature graphic and screenshots |
+| **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots |
 | **App category** | Lifestyle; contact email shiva.vashi.hari@gmail.com |
 
 **Data safety answers:**

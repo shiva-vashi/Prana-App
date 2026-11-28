@@ -19,19 +19,18 @@ Full instructions: [docs/setup/setup.md](docs/setup/setup.md).
 
 ## Documentation
 
+All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
+
 | Doc | What |
 | --- | --- |
 | [docs/setup/setup.md](docs/setup/setup.md) | Toolchain install, build, run on device/emulator |
-| [docs/plan/implementation-plan.md](docs/plan/implementation-plan.md) | Full KMP enterprise implementation plan (20 sections, 7 phases) |
-| [docs/ci/branch-protection.md](docs/ci/branch-protection.md) | Required status checks for `main` |
-| [docs/release/release-checklist.md](docs/release/release-checklist.md) | Cutting a release, rollout discipline |
-| [docs/release/play-publishing.md](docs/release/play-publishing.md) | Upload key, Play internal track, Data Safety |
+| [docs/setup/install-on-phone.md](docs/setup/install-on-phone.md) | Install the app on your own phone (USB or Wi-Fi) |
+| [docs/release/release-on-github.md](docs/release/release-on-github.md) | Publish Prana.apk on GitHub Releases |
 | [CHANGELOG.md](CHANGELOG.md) | Release history (SemVer, Conventional Commits) |
-| [docs/adr/](docs/adr/) | Architecture Decision Records |
 
 ## Project layout
 
 - `composeApp/` — Android application module (shared UI in `commonMain`)
 - `core/*`, `feature/counter/`, `build-logic/`, `iosApp/` — module-tree
   placeholders (Section 4 of the plan); wired in later phases
-- `docs/` — plan, setup guide, ADRs
+- `docs/` — guides, plans and release notes (index: [docs/README.md](docs/README.md))
