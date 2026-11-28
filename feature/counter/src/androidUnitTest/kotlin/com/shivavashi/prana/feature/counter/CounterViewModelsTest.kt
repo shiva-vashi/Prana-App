@@ -204,6 +204,10 @@ class CounterViewModelsTest {
         assertEquals(inGroup.id, list.state.value.openCountId)
         list.onIntent(CountListIntent.CountOpened)
         assertNull(list.state.value.openCountId)
+        // From the group page: added to the group, but not opened.
+        list.onIntent(CountListIntent.NewCount(groupId = 1, open = false))
+        assertEquals(3, repository.counts.size)
+        assertNull(list.state.value.openCountId)
     }
 
     @Test

@@ -374,7 +374,7 @@ object TestTags {
     const val NEW_GROUP_FROM_COUNT = "count_new_group"
     const val DELETE_WITH_COUNTS = "group_delete_counts"
     const val COMPLETED = "groups_completed"
-    const val GROUPS_TOGGLE = "list_groups_toggle"
-    const val COUNTS_TOGGLE = "list_counts_toggle"
+    const val ACTIVE_TOGGLE = "list_active_toggle"
+    const val GROUP_NEW_COUNT = "group_new_count"
     const val OPEN_GROUPS = "count_open_groups"
 }

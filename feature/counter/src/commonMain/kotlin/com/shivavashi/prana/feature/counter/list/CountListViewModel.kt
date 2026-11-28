@@ -71,7 +71,7 @@ class CountListViewModel(
             is CountListIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
             CountListIntent.DismissDialog -> closeDialog()
             CountListIntent.Shown -> runWrite { completeReached() }
-            is CountListIntent.NewCount -> runWrite { createCount(intent.groupId) }
+            is CountListIntent.NewCount -> runWrite { createCount(intent.groupId, intent.open) }
             CountListIntent.CountOpened -> _state.update { it.copy(openCountId = null) }
             is CountListIntent.ImportGroup -> runWrite { import(intent.text) }
             CountListIntent.NoticeShown -> _state.update { it.copy(notice = null) }
@@ -143,8 +143,8 @@ class CountListViewModel(
         }
     }
 
-    /** Creates the count with defaults, enrolls it when made from a group's menu, then opens it. */
-    private suspend fun createCount(groupId: Long?): Outcome<*> {
+    /** Creates the count with defaults, enrolls it when made from a group, then opens it if asked. */
+    private suspend fun createCount(groupId: Long?, open: Boolean): Outcome<*> {
         val current = _state.value
         val title = defaultCountTitle(
             Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
@@ -154,7 +154,7 @@ class CountListViewModel(
         val created = create(title, goal)
         if (created !is Outcome.Success) return created
         val enrolled = if (groupId != null) setGroupsForCount(created.value, setOf(groupId)) else created
-        if (enrolled is Outcome.Success) _state.update { it.copy(openCountId = created.value) }
+        if (open && enrolled is Outcome.Success) _state.update { it.copy(openCountId = created.value) }
         return enrolled
     }
 

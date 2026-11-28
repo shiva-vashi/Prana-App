@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -76,7 +75,7 @@ import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 
-/** The default page: every japa count, sortable, with add / rename / reset / delete. */
+/** The master page: groups and ungrouped counts, split into Active and Completed. */
 @Composable
 fun CountListScreen(
     state: CountListState,
@@ -85,12 +84,12 @@ fun CountListScreen(
     modifier: Modifier = Modifier,
     onOpenMore: () -> Unit = {},
     onOpenInsights: (Long) -> Unit = {},
+    onOpenGroup: (Long) -> Unit = {},
 ) {
     val share = rememberShareText()
     val snackbar = remember { SnackbarHostState() }
-    var showCompleted by remember { mutableStateOf(false) }
-    var showGroups by rememberSaveable { mutableStateOf(true) }
-    var showCounts by rememberSaveable { mutableStateOf(true) }
+    var showActive by rememberSaveable { mutableStateOf(true) }
+    var showCompleted by rememberSaveable { mutableStateOf(false) }
     // Each time the list comes back on screen, lock counts that reached their goal.
     LaunchedEffect(Unit) { onIntent(CountListIntent.Shown) }
     LaunchedEffect(state.lastDeleted) {
@@ -115,7 +114,7 @@ fun CountListScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Japa Counts") },
+                title = { Text("Japa") },
                 actions = {
                     SortMenu(sort = state.settings.sort, onSort = { onIntent(CountListIntent.SetSort(it)) })
                     IconButton(
@@ -146,46 +145,39 @@ fun CountListScreen(
                 modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.LIST),
             ) {
                 val countItem: @Composable (JapaCount) -> Unit = { count ->
-                    val askDelete = { onIntent(CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))) }
-                    SwipeToDeleteRow(onDelete = askDelete) {
-                        CountRow(
-                            count = count,
-                            onOpen = { onOpenCount(count.id) },
-                            onMenu = { action -> onIntent(action.toIntent(count)) },
-                        )
-                    }
+                    CountItem(count, onIntent, onOpenCount)
                 }
-                if (state.overview.groups.isNotEmpty()) {
-                    item(key = "groups") {
+                val groupItem: @Composable (GroupProgress) -> Unit = { progress ->
+                    GroupCard(
+                        progress = progress,
+                        onOpen = { onOpenGroup(progress.group.id) },
+                        onMenu = { action -> onGroupAction(action, progress) },
+                    )
+                }
+                val active = state.overview.groups.size + state.activeCounts.size
+                if (active > 0) {
+                    item(key = "active") {
                         SectionToggle(
-                            label = "Groups (${state.overview.groups.size})",
-                            expanded = showGroups,
-                            onToggle = { showGroups = !showGroups },
-                            tag = TestTags.GROUPS_TOGGLE,
+                            "Active ($active)",
+                            showActive,
+                            { showActive = !showActive },
+                            TestTags.ACTIVE_TOGGLE,
                         )
                     }
-                    if (showGroups) groupSections(state.overview.groups, onIntent, onGroupAction, countItem)
-                }
-                if (state.overview.ungrouped.isNotEmpty()) {
-                    item(key = "ungrouped") {
-                        SectionToggle(
-                            label = "Counts (${state.overview.ungrouped.size})",
-                            expanded = showCounts,
-                            onToggle = { showCounts = !showCounts },
-                            tag = TestTags.COUNTS_TOGGLE,
-                        )
+                    if (showActive) {
+                        items(state.overview.groups, key = { "g${it.group.id}" }) { groupItem(it) }
+                        items(state.activeCounts, key = { "c${it.id}" }) { countItem(it) }
                     }
-                    if (showCounts) items(state.overview.ungrouped, key = { "c${it.id}" }) { countItem(it) }
                 }
-                if (state.overview.completed.isNotEmpty()) {
+                val completed = state.overview.completed.size + state.completedCounts.size
+                if (completed > 0) {
                     item(key = "completed") {
-                        SectionToggle(
-                            label = "Completed (${state.overview.completed.size})",
-                            expanded = showCompleted,
-                            onToggle = { showCompleted = !showCompleted },
-                        )
+                        SectionToggle("Completed ($completed)", showCompleted, { showCompleted = !showCompleted })
                     }
-                    if (showCompleted) groupSections(state.overview.completed, onIntent, onGroupAction, countItem)
+                    if (showCompleted) {
+                        items(state.overview.completed, key = { "g${it.group.id}" }) { groupItem(it) }
+                        items(state.completedCounts, key = { "c${it.id}" }) { countItem(it) }
+                    }
                 }
             }
         }
@@ -196,7 +188,7 @@ fun CountListScreen(
 
 /** Opens a just-created count and shows one-off notices. */
 @Composable
-private fun OneOffEffects(
+internal fun OneOffEffects(
     state: CountListState,
     onIntent: (CountListIntent) -> Unit,
     onOpenCount: (Long) -> Unit,
@@ -223,7 +215,7 @@ internal fun shareMessage(group: JapaGroup): String {
 }
 
 @Composable
-private fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Unit) {
+internal fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Unit) {
     when (val dialog = state.dialog) {
         null -> Unit
         ListDialog.GlobalSettings -> GlobalSettingsDialog(
@@ -301,31 +293,7 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
     }
 }
 
-/** One header + (when expanded) member rows per group. Row keys include the group, since a count can repeat. */
-private fun LazyListScope.groupSections(
-    groups: List<GroupProgress>,
-    onIntent: (CountListIntent) -> Unit,
-    onGroupAction: (GroupAction, GroupProgress) -> Unit,
-    countItem: @Composable (JapaCount) -> Unit,
-) {
-    groups.forEach { progress ->
-        val group = progress.group
-        item(key = "g${group.id}") {
-            GroupHeader(
-                progress = progress,
-                onToggle = { onIntent(CountListIntent.SetGroupCollapsed(group.id, !group.collapsed)) },
-                onMenu = { action -> onGroupAction(action, progress) },
-            )
-        }
-        if (!group.collapsed) {
-            items(progress.counts, key = { "g${group.id}c${it.id}" }) { count ->
-                Box(Modifier.padding(start = 16.dp)) { countItem(count) }
-            }
-        }
-    }
-}
-
-private fun groupActionHandler(
+internal fun groupActionHandler(
     onIntent: (CountListIntent) -> Unit,
     onOpenInsights: (Long) -> Unit,
     share: (String) -> Unit,
@@ -337,14 +305,14 @@ private fun groupActionHandler(
     }
 }
 
-private fun GroupAction.toIntent(progress: GroupProgress): CountListIntent = when (this) {
+internal fun GroupAction.toIntent(progress: GroupProgress): CountListIntent = when (this) {
     GroupAction.NewCount -> CountListIntent.NewCount(progress.group.id)
     GroupAction.Edit -> CountListIntent.OpenDialog(ListDialog.EditGroup(progress))
     GroupAction.Reset -> CountListIntent.OpenDialog(ListDialog.ResetGroup(progress.group))
     else -> CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group))
 }
 
-private enum class GroupAction(val label: String) {
+internal enum class GroupAction(val label: String) {
     NewCount("New count"),
     Insights("Insights"),
     Export("Export"),
@@ -353,30 +321,26 @@ private enum class GroupAction(val label: String) {
     Delete("Delete"),
 }
 
+/** A group on the master page: summary only; tap opens the group page. */
 @Composable
-private fun GroupHeader(progress: GroupProgress, onToggle: () -> Unit, onMenu: (GroupAction) -> Unit) {
+private fun GroupCard(progress: GroupProgress, onOpen: () -> Unit, onMenu: (GroupAction) -> Unit) {
     Card(
-        onClick = onToggle,
+        onClick = onOpen,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_HEADER),
     ) {
         Row(
             verticalAlignment = Alignment.Top,
-            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
         ) {
-            Text(
-                if (progress.group.collapsed) "▸" else "▾",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(end = 8.dp),
-            )
             GroupHeaderContent(progress, Modifier.weight(1f))
-            GroupMenu(onMenu)
+            GroupMenu(onMenu = onMenu)
         }
     }
 }
 
 @Composable
-private fun GroupMenu(onMenu: (GroupAction) -> Unit) {
+internal fun GroupMenu(actions: List<GroupAction> = GroupAction.entries, onMenu: (GroupAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(
@@ -384,7 +348,7 @@ private fun GroupMenu(onMenu: (GroupAction) -> Unit) {
             modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = "Group options" },
         ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            GroupAction.entries.forEach { action ->
+            actions.forEach { action ->
                 DropdownMenuItem(
                     text = { Text(action.label) },
                     onClick = {
@@ -398,7 +362,7 @@ private fun GroupMenu(onMenu: (GroupAction) -> Unit) {
 }
 
 @Composable
-private fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit, tag: String = TestTags.COMPLETED) {
+internal fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit, tag: String = TestTags.COMPLETED) {
     TextButton(onClick = onToggle, modifier = Modifier.testTag(tag)) {
         Text((if (expanded) "▾ " else "▸ ") + label, style = MaterialTheme.typography.titleSmall)
     }
@@ -494,6 +458,19 @@ private val SortField.label: String
     }
 
 private val SortField.defaultDescending: Boolean get() = this != SortField.TITLE
+
+/** A count row with swipe-to-delete and its menu. */
+@Composable
+internal fun CountItem(count: JapaCount, onIntent: (CountListIntent) -> Unit, onOpenCount: (Long) -> Unit) {
+    val askDelete = { onIntent(CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))) }
+    SwipeToDeleteRow(onDelete = askDelete) {
+        CountRow(
+            count = count,
+            onOpen = { onOpenCount(count.id) },
+            onMenu = { action -> onIntent(action.toIntent(count)) },
+        )
+    }
+}
 
 @Composable
 private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {

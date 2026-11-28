@@ -15,6 +15,7 @@ import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
+import com.shivavashi.prana.feature.counter.list.GroupScreen
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -26,6 +27,10 @@ data object CountListRoute
 /** One count's counter screen. */
 @Serializable
 data class CounterRoute(val countId: Long)
+
+/** One group's page: its counts as Active and Completed. */
+@Serializable
+data class GroupRoute(val groupId: Long)
 
 /** One group's insights (charts). */
 @Serializable
@@ -41,6 +46,20 @@ fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () 
             onOpenCount = { navController.navigate(CounterRoute(it)) },
             onOpenMore = onOpenMore,
             onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
+            onOpenGroup = { navController.navigate(GroupRoute(it)) },
+        )
+    }
+    composable<GroupRoute> { entry ->
+        val route = entry.toRoute<GroupRoute>()
+        val viewModel: CountListViewModel = koinViewModel(key = "group-${route.groupId}")
+        val state by viewModel.state.collectAsState()
+        GroupScreen(
+            groupId = route.groupId,
+            state = state,
+            onIntent = viewModel::onIntent,
+            onOpenCount = { navController.navigate(CounterRoute(it)) },
+            onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
+            onBack = { navController.popBackStack() },
         )
     }
     composable<GroupInsightsRoute> { entry ->
@@ -58,6 +77,7 @@ private fun CountListHost(
     onOpenCount: (Long) -> Unit,
     onOpenMore: () -> Unit,
     onOpenInsights: (Long) -> Unit,
+    onOpenGroup: (Long) -> Unit,
     viewModel: CountListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -74,6 +94,7 @@ private fun CountListHost(
         onOpenCount = onOpenCount,
         onOpenMore = onOpenMore,
         onOpenInsights = onOpenInsights,
+        onOpenGroup = onOpenGroup,
     )
 }
 

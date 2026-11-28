@@ -19,6 +19,7 @@ import com.shivavashi.prana.feature.counter.detail.CounterState
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
+import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
@@ -192,12 +193,32 @@ class CounterScreensTest {
     }
 
     @Test
-    fun groupsHeadingHidesAndShowsGroups() = runComposeUiTest {
+    fun activeHeadingHidesAndShowsGroups() = runComposeUiTest {
         setContent { PranaTheme { CountListScreen(listState, {}, onOpenCount = {}) } }
-        onNodeWithTag(TestTags.GROUPS_TOGGLE).performClick()
+        onNodeWithTag(TestTags.ACTIVE_TOGGLE).performClick()
         onNodeWithText("2,700 / 10,000 japa").assertDoesNotExist()
-        onNodeWithTag(TestTags.GROUPS_TOGGLE).performClick()
+        onNodeWithTag(TestTags.ACTIVE_TOGGLE).performClick()
         onNodeWithText("2,700 / 10,000 japa").assertExists()
+    }
+
+    @Test
+    fun tappingGroupOpensGroupPage() = runComposeUiTest {
+        var opened: Long? = null
+        setContent { PranaTheme { CountListScreen(listState, {}, onOpenCount = {}, onOpenGroup = { opened = it }) } }
+        onNodeWithText("2,700 / 10,000 japa").performClick()
+        assertEquals(navaratri.group.id, opened)
+    }
+
+    @Test
+    fun groupPageAddsCountWithoutOpening() = runComposeUiTest {
+        val intents = mutableListOf<CountListIntent>()
+        setContent {
+            PranaTheme {
+                GroupScreen(navaratri.group.id, listState, { intents += it }, {}, {}, {})
+            }
+        }
+        onNodeWithTag(TestTags.GROUP_NEW_COUNT).performClick()
+        assertEquals(CountListIntent.NewCount(navaratri.group.id, open = false), intents.last())
     }
 
     @Test

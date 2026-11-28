@@ -45,7 +45,18 @@ data class CountListState(
 
     /** Active then finished groups. */
     val allGroups: List<GroupProgress> get() = overview.groups + overview.completed
+
+    /** Ungrouped counts still below their target (or without one). */
+    val activeCounts: List<JapaCount> get() = overview.ungrouped.filterNot { it.isDone }
+
+    /** Ungrouped counts that reached their target. */
+    val completedCounts: List<JapaCount> get() = overview.ungrouped.filter { it.isDone }
+
+    fun group(id: Long): GroupProgress? = allGroups.firstOrNull { it.group.id == id }
 }
+
+/** A count is done once it reaches its target (or was locked as completed). */
+val JapaCount.isDone: Boolean get() = isGoalReached || isCompleted
 
 sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : CountListIntent
@@ -56,9 +67,9 @@ sealed interface CountListIntent {
 
     /**
      * Creates a count with defaults (date title; in a group, the group's daily pace as goal)
-     * and opens it. With [groupId] it is enrolled in that group right away.
+     * and opens it unless [open] is false. With [groupId] it is enrolled in that group right away.
      */
-    data class NewCount(val groupId: Long? = null) : CountListIntent
+    data class NewCount(val groupId: Long? = null, val open: Boolean = true) : CountListIntent
     data object CountOpened : CountListIntent
 
     /** Adds the group in a share link (from a tapped link). */
