@@ -53,8 +53,12 @@ data class GroupProgress(
         get() = if (group.target > 0) (done.toFloat() / group.target).coerceIn(0f, 1f) else 0f
 
     companion object {
-        fun of(group: JapaGroup, members: List<GroupMember>, countsById: Map<Long, JapaCount>, today: LocalDate):
-            GroupProgress {
+        fun of(
+            group: JapaGroup,
+            members: List<GroupMember>,
+            countsById: Map<Long, JapaCount>,
+            today: LocalDate,
+        ): GroupProgress {
             val enrolled = members.filter { it.groupId == group.id }
                 .mapNotNull { member -> countsById[member.countId]?.let { it to member.baseline } }
             return GroupProgress(

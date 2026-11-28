@@ -39,7 +39,9 @@ private class VibratorHaptics(private val vibrator: Vibrator?) : Haptics {
                 v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
                 v.vibrate(VibrationEffect.createOneShot(TICK_MS, VibrationEffect.DEFAULT_AMPLITUDE))
-            else -> @Suppress("DEPRECATION") v.vibrate(TICK_MS)
+            else ->
+                @Suppress("DEPRECATION")
+                v.vibrate(TICK_MS)
         }
     }
 

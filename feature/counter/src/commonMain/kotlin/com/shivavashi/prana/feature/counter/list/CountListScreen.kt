@@ -41,9 +41,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
@@ -57,22 +57,22 @@ import com.shivavashi.prana.feature.counter.message
 import com.shivavashi.prana.feature.counter.ui.ConfirmDeleteDialog
 import com.shivavashi.prana.feature.counter.ui.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
+import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
+import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
-import com.shivavashi.prana.feature.counter.ui.rememberShareText
-import com.shivavashi.prana.model.GroupShare
-import com.shivavashi.prana.model.JapaGroup
-import com.shivavashi.prana.model.SharedGroup
-import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
-import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
-import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.RenameDialog
+import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
 import com.shivavashi.prana.feature.counter.ui.formatStarted
+import com.shivavashi.prana.feature.counter.ui.rememberShareText
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.JapaCount
+import com.shivavashi.prana.model.JapaGroup
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 
@@ -468,10 +468,16 @@ private fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
                     },
                     onClick = {
                         // Picking the current field flips direction; a new field starts at its natural order.
-                        onSort(if (isCurrent) sort.copy(descending = !sort.descending) else SortOption(
-                            field,
-                            field.defaultDescending,
-                        ))
+                        onSort(
+                            if (isCurrent) {
+                                sort.copy(descending = !sort.descending)
+                            } else {
+                                SortOption(
+                                    field,
+                                    field.defaultDescending,
+                                )
+                            },
+                        )
                         open = false
                     },
                 )

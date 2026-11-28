@@ -109,8 +109,10 @@ class PranaDatabaseSchemaTest {
 
     @Test
     fun migrationFromV5CountsFullTotals() {
-        exec("CREATE TABLE groupMemberEntity (groupId INTEGER NOT NULL, countId INTEGER NOT NULL, " +
-            "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));")
+        exec(
+            "CREATE TABLE groupMemberEntity (groupId INTEGER NOT NULL, countId INTEGER NOT NULL, " +
+                "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));",
+        )
         exec("INSERT INTO groupMemberEntity VALUES (1, 1, 33);")
         exec(V3_COUNT_TABLE)
         PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 8)

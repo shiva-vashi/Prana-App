@@ -61,11 +61,13 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                 }
             }
             item {
-                MoreRow("★", "Rate ${AppInfo.NAME}", "Leave a review on Google Play") { actions.openStoreListing() }
+                MoreRow("⇩", "Check for updates", "Get the newest version from GitHub") {
+                    actions.openUrl(AppInfo.RELEASES_URL)
+                }
             }
             item {
                 MoreRow("↗", "Share ${AppInfo.NAME}", "Send the app to a friend") {
-                    actions.shareText("${AppInfo.NAME} — ${AppInfo.TAGLINE} ${AppInfo.PLAY_URL}")
+                    actions.shareText("${AppInfo.NAME} — ${AppInfo.TAGLINE} Download it here: ${AppInfo.RELEASES_URL}")
                 }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }

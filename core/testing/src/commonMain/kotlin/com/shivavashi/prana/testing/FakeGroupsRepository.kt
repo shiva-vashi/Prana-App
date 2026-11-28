@@ -40,8 +40,7 @@ class FakeGroupsRepository(
     /** Daily totals per group, set directly by tests. */
     val dailyTotals = MutableStateFlow(emptyMap<Long, List<DayTotal>>())
 
-    override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> =
-        dailyTotals.map { it[groupId].orEmpty() }
+    override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[groupId].orEmpty() }
 
     override suspend fun create(
         name: String,
@@ -66,12 +65,16 @@ class FakeGroupsRepository(
         countIds: Set<Long>,
     ) = write {
         groupsState.value = groupsState.value.map {
-            if (it.id == id) it.copy(
-                name = name,
-                description = description,
-                target = target,
-                targetDate = targetDate,
-            ) else it
+            if (it.id == id) {
+                it.copy(
+                    name = name,
+                    description = description,
+                    target = target,
+                    targetDate = targetDate,
+                )
+            } else {
+                it
+            }
         }
         val current = membersState.value.filter { it.groupId == id }.map { it.countId }.toSet()
         (current - countIds).forEach { unenroll(id, it) }

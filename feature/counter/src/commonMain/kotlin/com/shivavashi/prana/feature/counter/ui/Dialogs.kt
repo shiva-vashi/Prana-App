@@ -27,10 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
@@ -127,12 +127,14 @@ internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Set count") },
-        text = { NumberField(
-            value = text,
-            onValueChange = { text = it },
-            label = "Japa done",
-            tag = TestTags.DONE_FIELD,
-        ) },
+        text = {
+            NumberField(
+                value = text,
+                onValueChange = { text = it },
+                label = "Japa done",
+                tag = TestTags.DONE_FIELD,
+            )
+        },
         confirmButton = {
             TextButton(
                 onClick = { parsed?.let(onSave) },

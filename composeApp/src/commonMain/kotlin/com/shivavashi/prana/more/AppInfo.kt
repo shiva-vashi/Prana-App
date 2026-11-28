@@ -10,9 +10,12 @@ object AppInfo {
     const val DEVELOPER = "Shiva Vashi"
     const val SUPPORT_EMAIL = "shiva.vashi.hari@gmail.com"
 
-    /** The Play Store package (release build), used for Rate and Share links. */
+    /** The release build's package (a future Play listing would use it). */
     const val PACKAGE = "com.shivavashi.prana"
     const val PLAY_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
+
+    /** Where people download the app: the latest GitHub Release (Prana.apk). */
+    const val RELEASES_URL = "https://github.com/shiva-vashi/Prana-App/releases/latest"
 
     /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see publish-to-google-play.md). */
     const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"

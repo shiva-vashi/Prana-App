@@ -1,25 +1,14 @@
 package com.shivavashi.prana.feature.counter
 
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountListOverview
-import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterState
-import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
-import com.shivavashi.prana.feature.counter.list.ListDialog
-import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
@@ -32,7 +21,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** Visual baselines (recordRoborazziDebug / verifyRoborazziDebug) for the list, views and settings. */
 @OptIn(ExperimentalTestApi::class)
@@ -96,7 +84,6 @@ class CounterScreenshotsTest {
     fun screenshotClassic() = shot("screenshots/counter_classic.png") {
         CounterScreen(counter(shiva, CounterViewMode.CLASSIC), {}, onBack = {})
     }
-
 
     private fun shot(name: String, dark: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
         captureRoboImage(name) { PranaTheme(darkTheme = dark) { content() } }

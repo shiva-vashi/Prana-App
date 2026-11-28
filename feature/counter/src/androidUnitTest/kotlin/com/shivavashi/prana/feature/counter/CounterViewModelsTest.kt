@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
+import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
@@ -11,7 +12,6 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
-import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
@@ -27,19 +27,11 @@ import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
-import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,6 +39,13 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelsTest {
@@ -275,12 +274,14 @@ class CounterViewModelsTest {
         assertEquals(CounterViewMode.CLASSIC, counter.state.value.view)
         assertFalse(counter.state.value.sound)
         // A per-count override wins over the default.
-        counter.onIntent(CounterIntent.SaveSettings(
-            goal = 108,
-            view = CounterViewMode.BIG_MINUS,
-            sound = true,
-            haptics = null,
-        ))
+        counter.onIntent(
+            CounterIntent.SaveSettings(
+                goal = 108,
+                view = CounterViewMode.BIG_MINUS,
+                sound = true,
+                haptics = null,
+            ),
+        )
         assertEquals(CounterViewMode.BIG_MINUS, counter.state.value.view)
         assertTrue(counter.state.value.sound)
     }
@@ -308,12 +309,14 @@ class CounterViewModelsTest {
     fun bigMinusWithoutGoalNeedsGoal() = runTest {
         repository.create("Gayatri", null)
         val vm = counterVm(1)
-        vm.onIntent(CounterIntent.SaveSettings(
-            goal = null,
-            view = CounterViewMode.BIG_MINUS,
-            sound = null,
-            haptics = null,
-        ))
+        vm.onIntent(
+            CounterIntent.SaveSettings(
+                goal = null,
+                view = CounterViewMode.BIG_MINUS,
+                sound = null,
+                haptics = null,
+            ),
+        )
         assertTrue(vm.state.value.needsGoal)
     }
 

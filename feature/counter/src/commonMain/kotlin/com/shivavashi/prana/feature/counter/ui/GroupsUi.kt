@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
-import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.JapaGroup
+import com.shivavashi.prana.model.SharedGroup
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -217,7 +217,10 @@ internal fun GroupDialog(
     if (pickingDate) {
         TargetDatePicker(
             initial = date,
-            onPick = { date = it; pickingDate = false },
+            onPick = {
+                date = it
+                pickingDate = false
+            },
             onDismiss = { pickingDate = false },
         )
     }

@@ -50,13 +50,15 @@ class GroupsRepositoryImplTest {
     @Test
     fun createEnrollsWithFullTotalAndRoundTripsFields() = runTest {
         val a = count("Gayatri", 50)
-        val id = (groups.create(
-            "Navaratri",
-            "Family",
-            1000,
-            LocalDate(2026, 12, 20),
-            setOf(a),
-        ) as Outcome.Success).value
+        val id = (
+            groups.create(
+                "Navaratri",
+                "Family",
+                1000,
+                LocalDate(2026, 12, 20),
+                setOf(a),
+            ) as Outcome.Success
+            ).value
         val group = groups.observeGroups().first().single()
         assertEquals(id, group.id)
         assertEquals("Family", group.description)

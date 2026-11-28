@@ -44,10 +44,8 @@ class FakeCountsRepository(
 
     override suspend fun rename(id: Long, title: String) = update(id) { it.copy(title = title) }
 
-    override suspend fun adjust(
-        id: Long,
-        delta: Int,
-    ) = update(id) { if (it.isCompleted) it else it.copy(done = (it.done + delta).coerceAtLeast(0)) }
+    override suspend fun adjust(id: Long, delta: Int) =
+        update(id) { if (it.isCompleted) it else it.copy(done = (it.done + delta).coerceAtLeast(0)) }
 
     override suspend fun setDone(id: Long, done: Int) =
         update(id) { if (it.isCompleted) it else it.copy(done = done.coerceAtLeast(0)) }

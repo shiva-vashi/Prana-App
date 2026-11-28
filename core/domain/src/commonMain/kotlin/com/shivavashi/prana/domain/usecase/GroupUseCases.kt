@@ -73,17 +73,16 @@ class ObserveGroupProgressUseCase(
     private val groups: GroupsRepository,
     private val today: TodayProvider,
 ) {
-    operator fun invoke(): Flow<List<GroupProgress>> =
-        combine(
-            counts.observeCounts(),
-            groups.observeGroups(),
-            groups.observeMembers(),
-        ) { allCounts, allGroups, members ->
-            val byId = allCounts.associateBy { it.id }
-            val date = today.today()
-            allGroups.map { GroupProgress.of(it, members, byId, date) }
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
-        }
+    operator fun invoke(): Flow<List<GroupProgress>> = combine(
+        counts.observeCounts(),
+        groups.observeGroups(),
+        groups.observeMembers(),
+    ) { allCounts, allGroups, members ->
+        val byId = allCounts.associateBy { it.id }
+        val date = today.today()
+        allGroups.map { GroupProgress.of(it, members, byId, date) }
+            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
+    }
 }
 
 /** Fields shared by create and edit. */

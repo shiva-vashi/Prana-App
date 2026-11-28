@@ -53,6 +53,7 @@ sealed interface CountListIntent {
 
     /** The list is on screen again: counts that reached their goal become completed (locked). */
     data object Shown : CountListIntent
+
     /**
      * Creates a count with defaults (date title; in a group, the group's daily pace as goal)
      * and opens it. With [groupId] it is enrolled in that group right away.

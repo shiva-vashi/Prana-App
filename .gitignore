@@ -28,3 +28,7 @@ play-service-account*.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Roborazzi comparison output (verify failures)
+*_actual.png
+*_compare.png

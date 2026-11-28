@@ -1,19 +1,17 @@
 package com.shivavashi.prana.feature.counter
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
-import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountListOverview
+import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
@@ -22,6 +20,7 @@ import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.ListDialog
+import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
@@ -29,8 +28,6 @@ import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.JapaGroup
 import kotlinx.datetime.Instant
-import com.shivavashi.prana.domain.usecase.GroupInput
-import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -138,11 +135,15 @@ class CounterScreensTest {
     @Test
     fun bigPlusKeepsCountingPastGoal() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent { PranaTheme { CounterScreen(
-            counter(over, CounterViewMode.BIG_PLUS),
-            { intents += it },
-            onBack = {},
-        ) } }
+        setContent {
+            PranaTheme {
+                CounterScreen(
+                    counter(over, CounterViewMode.BIG_PLUS),
+                    { intents += it },
+                    onBack = {},
+                )
+            }
+        }
         onNodeWithText("of 1,080  ✓ +5 over").assertExists()
         onNodeWithTag(TestTags.BIG_BUTTON).performClick()
         assertEquals(CounterIntent.Increment, intents.last())
@@ -151,11 +152,15 @@ class CounterScreensTest {
     @Test
     fun bigMinusWithoutGoalAsksForGoal() = runComposeUiTest {
         val intents = mutableListOf<CounterIntent>()
-        setContent { PranaTheme { CounterScreen(
-            counter(gayatri, CounterViewMode.BIG_MINUS),
-            { intents += it },
-            onBack = {},
-        ) } }
+        setContent {
+            PranaTheme {
+                CounterScreen(
+                    counter(gayatri, CounterViewMode.BIG_MINUS),
+                    { intents += it },
+                    onBack = {},
+                )
+            }
+        }
         onNodeWithTag(TestTags.SET_GOAL).performClick()
         assertEquals(CounterIntent.OpenDialog(CounterDialog.Settings), intents.last())
     }
