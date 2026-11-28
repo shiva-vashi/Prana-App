@@ -5,7 +5,7 @@ permalink: /
 
 # Prana — Privacy Policy
 
-*Last updated 27 November 2026*
+*Last updated 28 November 2026*
 
 Prana is a japa (mantra) counter for Android, made by Shiva Vashi. This policy explains what happens to your information when you use the app. It matches the policy shown inside the app under **More → Privacy policy**.
 
@@ -15,11 +15,17 @@ Prana does **not** collect, send or share any of your data. Everything you enter
 
 ## What the app stores
 
-Your counts, groups, goals, target dates and settings (view, sound, haptics, theme). They are saved only in the app's private storage on your device.
+Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts) and settings (view, sound, haptics, theme). They are saved only in the app's private storage on your device.
 
 ## What the app sends
 
 Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.
+
+## Sharing a group
+
+If you tap **Export** on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date — never your counts or totals. You choose whether and where to send it.
+
+When someone opens the link, a page on our website (shiva-vashi.github.io) reads the group details from the link and hands them to the Prana app. The group details are part of the link address, so — like any web address — they may appear in the logs of the website host (GitHub). The page itself stores nothing and has no analytics or tracking.
 
 ## Feedback emails
 

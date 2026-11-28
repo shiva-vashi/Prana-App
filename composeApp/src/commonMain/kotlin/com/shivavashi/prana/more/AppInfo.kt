@@ -16,7 +16,7 @@ object AppInfo {
 
     /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see publish-to-google-play.md). */
     const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"
-    const val PRIVACY_UPDATED = "27 November 2026"
+    const val PRIVACY_UPDATED = "28 November 2026"
 }
 
 /** A titled block of plain text. */
@@ -30,12 +30,21 @@ val privacyPolicy: List<InfoSection> = listOf(
     ),
     InfoSection(
         "What the app stores",
-        "Your counts, groups, goals, target dates and settings (view, sound, haptics, theme). " +
-            "They are saved only in the app's private storage on your device.",
+        "Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights " +
+            "charts) and settings (view, sound, haptics, theme). They are saved only in the app's private " +
+            "storage on your device.",
     ),
     InfoSection(
         "What the app sends",
         "Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.",
+    ),
+    InfoSection(
+        "Sharing a group",
+        "If you tap Export on a group, your phone's share menu opens with a message and a link. The link " +
+            "contains only that group's name, description, target and target date, never your counts or totals. " +
+            "You choose whether and where to send it. When someone opens the link, a page on our website " +
+            "(shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in " +
+            "the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking.",
     ),
     InfoSection(
         "Feedback emails",

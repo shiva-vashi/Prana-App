@@ -28,16 +28,19 @@ COUNT YOUR WAY
 • Tap the number to type a count directly
 
 GOALS AND GROUPS
-• Give any count an optional goal – counting continues past it
+• Give any count an optional goal – once reached, the count is marked completed and locked
 • Group several counts toward one shared target
 • Set a target date and see days left and the daily pace you need
+• Insights: a daily progress chart against the pace you need, and each count's share
+• Share a group with family or friends as a link – they tap it to add the same group
 • Finished groups move to a Completed section
 
 MADE FOR PRACTICE
+• One tap starts a new count, named with today's date and time
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
 • Sort by count, start date or name
-• Undo after deleting
+• Confirm before deleting, with undo
 
 PRIVATE BY DESIGN
 • No account, no ads, no tracking
