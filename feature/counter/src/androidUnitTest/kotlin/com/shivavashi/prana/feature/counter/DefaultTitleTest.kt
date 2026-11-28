@@ -22,20 +22,26 @@ class DefaultTitleTest {
 }
 
 class InsightsDaysTest {
+    private val today = LocalDate(2026, 11, 28)
+
     @Test
-    fun lastDaysFillsGapsAndHidesNegativeNets() {
-        val today = LocalDate(2026, 11, 28)
-        val days = GroupInsightsViewModel.lastDays(
-            listOf(
-                DayTotal(LocalDate(2026, 11, 1), 500),
-                DayTotal(LocalDate(2026, 11, 27), -3),
-                DayTotal(today, 108),
-            ),
-            today,
+    fun rangeRunsFromGroupStartToTargetDate() {
+        val days = GroupInsightsViewModel.dayRange(
+            recorded = listOf(DayTotal(LocalDate(2026, 11, 27), -3), DayTotal(today, 108)),
+            today = today,
+            start = LocalDate(2026, 11, 25),
+            end = LocalDate(2026, 12, 6),
         )
-        assertEquals(14, days.size)
-        assertEquals(LocalDate(2026, 11, 15), days.first().day)
-        assertEquals(listOf(0, 108), days.takeLast(2).map { it.amount })
-        assertEquals(108, days.sumOf { it.amount })
+        assertEquals(LocalDate(2026, 11, 25), days.first().day)
+        assertEquals(LocalDate(2026, 12, 6), days.last().day)
+        assertEquals(12, days.size)
+        assertEquals(listOf(0, 108), days.filter { it.day >= LocalDate(2026, 11, 27) }.take(2).map { it.amount })
+    }
+
+    @Test
+    fun longRangesAreCappedAroundToday() {
+        val days = GroupInsightsViewModel.dayRange(emptyList(), today, LocalDate(2026, 1, 1), LocalDate(2027, 12, 31))
+        assertEquals(GroupInsightsViewModel.MAX_DAYS, days.size)
+        assertEquals(true, today in days.map { it.day })
     }
 }

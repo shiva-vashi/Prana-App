@@ -2,9 +2,11 @@
 
 package com.shivavashi.prana.feature.counter.insights
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,8 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,20 +33,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.ui.TestTags
 import com.shivavashi.prana.feature.counter.ui.formatCount
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
+import kotlinx.datetime.LocalDate
 
-/** A group's insights: totals per count and japa per day. */
+/** A group's insights: daily progress against the pace needed, and each count's share. */
 @Composable
 fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
     Scaffold(
@@ -65,8 +77,8 @@ fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.INSIGHTS),
         ) {
             item { Summary(progress) }
-            item { PerCountChart(progress) }
-            item { PerDayChart(state) }
+            item { DailyChart(state.days, state.today, progress.dailyPace) }
+            item { ShareByCount(progress) }
         }
     }
 }
@@ -83,7 +95,7 @@ private fun Summary(progress: GroupProgress) {
             val parts = buildList {
                 add("${(progress.progress * PERCENT).toInt()}% done")
                 if (!progress.isCompleted) add("${formatCount(progress.remaining)} to go")
-                progress.dailyPace?.let { add("${formatCount(it)} a day to finish on time") }
+                progress.daysLeft?.takeIf { it >= 0 && !progress.isCompleted }?.let { add("$it days left") }
             }
             Text(
                 parts.joinToString(" · "),
@@ -95,20 +107,133 @@ private fun Summary(progress: GroupProgress) {
 }
 
 @Composable
-private fun PerCountChart(progress: GroupProgress) {
-    ChartCard("Japa by count") {
-        if (progress.counts.isEmpty()) {
-            Hint("No counts in this group yet.")
-            return@ChartCard
+private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
+    ChartCard("Daily progress") {
+        val past = days.filter { today == null || it.day <= today }
+        val active = past.filter { it.amount > 0 }
+        val stats = buildList {
+            today?.let { t -> add("Today ${formatCount(days.firstOrNull { it.day == t }?.amount ?: 0)}") }
+            if (active.isNotEmpty()) {
+                add("best ${formatCount(active.maxOf { it.amount })}")
+                add("avg ${formatCount(active.sumOf { it.amount } / active.size)}")
+            }
         }
-        val counts = progress.counts.sortedByDescending { it.done }
-        val max = counts.maxOf { it.done }.coerceAtLeast(1)
-        counts.forEach { count -> CountBar(count, max) }
+        Text(stats.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        if (pace != null) {
+            Text(
+                "- - -  ${formatCount(pace)} a day needed to finish on time",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        val max = maxOf(days.maxOfOrNull { it.amount } ?: 0, pace ?: 0, 1)
+        val todayIndex = days.indexOfFirst { it.day == today }.coerceAtLeast(0)
+        val listState = rememberLazyListState(
+            initialFirstVisibleItemIndex = (todayIndex - VISIBLE_BEFORE_TODAY).coerceAtLeast(0),
+        )
+        // Few days: stretch to fill the card. Many: fixed-width bars that scroll, starting near today.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val fit = (maxWidth - COLUMN_GAP.dp * (days.size - 1)) / days.size.coerceAtLeast(1)
+            val columnWidth = maxOf(fit, COLUMN_WIDTH.dp).coerceAtMost(MAX_COLUMN_WIDTH.dp)
+            LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP.dp)) {
+                itemsIndexed(days) { index, day ->
+                    DayColumn(
+                        width = columnWidth,
+                        day = day,
+                        max = max,
+                        pace = pace,
+                        isToday = day.day == today,
+                        isFuture = today != null && day.day > today,
+                        showMonth = index == 0 || day.day.dayOfMonth == 1,
+                    )
+                }
+            }
+        }
+        if (active.isEmpty()) {
+            Hint("Japa you count from today is recorded here, one bar per day.")
+        }
     }
 }
 
 @Composable
-private fun CountBar(count: JapaCount, max: Int) {
+private fun DayColumn(
+    width: Dp,
+    day: DayTotal,
+    max: Int,
+    pace: Int?,
+    isToday: Boolean,
+    isFuture: Boolean,
+    showMonth: Boolean,
+) {
+    val barColor = when {
+        pace != null && day.amount >= pace -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.primary.copy(alpha = BELOW_PACE_ALPHA)
+    }
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val paceColor = MaterialTheme.colorScheme.tertiary
+    val todayTint = if (isToday) MaterialTheme.colorScheme.primary.copy(alpha = TODAY_TINT_ALPHA) else Color.Transparent
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(width).clip(RoundedCornerShape(6.dp)).background(todayTint)
+            .semantics { contentDescription = "${day.day}: ${day.amount}" },
+    ) {
+        Text(
+            if (day.amount > 0) compact(day.amount) else "",
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+        )
+        Canvas(Modifier.width(width).height(BAR_AREA_HEIGHT.dp).padding(horizontal = width * BAR_INSET)) {
+            val fraction = day.amount.toFloat() / max
+            if (fraction > 0f) {
+                val h = size.height * fraction
+                drawRoundRect(barColor, Offset(0f, size.height - h), Size(size.width, h), CornerRadius(4.dp.toPx()))
+            } else if (!isFuture) {
+                drawRect(track, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx()))
+            }
+            if (pace != null) {
+                val reach = (width * BAR_INSET + COLUMN_GAP.dp).toPx()
+                val y = size.height * (1f - pace.toFloat() / max)
+                drawLine(
+                    paceColor,
+                    // Reach past the bar inset and the gap, so the line runs unbroken across days.
+                    Offset(-reach, y),
+                    Offset(size.width + reach, y),
+                    strokeWidth = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+                )
+            }
+        }
+        Text(
+            day.day.dayOfMonth.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            if (showMonth) monthShort(day.day) else "",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun ShareByCount(progress: GroupProgress) {
+    ChartCard("Share by count") {
+        if (progress.counts.isEmpty()) {
+            Hint("No counts in this group yet.")
+            return@ChartCard
+        }
+        val total = progress.done.coerceAtLeast(1)
+        progress.counts.sortedByDescending { it.done }.forEach { count -> ShareBar(count, total) }
+    }
+}
+
+@Composable
+private fun ShareBar(count: JapaCount, total: Int) {
+    val fraction = count.done.toFloat() / total
     Column(Modifier.padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
@@ -119,9 +244,10 @@ private fun CountBar(count: JapaCount, max: Int) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                count.goal?.let { "${formatCount(count.done)} / ${formatCount(it)}" } ?: formatCount(count.done),
+                "${formatCount(count.done)} · ${(fraction * PERCENT).toInt()}%",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -129,68 +255,12 @@ private fun CountBar(count: JapaCount, max: Int) {
             Modifier.fillMaxWidth().height(BAR_THICKNESS.dp).clip(BAR_SHAPE)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            val fraction = count.done.toFloat() / max
             if (fraction > 0f) {
                 Box(
                     Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(BAR_SHAPE)
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun PerDayChart(state: GroupInsightsState) {
-    ChartCard("Japa per day · last ${GroupInsightsViewModel.DAYS_SHOWN} days") {
-        val days = state.days
-        val max = days.maxOfOrNull { it.amount } ?: 0
-        if (max == 0) {
-            Hint("No japa recorded in these days yet. Each day's japa is saved from now on and shows up here.")
-            return@ChartCard
-        }
-        Text(
-            "Best day ${formatCount(max)} · total ${formatCount(days.sumOf { it.amount })}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Bottom,
-            modifier = Modifier.fillMaxWidth().height(DAY_CHART_HEIGHT.dp),
-        ) {
-            days.forEach { day -> DayBar(day, max, Modifier.weight(1f)) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-            days.forEach { day ->
-                Text(
-                    day.day.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        state.firstRecorded?.let { Hint("Recorded since $it.") }
-    }
-}
-
-@Composable
-private fun DayBar(day: DayTotal, max: Int, modifier: Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxHeight()) {
-        Spacer(Modifier.weight(1f))
-        val fraction = day.amount.toFloat() / max
-        if (fraction > 0f) {
-            Box(
-                Modifier.fillMaxWidth().fillMaxHeight(fraction)
-                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-                    .semantics { contentDescription = "${day.day}: ${day.amount}" },
-            )
-        } else {
-            Box(Modifier.fillMaxWidth().height(2.dp).background(MaterialTheme.colorScheme.surfaceVariant))
         }
     }
 }
@@ -212,11 +282,29 @@ private fun Hint(text: String) {
         text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = 8.dp),
     )
 }
 
+/** 1234 → "1.2k", so labels fit above a narrow bar. */
+private fun compact(value: Int): String = when {
+    value >= MILLION -> "${value / MILLION}.${value % MILLION / (MILLION / 10)}m"
+    value >= THOUSAND -> "${value / THOUSAND}.${value % THOUSAND / (THOUSAND / 10)}k"
+    else -> value.toString()
+}
+
+private fun monthShort(day: LocalDate): String = day.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+
 private const val PERCENT = 100
+private const val THOUSAND = 1_000
+private const val MILLION = 1_000_000
 private const val BAR_THICKNESS = 12
-private const val DAY_CHART_HEIGHT = 140
+private const val COLUMN_WIDTH = 30
+private const val MAX_COLUMN_WIDTH = 120
+private const val COLUMN_GAP = 2
+private const val BAR_INSET = 0.18f
+private const val BAR_AREA_HEIGHT = 150
+private const val VISIBLE_BEFORE_TODAY = 6
+private const val BELOW_PACE_ALPHA = 0.55f
+private const val TODAY_TINT_ALPHA = 0.12f
 private val BAR_SHAPE = RoundedCornerShape(6.dp)
