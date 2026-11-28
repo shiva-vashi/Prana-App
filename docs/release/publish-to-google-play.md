@@ -30,19 +30,17 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 
 > A personal account shows your **legal name** as the developer on the Play Store.
 
-## Step 2 — Put the privacy policy online (free, ~5 minutes)
+## Step 2 — Put the privacy policy online (free, ~2 minutes)
 
-Google needs a public web link. This project's repo is private, so use a tiny separate public repo:
+Google needs a public web link. This repo is public, so GitHub Pages can serve it straight from the `docs` folder:
 
-1. On github.com, click **New repository**.
-   - Name: **`prana-privacy`**
-   - Visibility: **Public**
-   - Tick **Add a README**, then click **Create**.
-2. Click **Add file → Upload files**, upload `docs/privacy-policy.md` **renamed to `index.md`**, then **Commit**.
-3. Go to **Settings → Pages**. Under *Branch*, pick **main** and **/(root)**, then **Save**.
-4. Wait 1–2 minutes, then open **https://shiva-vashi.github.io/prana-privacy/**. You should see the policy.
+1. On github.com, open **shiva-vashi/Prana-App → Settings → Pages**.
+2. Under *Build and deployment*, choose **Deploy from a branch**, pick **main** and **/docs**, then **Save**.
+3. Wait 1–2 minutes, then open **https://shiva-vashi.github.io/Prana-App/**. You should see the privacy policy (`docs/privacy-policy.md`).
 
-This exact link is already built into the app (More → Privacy policy → Read online). If you use a different link, change `PRIVACY_URL` in `composeApp/src/commonMain/kotlin/com/shivavashi/prana/more/AppInfo.kt`.
+The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group adds it.
+
+Both links are built into the app: `PRIVACY_URL` in `composeApp/src/commonMain/kotlin/com/shivavashi/prana/more/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
 
 ## Step 3 — Create your upload key (one time, keep it safe!)
 
@@ -97,7 +95,7 @@ Optional but recommended: also install the release version on your phone to chec
 
 | Task | What to enter |
 |---|---|
-| **Privacy policy** | `https://shiva-vashi.github.io/prana-privacy/` |
+| **Privacy policy** | `https://shiva-vashi.github.io/Prana-App/` |
 | **App access** | All functionality is available without special access |
 | **Ads** | No, my app does not contain ads |
 | **Content rating** | Fill the questionnaire: category **Utility/Productivity/Other**, and answer **No** to violence, etc. You'll likely get *Everyone / PEGI 3*. |

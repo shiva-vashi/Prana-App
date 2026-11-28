@@ -63,4 +63,4 @@ Questions or ideas? Use “Send feedback” in the app.
 ## Contact details
 
 - **Email:** shiva.vashi.hari@gmail.com
-- **Privacy policy:** https://shiva-vashi.github.io/prana-privacy/
+- **Privacy policy:** https://shiva-vashi.github.io/Prana-App/

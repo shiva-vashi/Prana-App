@@ -14,8 +14,8 @@ object AppInfo {
     const val PACKAGE = "com.shivavashi.prana"
     const val PLAY_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
 
-    /** Public privacy policy: a small public GitHub Pages repo (docs/release/publish-to-google-play.md). */
-    const val PRIVACY_URL = "https://shiva-vashi.github.io/prana-privacy/"
+    /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see publish-to-google-play.md). */
+    const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"
     const val PRIVACY_UPDATED = "27 November 2026"
 }
 

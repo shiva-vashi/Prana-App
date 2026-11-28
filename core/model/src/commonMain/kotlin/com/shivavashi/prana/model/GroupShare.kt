@@ -18,7 +18,7 @@ data class SharedGroup(
 object GroupShare {
     const val SCHEME = "prana"
     const val HOST = "group"
-    const val WEB_PAGE = "https://shiva-vashi.github.io/prana-privacy/g.html"
+    const val WEB_PAGE = "https://shiva-vashi.github.io/Prana-App/g.html"
 
     fun appLink(group: SharedGroup): String = "$SCHEME://$HOST?${query(group)}"
 
@@ -52,7 +52,7 @@ object GroupShare {
         group.description?.takeIf { it.isNotBlank() }?.let { add("s=${encode(it)}") }
     }.joinToString("&")
 
-    private val LINK = Regex("""(prana://group|https://shiva-vashi\.github\.io/prana-privacy/g(\.html)?)\?\S+""")
+    private val LINK = Regex("""(prana://group|https://shiva-vashi\.github\.io/Prana-App/g(\.html)?)\?\S+""")
     private const val MAX_NAME = 60
     private const val MAX_DESCRIPTION = 200
     private const val UNRESERVED = "-_.~"
