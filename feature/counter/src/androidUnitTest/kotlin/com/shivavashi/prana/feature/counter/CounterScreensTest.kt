@@ -38,6 +38,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** UI behavior for the list and the three counter views. */
 @OptIn(ExperimentalTestApi::class)
@@ -87,6 +88,18 @@ class CounterScreensTest {
         onNodeWithTag(TestTags.NEW_COUNT).performClick()
         onNodeWithTag(TestTags.NEW_GROUP).performClick()
         assertEquals(CountListIntent.OpenDialog(ListDialog.NewGroup()), intents.last())
+    }
+
+    @Test
+    fun noticeIsShownBeforeItIsCleared() = runComposeUiTest {
+        val intents = mutableListOf<CountListIntent>()
+        setContent {
+            PranaTheme {
+                CountListScreen(listState.copy(notice = "Group already exists"), { intents += it }, onOpenCount = {})
+            }
+        }
+        onNodeWithText("Group already exists").assertExists()
+        assertTrue(CountListIntent.NoticeShown !in intents)
     }
 
     @Test

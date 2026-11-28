@@ -209,8 +209,9 @@ private fun OneOffEffects(
     }
     LaunchedEffect(state.notice) {
         val notice = state.notice ?: return@LaunchedEffect
-        onIntent(CountListIntent.NoticeShown)
+        // Clear only after it's shown: clearing first restarts this effect and cancels the snackbar.
         snackbar.showSnackbar(notice)
+        onIntent(CountListIntent.NoticeShown)
     }
 }
 
