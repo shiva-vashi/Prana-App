@@ -1,0 +1,2 @@
+-- Migration v6 -> v7: counts lock once their goal is reached (set when the user returns to the list).
+ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;

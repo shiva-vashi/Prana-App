@@ -43,7 +43,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.detail.goalColor
 import com.shivavashi.prana.feature.counter.message
+import com.shivavashi.prana.feature.counter.ui.ConfirmDeleteDialog
 import com.shivavashi.prana.feature.counter.ui.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
@@ -85,6 +88,10 @@ fun CountListScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     var showCompleted by remember { mutableStateOf(false) }
+    var showGroups by rememberSaveable { mutableStateOf(true) }
+    var showCounts by rememberSaveable { mutableStateOf(true) }
+    // Each time the list comes back on screen, lock counts that reached their goal.
+    LaunchedEffect(Unit) { onIntent(CountListIntent.Shown) }
     LaunchedEffect(state.lastDeleted) {
         val deleted = state.lastDeleted ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(
@@ -136,7 +143,8 @@ fun CountListScreen(
                 modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.LIST),
             ) {
                 val countItem: @Composable (JapaCount) -> Unit = { count ->
-                    SwipeToDeleteRow(onDelete = { onIntent(CountListIntent.Delete(count)) }) {
+                    val askDelete = { onIntent(CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))) }
+                    SwipeToDeleteRow(onDelete = askDelete) {
                         CountRow(
                             count = count,
                             onOpen = { onOpenCount(count.id) },
@@ -144,11 +152,28 @@ fun CountListScreen(
                         )
                     }
                 }
-                groupSections(state.overview.groups, onIntent, countItem)
-                if (state.overview.ungrouped.isNotEmpty() && state.allGroups.isNotEmpty()) {
-                    item(key = "ungrouped") { SectionLabel("Counts") }
+                if (state.overview.groups.isNotEmpty()) {
+                    item(key = "groups") {
+                        SectionToggle(
+                            label = "Groups (${state.overview.groups.size})",
+                            expanded = showGroups,
+                            onToggle = { showGroups = !showGroups },
+                            tag = TestTags.GROUPS_TOGGLE,
+                        )
+                    }
+                    if (showGroups) groupSections(state.overview.groups, onIntent, countItem)
                 }
-                items(state.overview.ungrouped, key = { "c${it.id}" }) { countItem(it) }
+                if (state.overview.ungrouped.isNotEmpty()) {
+                    item(key = "ungrouped") {
+                        SectionToggle(
+                            label = "Counts (${state.overview.ungrouped.size})",
+                            expanded = showCounts,
+                            onToggle = { showCounts = !showCounts },
+                            tag = TestTags.COUNTS_TOGGLE,
+                        )
+                    }
+                    if (showCounts) items(state.overview.ungrouped, key = { "c${it.id}" }) { countItem(it) }
+                }
                 if (state.overview.completed.isNotEmpty()) {
                     item(key = "completed") {
                         SectionToggle(
@@ -194,6 +219,11 @@ private fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Un
         is ListDialog.Rename -> RenameDialog(
             current = dialog.count.title,
             onRename = { onIntent(CountListIntent.Rename(dialog.count.id, it)) },
+            onDismiss = { onIntent(CountListIntent.DismissDialog) },
+        )
+        is ListDialog.ConfirmDelete -> ConfirmDeleteDialog(
+            title = dialog.count.title,
+            onConfirm = { onIntent(CountListIntent.Delete(dialog.count)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
         )
         is ListDialog.ConfirmReset -> ConfirmResetDialog(
@@ -343,18 +373,8 @@ private fun GroupMenu(onMenu: (GroupAction) -> Unit) {
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-    )
-}
-
-@Composable
-private fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit) {
-    TextButton(onClick = onToggle, modifier = Modifier.testTag(TestTags.COMPLETED)) {
+private fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit, tag: String = TestTags.COMPLETED) {
+    TextButton(onClick = onToggle, modifier = Modifier.testTag(tag)) {
         Text((if (expanded) "▾ " else "▸ ") + label, style = MaterialTheme.typography.titleSmall)
     }
 }
@@ -387,6 +407,8 @@ private fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
     }
 }
 
+private const val COMPLETED_ALPHA = 0.6f
+
 private enum class RowAction(val label: String) {
     Rename("Rename"),
     Groups("Groups…"),
@@ -400,7 +422,7 @@ private fun RowAction.toIntent(count: JapaCount): CountListIntent = when (this) 
     RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
     RowAction.Settings -> CountListIntent.OpenDialog(ListDialog.CountSettings(count))
     RowAction.Reset -> CountListIntent.OpenDialog(ListDialog.ConfirmReset(count))
-    RowAction.Delete -> CountListIntent.Delete(count)
+    RowAction.Delete -> CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))
 }
 
 @Composable
@@ -445,9 +467,10 @@ private val SortField.defaultDescending: Boolean get() = this != SortField.TITLE
 @Composable
 private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState(
+        // Swiping only asks; the row springs back and the confirm dialog does the delete.
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) onDelete()
-            value == SwipeToDismissBoxValue.EndToStart
+            false
         },
     )
     SwipeToDismissBox(
@@ -467,17 +490,24 @@ private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Un
 
 @Composable
 private fun CountRow(count: JapaCount, onOpen: () -> Unit, onMenu: (RowAction) -> Unit) {
+    // The card stays opaque (a see-through card shows the red swipe-to-delete layer); only its contents fade.
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier
+                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
+                .alpha(if (count.isCompleted) COMPLETED_ALPHA else 1f),
         ) {
             Column(Modifier.weight(1f)) {
                 Text(count.title, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(2.dp))
                 val done = formatCount(count.done)
                 val amount = count.goal?.let { "$done / ${formatCount(it)}" } ?: done
-                val tick = if (count.isGoalReached) " ✓" else ""
+                val tick = when {
+                    count.isCompleted -> " ✓ Completed"
+                    count.isGoalReached -> " ✓"
+                    else -> ""
+                }
                 Text(
                     "$amount$tick · ${formatStarted(count.startedAt)}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -487,18 +517,18 @@ private fun CountRow(count: JapaCount, onOpen: () -> Unit, onMenu: (RowAction) -
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { count.progress },
-                        color = goalColor(count.isGoalReached),
+                        color = goalColor(count.isGoalReached, count.isCompleted),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
-            RowMenu(onMenu)
+            RowMenu(locked = count.isCompleted, onMenu = onMenu)
         }
     }
 }
 
 @Composable
-private fun RowMenu(onMenu: (RowAction) -> Unit) {
+private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(
@@ -506,7 +536,8 @@ private fun RowMenu(onMenu: (RowAction) -> Unit) {
             modifier = Modifier.testTag(TestTags.ROW_MENU).semantics { contentDescription = "More options" },
         ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            RowAction.entries.forEach { action ->
+            // A completed count can't be reset.
+            RowAction.entries.filterNot { locked && it == RowAction.Reset }.forEach { action ->
                 DropdownMenuItem(
                     text = {
                         Text(

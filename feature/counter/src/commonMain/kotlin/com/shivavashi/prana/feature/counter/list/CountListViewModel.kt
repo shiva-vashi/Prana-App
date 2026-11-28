@@ -13,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
+import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
@@ -44,6 +45,7 @@ class CountListViewModel(
     private val resetGroup: ResetGroupUseCase,
     private val deleteGroup: DeleteGroupUseCase,
     private val setGroupsForCount: SetGroupsForCountUseCase,
+    private val completeReached: CompleteReachedCountsUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CountListState())
@@ -61,6 +63,7 @@ class CountListViewModel(
         when (intent) {
             is CountListIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
             CountListIntent.DismissDialog -> closeDialog()
+            CountListIntent.Shown -> runWrite { completeReached() }
             is CountListIntent.Create -> {
                 closeDialog()
                 runWrite { createCount(intent) }
@@ -96,7 +99,7 @@ class CountListViewModel(
                 runWrite { updateSettings(current.copy(sort = intent.sort)) }
             }
             is CountListIntent.Delete -> {
-                _state.update { it.copy(lastDeleted = intent.count) }
+                _state.update { it.copy(lastDeleted = intent.count, dialog = null) }
                 runWrite { delete(intent.count.id) }
             }
             CountListIntent.UndoDelete -> {

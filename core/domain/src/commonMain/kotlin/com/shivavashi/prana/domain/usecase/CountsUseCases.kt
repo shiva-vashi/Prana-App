@@ -60,6 +60,11 @@ class UpdateCountSettingsUseCase(private val repository: CountsRepository) {
     ): Outcome<Unit> = repository.updateCountSettings(id, goal?.takeIf { it > 0 }, view, sound, haptics)
 }
 
+/** Run when the user is back on the list: counts that reached their goal become completed (locked). */
+class CompleteReachedCountsUseCase(private val repository: CountsRepository) {
+    suspend operator fun invoke(): Outcome<Unit> = repository.completeReached()
+}
+
 class DeleteCountUseCase(private val repository: CountsRepository) {
     suspend operator fun invoke(id: Long): Outcome<Unit> = repository.delete(id)
 }

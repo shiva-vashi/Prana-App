@@ -157,6 +157,21 @@ internal fun ConfirmResetDialog(title: String, onConfirm: () -> Unit, onDismiss:
     )
 }
 
+@Composable
+internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete “$title”?") },
+        text = { Text("The count and its total are removed, including from its groups.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
+                Text("Delete", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
 /** Global defaults: view, click sound, haptics. */
 @Composable
 internal fun GlobalSettingsDialog(
@@ -339,6 +354,7 @@ object TestTags {
     const val CONFIRM = "dialog_confirm"
     const val COUNT = "counter_count"
     const val BIG_BUTTON = "counter_big_button"
+    const val LOCKED = "counter_locked"
     const val SMALL_BUTTON = "counter_small_button"
     const val PLUS = "counter_plus"
     const val MINUS = "counter_minus"
@@ -353,5 +369,7 @@ object TestTags {
     const val NEW_GROUP_FROM_COUNT = "count_new_group"
     const val DELETE_WITH_COUNTS = "group_delete_counts"
     const val COMPLETED = "groups_completed"
+    const val GROUPS_TOGGLE = "list_groups_toggle"
+    const val COUNTS_TOGGLE = "list_counts_toggle"
     const val OPEN_GROUPS = "count_open_groups"
 }

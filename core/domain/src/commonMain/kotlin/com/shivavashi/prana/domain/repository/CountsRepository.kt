@@ -40,6 +40,9 @@ interface CountsRepository {
         haptics: Boolean?,
     ): Outcome<Unit>
 
+    /** Locks every count whose goal is reached and that isn't locked yet. */
+    suspend fun completeReached(): Outcome<Unit>
+
     suspend fun delete(id: Long): Outcome<Unit>
 
     /** Re-inserts a deleted count as it was (undo). */

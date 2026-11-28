@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -151,7 +153,18 @@ class CounterScreensTest {
         setContent { PranaTheme { CountListScreen(listState, {}, onOpenCount = {}) } }
         onNodeWithText("2,700 / 10,000 japa").assertExists()
         onNodeWithText("23 days left · ~305/day").assertExists()
+        // The Groups heading pushes the second group below the fold; scroll the lazy list to it.
+        onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("12,450 / 100,000 japa"))
         onNodeWithText("12,450 / 100,000 japa").assertExists()
+    }
+
+    @Test
+    fun groupsHeadingHidesAndShowsGroups() = runComposeUiTest {
+        setContent { PranaTheme { CountListScreen(listState, {}, onOpenCount = {}) } }
+        onNodeWithTag(TestTags.GROUPS_TOGGLE).performClick()
+        onNodeWithText("2,700 / 10,000 japa").assertDoesNotExist()
+        onNodeWithTag(TestTags.GROUPS_TOGGLE).performClick()
+        onNodeWithText("2,700 / 10,000 japa").assertExists()
     }
 
     @Test

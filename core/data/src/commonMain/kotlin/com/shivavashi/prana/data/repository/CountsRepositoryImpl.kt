@@ -80,6 +80,10 @@ class CountsRepositoryImpl(
         )
     }
 
+    override suspend fun completeReached() = storageCatching {
+        counts.completeReached(clock.now().toEpochMilliseconds())
+    }
+
     override suspend fun delete(id: Long) = storageCatching { counts.deleteById(id) }
 
     override suspend fun restore(count: JapaCount) = storageCatching { counts.restoreCount(count.toEntity()) }
@@ -120,6 +124,7 @@ private fun JapaCountEntity.toDomain() = JapaCount(
     view = enumOrNull<CounterViewMode>(viewMode),
     sound = sound?.let { it != 0L },
     haptics = haptics?.let { it != 0L },
+    completedAt = completedAt?.let(Instant::fromEpochMilliseconds),
 )
 
 private fun JapaCount.toEntity() = JapaCountEntity(
@@ -131,6 +136,7 @@ private fun JapaCount.toEntity() = JapaCountEntity(
     viewMode = view?.name,
     sound = sound?.toLong(),
     haptics = haptics?.toLong(),
+    completedAt = completedAt?.toEpochMilliseconds(),
 )
 
 private fun CounterSettingsEntity.toDomain() = CounterSettings(

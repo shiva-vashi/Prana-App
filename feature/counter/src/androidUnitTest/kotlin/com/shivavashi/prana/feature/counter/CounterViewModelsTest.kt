@@ -10,6 +10,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
+import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
@@ -74,6 +75,7 @@ class CounterViewModelsTest {
         ResetGroupUseCase(groups),
         DeleteGroupUseCase(groups),
         SetGroupsForCountUseCase(groups),
+        CompleteReachedCountsUseCase(repository),
     )
 
     private fun counterVm(id: Long) = CounterViewModel(
@@ -91,6 +93,25 @@ class CounterViewModelsTest {
 
     private fun input(name: String, target: Int, date: LocalDate? = null, counts: Set<Long> = emptySet()) =
         GroupInput(name, description = null, target = target, targetDate = date, countIds = counts)
+
+    @Test
+    fun reachedCountLocksOnlyAfterReturningToList() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.Create("Gayatri", 3))
+        list.onIntent(CountListIntent.Create("Open", 10))
+        val counter = counterVm(1)
+        repeat(4) { counter.onIntent(CounterIntent.Increment) } // past the goal is fine while counting
+        assertEquals(4, repository.counts.first { it.id == 1L }.done)
+
+        list.onIntent(CountListIntent.Shown)
+        counter.onIntent(CounterIntent.Increment)
+        list.onIntent(CountListIntent.ConfirmReset(1))
+
+        val done = repository.counts.first { it.id == 1L }
+        assertTrue(done.isCompleted)
+        assertEquals(4, done.done)
+        assertFalse(repository.counts.first { it.id == 2L }.isCompleted)
+    }
 
     @Test
     fun groupCountsFullTotalOfItsCounts() = runTest {

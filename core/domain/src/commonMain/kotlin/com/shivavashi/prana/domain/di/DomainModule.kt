@@ -7,6 +7,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
+import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
@@ -32,6 +33,7 @@ val domainModule = module {
     factoryOf(::AdjustCountUseCase)
     factoryOf(::SetDoneUseCase)
     factoryOf(::ResetCountUseCase)
+    factoryOf(::CompleteReachedCountsUseCase)
     factoryOf(::UpdateCountSettingsUseCase)
     factoryOf(::DeleteCountUseCase)
     factoryOf(::RestoreCountUseCase)

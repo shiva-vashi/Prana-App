@@ -17,6 +17,7 @@ sealed interface ListDialog {
     data object GlobalSettings : ListDialog
     data class Rename(val count: JapaCount) : ListDialog
     data class ConfirmReset(val count: JapaCount) : ListDialog
+    data class ConfirmDelete(val count: JapaCount) : ListDialog
     data class CountSettings(val count: JapaCount) : ListDialog
     data class CountGroups(val count: JapaCount) : ListDialog
 
@@ -49,6 +50,9 @@ data class CountListState(
 sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : CountListIntent
     data object DismissDialog : CountListIntent
+
+    /** The list is on screen again: counts that reached their goal become completed (locked). */
+    data object Shown : CountListIntent
     /** Creates a count; with [groupId] it is enrolled in that group right away. */
     data class Create(val title: String, val goal: Int?, val groupId: Long? = null) : CountListIntent
     data class Rename(val id: Long, val title: String) : CountListIntent

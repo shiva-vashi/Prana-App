@@ -21,7 +21,12 @@ data class JapaCount(
     val view: CounterViewMode? = null,
     val sound: Boolean? = null,
     val haptics: Boolean? = null,
+    /** When the count was locked: its goal was reached and the user went back to the list. */
+    val completedAt: Instant? = null,
 ) {
+    /** Locked: no more counting, editing or resetting. */
+    val isCompleted: Boolean get() = completedAt != null
+
     val isGoalReached: Boolean get() = goal != null && done >= goal
 
     /** Progress toward the goal, 0f..1f; 0 when there is no goal. */

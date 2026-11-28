@@ -6,7 +6,9 @@ CREATE TABLE japaCountEntity (
     startedAt INTEGER NOT NULL,
     viewMode TEXT,
     sound INTEGER,
-    haptics INTEGER
+    haptics INTEGER,
+    -- Set once the goal is reached and the user is back on the list; the count is then locked.
+    completedAt INTEGER
 );
 
 selectAll:
@@ -26,7 +28,7 @@ lastInsertId:
 SELECT last_insert_rowid();
 
 restoreCount:
-INSERT OR REPLACE INTO japaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics)
+INSERT OR REPLACE INTO japaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt)
 VALUES ?;
 
 rename:
@@ -37,12 +39,12 @@ WHERE id = :id;
 adjust:
 UPDATE japaCountEntity
 SET done = max(0, done + :delta)
-WHERE id = :id;
+WHERE id = :id AND completedAt IS NULL;
 
 setDone:
 UPDATE japaCountEntity
 SET done = max(0, :done)
-WHERE id = :id;
+WHERE id = :id AND completedAt IS NULL;
 
 updateCountSettings:
 UPDATE japaCountEntity
@@ -52,3 +54,8 @@ WHERE id = :id;
 deleteById:
 DELETE FROM japaCountEntity
 WHERE id = :id;
+
+completeReached:
+UPDATE japaCountEntity
+SET completedAt = :now
+WHERE completedAt IS NULL AND goal IS NOT NULL AND goal > 0 AND done >= goal;

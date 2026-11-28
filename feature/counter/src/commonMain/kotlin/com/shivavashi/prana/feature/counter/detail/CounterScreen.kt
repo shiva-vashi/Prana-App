@@ -99,10 +99,12 @@ fun CounterScreen(
                 title = { Text(count?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (count != null) {
-                        IconButton(
-                            onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
-                            modifier = Modifier.semantics { contentDescription = "Reset to 0" },
-                        ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                        if (!count.isCompleted) {
+                            IconButton(
+                                onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
+                                modifier = Modifier.semantics { contentDescription = "Reset to 0" },
+                            ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                        }
                         IconButton(
                             onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) },
                             modifier = Modifier
@@ -120,12 +122,24 @@ fun CounterScreen(
             GroupsCompletedPulse(state.memberGroups, enabled = state.haptics)
             Column(Modifier.fillMaxSize().padding(padding)) {
                 GroupLines(state.memberGroups)
+                if (count.isCompleted) CompletedBanner()
                 Box(Modifier.weight(1f)) { CounterBody(count, state, onIntent) }
             }
         }
     }
 
     if (count != null) CounterDialogs(count, state, onIntent)
+}
+
+@Composable
+private fun CompletedBanner() {
+    Text(
+        "✓ Completed · this count is locked",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.tertiary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(TestTags.LOCKED),
+    )
 }
 
 @Composable
@@ -245,7 +259,7 @@ private fun BigButtonLayout(count: JapaCount, state: CounterState, onIntent: (Co
                     feedback()
                     onIntent(CounterIntent.Decrement)
                 },
-                enabled = count.done > 0,
+                enabled = count.done > 0 && !count.isCompleted,
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
                     .size(width = 64.dp, height = 48.dp)
@@ -258,6 +272,7 @@ private fun BigButtonLayout(count: JapaCount, state: CounterState, onIntent: (Co
             symbol = if (minus) "−" else "+",
             description = if (minus) "Count one down" else "Add one",
             reached = count.isGoalReached,
+            enabled = !count.isCompleted,
             onTap = {
                 feedback()
                 onIntent(CounterIntent.Increment)
@@ -284,7 +299,7 @@ private fun ClassicLayout(count: JapaCount, state: CounterState, onIntent: (Coun
                     feedback()
                     onIntent(CounterIntent.Decrement)
                 },
-                enabled = count.done > 0,
+                enabled = count.done > 0 && !count.isCompleted,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -297,6 +312,7 @@ private fun ClassicLayout(count: JapaCount, state: CounterState, onIntent: (Coun
                     feedback()
                     onIntent(CounterIntent.Increment)
                 },
+                enabled = !count.isCompleted,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -327,7 +343,7 @@ private fun CountHeader(
             style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
-                .clickable(onClick = onEdit)
+                .clickable(enabled = !count.isCompleted, onClick = onEdit)
                 .semantics {
                     liveRegion = LiveRegionMode.Polite
                     contentDescription = if (countDown) "$shown left. Tap to edit." else "$shown done. Tap to edit."
@@ -372,6 +388,7 @@ private fun subline(count: JapaCount, countDown: Boolean): String {
 
 private val NightPadText = Color(0xFF9E9E9E)
 private const val NIGHT_LUMINANCE = 0.5f
+private const val DISABLED_ALPHA = 0.35f
 
 @Composable
 private fun BigPad(
@@ -379,6 +396,7 @@ private fun BigPad(
     description: String,
     reached: Boolean,
     onTap: () -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -388,6 +406,7 @@ private fun BigPad(
     val night = MaterialTheme.colorScheme.background.luminance() < NIGHT_LUMINANCE
     Surface(
         onClick = onTap,
+        enabled = enabled,
         interactionSource = interaction,
         shape = RoundedCornerShape(28.dp),
         color = when {
@@ -404,6 +423,7 @@ private fun BigPad(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+                alpha = if (enabled) 1f else DISABLED_ALPHA
             }
             .semantics { contentDescription = description }
             .testTag(TestTags.BIG_BUTTON),
@@ -440,7 +460,10 @@ private fun NeedsGoal(onSetGoal: () -> Unit) {
 }
 
 @Composable
-internal fun goalColor(reached: Boolean) =
-    if (reached) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+internal fun goalColor(reached: Boolean, completed: Boolean = false) = when {
+    completed -> MaterialTheme.colorScheme.onSurfaceVariant // locked counts are plain grey
+    reached -> MaterialTheme.colorScheme.tertiary
+    else -> MaterialTheme.colorScheme.primary
+}
 
 private const val PRESSED_SCALE = 0.97f
