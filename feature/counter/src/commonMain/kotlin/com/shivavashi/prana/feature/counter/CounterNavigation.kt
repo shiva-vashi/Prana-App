@@ -10,6 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
+import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
+import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
+import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import kotlinx.serialization.Serializable
@@ -24,13 +27,25 @@ data object CountListRoute
 @Serializable
 data class CounterRoute(val countId: Long)
 
+/** One group's insights (charts). */
+@Serializable
+data class GroupInsightsRoute(val groupId: Long)
+
 /**
  * The feature's navigation entry point. The app module calls this inside its
  * NavHost; features never reference each other's routes directly.
  */
 fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () -> Unit = {}) {
     composable<CountListRoute> {
-        CountListHost(onOpenCount = { navController.navigate(CounterRoute(it)) }, onOpenMore = onOpenMore)
+        CountListHost(
+            onOpenCount = { navController.navigate(CounterRoute(it)) },
+            onOpenMore = onOpenMore,
+            onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
+        )
+    }
+    composable<GroupInsightsRoute> { entry ->
+        val route = entry.toRoute<GroupInsightsRoute>()
+        GroupInsightsHost(groupId = route.groupId, onBack = { navController.popBackStack() })
     }
     composable<CounterRoute> { entry ->
         val route = entry.toRoute<CounterRoute>()
@@ -42,15 +57,35 @@ fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () 
 private fun CountListHost(
     onOpenCount: (Long) -> Unit,
     onOpenMore: () -> Unit,
+    onOpenInsights: (Long) -> Unit,
     viewModel: CountListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    // A tapped group link (the app was opened with it) is imported here.
+    val link by IncomingGroupLinks.pending.collectAsState()
+    LaunchedEffect(link) {
+        val text = link ?: return@LaunchedEffect
+        IncomingGroupLinks.consume()
+        viewModel.onIntent(CountListIntent.ImportGroup(text))
+    }
     CountListScreen(
         state = state,
         onIntent = viewModel::onIntent,
         onOpenCount = onOpenCount,
         onOpenMore = onOpenMore,
+        onOpenInsights = onOpenInsights,
     )
+}
+
+@Composable
+private fun GroupInsightsHost(
+    groupId: Long,
+    onBack: () -> Unit,
+    viewModel: GroupInsightsViewModel = koinViewModel(key = "insights-$groupId") { parametersOf(groupId) },
+) {
+    val state by viewModel.state.collectAsState()
+    LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
+    GroupInsightsScreen(state = state, onBack = onBack)
 }
 
 @Composable

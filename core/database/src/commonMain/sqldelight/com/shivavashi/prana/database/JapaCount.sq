@@ -59,3 +59,34 @@ completeReached:
 UPDATE japaCountEntity
 SET completedAt = :now
 WHERE completedAt IS NULL AND goal IS NOT NULL AND goal > 0 AND done >= goal;
+
+-- Net japa per count per local day (yyyy-MM-dd). Rows outlive a deleted count so undo keeps them.
+CREATE TABLE dailyCountEntity (
+    countId INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    amount INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (countId, day)
+);
+
+doneOf:
+SELECT done
+FROM japaCountEntity
+WHERE id = :id;
+
+ensureDaily:
+INSERT OR IGNORE INTO dailyCountEntity(countId, day, amount)
+VALUES (:countId, :day, 0);
+
+addDaily:
+UPDATE dailyCountEntity
+SET amount = amount + :amount
+WHERE countId = :countId AND day = :day;
+
+dailyForGroup:
+SELECT d.day, SUM(d.amount) AS total
+FROM dailyCountEntity d
+JOIN groupMemberEntity m ON m.countId = d.countId
+JOIN japaCountEntity c ON c.id = d.countId
+WHERE m.groupId = :groupId
+GROUP BY d.day
+ORDER BY d.day;

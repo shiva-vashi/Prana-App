@@ -35,12 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.JapaGroup
 import kotlinx.datetime.Instant
@@ -132,6 +135,8 @@ internal fun GroupDialog(
     allCounts: List<JapaCount>,
     onSave: (GroupInput) -> Unit,
     onDismiss: () -> Unit,
+    existingNames: List<String> = emptyList(),
+    readClipboard: () -> String? = rememberClipboardReader(),
 ) {
     var name by remember { mutableStateOf(group?.name.orEmpty()) }
     var description by remember { mutableStateOf(group?.description.orEmpty()) }
@@ -146,6 +151,14 @@ internal fun GroupDialog(
         title = { Text(if (group == null) "New group" else "Edit group") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (group == null) {
+                    ImportFromLink(readClipboard, existingNames) { shared ->
+                        name = shared.name
+                        description = shared.description.orEmpty()
+                        target = shared.target.toString()
+                        date = shared.targetDate
+                    }
+                }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(MAX_NAME) },
@@ -194,7 +207,7 @@ internal fun GroupDialog(
                 onClick = {
                     targetValue?.let { onSave(GroupInput(name, description, it, date, members)) }
                 },
-                enabled = name.isNotBlank() && targetValue != null,
+                enabled = name.isNotBlank() && targetValue != null && (group != null || name.isNewAmong(existingNames)),
                 modifier = Modifier.testTag(TestTags.CONFIRM),
             ) { Text("Save") }
         },
@@ -334,3 +347,41 @@ private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggl
 private const val MAX_NAME = 60
 private const val MAX_DESCRIPTION = 120
 private const val MAX_TARGET_DIGITS = 8
+
+/** Reads plain text from the clipboard, if any. */
+@Suppress("DEPRECATION") // LocalClipboardManager is fine for reading plain text
+@Composable
+private fun rememberClipboardReader(): () -> String? {
+    val clipboard = LocalClipboardManager.current
+    return remember(clipboard) { { clipboard.getText()?.text } }
+}
+
+private fun String.isNewAmong(names: List<String>): Boolean = names.none { it.equals(trim(), ignoreCase = true) }
+
+/** Fills the New group form from a copied share link, or says why it can't. */
+@Composable
+private fun ImportFromLink(readClipboard: () -> String?, existingNames: List<String>, onImport: (SharedGroup) -> Unit) {
+    var message by remember { mutableStateOf<String?>(null) }
+    OutlinedButton(
+        onClick = {
+            val shared = readClipboard()?.let(GroupShare::parse)
+            message = when {
+                shared == null -> "Copy a Prana group link first, then tap Import."
+                !shared.name.isNewAmong(existingNames) -> "Group \u201C${shared.name}\u201D already exists."
+                else -> {
+                    onImport(shared)
+                    "Imported \u201C${shared.name}\u201D. Add counts if you like, then Save."
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_IMPORT),
+    ) { Text("Import from copied link") }
+    message?.let {
+        Text(
+            it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).testTag(TestTags.GROUP_IMPORT_MESSAGE),
+        )
+    }
+}

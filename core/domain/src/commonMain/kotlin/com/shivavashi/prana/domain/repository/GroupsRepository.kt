@@ -1,6 +1,7 @@
 package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.JapaGroup
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,9 @@ interface GroupsRepository {
 
     /** Memberships of counts that still exist. */
     fun observeMembers(): Flow<List<GroupMember>>
+
+    /** Net japa per day across the group's counts, oldest first. */
+    fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>>
 
     /** Creates a group with [countIds]; each brings its full total. */
     suspend fun create(

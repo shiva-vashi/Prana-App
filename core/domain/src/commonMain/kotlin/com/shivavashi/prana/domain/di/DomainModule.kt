@@ -14,6 +14,8 @@ import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
@@ -46,4 +48,6 @@ val domainModule = module {
     factoryOf(::SetGroupsForCountUseCase)
     factoryOf(::ResetGroupUseCase)
     factoryOf(::DeleteGroupUseCase)
+    factoryOf(::ImportGroupUseCase)
+    factoryOf(::ObserveGroupInsightsUseCase)
 }

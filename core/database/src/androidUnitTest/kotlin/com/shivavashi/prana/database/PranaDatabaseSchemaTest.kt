@@ -26,8 +26,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionSeven() {
-        assertEquals(7L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionEight() {
+        assertEquals(8L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -43,7 +43,7 @@ class PranaDatabaseSchemaTest {
     fun migrationFromV1CarriesCounterOver() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 8)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals("My Japa", count.title)
@@ -61,7 +61,7 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
         exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 8)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals(10L, count.done)
@@ -71,7 +71,7 @@ class PranaDatabaseSchemaTest {
     @Test
     fun migrationWithNoHistoryCreatesNothing() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 8)
         assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
     }
 
@@ -80,7 +80,7 @@ class PranaDatabaseSchemaTest {
         exec(V3_COUNT_TABLE)
         exec("CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY);")
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('Gayatri', 40, 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 8)
 
         val db = PranaDatabase(driver)
         db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
@@ -100,7 +100,7 @@ class PranaDatabaseSchemaTest {
         exec("CREATE TABLE groupMemberEntity (groupId INTEGER, countId INTEGER, baseline INTEGER);")
         exec(V3_COUNT_TABLE)
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 8)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
@@ -113,7 +113,7 @@ class PranaDatabaseSchemaTest {
             "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));")
         exec("INSERT INTO groupMemberEntity VALUES (1, 1, 33);")
         exec(V3_COUNT_TABLE)
-        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 8)
         val baseline = driver.executeQuery(null, "SELECT baseline FROM groupMemberEntity", { c ->
             c.next()
             app.cash.sqldelight.db.QueryResult.Value(c.getLong(0))
@@ -128,7 +128,7 @@ class PranaDatabaseSchemaTest {
             "INSERT INTO japaCountEntity(title, done, goal, startedAt) " +
                 "VALUES ('Done', 108, 108, 0), ('Open', 5, 108, 0);",
         )
-        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 7)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 8)
         val q = PranaDatabase(driver).japaCountQueries
 
         q.adjust(delta = 1, id = 1) // still open until the user is back on the list
@@ -141,6 +141,29 @@ class PranaDatabaseSchemaTest {
         assertEquals(42L, done.completedAt)
         assertEquals(6L, open.done)
         assertEquals(null, open.completedAt)
+    }
+
+    @Test
+    fun migrationFromV7AddsDailyTotalsPerGroup() {
+        exec(V3_COUNT_TABLE)
+        exec("ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;")
+        exec(
+            "CREATE TABLE groupMemberEntity (groupId INTEGER NOT NULL, countId INTEGER NOT NULL, " +
+                "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));",
+        )
+        exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('A', 0, 0), ('B', 0, 0);")
+        exec("INSERT INTO groupMemberEntity(groupId, countId) VALUES (1, 1), (1, 2);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 7, newVersion = 8)
+        val q = PranaDatabase(driver).japaCountQueries
+
+        listOf(1L to 5L, 2L to 3L, 1L to -1L).forEach { (id, amount) ->
+            q.ensureDaily(countId = id, day = "2026-11-28")
+            q.addDaily(amount = amount, countId = id, day = "2026-11-28")
+        }
+
+        val days = q.dailyForGroup(1).executeAsList()
+        assertEquals(listOf("2026-11-28"), days.map { it.day })
+        assertEquals(7L, days.single().total)
     }
 
     private companion object {

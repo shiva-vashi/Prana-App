@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prana — shared japa group</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 32px 20px; text-align: center; background: #fff8f0; color: #222; }
+  h1 { font-size: 1.4rem; margin: 0.5rem 0; }
+  .om { font-size: 3rem; color: #ff9933; }
+  .details { color: #555; margin: 0.5rem 0 1.5rem; }
+  a.button { display: inline-block; background: #ff9933; color: #fff; padding: 14px 28px; border-radius: 28px; text-decoration: none; font-weight: 600; }
+  p.small { color: #777; font-size: 0.9rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+  <div class="om">ॐ</div>
+  <h1 id="name">A japa group</h1>
+  <div class="details" id="details"></div>
+  <a class="button" id="open" href="#">Open in Prana</a>
+  <p class="small">Don't have Prana yet? <a href="https://play.google.com/store/apps/details?id=com.shivavashi.prana">Get it on Google Play</a>,
+    then come back and tap the button.</p>
+<script>
+  var query = location.search.slice(1);
+  var params = new URLSearchParams(query);
+  var name = params.get('n');
+  if (name) document.getElementById('name').textContent = name;
+  var bits = [];
+  if (params.get('t')) bits.push('Target ' + Number(params.get('t')).toLocaleString());
+  if (params.get('d')) bits.push('by ' + params.get('d'));
+  if (params.get('s')) bits.push(params.get('s'));
+  document.getElementById('details').textContent = bits.join(' · ');
+  var appLink = 'prana://group?' + query;
+  document.getElementById('open').href = appLink;
+  location.href = appLink; // tries to open the app straight away; the button is the fallback
+</script>
+</body>
+</html>

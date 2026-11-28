@@ -29,6 +29,8 @@ import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.JapaGroup
 import kotlinx.datetime.Instant
+import com.shivavashi.prana.domain.usecase.GroupInput
+import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -80,24 +82,37 @@ class CounterScreensTest {
         onNodeWithText("Navaratri Sadhana").assertExists()
         onNodeWithText("For family well-being").assertExists()
         onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        onNodeWithText("New count").performClick()
+        assertEquals(CountListIntent.NewCount(), intents.last())
+        onNodeWithTag(TestTags.NEW_COUNT).performClick()
         onNodeWithTag(TestTags.NEW_GROUP).performClick()
         assertEquals(CountListIntent.OpenDialog(ListDialog.NewGroup()), intents.last())
     }
 
     @Test
-    fun newCountDialogCreates() = runComposeUiTest {
-        val intents = mutableListOf<CountListIntent>()
+    fun newGroupImportsFromCopiedLinkAndRejectsDuplicates() = runComposeUiTest {
+        var clip = "Join: prana://group?n=Navaratri%20Sadhana&t=500"
+        val saved = mutableListOf<GroupInput>()
         setContent {
-            PranaTheme { CountListScreen(
-                listState.copy(dialog = ListDialog.NewCount),
-                { intents += it },
-                onOpenCount = {},
-            ) }
+            PranaTheme {
+                GroupDialog(
+                    group = null,
+                    memberIds = emptySet(),
+                    allCounts = emptyList(),
+                    onSave = { saved += it },
+                    onDismiss = {},
+                    existingNames = listOf("Navaratri Sadhana"),
+                    readClipboard = { clip },
+                )
+            }
         }
-        onNodeWithTag(TestTags.TITLE_FIELD).performTextInput("Arunachala")
-        onNodeWithTag(TestTags.GOAL_FIELD).performTextInput("108")
+        onNodeWithTag(TestTags.GROUP_IMPORT).performClick()
+        onNodeWithTag(TestTags.GROUP_IMPORT_MESSAGE)
+            .assertTextEquals("Group \u201CNavaratri Sadhana\u201D already exists.")
+        clip = "prana://group?n=Ekadashi&t=1008&d=2026-12-11&s=Twice%20a%20month"
+        onNodeWithTag(TestTags.GROUP_IMPORT).performClick()
         onNodeWithTag(TestTags.CONFIRM).performClick()
-        assertEquals(CountListIntent.Create("Arunachala", 108), intents.last())
+        assertEquals(GroupInput("Ekadashi", "Twice a month", 1008, LocalDate(2026, 12, 11), emptySet()), saved.single())
     }
 
     @Test

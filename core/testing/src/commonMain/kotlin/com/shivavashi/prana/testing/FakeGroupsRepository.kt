@@ -3,11 +3,13 @@ package com.shivavashi.prana.testing
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.JapaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 
@@ -34,6 +36,12 @@ class FakeGroupsRepository(
             val ids = all.map { it.id }.toSet()
             members.filter { it.countId in ids }
         }
+
+    /** Daily totals per group, set directly by tests. */
+    val dailyTotals = MutableStateFlow(emptyMap<Long, List<DayTotal>>())
+
+    override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> =
+        dailyTotals.map { it[groupId].orEmpty() }
 
     override suspend fun create(
         name: String,

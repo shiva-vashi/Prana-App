@@ -3,11 +3,14 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -124,4 +127,41 @@ class ResetGroupUseCase(private val repository: GroupsRepository) {
 
 class DeleteGroupUseCase(private val repository: GroupsRepository) {
     suspend operator fun invoke(id: Long, deleteCounts: Boolean): Outcome<Unit> = repository.delete(id, deleteCounts)
+}
+
+/** One group's progress plus its japa per day; null progress once the group is gone. */
+data class GroupInsights(val progress: GroupProgress?, val days: List<DayTotal>)
+
+class ObserveGroupInsightsUseCase(
+    private val progress: ObserveGroupProgressUseCase,
+    private val groups: GroupsRepository,
+) {
+    operator fun invoke(groupId: Long): Flow<GroupInsights> =
+        combine(progress(), groups.observeDailyTotals(groupId)) { all, days ->
+            GroupInsights(all.firstOrNull { it.group.id == groupId }, days)
+        }
+}
+
+/** Result of adding a group from a share link. */
+sealed interface ImportResult {
+    data class Imported(val name: String) : ImportResult
+    data class AlreadyExists(val name: String) : ImportResult
+    data object NotALink : ImportResult
+}
+
+/** Adds the group in a share link, unless one with the same name (any case) already exists. */
+class ImportGroupUseCase(private val repository: GroupsRepository) {
+    @Suppress("ReturnCount")
+    suspend operator fun invoke(text: String): Outcome<ImportResult> {
+        val shared = GroupShare.parse(text) ?: return Outcome.Success(ImportResult.NotALink)
+        val existing = repository.observeGroups().first()
+        if (existing.any { it.name.equals(shared.name, ignoreCase = true) }) {
+            return Outcome.Success(ImportResult.AlreadyExists(shared.name))
+        }
+        val created = repository.create(shared.name, shared.description, shared.target, shared.targetDate, emptySet())
+        return when (created) {
+            is Outcome.Success -> Outcome.Success(ImportResult.Imported(shared.name))
+            is Outcome.Failure -> created
+        }
+    }
 }

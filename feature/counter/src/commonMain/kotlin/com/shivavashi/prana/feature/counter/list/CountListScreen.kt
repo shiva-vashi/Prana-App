@@ -60,11 +60,10 @@ import com.shivavashi.prana.feature.counter.ui.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.ui.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupDialog
 import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
-import com.shivavashi.prana.feature.counter.ui.NewCountDialog
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.Clock
-import com.shivavashi.prana.feature.counter.ui.defaultCountTitle
+import com.shivavashi.prana.feature.counter.ui.rememberShareText
+import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.JapaGroup
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.feature.counter.ui.ResetGroupDialog
 import com.shivavashi.prana.feature.counter.ui.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.ui.GlobalSettingsDialog
@@ -85,7 +84,9 @@ fun CountListScreen(
     onOpenCount: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onOpenMore: () -> Unit = {},
+    onOpenInsights: (Long) -> Unit = {},
 ) {
+    val share = rememberShareText()
     val snackbar = remember { SnackbarHostState() }
     var showCompleted by remember { mutableStateOf(false) }
     var showGroups by rememberSaveable { mutableStateOf(true) }
@@ -102,6 +103,8 @@ fun CountListScreen(
         val undo = result == SnackbarResult.ActionPerformed
         onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
     }
+    OneOffEffects(state, onIntent, onOpenCount, snackbar)
+    val onGroupAction = groupActionHandler(onIntent, onOpenInsights, share)
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
         snackbar.showSnackbar(error.message)
@@ -128,7 +131,7 @@ fun CountListScreen(
         },
         floatingActionButton = {
             AddMenuFab(
-                onNewCount = { onIntent(CountListIntent.OpenDialog(ListDialog.NewCount)) },
+                onNewCount = { onIntent(CountListIntent.NewCount()) },
                 onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup())) },
             )
         },
@@ -161,7 +164,7 @@ fun CountListScreen(
                             tag = TestTags.GROUPS_TOGGLE,
                         )
                     }
-                    if (showGroups) groupSections(state.overview.groups, onIntent, countItem)
+                    if (showGroups) groupSections(state.overview.groups, onIntent, onGroupAction, countItem)
                 }
                 if (state.overview.ungrouped.isNotEmpty()) {
                     item(key = "ungrouped") {
@@ -182,7 +185,7 @@ fun CountListScreen(
                             onToggle = { showCompleted = !showCompleted },
                         )
                     }
-                    if (showCompleted) groupSections(state.overview.completed, onIntent, countItem)
+                    if (showCompleted) groupSections(state.overview.completed, onIntent, onGroupAction, countItem)
                 }
             }
         }
@@ -191,24 +194,37 @@ fun CountListScreen(
     ListDialogs(state, onIntent)
 }
 
-/** The current date and time, made unique among existing count titles. */
+/** Opens a just-created count and shows one-off notices. */
 @Composable
-private fun rememberNewTitle(state: CountListState): String = remember(state.counts) {
-    defaultCountTitle(
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
-        state.counts.map { it.title },
-    )
+private fun OneOffEffects(
+    state: CountListState,
+    onIntent: (CountListIntent) -> Unit,
+    onOpenCount: (Long) -> Unit,
+    snackbar: SnackbarHostState,
+) {
+    LaunchedEffect(state.openCountId) {
+        val id = state.openCountId ?: return@LaunchedEffect
+        onIntent(CountListIntent.CountOpened)
+        onOpenCount(id)
+    }
+    LaunchedEffect(state.notice) {
+        val notice = state.notice ?: return@LaunchedEffect
+        onIntent(CountListIntent.NoticeShown)
+        snackbar.showSnackbar(notice)
+    }
+}
+
+/** The text sent when a group is exported: a link that opens the app and adds the group (no counts). */
+internal fun shareMessage(group: JapaGroup): String {
+    val link = GroupShare.webLink(SharedGroup(group.name, group.description, group.target, group.targetDate))
+    return "Join my japa group \u201C${group.name}\u201D in Prana:\n$link\n\n" +
+        "Tap the link to add it, or copy this message and use New group \u2192 Import from copied link."
 }
 
 @Composable
 private fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> Unit) {
     when (val dialog = state.dialog) {
         null -> Unit
-        ListDialog.NewCount -> NewCountDialog(
-            defaultTitle = rememberNewTitle(state),
-            onCreate = { title, goal -> onIntent(CountListIntent.Create(title, goal)) },
-            onDismiss = { onIntent(CountListIntent.DismissDialog) },
-        )
         ListDialog.GlobalSettings -> GlobalSettingsDialog(
             settings = state.settings,
             onSave = { view, sound, haptics, theme ->
@@ -261,6 +277,7 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
             allCounts = state.counts,
             onSave = { onIntent(CountListIntent.SaveGroup(null, it)) },
             onDismiss = dismiss,
+            existingNames = state.allGroups.map { it.group.name },
         )
         is ListDialog.EditGroup -> GroupDialog(
             group = dialog.progress.group,
@@ -268,13 +285,6 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
             allCounts = state.counts,
             onSave = { onIntent(CountListIntent.SaveGroup(dialog.progress.group.id, it)) },
             onDismiss = dismiss,
-        )
-        is ListDialog.NewCountInGroup -> NewCountDialog(
-            defaultTitle = rememberNewTitle(state),
-            onCreate = { title, goal -> onIntent(CountListIntent.Create(title, goal, dialog.group.id)) },
-            onDismiss = dismiss,
-            heading = "New count in \u201C${dialog.group.name}\u201D",
-            defaultGoal = state.allGroups.firstOrNull { it.group.id == dialog.group.id }?.dailyPace,
         )
         is ListDialog.ResetGroup -> ResetGroupDialog(
             group = dialog.group,
@@ -294,6 +304,7 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
 private fun LazyListScope.groupSections(
     groups: List<GroupProgress>,
     onIntent: (CountListIntent) -> Unit,
+    onGroupAction: (GroupAction, GroupProgress) -> Unit,
     countItem: @Composable (JapaCount) -> Unit,
 ) {
     groups.forEach { progress ->
@@ -302,15 +313,7 @@ private fun LazyListScope.groupSections(
             GroupHeader(
                 progress = progress,
                 onToggle = { onIntent(CountListIntent.SetGroupCollapsed(group.id, !group.collapsed)) },
-                onMenu = { action ->
-                    val dialog = when (action) {
-                        GroupAction.NewCount -> ListDialog.NewCountInGroup(group)
-                        GroupAction.Edit -> ListDialog.EditGroup(progress)
-                        GroupAction.Reset -> ListDialog.ResetGroup(group)
-                        GroupAction.Delete -> ListDialog.DeleteGroup(group)
-                    }
-                    onIntent(CountListIntent.OpenDialog(dialog))
-                },
+                onMenu = { action -> onGroupAction(action, progress) },
             )
         }
         if (!group.collapsed) {
@@ -321,8 +324,29 @@ private fun LazyListScope.groupSections(
     }
 }
 
+private fun groupActionHandler(
+    onIntent: (CountListIntent) -> Unit,
+    onOpenInsights: (Long) -> Unit,
+    share: (String) -> Unit,
+): (GroupAction, GroupProgress) -> Unit = { action, progress ->
+    when (action) {
+        GroupAction.Insights -> onOpenInsights(progress.group.id)
+        GroupAction.Export -> share(shareMessage(progress.group))
+        else -> onIntent(action.toIntent(progress))
+    }
+}
+
+private fun GroupAction.toIntent(progress: GroupProgress): CountListIntent = when (this) {
+    GroupAction.NewCount -> CountListIntent.NewCount(progress.group.id)
+    GroupAction.Edit -> CountListIntent.OpenDialog(ListDialog.EditGroup(progress))
+    GroupAction.Reset -> CountListIntent.OpenDialog(ListDialog.ResetGroup(progress.group))
+    else -> CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group))
+}
+
 private enum class GroupAction(val label: String) {
     NewCount("New count"),
+    Insights("Insights"),
+    Export("Export"),
     Edit("Edit"),
     Reset("Reset all to 0"),
     Delete("Delete"),

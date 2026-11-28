@@ -1,0 +1,7 @@
+-- Migration v7 -> v8: japa per day, for group insights. Recorded from now on.
+CREATE TABLE dailyCountEntity (
+    countId INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    amount INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (countId, day)
+);

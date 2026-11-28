@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Local-first [CountsRepository]: the device DB is the source of truth, reads
@@ -31,6 +33,7 @@ class CountsRepositoryImpl(
     database: PranaDatabase,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock = Clock.System,
+    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) : CountsRepository {
 
     private val counts = database.japaCountQueries
@@ -60,9 +63,26 @@ class CountsRepositoryImpl(
 
     override suspend fun rename(id: Long, title: String) = storageCatching { counts.rename(title, id) }
 
-    override suspend fun adjust(id: Long, delta: Int) = storageCatching { counts.adjust(delta.toLong(), id) }
+    override suspend fun adjust(id: Long, delta: Int) = storageCatching {
+        recordingDaily(id, record = true) { counts.adjust(delta.toLong(), id) }
+    }
 
-    override suspend fun setDone(id: Long, done: Int) = storageCatching { counts.setDone(done.toLong(), id) }
+    // A reset to 0 isn't japa done that day, so it doesn't touch the daily history.
+    override suspend fun setDone(id: Long, done: Int) = storageCatching {
+        recordingDaily(id, record = done > 0) { counts.setDone(done.toLong(), id) }
+    }
+
+    /** Runs [write] and adds the change in done to today's total for the count. */
+    private fun recordingDaily(id: Long, record: Boolean, write: () -> Unit) = counts.transaction {
+        val before = counts.doneOf(id).executeAsOneOrNull()
+        write()
+        val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
+        if (record && change != 0L) {
+            val day = clock.now().toLocalDateTime(timeZone).date.toString()
+            counts.ensureDaily(id, day)
+            counts.addDaily(change, id, day)
+        }
+    }
 
     override suspend fun updateCountSettings(
         id: Long,

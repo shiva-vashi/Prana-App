@@ -109,4 +109,16 @@ class GroupsRepositoryImplTest {
         counts.restore(before)
         assertEquals(1, groups.observeMembers().first().size)
     }
+
+    @Test
+    fun dailyTotalsSumMemberChangesButIgnoreResets() = runTest {
+        val a = count("Gayatri", 50)
+        val b = count("Hanuman", 0)
+        val id = (groups.create("Navaratri", null, 1000, null, setOf(a, b)) as Outcome.Success).value
+        counts.adjust(b, 10)
+        counts.adjust(b, -2)
+        counts.setDone(a, 0) // a reset is not japa
+        val days = groups.observeDailyTotals(id).first()
+        assertEquals(58, days.single().amount)
+    }
 }

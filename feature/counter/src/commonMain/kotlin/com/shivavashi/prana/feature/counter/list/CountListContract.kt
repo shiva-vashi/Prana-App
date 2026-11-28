@@ -13,16 +13,12 @@ import com.shivavashi.prana.model.ThemeMode
 
 /** Which dialog the list screen is showing, if any. */
 sealed interface ListDialog {
-    data object NewCount : ListDialog
     data object GlobalSettings : ListDialog
     data class Rename(val count: JapaCount) : ListDialog
     data class ConfirmReset(val count: JapaCount) : ListDialog
     data class ConfirmDelete(val count: JapaCount) : ListDialog
     data class CountSettings(val count: JapaCount) : ListDialog
     data class CountGroups(val count: JapaCount) : ListDialog
-
-    /** New count created straight into [group]. */
-    data class NewCountInGroup(val group: JapaGroup) : ListDialog
 
     /** New group, optionally pre-enrolling counts (e.g. from a count's Groups dialog). */
     data class NewGroup(val countIds: Set<Long> = emptySet()) : ListDialog
@@ -39,6 +35,10 @@ data class CountListState(
     /** Just-deleted count, kept so the snackbar can undo it. */
     val lastDeleted: JapaCount? = null,
     val error: UiError? = null,
+    /** A just-created count to open; cleared once opened. */
+    val openCountId: Long? = null,
+    /** A one-off message for the snackbar (e.g. an import result). */
+    val notice: String? = null,
 ) {
     /** Every count, sorted. */
     val counts: List<JapaCount> get() = overview.all
@@ -53,8 +53,16 @@ sealed interface CountListIntent {
 
     /** The list is on screen again: counts that reached their goal become completed (locked). */
     data object Shown : CountListIntent
-    /** Creates a count; with [groupId] it is enrolled in that group right away. */
-    data class Create(val title: String, val goal: Int?, val groupId: Long? = null) : CountListIntent
+    /**
+     * Creates a count with defaults (date title; in a group, the group's daily pace as goal)
+     * and opens it. With [groupId] it is enrolled in that group right away.
+     */
+    data class NewCount(val groupId: Long? = null) : CountListIntent
+    data object CountOpened : CountListIntent
+
+    /** Adds the group in a share link (from a tapped link). */
+    data class ImportGroup(val text: String) : CountListIntent
+    data object NoticeShown : CountListIntent
     data class Rename(val id: Long, val title: String) : CountListIntent
     data class ConfirmReset(val id: Long) : CountListIntent
     data class SaveCountSettings(

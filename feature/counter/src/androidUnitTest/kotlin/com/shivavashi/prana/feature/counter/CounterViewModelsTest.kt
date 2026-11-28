@@ -5,6 +5,7 @@ import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
 import com.shivavashi.prana.domain.usecase.GroupInput
+import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
@@ -76,6 +77,7 @@ class CounterViewModelsTest {
         DeleteGroupUseCase(groups),
         SetGroupsForCountUseCase(groups),
         CompleteReachedCountsUseCase(repository),
+        ImportGroupUseCase(groups),
     )
 
     private fun counterVm(id: Long) = CounterViewModel(
@@ -97,8 +99,8 @@ class CounterViewModelsTest {
     @Test
     fun reachedCountLocksOnlyAfterReturningToList() = runTest {
         val list = listVm()
-        list.onIntent(CountListIntent.Create("Gayatri", 3))
-        list.onIntent(CountListIntent.Create("Open", 10))
+        repository.create("Gayatri", 3)
+        repository.create("Open", 10)
         val counter = counterVm(1)
         repeat(4) { counter.onIntent(CounterIntent.Increment) } // past the goal is fine while counting
         assertEquals(4, repository.counts.first { it.id == 1L }.done)
@@ -116,7 +118,7 @@ class CounterViewModelsTest {
     @Test
     fun groupCountsFullTotalOfItsCounts() = runTest {
         val list = listVm()
-        list.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         repository.setDone(1, 100)
         list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 1000, counts = setOf(1))))
         val counter = counterVm(1)
@@ -130,7 +132,7 @@ class CounterViewModelsTest {
     @Test
     fun countInTwoGroupsFeedsBoth() = runTest {
         val list = listVm()
-        list.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         list.onIntent(CountListIntent.SaveGroup(null, input("A", 10)))
         list.onIntent(CountListIntent.SaveGroup(null, input("B", 10)))
         list.onIntent(CountListIntent.SaveCountGroups(1, setOf(1, 2)))
@@ -146,7 +148,7 @@ class CounterViewModelsTest {
     @Test
     fun completedAndEndedGroupsMoveToCompleted() = runTest {
         val list = listVm()
-        list.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         list.onIntent(CountListIntent.SaveGroup(null, input("Done", 2, counts = setOf(1))))
         list.onIntent(CountListIntent.SaveGroup(null, input("Late", 100, date = LocalDate(2026, 11, 1))))
         list.onIntent(CountListIntent.SaveGroup(null, input("Open", 100, date = LocalDate(2026, 12, 6))))
@@ -162,8 +164,8 @@ class CounterViewModelsTest {
     @Test
     fun resetAndDeleteGroup() = runTest {
         val list = listVm()
-        list.onIntent(CountListIntent.Create("Gayatri", null))
-        list.onIntent(CountListIntent.Create("Hanuman", null))
+        repository.create("Gayatri", null)
+        repository.create("Hanuman", null)
         list.onIntent(CountListIntent.SaveGroup(null, input("G", 100, counts = setOf(1, 2))))
         repeat(4) { counterVm(1).onIntent(CounterIntent.Increment) }
         list.onIntent(CountListIntent.ConfirmResetGroup(1))
@@ -180,16 +182,52 @@ class CounterViewModelsTest {
     fun newCountFromGroupMenuIsEnrolled() = runTest {
         val list = listVm()
         list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 100)))
-        list.onIntent(CountListIntent.Create("Gayatri", 108, groupId = 1))
+        list.onIntent(CountListIntent.NewCount(groupId = 1))
         val group = list.state.value.overview.groups.single()
-        assertEquals(listOf("Gayatri"), group.counts.map { it.title })
+        assertEquals(1, group.counts.size)
         assertEquals(0, group.done)
         assertTrue(list.state.value.overview.ungrouped.isEmpty())
+        assertEquals(group.counts.single().id, list.state.value.openCountId)
+    }
+
+    @Test
+    fun newCountIsCreatedWithDefaultsAndOpened() = runTest {
+        val list = listVm()
+        val dated = input("Navaratri", 100).copy(targetDate = LocalDate(2026, 12, 6))
+        list.onIntent(CountListIntent.SaveGroup(null, dated))
+        list.onIntent(CountListIntent.NewCount())
+        list.onIntent(CountListIntent.NewCount(groupId = 1))
+        val (plain, inGroup) = repository.counts
+        assertNull(plain.goal)
+        assertEquals(10, inGroup.goal) // 100 over the 10 days to Dec 6, counting today
+        assertTrue(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(_[0-9]+)?").matches(plain.title))
+        assertTrue(inGroup.title != plain.title)
+        assertEquals(inGroup.id, list.state.value.openCountId)
+        list.onIntent(CountListIntent.CountOpened)
+        assertNull(list.state.value.openCountId)
+    }
+
+    @Test
+    fun importGroupAddsItOnceAndSkipsDuplicates() = runTest {
+        val list = listVm()
+        val link = "Join: prana://group?n=Navaratri%20Japa&t=100000&d=2026-12-06&s=For%20family"
+        list.onIntent(CountListIntent.ImportGroup(link))
+        assertEquals("Added group \u201CNavaratri Japa\u201D", list.state.value.notice)
+        val group = groups.groups.single()
+        assertEquals("For family", group.description)
+        assertEquals(100000, group.target)
+        assertEquals(LocalDate(2026, 12, 6), group.targetDate)
+        list.onIntent(CountListIntent.NoticeShown)
+        list.onIntent(CountListIntent.ImportGroup(link.replace("Navaratri", "navaratri")))
+        assertEquals("Group \u201Cnavaratri Japa\u201D already exists", list.state.value.notice)
+        assertEquals(1, groups.groups.size)
+        list.onIntent(CountListIntent.ImportGroup("hello"))
+        assertEquals("That link isn't a Prana group", list.state.value.notice)
     }
 
     @Test
     fun createGroupFromCounterEnrollsCount() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val counter = counterVm(1)
         counter.onIntent(CounterIntent.CreateGroup(input("Yearly", 100000)))
         assertEquals(listOf("Yearly"), counter.state.value.memberGroups.map { it.group.name })
@@ -198,10 +236,8 @@ class CounterViewModelsTest {
     @Test
     fun createRenameAndSort() = runTest {
         val vm = listVm()
-        vm.onIntent(CountListIntent.OpenDialog(ListDialog.NewCount))
-        vm.onIntent(CountListIntent.Create("Gayatri", 108))
-        vm.onIntent(CountListIntent.Create("Arunachala", null))
-        assertNull(vm.state.value.dialog)
+        repository.create("Gayatri", 108)
+        repository.create("Arunachala", null)
         vm.onIntent(CountListIntent.Rename(1, "Gayatri Mantra"))
         vm.onIntent(CountListIntent.SetSort(SortOption(SortField.TITLE, descending = false)))
         assertEquals(listOf("Arunachala", "Gayatri Mantra"), vm.state.value.counts.map { it.title })
@@ -211,7 +247,7 @@ class CounterViewModelsTest {
     @Test
     fun deleteThenUndoRestores() = runTest {
         val vm = listVm()
-        vm.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val count = vm.state.value.counts.single()
         vm.onIntent(CountListIntent.Delete(count))
         assertTrue(vm.state.value.counts.isEmpty())
@@ -224,7 +260,7 @@ class CounterViewModelsTest {
     @Test
     fun resetFromListZeroesCount() = runTest {
         val vm = listVm()
-        vm.onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         repository.setDone(1, 40)
         vm.onIntent(CountListIntent.ConfirmReset(1))
         assertEquals(0, vm.state.value.counts.single().done)
@@ -232,7 +268,7 @@ class CounterViewModelsTest {
 
     @Test
     fun globalSettingsFlowToCountsUsingDefault() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", 108))
+        repository.create("Gayatri", 108)
         val list = listVm()
         list.onIntent(CountListIntent.SaveGlobalSettings(CounterViewMode.CLASSIC, sound = false, haptics = true))
         val counter = counterVm(1)
@@ -251,7 +287,7 @@ class CounterViewModelsTest {
 
     @Test
     fun countingPassesGoalAndBigMinusGoesNegative() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", 2))
+        repository.create("Gayatri", 2)
         val vm = counterVm(1)
         repeat(3) { vm.onIntent(CounterIntent.Increment) }
         val count = vm.state.value.count!!
@@ -262,7 +298,7 @@ class CounterViewModelsTest {
 
     @Test
     fun decrementNeverGoesBelowZero() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val vm = counterVm(1)
         vm.onIntent(CounterIntent.Decrement)
         assertEquals(0, vm.state.value.count!!.done)
@@ -270,7 +306,7 @@ class CounterViewModelsTest {
 
     @Test
     fun bigMinusWithoutGoalNeedsGoal() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val vm = counterVm(1)
         vm.onIntent(CounterIntent.SaveSettings(
             goal = null,
@@ -283,7 +319,7 @@ class CounterViewModelsTest {
 
     @Test
     fun editAndResetFromCounter() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val vm = counterVm(1)
         vm.onIntent(CounterIntent.OpenDialog(CounterDialog.EditCount))
         vm.onIntent(CounterIntent.SaveDone(250))
@@ -295,7 +331,7 @@ class CounterViewModelsTest {
 
     @Test
     fun deletedCountIsMissing() = runTest {
-        listVm().onIntent(CountListIntent.Create("Gayatri", null))
+        repository.create("Gayatri", null)
         val vm = counterVm(1)
         repository.delete(1)
         assertTrue(vm.state.value.isMissing)
@@ -305,7 +341,7 @@ class CounterViewModelsTest {
     fun storageFailureSurfacesError() = runTest {
         repository.failWrites = true
         val vm = listVm()
-        vm.onIntent(CountListIntent.Create("Gayatri", null))
+        vm.onIntent(CountListIntent.NewCount())
         assertEquals(UiError.Storage, vm.state.value.error)
     }
 }

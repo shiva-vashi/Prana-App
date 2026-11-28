@@ -6,6 +6,8 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
+import com.shivavashi.prana.domain.usecase.ImportResult
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
@@ -19,6 +21,7 @@ import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.toUiError
+import com.shivavashi.prana.feature.counter.ui.defaultCountTitle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +30,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** MVI holder for the count list: sorted counts, dialogs, delete + undo. */
 @Suppress("LongParameterList", "CyclomaticComplexMethod")
@@ -46,6 +52,7 @@ class CountListViewModel(
     private val deleteGroup: DeleteGroupUseCase,
     private val setGroupsForCount: SetGroupsForCountUseCase,
     private val completeReached: CompleteReachedCountsUseCase,
+    private val importGroup: ImportGroupUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CountListState())
@@ -64,10 +71,10 @@ class CountListViewModel(
             is CountListIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
             CountListIntent.DismissDialog -> closeDialog()
             CountListIntent.Shown -> runWrite { completeReached() }
-            is CountListIntent.Create -> {
-                closeDialog()
-                runWrite { createCount(intent) }
-            }
+            is CountListIntent.NewCount -> runWrite { createCount(intent.groupId) }
+            CountListIntent.CountOpened -> _state.update { it.copy(openCountId = null) }
+            is CountListIntent.ImportGroup -> runWrite { import(intent.text) }
+            CountListIntent.NoticeShown -> _state.update { it.copy(notice = null) }
             is CountListIntent.Rename -> {
                 closeDialog()
                 runWrite { rename(intent.id, intent.title) }
@@ -136,15 +143,32 @@ class CountListViewModel(
         }
     }
 
-    /** Creates the count, then enrolls it when it was made from a group's menu. */
-    private suspend fun createCount(intent: CountListIntent.Create): Outcome<*> {
-        val created = create(intent.title, intent.goal)
-        val groupId = intent.groupId
-        return if (created is Outcome.Success && groupId != null) {
-            setGroupsForCount(created.value, setOf(groupId))
-        } else {
-            created
+    /** Creates the count with defaults, enrolls it when made from a group's menu, then opens it. */
+    private suspend fun createCount(groupId: Long?): Outcome<*> {
+        val current = _state.value
+        val title = defaultCountTitle(
+            Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+            current.counts.map { it.title },
+        )
+        val goal = groupId?.let { id -> current.allGroups.firstOrNull { it.group.id == id }?.dailyPace }
+        val created = create(title, goal)
+        if (created !is Outcome.Success) return created
+        val enrolled = if (groupId != null) setGroupsForCount(created.value, setOf(groupId)) else created
+        if (enrolled is Outcome.Success) _state.update { it.copy(openCountId = created.value) }
+        return enrolled
+    }
+
+    private suspend fun import(text: String): Outcome<*> {
+        val outcome = importGroup(text)
+        if (outcome is Outcome.Success) {
+            val notice = when (val result = outcome.value) {
+                is ImportResult.Imported -> "Added group “${result.name}”"
+                is ImportResult.AlreadyExists -> "Group “${result.name}” already exists"
+                ImportResult.NotALink -> "That link isn't a Prana group"
+            }
+            _state.update { it.copy(notice = notice) }
         }
+        return outcome
     }
 
     private fun closeDialog() = _state.update { it.copy(dialog = null) }

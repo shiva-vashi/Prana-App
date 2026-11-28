@@ -1,11 +1,13 @@
 package com.shivavashi.prana
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.shivavashi.prana.feature.counter.IncomingGroupLinks
 
 /**
  * Single-activity host. All UI lives in the shared [App] composable
@@ -15,6 +17,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) offerGroupLink(intent)
         setContent {
             // Match status/navigation bar icons to the app's theme, not just the phone's.
             App(onDarkThemeChange = { dark ->
@@ -26,5 +29,16 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             })
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        offerGroupLink(intent)
+    }
+
+    /** A tapped group share link opens the app; the list screen imports it. */
+    private fun offerGroupLink(intent: Intent?) {
+        val link = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString ?: return
+        IncomingGroupLinks.offer(link)
     }
 }

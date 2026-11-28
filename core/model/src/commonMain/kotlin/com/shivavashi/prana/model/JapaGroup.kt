@@ -15,6 +15,9 @@ data class JapaGroup(
     val collapsed: Boolean = false,
 )
 
+/** Japa done on one day. */
+data class DayTotal(val day: LocalDate, val amount: Int)
+
 /**
  * A count's membership in a group. Groups count each member's full total, so
  * [baseline] is 0 (kept in storage from an earlier design; subtracted if set).
