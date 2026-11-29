@@ -123,7 +123,7 @@ $env:ANDROID_HOME = $sdk; $env:ANDROID_SDK_ROOT = $sdk
 ```powershell
 $sm = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
 ("y`n" * 100) | & $sm --licenses --sdk_root="$sdk"
-& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;34.0.0"
 ```
 
 Verify:
@@ -132,7 +132,9 @@ Verify:
 & $sm --sdk_root="$sdk" --list_installed
 ```
 
-You should see `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`.
+You should see `platform-tools`, `platforms;android-35`, `build-tools;34.0.0`.
+(Build-tools 34 is the default for AGP 8.7.3; nothing in the project sets
+`buildToolsVersion`.)
 
 ### 2.4 Write local.properties
 

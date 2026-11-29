@@ -55,7 +55,7 @@ $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 # ---- Pinned versions (keep in sync with gradle/libs.versions.toml) ----------
 $PLATFORM      = "platforms;android-35"
-$BUILD_TOOLS   = "build-tools;35.0.0"
+$BUILD_TOOLS   = "build-tools;34.0.0"   # AGP 8.7.3's default; nothing sets buildToolsVersion
 $SYSTEM_IMAGE  = "system-images;android-35;google_apis;x86_64"
 $AVD_NAME      = "prana_pixel"
 $AVD_DEVICE    = "pixel_6"
@@ -143,10 +143,10 @@ Write-Ok "licenses accepted"
 
 Write-Step "Installing SDK packages ($PLATFORM, $BUILD_TOOLS, platform-tools)"
 ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" "platform-tools" $PLATFORM $BUILD_TOOLS | Out-Null
-foreach ($p in @("$sdk\platform-tools\adb.exe", "$sdk\platforms\android-35", "$sdk\build-tools\35.0.0")) {
+foreach ($p in @("$sdk\platform-tools\adb.exe", "$sdk\platforms\android-35", "$sdk\build-tools\34.0.0")) {
     if (-not (Test-Path $p)) { Fail "Expected SDK component missing: $p" }
 }
-Write-Ok "platform-tools + platform 35 + build-tools 35 installed"
+Write-Ok "platform-tools + platform 35 + build-tools 34 installed"
 
 # ============================================================================
 # 5. local.properties
