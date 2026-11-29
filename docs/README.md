@@ -33,6 +33,7 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 | [plan/counter-redesign.md](plan/counter-redesign.md) | Multiple japa counts, list page, views |
 | [plan/count-groups.md](plan/count-groups.md) | Groups with shared targets and dates |
 | [plan/japa-master-and-group-view.md](plan/japa-master-and-group-view.md) | Master page (groups + ungrouped counts) and group page (Active / Completed). **Design** |
+| [plan/ios.md](plan/ios.md) | Run Prana on your own iPhone (free Apple ID, built on the Mac). **Plan** |
 
 ## CI
 
