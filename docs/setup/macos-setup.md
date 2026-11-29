@@ -165,33 +165,32 @@ Multiplatform toolchain are working.
 
 ## 5. Run on the iOS Simulator
 
-After the iOS target is wired up (see [plan/ios.md](../plan/ios.md)):
-
 1. Open the Xcode project:
 
 ```zsh
 open iosApp/iosApp.xcodeproj
 ```
 
-2. In Xcode, pick an iPhone simulator from the device selector (e.g.
-   **iPhone 16 Pro**).
+2. In Xcode, pick an iPhone simulator from the device selector.
 3. Press **⌘R** (Run).
 
-Xcode calls `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` as a
-build phase, then compiles the Swift host app and launches it in the simulator.
+Xcode's **Compile Kotlin Framework** build phase runs
+[`iosApp/build-kotlin-framework.sh`](../../iosApp/build-kotlin-framework.sh),
+which finds JDK 17 (Xcode doesn't read `~/.zprofile`) and runs
+`./gradlew :composeApp:embedAndSignAppleFrameworkForXcode`. Xcode then compiles
+the Swift host app and launches it.
 
-### From the command line (CI or headless)
+### From the command line
 
 ```zsh
-# Build the framework
-./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
-
-# Build & run via xcodebuild (replace destination as needed)
-xcodebuild -project iosApp/iosApp.xcodeproj \
-  -scheme iosApp \
-  -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
-  build
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+  -destination 'platform=iOS Simulator,name=<a simulator from xcrun simctl list devices>' \
+  -derivedDataPath iosApp/build build
 ```
+
+The app lands in `iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app`.
+To compile only the shared Kotlin code for iOS:
+`./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`.
 
 ---
 
@@ -218,7 +217,7 @@ refresh. A free account allows up to 3 app IDs on a device.
 
 | Tool | Version | Install method |
 |---|---|---|
-| Xcode | 16.x (latest from App Store) | App Store |
+| Xcode | latest from the App Store (tested with 27.2) | App Store |
 | JDK | 17 (Homebrew OpenJDK) | `brew install openjdk@17` |
 | Gradle | 8.11.1 (via wrapper) | committed in repo |
 | Kotlin | 2.1.0 | pinned in `libs.versions.toml` |
@@ -254,9 +253,13 @@ Make sure you selected **Personal Team** (not "None") and that the bundle ID
 account.
 
 **iOS build: "No such module 'ComposeApp'"**
-The Gradle build phase didn't run. In Xcode, check that the
-`embedAndSignAppleFrameworkForXcode` build phase exists and runs before
-"Compile Sources". Clean build folder (⇧⌘K) and rebuild.
+The **Compile Kotlin Framework** build phase failed or didn't run. Its Gradle
+error is in Xcode's Report navigator (⌘9). Clean the build folder (⇧⌘K) and
+rebuild.
+
+**iOS link error: `Undefined symbols … _sqlite3_…`**
+The app target's **Other Linker Flags** must include `-lsqlite3` (SQLDelight's
+native driver uses the system SQLite). It's set in the committed project.
 
 **Simulator doesn't appear / "No runtimes installed"**
 Install a simulator runtime: `xcodebuild -downloadPlatform iOS`, or in

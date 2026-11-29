@@ -1,6 +1,10 @@
 # Prana on iPhone (personal install)
 
-Status: **Plan, not started.** Do this on the MacBook. iOS only builds on macOS.
+Status: **Running on the iPhone.** Steps 1–5, 7 and 8 are done: Prana is installed and opens on the owner's iPhone 14 Pro Max. Step 6 wasn't run in the simulator; check it on the phone instead (counter, groups, insights, data after a restart, Share, opening a `prana://group?...` link). iOS only builds on macOS.
+
+Known gaps:
+- The status bar icons follow the phone's light/dark setting, not Prana's in-app theme (`App`'s `onDarkThemeChange` isn't used on iOS yet).
+- On macOS, `verifyRoborazziDebug` fails on 5 screenshots because of tiny anti-aliasing differences, even without the iOS changes. The baselines match on Linux, where CI runs.
 
 ## Goal
 

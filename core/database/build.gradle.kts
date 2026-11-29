@@ -13,6 +13,9 @@ kotlin {
             implementation(libs.sqldelight.android.driver)
             implementation(libs.koin.android)
         }
+        iosMain.dependencies {
+            implementation(libs.sqldelight.native.driver)
+        }
         androidUnitTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.sqldelight.sqlite.driver)

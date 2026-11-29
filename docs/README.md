@@ -18,6 +18,7 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 | [setup/setup.md](setup/setup.md) | Windows: install the toolchain, build, run on an emulator |
 | [setup/macos-setup.md](setup/macos-setup.md) | macOS: Xcode, JDK, build, run on the iOS Simulator or iPhone |
 | [setup/install-on-phone.md](setup/install-on-phone.md) | Put the app on your own phone over USB or Wi-Fi |
+| [setup/install-on-iphone.md](setup/install-on-iphone.md) | Put the app on your own iPhone with a free Apple ID (re-run every 7 days) |
 
 ## Release
 
