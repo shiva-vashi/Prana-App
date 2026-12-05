@@ -8,6 +8,16 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- Documentation set: arc42 architecture pages (`docs/architecture/`), guides,
+  reference and operations pages, and `CONTRIBUTING.md`.
+
+### Changed
+- README project layout now describes the real modules; docs index links the new pages.
+- Existing setup, release, CI and plan docs are linked from the new pages in place.
+  The iOS known gaps and the unbuilt master-page design are listed under risks.
+- `docs/setup/setup.md` no longer describes the Phase 0 scaffold.
+
 ## [1.0.0] - 2026-11-27
 
 First public release.

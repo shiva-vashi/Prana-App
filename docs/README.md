@@ -11,6 +11,47 @@ These two files are live on **https://shiva-vashi.github.io/Prana-App/**. Keep t
 
 Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 
+## Architecture (arc42)
+
+| Doc | What |
+|---|---|
+| [01 Introduction](architecture/01-introduction.md) | Purpose, features, quality goals, stakeholders |
+| [02 Constraints](architecture/02-constraints.md) | Technical and organizational constraints, conventions |
+| [03 Context](architecture/03-context.md) | System context diagram, external interfaces |
+| [04 Solution strategy](architecture/04-solution-strategy.md) | Key technology choices |
+| [05 Building blocks](architecture/05-building-blocks.md) | Containers, module graph, components |
+| [06 Runtime view](architecture/06-runtime-view.md) | Counting, errors, completion, group import |
+| [07 Deployment view](architecture/07-deployment-view.md) | Environments, CI/CD |
+| [08 Cross-cutting](architecture/08-cross-cutting.md) | Errors, DI, MVI, platform code, privacy |
+| [09 Decisions](architecture/09-decisions.md) | Architecture decision records |
+| [10 Quality](architecture/10-quality.md) | Quality scenarios, testing strategy |
+| [11 Risks](architecture/11-risks.md) | Risks and technical debt |
+| [12 Glossary](architecture/12-glossary.md) | Terms |
+
+## Guides
+
+| Doc | What |
+|---|---|
+| [guides/getting-started.md](guides/getting-started.md) | From clone to running app |
+| [guides/development.md](guides/development.md) | Workflow, where code goes, adding features and screens |
+| [guides/testing.md](guides/testing.md) | Running and writing tests |
+| [guides/troubleshooting.md](guides/troubleshooting.md) | Common problems and fixes |
+
+## Reference
+
+| Doc | What |
+|---|---|
+| [reference/data-models.md](reference/data-models.md) | Database schema, domain models, group link format |
+| [reference/configuration.md](reference/configuration.md) | Build config, secrets, in-app settings |
+| [reference/module-interfaces.md](reference/module-interfaces.md) | Repositories, use cases, feature entry point |
+
+## Operations
+
+| Doc | What |
+|---|---|
+| [operations/deployment.md](operations/deployment.md) | Release steps, verify, roll forward |
+| [operations/runbook.md](operations/runbook.md) | Routine tasks and playbooks |
+
 ## Setup
 
 | Doc | What |

@@ -1,0 +1,50 @@
+---
+title: 1. Introduction and goals
+last_updated: 2026-12-05
+---
+
+# 1. Introduction and goals
+
+[Docs](../README.md) › Architecture › Introduction
+
+## Purpose
+
+Prana is a devotional app for counting japa (mantra repetitions). You create named
+counts, tap to count, set goals, and group counts toward a shared target with an
+optional date. The app is fully offline: no internet permission, no accounts and
+no analytics.
+
+Prana is Android-first and built on Kotlin Multiplatform (KMP) with Compose
+Multiplatform. The same shared code also runs on iPhone. Planned later features
+are a scripture reader and a regional calendar (panchang), each as its own
+`:feature:*` module.
+
+## Main features (v1.0.0)
+
+| Feature | What it does |
+| --- | --- |
+| Counts | Named counts with an optional goal. A count locks once its goal is reached. |
+| Views | Big Plus, Big Minus (counts down from the goal, past zero) and Classic. |
+| List | Sort by count, start date or title. Rename, reset, delete with undo. |
+| Groups | Shared target across counts, optional target date, days left and daily pace. |
+| Group links | Share a group as a link; the receiver imports it. Counts never travel. |
+| Insights | Daily totals chart per group. |
+| Feedback | Click sound and haptics, per count or as defaults. Night mode. |
+
+## Quality goals
+
+| Priority | Goal | Meaning for Prana |
+| --- | --- | --- |
+| 1 | Privacy | Nothing leaves the device. No network permission at all. |
+| 2 | Reliability | A tap is never lost. Writes are transactional; errors are shown, not swallowed. |
+| 3 | Maintainability | New features copy the counter's module pattern without touching others. |
+| 4 | Portability | Business logic and UI are shared, so iOS needs only a thin shell. |
+| 5 | Responsiveness | Counting feels instant; database work runs off the main thread. |
+
+## Stakeholders
+
+| Who | Concern |
+| --- | --- |
+| Users (practitioners) | Simple, fast counting that never loses data |
+| Maintainer (developer) | Clear module boundaries, fast CI, one-command setup |
+| Shiva Vashi (publisher) | Signed releases on GitHub; Google Play later |

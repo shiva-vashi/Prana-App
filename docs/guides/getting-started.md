@@ -1,0 +1,55 @@
+---
+title: Getting started
+last_updated: 2026-12-05
+---
+
+# Getting started
+
+[Docs](../README.md) › Guides › Getting started
+
+This tutorial takes you from a fresh clone to Prana running on an emulator or phone.
+
+## Prerequisites
+
+| Tool | Version | Notes |
+| --- | --- | --- |
+| JDK | 17 (Temurin) | Required by AGP 8.7 |
+| Android SDK | Platform 35, build-tools 35 | Installed by the setup script |
+| PowerShell | 7+ | Windows setup script |
+| Xcode | Current | Only for iOS, on a Mac |
+
+## 1. Run the setup script
+
+Windows, from the repo root:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1 -WithEmulator
+```
+
+macOS or Linux: `./deployments/setup/setup.sh`. The script installs the toolchain,
+writes `local.properties`, builds the debug APK and, with `-WithEmulator`, boots
+an emulator and launches the app.
+
+Every manual step is in [setup/setup.md](../setup/setup.md).
+
+## 2. Build and install yourself
+
+```powershell
+.\gradlew.bat :composeApp:installDebug
+```
+
+The debug app installs as **Prana** with package `com.shivavashi.prana.dev`.
+
+## 3. Verify
+
+1. The app opens on the count list.
+2. Create a count, open it, tap a few times.
+3. Go back and reopen the app: the count is still there.
+4. Run the checks: `.\gradlew.bat test detekt ktlintCheck` passes.
+
+## Next steps
+
+- Your own phone: [install-on-phone.md](../setup/install-on-phone.md)
+- iPhone: [macos-setup.md](../setup/macos-setup.md), then [install-on-iphone.md](../setup/install-on-iphone.md)
+- Day-to-day work: [development guide](development.md)
+- Problems: [troubleshooting](troubleshooting.md)

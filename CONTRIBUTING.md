@@ -1,0 +1,42 @@
+---
+title: Contributing
+last_updated: 2026-12-05
+---
+
+# Contributing to Prana
+
+## Set up
+
+Follow [docs/guides/getting-started.md](docs/guides/getting-started.md). One
+command installs the toolchain and builds the app.
+
+## Make a change
+
+1. Branch from `main`.
+2. Follow the module and MVI patterns in the [development guide](docs/guides/development.md).
+3. Add or update tests ([testing guide](docs/guides/testing.md)).
+4. Run the same gate CI runs:
+
+   ```powershell
+   .\gradlew.bat ktlintCheck detekt test verifyRoborazziDebug :composeApp:lintDebug
+   ```
+
+5. Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and update any doc whose behavior changed, including its `last_updated` date.
+
+## Pull requests
+
+- Use a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
+- Keep PRs focused; explain the why.
+- All PR checks must pass ([required checks](docs/ci/branch-protection.md)).
+
+## Coding standards
+
+- Kotlin official style, enforced by ktlint; Detekt rules in `config/detekt/detekt.yml`.
+- Logic in `commonMain`; `expect`/`actual` only for platform APIs.
+- Writes return `Outcome`; never swallow errors.
+- Never commit secrets: `keystore.properties`, `*.jks`, `secrets.json`, `Signing.local.xcconfig`.
+
+## Privacy
+
+Prana is fully offline. Changes that add network access, analytics or accounts
+need a design discussion and a privacy policy update first.
