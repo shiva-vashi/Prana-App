@@ -3,9 +3,9 @@ package com.shivavashi.prana.testing
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.JapaCount
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,22 +23,22 @@ class FakeCountsRepository(
 
     var failWrites: Boolean = false
 
-    private val countsState = MutableStateFlow(emptyList<JapaCount>())
+    private val countsState = MutableStateFlow(emptyList<Count>())
     private val settingsState = MutableStateFlow(CounterSettings())
     private var nextId = 1L
 
-    val counts: List<JapaCount> get() = countsState.value
+    val counts: List<Count> get() = countsState.value
 
-    override fun observeCounts(): Flow<List<JapaCount>> = countsState.asStateFlow()
+    override fun observeCounts(): Flow<List<Count>> = countsState.asStateFlow()
 
-    override fun observeCount(id: Long): Flow<JapaCount?> = countsState.map { list -> list.find { it.id == id } }
+    override fun observeCount(id: Long): Flow<Count?> = countsState.map { list -> list.find { it.id == id } }
 
     override fun observeSettings(): Flow<CounterSettings> = settingsState.asStateFlow()
 
     override suspend fun create(title: String, goal: Int?): Outcome<Long> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         val id = nextId++
-        countsState.value += JapaCount(id, title, done = 0, goal = goal, startedAt = now)
+        countsState.value += Count(id, title, done = 0, goal = goal, startedAt = now)
         return Outcome.Success(id)
     }
 
@@ -68,7 +68,7 @@ class FakeCountsRepository(
         countsState.value = countsState.value.filterNot { it.id == id }
     }
 
-    override suspend fun restore(count: JapaCount): Outcome<Unit> = write {
+    override suspend fun restore(count: Count): Outcome<Unit> = write {
         countsState.value = countsState.value.filterNot { it.id == count.id } + count
     }
 
@@ -76,7 +76,7 @@ class FakeCountsRepository(
         settingsState.value = settings
     }
 
-    private fun update(id: Long, transform: (JapaCount) -> JapaCount): Outcome<Unit> = write {
+    private fun update(id: Long, transform: (Count) -> Count): Outcome<Unit> = write {
         countsState.value = countsState.value.map { if (it.id == id) transform(it) else it }
     }
 

@@ -1,0 +1,156 @@
+---
+title: Data models
+last_updated: 2026-12-05
+---
+
+# Data models
+
+[Docs](../README.md) › Reference › Data models
+
+## Database schema
+
+One SQLite file, `prana.db`, defined in
+`core/database/src/commonMain/sqldelight/com/shivavashi/prana/database/`.
+
+```mermaid
+erDiagram
+    japaCountEntity ||--o{ groupMemberEntity : "member of"
+    japaGroupEntity ||--o{ groupMemberEntity : "has"
+    japaCountEntity ||--o{ dailyCountEntity : "per day"
+
+    japaCountEntity {
+        INTEGER id PK
+        TEXT title
+        INTEGER done
+        INTEGER goal "nullable"
+        INTEGER startedAt "epoch ms"
+        TEXT viewMode "nullable override"
+        INTEGER sound "nullable override"
+        INTEGER haptics "nullable override"
+        INTEGER completedAt "nullable, epoch ms"
+    }
+    japaGroupEntity {
+        INTEGER id PK
+        TEXT name
+        TEXT description "nullable"
+        INTEGER target
+        TEXT targetDate "nullable, yyyy-MM-dd"
+        INTEGER createdAt "epoch ms"
+        INTEGER collapsed
+    }
+    groupMemberEntity {
+        INTEGER groupId PK
+        INTEGER countId PK
+        INTEGER baseline "always 0"
+    }
+    dailyCountEntity {
+        INTEGER countId PK
+        TEXT day PK "yyyy-MM-dd local"
+        INTEGER amount
+    }
+    counterSettingsEntity {
+        INTEGER id PK "always 0"
+        TEXT defaultView
+        INTEGER sound
+        INTEGER haptics
+        TEXT sortField
+        INTEGER sortDescending
+        TEXT themeMode
+    }
+```
+
+There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
+on purpose, so Undo restores them; reads join against existing counts.
+
+### Rules enforced in SQL
+
+| Rule | Query |
+| --- | --- |
+| `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
+| Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
+| Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
+| Daily history | `ensureDaily` + `addDaily` record net change per local day; a reset to 0 isn't recorded |
+| One settings row | `upsertSettings` writes `id = 0` |
+
+## Domain models (`:core:model`)
+
+```mermaid
+classDiagram
+    class Count {
+        Long id
+        String title
+        Int done
+        Int? goal
+        Instant startedAt
+        CounterViewMode? view
+        Boolean? sound
+        Boolean? haptics
+        Instant? completedAt
+        isCompleted() Boolean
+        isGoalReached() Boolean
+        progress() Float
+        remaining() Int?
+    }
+    class CountGroup {
+        Long id
+        String name
+        String? description
+        Int target
+        LocalDate? targetDate
+        Instant createdAt
+        Boolean collapsed
+    }
+    class GroupProgress {
+        CountGroup group
+        List~Count~ counts
+        Int done
+        Int? daysLeft
+        isCompleted() Boolean
+        isEnded() Boolean
+        remaining() Int
+        dailyPace() Int?
+    }
+    class CounterSettings {
+        CounterViewMode defaultView
+        Boolean sound
+        Boolean haptics
+        SortOption sort
+        ThemeMode theme
+    }
+    GroupProgress --> CountGroup
+    GroupProgress --> "*" Count
+    Count ..> CounterSettings : null overrides fall back to
+```
+
+| Enum | Values |
+| --- | --- |
+| `CounterViewMode` | `BIG_PLUS`, `BIG_MINUS`, `CLASSIC` |
+| `SortField` | `COUNT`, `STARTED`, `TITLE` (ties: newest first) |
+| `ThemeMode` | `SYSTEM`, `LIGHT`, `DARK` |
+
+### Derived values
+
+- `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
+- `daysLeft` = days from today to `targetDate`; negative once passed.
+- `dailyPace` = `ceil(remaining / (daysLeft + 1))`; null if no date, complete or ended.
+- `isFinished` = complete or ended → shown in the Completed section.
+
+## Group share links
+
+`GroupShare` builds and parses links. Only the group's definition travels.
+
+| Param | Field | Required | Limit |
+| --- | --- | --- | --- |
+| `n` | name | Yes | 60 chars |
+| `t` | target | Yes, > 0 | — |
+| `d` | target date `yyyy-MM-dd` | No | — |
+| `s` | description | No | 200 chars |
+
+Example:
+
+```text
+prana://group?n=Navaratri%20japa&t=108000&d=2026-10-20&s=Family%20goal
+https://shiva-vashi.github.io/Prana-App/g.html?n=Navaratri%20japa&t=108000&d=2026-10-20
+```
+
+`parse` finds a link anywhere in pasted text, so a whole shared message works.

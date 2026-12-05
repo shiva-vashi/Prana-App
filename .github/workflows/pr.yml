@@ -28,9 +28,14 @@ jobs:
           fetch-depth: 0
 
       - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        # Runs the MIT-licensed gitleaks CLI directly; gitleaks-action@v2 needs a
+        # paid GITLEAKS_LICENSE secret for organization-owned repos.
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.21.2
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks git --redact --verbose --exit-code 1 .
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -40,6 +45,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Default list includes the removed 'tools' package, which makes sdkmanager fail.
+          packages: 'platform-tools'
 
       - name: Set up Gradle (with caching)
         uses: gradle/actions/setup-gradle@v4
@@ -50,8 +58,8 @@ jobs:
       - name: Static analysis — Detekt
         run: ./gradlew detekt --no-daemon --stacktrace
 
-      - name: Unit tests + coverage (Kover)
-        run: ./gradlew test koverXmlReport --no-daemon --stacktrace
+      - name: Unit tests + coverage (Kover, fails below 90% lines)
+        run: ./gradlew test koverXmlReport :koverVerify --no-daemon --stacktrace
 
       - name: Screenshot verification (Roborazzi)
         run: ./gradlew verifyRoborazziDebug --no-daemon --stacktrace

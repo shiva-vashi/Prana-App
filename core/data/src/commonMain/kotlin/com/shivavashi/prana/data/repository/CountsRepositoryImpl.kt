@@ -10,9 +10,9 @@ import com.shivavashi.prana.database.CounterSettingsEntity
 import com.shivavashi.prana.database.JapaCountEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -39,12 +39,12 @@ class CountsRepositoryImpl(
     private val counts = database.japaCountQueries
     private val settings = database.counterSettingsQueries
 
-    override fun observeCounts(): Flow<List<JapaCount>> = counts.selectAll()
+    override fun observeCounts(): Flow<List<Count>> = counts.selectAll()
         .asFlow()
         .mapToList(dispatchers.io)
         .map { rows -> rows.map { it.toDomain() } }
 
-    override fun observeCount(id: Long): Flow<JapaCount?> = counts.selectById(id)
+    override fun observeCount(id: Long): Flow<Count?> = counts.selectById(id)
         .asFlow()
         .mapToOneOrNull(dispatchers.io)
         .map { it?.toDomain() }
@@ -106,7 +106,7 @@ class CountsRepositoryImpl(
 
     override suspend fun delete(id: Long) = storageCatching { counts.deleteById(id) }
 
-    override suspend fun restore(count: JapaCount) = storageCatching { counts.restoreCount(count.toEntity()) }
+    override suspend fun restore(count: Count) = storageCatching { counts.restoreCount(count.toEntity()) }
 
     override suspend fun updateSettings(settings: CounterSettings) = storageCatching {
         this.settings.upsertSettings(
@@ -135,7 +135,7 @@ private fun Boolean.toLong(): Long = if (this) 1L else 0L
 private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
     name?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
 
-private fun JapaCountEntity.toDomain() = JapaCount(
+private fun JapaCountEntity.toDomain() = Count(
     id = id,
     title = title,
     done = done.toInt(),
@@ -147,7 +147,7 @@ private fun JapaCountEntity.toDomain() = JapaCount(
     completedAt = completedAt?.let(Instant::fromEpochMilliseconds),
 )
 
-private fun JapaCount.toEntity() = JapaCountEntity(
+private fun Count.toEntity() = JapaCountEntity(
     id = id,
     title = title,
     done = done.toLong(),

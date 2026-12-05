@@ -30,7 +30,20 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 
 ## Project layout
 
-- `composeApp/` — Android application module (shared UI in `commonMain`)
-- `core/*`, `feature/counter/`, `build-logic/`, `iosApp/` — module-tree
-  placeholders (Section 4 of the plan); wired in later phases
-- `docs/` — guides, plans and release notes (index: [docs/README.md](docs/README.md))
+| Path | What |
+| --- | --- |
+| `composeApp/` | App module: Android and iOS entry points, navigation, DI graph, More pages |
+| `feature/counter/` | Japa counter: count list, counter, groups, insights |
+| `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
+| `core/data`, `core/database` | SQLDelight schema and repository implementations |
+| `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |
+| `build-logic/` | Gradle convention plugins (`prana.*`) |
+| `iosApp/` | Xcode project that hosts the shared app on iPhone |
+| `deployments/` | Setup and phone-install scripts |
+| `docs/` | Architecture, guides, reference, operations (index: [docs/README.md](docs/README.md)) |
+
+Architecture overview: [docs/architecture/05-building-blocks.md](docs/architecture/05-building-blocks.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).

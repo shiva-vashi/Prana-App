@@ -1,0 +1,61 @@
+---
+title: Configuration
+last_updated: 2026-12-05
+---
+
+# Configuration
+
+[Docs](../README.md) › Reference › Configuration
+
+Prana has no runtime server config or feature flags. Configuration is build-time
+and per-developer.
+
+## Build configuration
+
+| File | Purpose | Committed |
+| --- | --- | --- |
+| `gradle/libs.versions.toml` | All library versions, SDK levels, and `appVersionName` / `appVersionCode` | Yes |
+| `gradle.properties` | Gradle JVM args, caching, configuration cache, AndroidX | Yes |
+| `local.properties` | `sdk.dir` for the Android SDK | No |
+| `config/detekt/detekt.yml` | Detekt rules | Yes |
+| `composeApp/proguard-rules.pro` | R8 keep rules for release | Yes |
+
+### Version overrides
+
+| Property | Effect |
+| --- | --- |
+| `-PversionCode=<n>` | Overrides `appVersionCode`; CI passes the run number |
+
+### Build types
+
+| Type | Application ID | Minify | Signing |
+| --- | --- | --- | --- |
+| `debug` | `com.shivavashi.prana.dev` | No | Debug key |
+| `release` | `com.shivavashi.prana` | R8 + resource shrinking | `keystore.properties`, else debug key |
+
+## Secrets and personal files (gitignored)
+
+| File | Used by | Contents |
+| --- | --- | --- |
+| `keystore.properties` | Release signing | `storeFile`, `storePassword`, `keyAlias`, `keyPassword` |
+| `secrets.json` | `deployments/phone/phone.ps1` | Phone name, USB serial, IP, pair port/code, connect port. Template: `secrets.example.json` |
+| `iosApp/Signing.local.xcconfig` | Xcode signing | `DEVELOPMENT_TEAM = <team ID>` |
+
+## CI secrets (GitHub repository secrets)
+
+| Secret | Purpose |
+| --- | --- |
+| `KEYSTORE_BASE64` | Base64 of the upload keystore |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Key alias |
+| `KEY_PASSWORD` | Key password |
+
+## In-app settings (stored in `counterSettingsEntity`)
+
+| Setting | Default | Per-count override |
+| --- | --- | --- |
+| Default view | Big Plus | Yes |
+| Click sound | On | Yes |
+| Haptics | On | Yes |
+| List sort | Started, newest first | — |
+| Theme | Follow system | — |

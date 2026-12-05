@@ -1,0 +1,84 @@
+package com.shivavashi.prana.feature.counter.more
+
+import android.app.Application
+import android.content.Intent
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runComposeUiTest
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The Android side of the More page: each action fires the right intent. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class PlatformActionsTest {
+
+    private fun nextIntent(): Intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+    private fun withActions(block: (PlatformActions) -> Unit) = runComposeUiTest {
+        lateinit var actions: PlatformActions
+        setContent { actions = rememberPlatformActions() }
+        waitForIdle()
+        block(actions)
+    }
+
+    @Test
+    fun sendEmail_opensMailtoDraftWithSubject() = withActions { actions ->
+        val sent = actions.sendEmail("help@example.org", "Prana feedback", "Body text")
+        val intent = nextIntent()
+        assertTrue(sent)
+        assertEquals(Intent.ACTION_SENDTO, intent.action)
+        assertEquals("mailto:", intent.dataString)
+        assertEquals("Prana feedback", intent.getStringExtra(Intent.EXTRA_SUBJECT))
+    }
+
+    @Test
+    fun openUrl_viewsTheUrl() = withActions { actions ->
+        actions.openUrl(AppInfo.RELEASES_URL)
+        val intent = nextIntent()
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals(AppInfo.RELEASES_URL, intent.dataString)
+    }
+
+    @Test
+    fun openStoreListing_opensMarketLink() = withActions { actions ->
+        actions.openStoreListing()
+        assertEquals("market://details?id=${AppInfo.PACKAGE}", nextIntent().dataString)
+    }
+
+    @Test
+    fun shareText_opensChooserWithText() = withActions { actions ->
+        actions.shareText("Try Prana")
+        val chooser = nextIntent()
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals("Try Prana", send.getStringExtra(Intent.EXTRA_TEXT))
+    }
+
+    @Test
+    fun versionAndDevice_areFilledIn() = withActions { actions ->
+        assertTrue(actions.appVersion.matches(Regex(""".+ \(\d+\)""")), actions.appVersion)
+        assertTrue(actions.deviceInfo.startsWith("Android "), actions.deviceInfo)
+    }
+
+    @Test
+    fun feedbackBody_includesVersionAndDevice() {
+        val fake = object : PlatformActions {
+            override val appVersion = "1.0.0 (1)"
+            override val deviceInfo = "Android 14 · Google Pixel 8"
+            override fun sendEmail(to: String, subject: String, body: String) = true
+            override fun openStoreListing() = Unit
+            override fun openUrl(url: String) = Unit
+            override fun shareText(text: String) = Unit
+        }
+        val body = feedbackBody(fake)
+        assertTrue("App: Prana 1.0.0 (1)" in body)
+        assertTrue("Device: Android 14 · Google Pixel 8" in body)
+    }
+}

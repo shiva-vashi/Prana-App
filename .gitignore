@@ -32,3 +32,9 @@ Thumbs.db
 # Roborazzi comparison output (verify failures)
 *_actual.png
 *_compare.png
+
+# Xcode
+xcuserdata/
+*.xcworkspace/xcuserdata/
+iosApp/build/
+iosApp/Signing.local.xcconfig

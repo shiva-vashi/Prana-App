@@ -1,0 +1,84 @@
+package com.shivavashi.prana.feature.counter.more
+
+import android.app.Application
+import android.content.Intent
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.runComposeUiTest
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The More, Privacy and Licences pages hand the right links to the phone. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class MoreScreensTest {
+
+    private fun nextIntent(): Intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+    @Test
+    fun more_feedbackOpensEmailDraft() = runComposeUiTest {
+        setContent { MoreScreen(onBack = {}, onOpen = {}) }
+        onNodeWithTag(MoreTags.FEEDBACK).performClick()
+        val intent = nextIntent()
+        assertEquals(Intent.ACTION_SENDTO, intent.action)
+        assertEquals(arrayOf(AppInfo.SUPPORT_EMAIL).toList(), intent.getStringArrayExtra(Intent.EXTRA_EMAIL)!!.toList())
+    }
+
+    @Test
+    fun more_checkForUpdatesOpensReleases() = runComposeUiTest {
+        setContent { MoreScreen(onBack = {}, onOpen = {}) }
+        onNodeWithText("Check for updates").performClick()
+        assertEquals(AppInfo.RELEASES_URL, nextIntent().dataString)
+    }
+
+    @Test
+    fun more_shareSendsDownloadLink() = runComposeUiTest {
+        setContent { MoreScreen(onBack = {}, onOpen = {}) }
+        onNodeWithText("Share ${AppInfo.NAME}").performClick()
+        val send = nextIntent().getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(
+            "${AppInfo.NAME} — ${AppInfo.TAGLINE} Download it here: ${AppInfo.RELEASES_URL}",
+            send.getStringExtra(Intent.EXTRA_TEXT),
+        )
+    }
+
+    @Test
+    fun more_rowsOpenTheirPages() = runComposeUiTest {
+        val opened = mutableListOf<MoreDestination>()
+        setContent { MoreScreen(onBack = {}, onOpen = { opened += it }) }
+        onNodeWithTag(MoreTags.PRIVACY).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.ABOUT))
+        onNodeWithTag(MoreTags.ABOUT).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
+        onNodeWithText("Open-source licences").performClick()
+        assertEquals(MoreDestination.entries.toList(), opened)
+    }
+
+    @Test
+    fun privacy_readOnlineOpensTheWebPage() = runComposeUiTest {
+        setContent { PrivacyScreen(onBack = {}) }
+        onNodeWithTag(MoreTags.PRIVACY_TEXT).performScrollToNode(hasText("Read online"))
+        onNodeWithText("Read online").performClick()
+        assertEquals(AppInfo.PRIVACY_URL, nextIntent().dataString)
+    }
+
+    @Test
+    fun licences_listEveryLibraryAndTheLicence() = runComposeUiTest {
+        setContent { LicensesScreen(onBack = {}) }
+        onNodeWithText(libraries.first().name).assertExists()
+        onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText("Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0"))
+    }
+}

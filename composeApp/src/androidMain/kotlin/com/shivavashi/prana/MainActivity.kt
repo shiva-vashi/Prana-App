@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.shivavashi.prana.feature.counter.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 
 /**
  * Single-activity host. All UI lives in the shared [App] composable

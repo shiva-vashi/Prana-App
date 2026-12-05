@@ -1,0 +1,7 @@
+// Signing for the iosApp target. Your Apple team ID goes in Signing.local.xcconfig
+// (gitignored), so no personal team ID is committed. Create it with one line:
+//
+//   DEVELOPMENT_TEAM = <your team ID>
+//
+// See docs/setup/install-on-iphone.md.
+#include? "Signing.local.xcconfig"

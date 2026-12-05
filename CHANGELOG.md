@@ -8,6 +8,37 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- Coverage gate: merged Kover report across all modules; `:koverVerify` fails the
+  PR and Release workflows below 90% line coverage. Generated code, test fakes
+  and OS entry points are excluded.
+- Tests for every list and counter dialog, list and group menus, sorting, the
+  Completed section, snackbars, group insights, the More/Privacy/Licences pages,
+  group use cases, `Outcome`, the loggers and analytics.
+- `Record screenshots` workflow: re-records Roborazzi baselines on Linux and
+  commits them, so they match the OS that verifies them in CI.
+
+### Changed
+- CI runs the gitleaks CLI directly (no licence needed for organization repos)
+  and installs only `platform-tools` in `setup-android`.
+- `:composeApp` unit tests run on the debug variant only.
+
+### Added
+- Documentation set: arc42 architecture pages (`docs/architecture/`), guides,
+  reference and operations pages, and `CONTRIBUTING.md`.
+
+### Changed
+- README project layout now describes the real modules; docs index links the new pages.
+- Existing setup, release, CI and plan docs are linked from the new pages in place.
+  The iOS known gaps and the unbuilt master-page design are listed under risks.
+- `docs/setup/setup.md` no longer describes the Phase 0 scaffold.
+- Code reorganized with no change in behavior: the `JapaCount`/`JapaGroup` models are now
+  `Count`/`CountGroup` (database tables unchanged, so saved data is kept). `:feature:counter`
+  is split into `list`, `detail`, `groups`, `insights`, `more`, `common` and `navigation`
+  packages, and the More / About / Privacy / Licences screens moved there from `:composeApp`.
+  Large screen files are split into smaller ones. Sharing now uses one platform implementation
+  (`PlatformActions`). Removed the empty `core/network`, `core/datastore` and `core/ui` folders.
+
 ## [1.0.0] - 2026-11-27
 
 First public release.

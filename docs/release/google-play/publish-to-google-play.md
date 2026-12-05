@@ -42,7 +42,7 @@ Google needs a public web link. This repo is public, so GitHub Pages can serve i
 
 The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group adds it.
 
-Both links are built into the app: `PRIVACY_URL` in `composeApp/src/commonMain/kotlin/com/shivavashi/prana/more/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
+Both links are built into the app: `PRIVACY_URL` in `feature/counter/src/commonMain/kotlin/com/shivavashi/prana/feature/counter/more/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
 
 ## Step 3 — Create your upload key (one time, keep it safe!)
 

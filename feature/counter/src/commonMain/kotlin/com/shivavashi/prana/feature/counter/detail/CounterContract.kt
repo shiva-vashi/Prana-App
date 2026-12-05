@@ -1,16 +1,16 @@
 package com.shivavashi.prana.feature.counter.detail
 
 import com.shivavashi.prana.domain.usecase.GroupInput
-import com.shivavashi.prana.feature.counter.UiError
+import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
-import com.shivavashi.prana.model.JapaCount
 
 enum class CounterDialog { EditCount, Settings, ConfirmReset, Groups, NewGroup }
 
 data class CounterState(
-    val count: JapaCount? = null,
+    val count: Count? = null,
     val settings: CounterSettings = CounterSettings(),
     val isLoading: Boolean = true,
     /** True once the count no longer exists (deleted elsewhere). */

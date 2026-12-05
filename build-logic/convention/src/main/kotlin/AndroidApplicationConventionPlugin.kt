@@ -26,6 +26,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     jvmTarget.set(JvmTarget.JVM_17)
                 }
             }
+            iosTargets().forEach { target ->
+                target.binaries.framework {
+                    baseName = "ComposeApp"
+                    isStatic = true
+                }
+            }
         }
 
         extensions.configure<ApplicationExtension> {

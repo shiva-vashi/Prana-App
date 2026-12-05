@@ -1,11 +1,15 @@
+---
+title: Setup Guide (Windows)
+last_updated: 2026-12-05
+---
+
 # Prana App — Setup Guide
 
 Complete, step-by-step setup for a fresh **Windows 10/11** machine, from nothing
 installed to a **running app**. KMP + Compose Multiplatform, Android-first.
 
-This is the **Phase 0 scaffold**: a themed blank screen proving the skeleton
-builds and launches. See [the implementation plan](../plan/implementation-plan.md)
-for the full roadmap.
+For a shorter path, start with [getting started](../guides/getting-started.md).
+This page has every manual step behind it.
 
 > **TL;DR** — in the repo root:
 > ```powershell
@@ -123,7 +127,7 @@ $env:ANDROID_HOME = $sdk; $env:ANDROID_SDK_ROOT = $sdk
 ```powershell
 $sm = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
 ("y`n" * 100) | & $sm --licenses --sdk_root="$sdk"
-& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;34.0.0"
 ```
 
 Verify:
@@ -132,7 +136,9 @@ Verify:
 & $sm --sdk_root="$sdk" --list_installed
 ```
 
-You should see `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`.
+You should see `platform-tools`, `platforms;android-35`, `build-tools;34.0.0`.
+(Build-tools 34 is the default for AGP 8.7.3; nothing in the project sets
+`buildToolsVersion`.)
 
 ### 2.4 Write local.properties
 
@@ -220,8 +226,8 @@ $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 & $adb exec-out screencap -p > screen.png        # capture the screen
 ```
 
-You should see **"Prana — Phase 0 — skeleton is alive."** centered on a themed
-Material 3 surface.
+You should see the Prana count list. Create a count, tap it a few times, then
+reopen the app: the count is still there.
 
 ---
 
@@ -243,15 +249,11 @@ All library/plugin versions are pinned in
 
 ---
 
-## 6. Project layout (Phase 0)
+## 6. Project layout
 
-- `composeApp/` — the Android application module. Shared UI in `commonMain`
-  (`App.kt`), Android entry point in `androidMain` (`MainActivity.kt`). **Only
-  wired module so far.**
-- `core/*`, `feature/counter/`, `build-logic/`, `iosApp/` — placeholder
-  directories matching Section 4 of the plan; their build scripts land in later
-  phases.
-- `docs/` — guides, plans and release notes; see [docs/README.md](../README.md).
+The modules and what each one does are described in
+[building blocks](../architecture/05-building-blocks.md). The README has a
+[short layout table](../../README.md#project-layout).
 
 ---
 

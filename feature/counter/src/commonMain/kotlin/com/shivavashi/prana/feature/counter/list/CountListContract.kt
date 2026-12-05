@@ -2,29 +2,29 @@ package com.shivavashi.prana.feature.counter.list
 
 import com.shivavashi.prana.domain.usecase.CountListOverview
 import com.shivavashi.prana.domain.usecase.GroupInput
-import com.shivavashi.prana.feature.counter.UiError
+import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
-import com.shivavashi.prana.model.JapaCount
-import com.shivavashi.prana.model.JapaGroup
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 
 /** Which dialog the list screen is showing, if any. */
 sealed interface ListDialog {
     data object GlobalSettings : ListDialog
-    data class Rename(val count: JapaCount) : ListDialog
-    data class ConfirmReset(val count: JapaCount) : ListDialog
-    data class ConfirmDelete(val count: JapaCount) : ListDialog
-    data class CountSettings(val count: JapaCount) : ListDialog
-    data class CountGroups(val count: JapaCount) : ListDialog
+    data class Rename(val count: Count) : ListDialog
+    data class ConfirmReset(val count: Count) : ListDialog
+    data class ConfirmDelete(val count: Count) : ListDialog
+    data class CountSettings(val count: Count) : ListDialog
+    data class CountGroups(val count: Count) : ListDialog
 
     /** New group, optionally pre-enrolling counts (e.g. from a count's Groups dialog). */
     data class NewGroup(val countIds: Set<Long> = emptySet()) : ListDialog
     data class EditGroup(val progress: GroupProgress) : ListDialog
-    data class ResetGroup(val group: JapaGroup) : ListDialog
-    data class DeleteGroup(val group: JapaGroup) : ListDialog
+    data class ResetGroup(val group: CountGroup) : ListDialog
+    data class DeleteGroup(val group: CountGroup) : ListDialog
 }
 
 data class CountListState(
@@ -33,7 +33,7 @@ data class CountListState(
     val isLoading: Boolean = true,
     val dialog: ListDialog? = null,
     /** Just-deleted count, kept so the snackbar can undo it. */
-    val lastDeleted: JapaCount? = null,
+    val lastDeleted: Count? = null,
     val error: UiError? = null,
     /** A just-created count to open; cleared once opened. */
     val openCountId: Long? = null,
@@ -41,22 +41,22 @@ data class CountListState(
     val notice: String? = null,
 ) {
     /** Every count, sorted. */
-    val counts: List<JapaCount> get() = overview.all
+    val counts: List<Count> get() = overview.all
 
     /** Active then finished groups. */
     val allGroups: List<GroupProgress> get() = overview.groups + overview.completed
 
     /** Ungrouped counts still below their target (or without one). */
-    val activeCounts: List<JapaCount> get() = overview.ungrouped.filterNot { it.isDone }
+    val activeCounts: List<Count> get() = overview.ungrouped.filterNot { it.isDone }
 
     /** Ungrouped counts that reached their target. */
-    val completedCounts: List<JapaCount> get() = overview.ungrouped.filter { it.isDone }
+    val completedCounts: List<Count> get() = overview.ungrouped.filter { it.isDone }
 
     fun group(id: Long): GroupProgress? = allGroups.firstOrNull { it.group.id == id }
 }
 
 /** A count is done once it reaches its target (or was locked as completed). */
-val JapaCount.isDone: Boolean get() = isGoalReached || isCompleted
+val Count.isDone: Boolean get() = isGoalReached || isCompleted
 
 sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : CountListIntent
@@ -91,7 +91,7 @@ sealed interface CountListIntent {
         val theme: ThemeMode = ThemeMode.SYSTEM,
     ) : CountListIntent
     data class SetSort(val sort: SortOption) : CountListIntent
-    data class Delete(val count: JapaCount) : CountListIntent
+    data class Delete(val count: Count) : CountListIntent
     data object UndoDelete : CountListIntent
     data object ClearDeleted : CountListIntent
     data object DismissError : CountListIntent

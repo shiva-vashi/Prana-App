@@ -1,0 +1,50 @@
+name: Record screenshots
+
+# Re-records Roborazzi baselines on Linux, the same OS that runs verifyRoborazziDebug
+# in pr.yml and release.yml. Baselines recorded on Windows or macOS render fonts and
+# anti-aliasing differently and fail verification. Run this manually after an
+# intended UI change; it commits the new PNGs back to the selected branch.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # Default list includes the removed 'tools' package, which makes sdkmanager fail.
+          packages: 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Record baselines (Roborazzi)
+        run: ./gradlew recordRoborazziDebug --no-daemon --stacktrace
+
+      - name: Commit updated baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*/screenshots/*.png'
+          if git diff --cached --quiet; then
+            echo "Baselines unchanged."
+          else
+            git commit -m "test: re-record Roborazzi baselines on Linux"
+            git push
+          fi

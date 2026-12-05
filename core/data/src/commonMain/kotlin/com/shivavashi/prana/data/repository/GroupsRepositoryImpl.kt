@@ -8,9 +8,9 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.JapaGroupEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
-import com.shivavashi.prana.model.JapaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -29,7 +29,7 @@ class GroupsRepositoryImpl(
     private val queries = database.japaGroupQueries
     private val countQueries = database.japaCountQueries
 
-    override fun observeGroups(): Flow<List<JapaGroup>> = queries.selectGroups()
+    override fun observeGroups(): Flow<List<CountGroup>> = queries.selectGroups()
         .asFlow()
         .mapToList(dispatchers.io)
         .map { rows -> rows.map { it.toDomain() } }
@@ -123,7 +123,7 @@ class GroupsRepositoryImpl(
         }
 }
 
-private fun JapaGroupEntity.toDomain() = JapaGroup(
+private fun JapaGroupEntity.toDomain() = CountGroup(
     id = id,
     name = name,
     description = description,

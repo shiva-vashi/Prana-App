@@ -6,8 +6,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * `prana.kmp.library` — a Kotlin Multiplatform library with an Android target.
- * The baseline every :core module builds on.
+ * `prana.kmp.library` — a Kotlin Multiplatform library with Android and iOS
+ * targets. The baseline every :core module builds on.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -23,6 +23,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     jvmTarget.set(JvmTarget.JVM_17)
                 }
             }
+            iosTargets()
         }
 
         extensions.configure<LibraryExtension> {
