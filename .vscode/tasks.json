@@ -1,0 +1,77 @@
+{
+  // Run with Terminal > Run Task... (or Ctrl+Shift+P > "Tasks: Run Task").
+  // "Test: all" is the default test task (Ctrl+Shift+P > "Tasks: Run Test Task").
+  "version": "2.0.0",
+  "windows": {
+    "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } }
+  },
+  "tasks": [
+    {
+      "label": "Test: all",
+      "type": "shell",
+      "command": "${workspaceFolder}/gradlew",
+      "windows": { "command": "${workspaceFolder}\\gradlew.bat" },
+      "args": ["testDebugUnitTest"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: one module",
+      "type": "shell",
+      "command": "${workspaceFolder}/gradlew",
+      "windows": { "command": "${workspaceFolder}\\gradlew.bat" },
+      "args": ["${input:module}:testDebugUnitTest"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: one class",
+      "type": "shell",
+      "command": "${workspaceFolder}/gradlew",
+      "windows": { "command": "${workspaceFolder}\\gradlew.bat" },
+      "args": ["${input:module}:testDebugUnitTest", "--tests", "*${input:testClass}*"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: everything CI runs",
+      "type": "shell",
+      "command": "${workspaceFolder}/gradlew",
+      "windows": { "command": "${workspaceFolder}\\gradlew.bat" },
+      "args": ["ktlintCheck", "detekt", "testDebugUnitTest", "verifyRoborazziDebug", ":composeApp:lintDebug"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Format: ktlint",
+      "type": "shell",
+      "command": "${workspaceFolder}/gradlew",
+      "windows": { "command": "${workspaceFolder}\\gradlew.bat" },
+      "args": ["ktlintFormat"],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "module",
+      "type": "pickString",
+      "description": "Module to test",
+      "options": [
+        ":feature:counter",
+        ":composeApp",
+        ":core:domain",
+        ":core:data",
+        ":core:database",
+        ":core:model",
+        ":core:common",
+        ":core:analytics"
+      ],
+      "default": ":feature:counter"
+    },
+    {
+      "id": "testClass",
+      "type": "promptString",
+      "description": "Test class name (e.g. CounterViewModelsTest)"
+    }
+  ]
+}

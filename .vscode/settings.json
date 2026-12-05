@@ -1,0 +1,14 @@
+{
+  // Kotlin Multiplatform tests don't show in VS Code's Test Explorer.
+  // Run them with Terminal > Run Task (see tasks.json) or the Gradle side panel.
+  "files.exclude": {
+    "**/build": true,
+    "**/.gradle": true,
+    "**/.kotlin": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/.gradle": true,
+    "**/.kotlin": true
+  }
+}
