@@ -34,6 +34,10 @@ kotlin {
         androidUnitTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.koin.test)
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+            implementation(libs.androidx.ui.test.manifest)
+            implementation(libs.robolectric)
         }
     }
 }
@@ -73,6 +77,11 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".dev"
@@ -92,4 +101,10 @@ android {
             }
         }
     }
+}
+
+// Compose UI tests launch an empty ComponentActivity; the app module's unit tests
+// only see it when it is in the debug manifest.
+dependencies {
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
