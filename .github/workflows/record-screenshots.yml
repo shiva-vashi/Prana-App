@@ -7,6 +7,9 @@ name: Record screenshots
 
 on:
   workflow_dispatch:
+  # TEMPORARY: bootstrap the first Linux baselines on ios_int; remove after it runs.
+  push:
+    branches: [ ios_int ]
 
 permissions:
   contents: write
