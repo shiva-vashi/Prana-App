@@ -33,10 +33,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.feature.counter.message
-import com.shivavashi.prana.feature.counter.ui.GroupHeaderContent
-import com.shivavashi.prana.feature.counter.ui.TestTags
-import com.shivavashi.prana.feature.counter.ui.rememberShareText
+import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.message
+import com.shivavashi.prana.feature.counter.common.rememberShareText
+import com.shivavashi.prana.feature.counter.groups.GroupHeaderContent
 
 /**
  * One group's page: its summary, then its counts split into Active (below target) and

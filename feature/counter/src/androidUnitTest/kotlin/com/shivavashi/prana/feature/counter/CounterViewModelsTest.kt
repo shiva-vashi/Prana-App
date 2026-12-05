@@ -22,6 +22,7 @@ import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
+import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel

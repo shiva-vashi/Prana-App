@@ -41,8 +41,7 @@ test dispatcher. SQLDelight flows map on `io`.
 | SQL driver | `AndroidSqliteDriver` | `NativeSqliteDriver` |
 | Dispatchers | `Dispatchers.IO` | `Dispatchers.IO` (native) |
 | Click / haptics | `Feedback.android.kt` | `Feedback.ios.kt` |
-| Share sheet | `Share.android.kt` | `Share.ios.kt` / `ShareSheet.ios.kt` |
-| Email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
+| Share, email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
 
 ## Logging, analytics and crash reporting
 

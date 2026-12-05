@@ -1,9 +1,9 @@
 package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.JapaCount
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.Flow
 @Suppress("TooManyFunctions") // one function per repository operation
 interface CountsRepository {
     /** All counts, unsorted. */
-    fun observeCounts(): Flow<List<JapaCount>>
+    fun observeCounts(): Flow<List<Count>>
 
     /** One count, or null once it is deleted. */
-    fun observeCount(id: Long): Flow<JapaCount?>
+    fun observeCount(id: Long): Flow<Count?>
 
     fun observeSettings(): Flow<CounterSettings>
 
@@ -46,7 +46,7 @@ interface CountsRepository {
     suspend fun delete(id: Long): Outcome<Unit>
 
     /** Re-inserts a deleted count as it was (undo). */
-    suspend fun restore(count: JapaCount): Outcome<Unit>
+    suspend fun restore(count: Count): Outcome<Unit>
 
     suspend fun updateSettings(settings: CounterSettings): Outcome<Unit>
 }

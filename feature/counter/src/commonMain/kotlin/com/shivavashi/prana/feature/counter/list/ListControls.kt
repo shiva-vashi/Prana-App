@@ -1,0 +1,156 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("TooManyFunctions") // small composables for one screen
+
+package com.shivavashi.prana.feature.counter.list
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.groups.GroupHeaderContent
+import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.SortField
+import com.shivavashi.prana.model.SortOption
+
+/** A group on the master page: summary only; tap opens the group page. */
+@Composable
+internal fun GroupCard(progress: GroupProgress, onOpen: () -> Unit, onMenu: (GroupAction) -> Unit) {
+    Card(
+        onClick = onOpen,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_HEADER),
+    ) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
+        ) {
+            GroupHeaderContent(progress, Modifier.weight(1f))
+            GroupMenu(onMenu = onMenu)
+        }
+    }
+}
+
+@Composable
+internal fun GroupMenu(actions: List<GroupAction> = GroupAction.entries, onMenu: (GroupAction) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = "Group options" },
+        ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            actions.forEach { action ->
+                DropdownMenuItem(
+                    text = { Text(action.label) },
+                    onClick = {
+                        open = false
+                        onMenu(action)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit, tag: String = TestTags.COMPLETED) {
+    TextButton(onClick = onToggle, modifier = Modifier.testTag(tag)) {
+        Text((if (expanded) "▾ " else "▸ ") + label, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@Composable
+internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FloatingActionButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = "Add" },
+        ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("New count") },
+                onClick = {
+                    open = false
+                    onNewCount()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("New group") },
+                onClick = {
+                    open = false
+                    onNewGroup()
+                },
+                modifier = Modifier.testTag(TestTags.NEW_GROUP),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }, modifier = Modifier.testTag(TestTags.SORT)) { Text("⇅ Sort") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SortField.entries.forEach { field ->
+                val isCurrent = field == sort.field
+                val arrow = if (isCurrent) (if (sort.descending) "  ↓" else "  ↑") else ""
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            field.label + arrow,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    },
+                    onClick = {
+                        // Picking the current field flips direction; a new field starts at its natural order.
+                        onSort(
+                            if (isCurrent) {
+                                sort.copy(descending = !sort.descending)
+                            } else {
+                                SortOption(
+                                    field,
+                                    field.defaultDescending,
+                                )
+                            },
+                        )
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val SortField.label: String
+    get() = when (this) {
+        SortField.COUNT -> "Japa count"
+        SortField.STARTED -> "Started date"
+        SortField.TITLE -> "Title"
+    }
+
+private val SortField.defaultDescending: Boolean get() = this != SortField.TITLE

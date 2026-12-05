@@ -9,11 +9,11 @@ import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterState
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
+import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
-import com.shivavashi.prana.model.JapaCount
-import com.shivavashi.prana.model.JapaGroup
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith
@@ -30,17 +30,17 @@ import kotlin.test.Test
 class CounterScreenshotsTest {
 
     private val started = Instant.parse("2026-11-03T06:00:00Z")
-    private val shiva = JapaCount(1, "Om Namah Shivaya", done = 540, goal = 1080, startedAt = started)
-    private val gayatri = JapaCount(2, "Gayatri", done = 324, goal = null, startedAt = started)
-    private val over = JapaCount(3, "Hanuman Chalisa", done = 1085, goal = 1080, startedAt = started)
+    private val shiva = Count(1, "Om Namah Shivaya", done = 540, goal = 1080, startedAt = started)
+    private val gayatri = Count(2, "Gayatri", done = 324, goal = null, startedAt = started)
+    private val over = Count(3, "Hanuman Chalisa", done = 1085, goal = 1080, startedAt = started)
     private val navaratri = GroupProgress(
-        group = JapaGroup(1, "Navaratri Sadhana", "For family well-being", 10_000, LocalDate(2026, 12, 20), started),
+        group = CountGroup(1, "Navaratri Sadhana", "For family well-being", 10_000, LocalDate(2026, 12, 20), started),
         counts = listOf(shiva, over),
         done = 2_700,
         daysLeft = 23,
     )
     private val yearly = GroupProgress(
-        group = JapaGroup(2, "Yearly 1 Lakh", null, 100_000, null, started),
+        group = CountGroup(2, "Yearly 1 Lakh", null, 100_000, null, started),
         counts = listOf(shiva),
         done = 12_450,
         daysLeft = null,
@@ -55,7 +55,7 @@ class CounterScreenshotsTest {
         isLoading = false,
     )
 
-    private fun counter(count: JapaCount, view: CounterViewMode) =
+    private fun counter(count: Count, view: CounterViewMode) =
         CounterState(count = count.copy(view = view), settings = CounterSettings(), isLoading = false)
 
     // --- Visual baselines (recordRoborazziDebug / verifyRoborazziDebug) ---

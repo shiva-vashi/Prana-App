@@ -2,9 +2,9 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -15,14 +15,14 @@ import kotlinx.coroutines.flow.combine
  */
 class ObserveSortedCountsUseCase(private val repository: CountsRepository) {
     /** Counts ordered by the remembered sort option. */
-    operator fun invoke(): Flow<List<JapaCount>> =
+    operator fun invoke(): Flow<List<Count>> =
         combine(repository.observeCounts(), repository.observeSettings()) { counts, settings ->
             counts.sortedBy(settings.sort)
         }
 }
 
 class ObserveCountUseCase(private val repository: CountsRepository) {
-    operator fun invoke(id: Long): Flow<JapaCount?> = repository.observeCount(id)
+    operator fun invoke(id: Long): Flow<Count?> = repository.observeCount(id)
 }
 
 class ObserveCounterSettingsUseCase(private val repository: CountsRepository) {
@@ -70,7 +70,7 @@ class DeleteCountUseCase(private val repository: CountsRepository) {
 }
 
 class RestoreCountUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(count: JapaCount): Outcome<Unit> = repository.restore(count)
+    suspend operator fun invoke(count: Count): Outcome<Unit> = repository.restore(count)
 }
 
 class UpdateCounterSettingsUseCase(private val repository: CountsRepository) {

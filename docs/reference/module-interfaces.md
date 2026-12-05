@@ -33,8 +33,8 @@ renameCount(id, "Gayatri 108")
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observeCounts()` | `Flow<List<JapaCount>>` | Unsorted |
-| `observeCount(id)` | `Flow<JapaCount?>` | Null once deleted |
+| `observeCounts()` | `Flow<List<Count>>` | Unsorted |
+| `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `create(title, goal)` | `Outcome<Long>` | New id; starts at 0 |
 | `rename(id, title)` | `Outcome<Unit>` | |
@@ -49,7 +49,7 @@ renameCount(id, "Gayatri 108")
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observeGroups()` | `Flow<List<JapaGroup>>` | |
+| `observeGroups()` | `Flow<List<CountGroup>>` | |
 | `observeMembers()` | `Flow<List<GroupMember>>` | Only existing counts |
 | `observeDailyTotals(groupId)` | `Flow<List<DayTotal>>` | Oldest first |
 | `create(name, description, target, targetDate, countIds)` | `Outcome<Long>` | |

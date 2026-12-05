@@ -2,7 +2,7 @@ package com.shivavashi.prana
 
 import androidx.compose.ui.window.ComposeUIViewController
 import com.shivavashi.prana.di.appModules
-import com.shivavashi.prana.feature.counter.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import org.koin.core.context.startKoin
 import platform.UIKit.UIViewController
 

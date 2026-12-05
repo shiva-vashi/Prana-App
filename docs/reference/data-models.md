@@ -76,7 +76,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 
 ```mermaid
 classDiagram
-    class JapaCount {
+    class Count {
         Long id
         String title
         Int done
@@ -91,7 +91,7 @@ classDiagram
         progress() Float
         remaining() Int?
     }
-    class JapaGroup {
+    class CountGroup {
         Long id
         String name
         String? description
@@ -101,8 +101,8 @@ classDiagram
         Boolean collapsed
     }
     class GroupProgress {
-        JapaGroup group
-        List~JapaCount~ counts
+        CountGroup group
+        List~Count~ counts
         Int done
         Int? daysLeft
         isCompleted() Boolean
@@ -117,9 +117,9 @@ classDiagram
         SortOption sort
         ThemeMode theme
     }
-    GroupProgress --> JapaGroup
-    GroupProgress --> "*" JapaCount
-    JapaCount ..> CounterSettings : null overrides fall back to
+    GroupProgress --> CountGroup
+    GroupProgress --> "*" Count
+    Count ..> CounterSettings : null overrides fall back to
 ```
 
 | Enum | Values |

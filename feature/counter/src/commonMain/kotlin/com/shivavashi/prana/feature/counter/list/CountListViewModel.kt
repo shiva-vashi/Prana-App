@@ -20,8 +20,8 @@ import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
-import com.shivavashi.prana.feature.counter.toUiError
-import com.shivavashi.prana.feature.counter.ui.defaultCountTitle
+import com.shivavashi.prana.feature.counter.common.defaultCountTitle
+import com.shivavashi.prana.feature.counter.common.toUiError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

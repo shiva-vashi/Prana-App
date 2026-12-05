@@ -3,10 +3,10 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
-import com.shivavashi.prana.model.JapaCount
 import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -30,11 +30,11 @@ data class CountListOverview(
     /** Active groups (not completed, not ended), by name. */
     val groups: List<GroupProgress>,
     /** Counts in no group, in the chosen sort order. */
-    val ungrouped: List<JapaCount>,
+    val ungrouped: List<Count>,
     /** Completed or ended groups, by name. */
     val completed: List<GroupProgress>,
     /** Every count, sorted. */
-    val all: List<JapaCount>,
+    val all: List<Count>,
 )
 
 /** Combines counts, groups, memberships and settings into the list's sections. */

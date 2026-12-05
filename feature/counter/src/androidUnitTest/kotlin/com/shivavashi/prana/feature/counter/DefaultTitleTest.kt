@@ -1,7 +1,7 @@
 package com.shivavashi.prana.feature.counter
 
+import com.shivavashi.prana.feature.counter.common.defaultCountTitle
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
-import com.shivavashi.prana.feature.counter.ui.defaultCountTitle
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

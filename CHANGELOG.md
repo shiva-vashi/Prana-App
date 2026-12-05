@@ -17,6 +17,12 @@ workflow.
 - Existing setup, release, CI and plan docs are linked from the new pages in place.
   The iOS known gaps and the unbuilt master-page design are listed under risks.
 - `docs/setup/setup.md` no longer describes the Phase 0 scaffold.
+- Code reorganized with no change in behavior: the `JapaCount`/`JapaGroup` models are now
+  `Count`/`CountGroup` (database tables unchanged, so saved data is kept). `:feature:counter`
+  is split into `list`, `detail`, `groups`, `insights`, `more`, `common` and `navigation`
+  packages, and the More / About / Privacy / Licences screens moved there from `:composeApp`.
+  Large screen files are split into smaller ones. Sharing now uses one platform implementation
+  (`PlatformActions`). Removed the empty `core/network`, `core/datastore` and `core/ui` folders.
 
 ## [1.0.0] - 2026-11-27
 

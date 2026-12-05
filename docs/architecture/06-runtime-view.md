@@ -27,7 +27,7 @@ sequenceDiagram
     Repo->>DB: BEGIN; adjust (only if not completed); add delta to today's daily row; COMMIT
     DB-->>Repo: Query change notifies Flow
     Repo-->>VM: Outcome.Success
-    DB-->>VM: observeCount emits new JapaCount
+    DB-->>VM: observeCount emits new Count
     VM-->>UI: new CounterState
     Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
 ```

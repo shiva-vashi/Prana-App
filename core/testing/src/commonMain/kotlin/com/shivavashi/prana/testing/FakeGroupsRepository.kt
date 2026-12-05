@@ -3,9 +3,9 @@ package com.shivavashi.prana.testing
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
-import com.shivavashi.prana.model.JapaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,14 +22,14 @@ class FakeGroupsRepository(
 
     var failWrites: Boolean = false
 
-    private val groupsState = MutableStateFlow(emptyList<JapaGroup>())
+    private val groupsState = MutableStateFlow(emptyList<CountGroup>())
     private val membersState = MutableStateFlow(emptyList<GroupMember>())
     private var nextId = 1L
 
-    val groups: List<JapaGroup> get() = groupsState.value
+    val groups: List<CountGroup> get() = groupsState.value
     val members: List<GroupMember> get() = membersState.value
 
-    override fun observeGroups(): Flow<List<JapaGroup>> = groupsState
+    override fun observeGroups(): Flow<List<CountGroup>> = groupsState
 
     override fun observeMembers(): Flow<List<GroupMember>> =
         combine(membersState, counts.observeCounts()) { members, all ->
@@ -51,7 +51,7 @@ class FakeGroupsRepository(
     ): Outcome<Long> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         val id = nextId++
-        groupsState.value += JapaGroup(id, name, description, target, targetDate, now)
+        groupsState.value += CountGroup(id, name, description, target, targetDate, now)
         countIds.forEach { enroll(id, it) }
         return Outcome.Success(id)
     }

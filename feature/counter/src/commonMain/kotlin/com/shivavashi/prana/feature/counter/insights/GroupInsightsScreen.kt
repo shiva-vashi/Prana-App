@@ -46,11 +46,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.feature.counter.ui.TestTags
-import com.shivavashi.prana.feature.counter.ui.formatCount
+import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.formatCount
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
-import com.shivavashi.prana.model.JapaCount
 import kotlinx.datetime.LocalDate
 
 /** A group's insights: daily progress against the pace needed, and each count's share. */
@@ -232,7 +232,7 @@ private fun ShareByCount(progress: GroupProgress) {
 }
 
 @Composable
-private fun ShareBar(count: JapaCount, total: Int) {
+private fun ShareBar(count: Count, total: Int) {
     val fraction = count.done.toFloat() / total
     Column(Modifier.padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {

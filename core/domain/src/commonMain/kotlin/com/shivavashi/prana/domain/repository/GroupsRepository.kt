@@ -1,16 +1,16 @@
 package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
-import com.shivavashi.prana.model.JapaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 /** Groups and their many-to-many memberships with counts. */
 @Suppress("TooManyFunctions") // one function per repository operation
 interface GroupsRepository {
-    fun observeGroups(): Flow<List<JapaGroup>>
+    fun observeGroups(): Flow<List<CountGroup>>
 
     /** Memberships of counts that still exist. */
     fun observeMembers(): Flow<List<GroupMember>>

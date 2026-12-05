@@ -1,0 +1,168 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("TooManyFunctions") // small composables for one screen
+
+package com.shivavashi.prana.feature.counter.list
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.formatCount
+import com.shivavashi.prana.feature.counter.common.formatStarted
+import com.shivavashi.prana.feature.counter.detail.goalColor
+import com.shivavashi.prana.model.Count
+
+private const val COMPLETED_ALPHA = 0.6f
+
+private enum class RowAction(val label: String) {
+    Rename("Rename"),
+    Groups("Groups…"),
+    Settings("Settings"),
+    Reset("Reset to 0"),
+    Delete("Delete"),
+}
+
+private fun RowAction.toIntent(count: Count): CountListIntent = when (this) {
+    RowAction.Rename -> CountListIntent.OpenDialog(ListDialog.Rename(count))
+    RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
+    RowAction.Settings -> CountListIntent.OpenDialog(ListDialog.CountSettings(count))
+    RowAction.Reset -> CountListIntent.OpenDialog(ListDialog.ConfirmReset(count))
+    RowAction.Delete -> CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))
+}
+
+/** A count row with swipe-to-delete and its menu. */
+@Composable
+internal fun CountItem(count: Count, onIntent: (CountListIntent) -> Unit, onOpenCount: (Long) -> Unit) {
+    val askDelete = { onIntent(CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))) }
+    SwipeToDeleteRow(onDelete = askDelete) {
+        CountRow(
+            count = count,
+            onOpen = { onOpenCount(count.id) },
+            onMenu = { action -> onIntent(action.toIntent(count)) },
+        )
+    }
+}
+
+@Composable
+private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(
+        // Swiping only asks; the row springs back and the confirm dialog does the delete.
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) onDelete()
+            false
+        },
+    )
+    SwipeToDismissBox(
+        state = state,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            Box(
+                contentAlignment = Alignment.CenterEnd,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+                    .padding(end = 24.dp),
+            ) { Text("Delete", color = MaterialTheme.colorScheme.onErrorContainer) }
+        },
+    ) { content() }
+}
+
+@Composable
+private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Unit) {
+    // The card stays opaque (a see-through card shows the red swipe-to-delete layer); only its contents fade.
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
+                .alpha(if (count.isCompleted) COMPLETED_ALPHA else 1f),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(count.title, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(2.dp))
+                val done = formatCount(count.done)
+                val amount = count.goal?.let { "$done / ${formatCount(it)}" } ?: done
+                val tick = when {
+                    count.isCompleted -> " ✓ Completed"
+                    count.isGoalReached -> " ✓"
+                    else -> ""
+                }
+                Text(
+                    "$amount$tick · ${formatStarted(count.startedAt)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (count.goal != null) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { count.progress },
+                        color = goalColor(count.isGoalReached, count.isCompleted),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            RowMenu(locked = count.isCompleted, onMenu = onMenu)
+        }
+    }
+}
+
+@Composable
+private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag(TestTags.ROW_MENU).semantics { contentDescription = "More options" },
+        ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // A completed count can't be reset.
+            RowAction.entries.filterNot { locked && it == RowAction.Reset }.forEach { action ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            action.label,
+                            color = if (action == RowAction.Delete) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onMenu(action)
+                    },
+                )
+            }
+        }
+    }
+}

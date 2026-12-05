@@ -6,13 +6,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.shivavashi.prana.feature.counter.CountListRoute
-import com.shivavashi.prana.feature.counter.counterSection
-import com.shivavashi.prana.more.AboutScreen
-import com.shivavashi.prana.more.LicensesScreen
-import com.shivavashi.prana.more.MoreDestination
-import com.shivavashi.prana.more.MoreScreen
-import com.shivavashi.prana.more.PrivacyScreen
+import com.shivavashi.prana.feature.counter.more.AboutScreen
+import com.shivavashi.prana.feature.counter.more.LicensesScreen
+import com.shivavashi.prana.feature.counter.more.MoreDestination
+import com.shivavashi.prana.feature.counter.more.MoreScreen
+import com.shivavashi.prana.feature.counter.more.PrivacyScreen
+import com.shivavashi.prana.feature.counter.navigation.CountListRoute
+import com.shivavashi.prana.feature.counter.navigation.counterSection
 import kotlinx.serialization.Serializable
 
 @Serializable
