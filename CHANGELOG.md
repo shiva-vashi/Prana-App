@@ -15,8 +15,12 @@ workflow.
 - Tests for every list and counter dialog, list and group menus, sorting, the
   Completed section, snackbars, group insights, the More/Privacy/Licences pages,
   group use cases, `Outcome`, the loggers and analytics.
+- `Record screenshots` workflow: re-records Roborazzi baselines on Linux and
+  commits them, so they match the OS that verifies them in CI.
 
 ### Changed
+- CI runs the gitleaks CLI directly (no licence needed for organization repos)
+  and installs only `platform-tools` in `setup-android`.
 - `:composeApp` unit tests run on the debug variant only.
 
 ### Added

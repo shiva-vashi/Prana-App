@@ -16,10 +16,19 @@ last_updated: 2026-12-05
 | Merged coverage report | `.\gradlew.bat :koverHtmlReport` → `build/reports/kover/html/index.html` |
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
 | Verify screenshots | `.\gradlew.bat verifyRoborazziDebug` |
-| Re-record screenshots | `.\gradlew.bat recordRoborazziDebug` |
+| Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziDebug` |
 | Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :composeApp:lintDebug` |
 
 Reports land in each module's `build/reports/`.
+
+## Screenshot baselines
+
+CI verifies screenshots on Linux, and fonts and anti-aliasing render differently on
+Windows and macOS. Baselines recorded locally therefore fail in CI. To update them
+after an intended UI change, run the **Record screenshots** workflow
+(`.github/workflows/record-screenshots.yml`) from the Actions tab on your branch.
+It records on Ubuntu and commits the PNGs back to the branch. Its commit does not
+start a new PR run, so push again or re-run the PR workflow afterwards.
 
 ## Coverage
 
