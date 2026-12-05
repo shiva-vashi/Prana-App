@@ -108,3 +108,9 @@ android {
 dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// App unit tests run on the debug variant only: the UI tests need the debug-only
+// test manifest above, and release runs would just repeat them.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
+}

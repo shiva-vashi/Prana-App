@@ -8,5 +8,8 @@ kotlin {
             // AppLogger/DefaultLogger are wrapped by the crash-reporting logger.
             api(projects.core.common)
         }
+        androidUnitTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }

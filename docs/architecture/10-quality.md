@@ -45,6 +45,6 @@ flowchart LR
 | Compose UI | Robolectric | `CounterScreensTest.kt` |
 | Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |
 | DI graph | koin-test | `composeApp/.../AppModulesTest.kt` |
-| Coverage | Kover | `./gradlew koverXmlReport` |
+| Coverage | Kover, merged at the root; build fails below 90% lines | `./gradlew :koverVerify` |
 
 How to run them: [testing guide](../guides/testing.md).

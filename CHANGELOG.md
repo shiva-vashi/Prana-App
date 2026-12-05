@@ -9,6 +9,17 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Coverage gate: merged Kover report across all modules; `:koverVerify` fails the
+  PR and Release workflows below 90% line coverage. Generated code, test fakes
+  and OS entry points are excluded.
+- Tests for every list and counter dialog, list and group menus, sorting, the
+  Completed section, snackbars, group insights, the More/Privacy/Licences pages,
+  group use cases, `Outcome`, the loggers and analytics.
+
+### Changed
+- `:composeApp` unit tests run on the debug variant only.
+
+### Added
 - Documentation set: arc42 architecture pages (`docs/architecture/`), guides,
   reference and operations pages, and `CONTRIBUTING.md`.
 

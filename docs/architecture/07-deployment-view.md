@@ -36,7 +36,7 @@ Debug and release use different application IDs, so both can be installed side b
 
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
-| [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, manual | gitleaks, ktlint, Detekt, unit tests + Kover, Roborazzi verify, Android Lint, debug APK |
+| [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, manual | gitleaks, ktlint, Detekt, unit tests + Kover (90% line gate), Roborazzi verify, Android Lint, debug APK |
 | [`release.yml`](../../.github/workflows/release.yml) | Tag `v*`, manual | Full gate, decode keystore from secrets, build APK + AAB (`versionCode` = run number), notes from git log, publish release |
 
 To make these checks block merges into `main`, set them as required checks:

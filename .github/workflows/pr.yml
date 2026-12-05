@@ -50,8 +50,8 @@ jobs:
       - name: Static analysis — Detekt
         run: ./gradlew detekt --no-daemon --stacktrace
 
-      - name: Unit tests + coverage (Kover)
-        run: ./gradlew test koverXmlReport --no-daemon --stacktrace
+      - name: Unit tests + coverage (Kover, fails below 90% lines)
+        run: ./gradlew test koverXmlReport :koverVerify --no-daemon --stacktrace
 
       - name: Screenshot verification (Roborazzi)
         run: ./gradlew verifyRoborazziDebug --no-daemon --stacktrace
