@@ -9,6 +9,8 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- README: app icon, badges, screenshots, feature list, download section and
+  license section; MIT license.
 - Coverage gate: merged Kover report across all modules; `:koverVerify` fails the
   PR and Release workflows below 90% line coverage. Generated code, test fakes
   and OS entry points are excluded.
