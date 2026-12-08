@@ -11,6 +11,15 @@ workflow.
 ### Added
 - README: app icon, badges, screenshots, feature list, download section and
   license section; MIT license.
+- GitHub issue templates: bug report and feature request forms; blank issues
+  point to the contributing guide.
+- Pull request template, `SECURITY.md`, `CODE_OF_CONDUCT.md` (Contributor
+  Covenant 2.1), and Dependabot (Gradle and GitHub Actions, one grouped PR
+  every two months).
+
+### Changed
+- The PR workflow also runs on pushes to `main`, so `main` shows a build and
+  test status and the README CI badge tracks `main`.
 - Coverage gate: merged Kover report across all modules; `:koverVerify` fails the
   PR and Release workflows below 90% line coverage. Generated code, test fakes
   and OS entry points are excluded.

@@ -1,0 +1,25 @@
+version: 2
+
+# One pull request every two months with every update, Gradle and GitHub Actions together.
+# 06:00 UTC on the 1st of January, March, May, July, September, and November.
+# Security updates still come separately as soon as a vulnerability is known, if they're enabled in the
+# repository's settings (Security > Dependabot security updates).
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: cron
+      cronjob: "0 6 1 */2 *"
+    commit-message:
+      prefix: "chore(deps)"
+
+updates:
+  # Reads gradle/libs.versions.toml and the build scripts, including build-logic.
+  - package-ecosystem: gradle
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies

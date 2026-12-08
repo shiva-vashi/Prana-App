@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/shiva-vashi/Prana-App" alt="MIT license"></a>
-  <a href="https://github.com/shiva-vashi/Prana-App/actions/workflows/pr.yml"><img src="https://github.com/shiva-vashi/Prana-App/actions/workflows/pr.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/shiva-vashi/Prana-App/actions/workflows/pr.yml"><img src="https://github.com/shiva-vashi/Prana-App/actions/workflows/pr.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin Multiplatform">
   <img src="https://img.shields.io/badge/Compose-Multiplatform-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose Multiplatform">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-3DDC84" alt="Android and iOS">

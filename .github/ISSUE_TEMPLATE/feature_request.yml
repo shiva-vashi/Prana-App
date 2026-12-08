@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an idea or improvement for Prana
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the need or problem in your practice, not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How do you imagine it working?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Japa counter, Groups and insights, Scripture reader, Calendar (panchang), Other]
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself

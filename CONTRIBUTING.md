@@ -1,9 +1,13 @@
 ---
 title: Contributing
-last_updated: 2026-12-05
+last_updated: 2026-12-08
 ---
 
 # Contributing to Prana
+
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report
+security problems privately as described in [SECURITY.md](SECURITY.md), not in
+a public issue.
 
 ## Set up
 
