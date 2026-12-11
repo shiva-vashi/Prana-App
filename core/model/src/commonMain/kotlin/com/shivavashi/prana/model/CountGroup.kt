@@ -1,8 +1,8 @@
 package com.shivavashi.prana.model
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlin.time.Instant
 
 /** A shared target across several counts, optionally by a date. */
 data class CountGroup(

@@ -11,10 +11,10 @@ import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 
 /** Today's date; injectable so tests control "days left". */
 fun interface TodayProvider {

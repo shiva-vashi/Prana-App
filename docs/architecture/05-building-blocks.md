@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # 5. Building blocks
@@ -33,6 +33,7 @@ C4Container
 
 ```mermaid
 flowchart TD
+    android[":androidApp"] --> app
     app[":composeApp"] --> counter[":feature:counter"]
     app --> data[":core:data"]
     app --> database[":core:database"]
@@ -54,7 +55,8 @@ module sees the implementations and wires them through Koin.
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:composeApp` | `prana.android.application` | Android/iOS entry points, `AppNavHost`, Koin graph (`appModules`); no screens of its own |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types |
+| `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`); no screens of its own |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
@@ -64,7 +66,7 @@ module sees the implementations and wires them through Koin.
 | `:core:designsystem` | `prana.kmp.library` | `PranaTheme`, colors, iOS share sheet presenter |
 | `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today) |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository` |
-| `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.android.application`, `prana.quality` |
+| `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
 
 ## Layers at a glance
 
@@ -77,8 +79,8 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |
 | common | `:core:common`, `:core:designsystem`, `:core:analytics` |
-| config | `di/` packages (Koin), `:composeApp`, `build-logic`, `config/detekt` |
-| tests | `src/androidUnitTest` next to the code in each module; shared fakes in `:core:testing` |
+| config | `di/` packages (Koin), `:composeApp`, `:androidApp`, `build-logic`, `config/detekt` |
+| tests | `src/androidHostTest` next to the code in each module; shared fakes in `:core:testing` |
 
 Each module has `commonMain` (shared by Android and iOS), plus small `androidMain`
 and `iosMain` folders for the `expect`/`actual` platform code.

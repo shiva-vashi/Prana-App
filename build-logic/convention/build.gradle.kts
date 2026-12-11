@@ -41,6 +41,10 @@ gradlePlugin {
             id = "prana.kmp.feature"
             implementationClass = "KmpFeatureConventionPlugin"
         }
+        register("kmpApp") {
+            id = "prana.kmp.app"
+            implementationClass = "KmpAppConventionPlugin"
+        }
         register("androidApplication") {
             id = "prana.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"

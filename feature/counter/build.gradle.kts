@@ -19,7 +19,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
         }
-        androidUnitTest.dependencies {
+        androidHostTest.dependencies {
             implementation(kotlin("test"))
             implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
@@ -32,14 +32,6 @@ kotlin {
             implementation(libs.roborazzi)
             implementation(libs.roborazzi.compose)
             implementation(libs.roborazzi.rule)
-        }
-    }
-}
-
-android {
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
         }
     }
 }

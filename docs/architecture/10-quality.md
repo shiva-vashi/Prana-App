@@ -1,6 +1,6 @@
 ---
 title: 10. Quality requirements
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # 10. Quality requirements
@@ -39,8 +39,8 @@ flowchart LR
 
 | Level | Tool | Where |
 | --- | --- | --- |
-| Model / use case | kotlin.test, coroutines-test | `core/domain/src/androidUnitTest` |
-| Repository + SQL | SQLDelight JDBC driver, Turbine | `core/data/src/androidUnitTest`, `core/database/src/androidUnitTest` |
+| Model / use case | kotlin.test, coroutines-test | `core/domain/src/androidHostTest` |
+| Repository + SQL | SQLDelight JDBC driver, Turbine | `core/data/src/androidHostTest`, `core/database/src/androidHostTest` |
 | ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` |
 | Compose UI | Robolectric | `CounterScreensTest.kt` |
 | Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |

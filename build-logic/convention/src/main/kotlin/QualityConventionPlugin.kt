@@ -27,7 +27,9 @@ class QualityConventionPlugin : Plugin<Project> {
                 "src/androidMain/kotlin",
                 "src/iosMain/kotlin",
                 "src/commonTest/kotlin",
-                "src/androidUnitTest/kotlin",
+                "src/androidHostTest/kotlin",
+                "src/main/kotlin",
+                "src/test/kotlin",
             )
         }
 

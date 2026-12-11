@@ -25,7 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
@@ -69,7 +69,7 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(12.dp))
-            OutlinedButton(
+            PranaOutlinedButton(
                 onClick = {
                     feedback()
                     onIntent(CounterIntent.Decrement)
@@ -109,7 +109,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
+            PranaOutlinedButton(
                 onClick = {
                     feedback()
                     onIntent(CounterIntent.Decrement)

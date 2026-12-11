@@ -1,6 +1,6 @@
 ---
 title: Development guide
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Development guide
@@ -14,7 +14,7 @@ last_updated: 2026-12-05
 3. Run the local gate:
 
    ```powershell
-   .\gradlew.bat ktlintFormat ktlintCheck detekt test verifyRoborazziDebug
+   .\gradlew.bat ktlintFormat ktlintCheck detekt test verifyRoborazziAndroidHostTest
    ```
 
 4. Update `CHANGELOG.md` under `[Unreleased]` and any affected doc.

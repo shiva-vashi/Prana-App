@@ -75,7 +75,8 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 
 | Path | What |
 | --- | --- |
-| `composeApp/` | App module: Android and iOS entry points, navigation, DI graph, More pages |
+| `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types |
+| `composeApp/` | Shared app library: iOS entry point, navigation, DI graph, More pages |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |

@@ -21,7 +21,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,17 +37,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.domain.usecase.GroupInput
+import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** Create (group == null) or edit a group, including which counts it holds. */
 @Composable
@@ -106,7 +106,7 @@ internal fun GroupDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
+                    PranaOutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
                         Text(date?.let { "Target date: ${formatDate(it)}" } ?: "Target date (optional)")
                     }
                     if (date != null) TextButton(onClick = { date = null }) { Text("Clear") }
@@ -288,7 +288,7 @@ private fun String.isNewAmong(names: List<String>): Boolean = names.none { it.eq
 @Composable
 private fun ImportFromLink(readClipboard: () -> String?, existingNames: List<String>, onImport: (SharedGroup) -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
-    OutlinedButton(
+    PranaOutlinedButton(
         onClick = {
             val shared = readClipboard()?.let(GroupShare::parse)
             message = when {

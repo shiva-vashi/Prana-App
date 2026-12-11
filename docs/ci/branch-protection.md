@@ -40,7 +40,7 @@ The `verify` job (`pr.yml`) fails — and therefore blocks merge — on any of:
 | Static analysis | `detekt` |
 | Tests | `test` |
 | Coverage report | `koverXmlReport` |
-| Android Lint | `:composeApp:lintDebug` |
+| Android Lint | `:androidApp:lintDebug` |
 | Compiles + shrinks config | `assembleDebug` |
 
 Coverage **thresholds** (gating at a %) and the Koin DI `verify` check are wired

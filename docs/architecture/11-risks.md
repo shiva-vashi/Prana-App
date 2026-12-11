@@ -1,6 +1,6 @@
 ---
 title: 11. Risks and technical debt
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # 11. Risks and technical debt
@@ -28,7 +28,7 @@ last_updated: 2026-12-05
 | Issue | Detail | Source |
 | --- | --- | --- |
 | iOS status bar ignores the in-app theme | Status bar icons follow the phone's light/dark setting; `App`'s `onDarkThemeChange` isn't used on iOS yet | [iOS plan](../plan/ios.md) |
-| Screenshot checks fail on macOS | `verifyRoborazziDebug` fails on 5 screenshots from anti-aliasing differences; baselines match on Linux, where CI runs | [iOS plan](../plan/ios.md) |
+| Screenshot checks fail on macOS | `verifyRoborazziAndroidHostTest` fails on 5 screenshots from anti-aliasing differences; baselines match on Linux, where CI runs | [iOS plan](../plan/ios.md) |
 
 ## Planned
 

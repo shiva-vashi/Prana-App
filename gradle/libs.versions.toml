@@ -1,9 +1,10 @@
 [versions]
 # --- Toolchain / build ---
-agp = "8.7.3"
-kotlin = "2.1.0"
-composeMultiplatform = "1.7.3"
-androidCompileSdk = "35"
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeMultiplatform = "1.13.0"
+androidCompileSdk = "37"
+androidCompileSdkMinor = "1"
 androidMinSdk = "24"
 androidTargetSdk = "35"
 # App version — the single source of truth (Section 16).
@@ -12,27 +13,27 @@ appVersionCode = "1"
 
 # --- Libraries (scaffolded for later phases; unused in Phase 0) ---
 androidxActivityCompose = "1.9.3"
-coroutines = "1.9.0"
+coroutines = "1.11.0"
 
 # --- Quality tooling (Phase 2) ---
-detekt = "1.23.7"
+detekt = "1.23.8"
 ktlintPlugin = "12.1.1"
-kover = "0.8.3"
+kover = "0.9.11"
 
 # --- DI (Phase 3) ---
-koin = "4.0.2"
+koin = "4.2.2"
 
 # --- Data (Phase 4) ---
-sqldelight = "2.0.2"
-datetime = "0.6.1"
+sqldelight = "2.4.1"
+datetime = "0.8.0"
 
 # --- Feature / presentation (Phase 5) ---
-lifecycle = "2.8.4"
-navigationCompose = "2.8.0-alpha10"
-serializationJson = "1.7.3"
-turbine = "1.1.0"
-robolectric = "4.14.1"
-roborazzi = "1.26.0"
+lifecycle = "2.11.0"
+navigationCompose = "2.10.0"
+serializationJson = "1.13.0"
+turbine = "1.2.1"
+robolectric = "4.18.1"
+roborazzi = "1.81.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivityCompose" }
@@ -80,6 +81,7 @@ kover-gradlePlugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", ver
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

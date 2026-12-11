@@ -5,8 +5,8 @@ import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.GroupProgress
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 /** Shared, realistic test data for the counter feature's UI tests. */
 internal object Fixtures {

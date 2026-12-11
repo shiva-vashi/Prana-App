@@ -12,6 +12,28 @@ workflow.
 - Going back from a page no longer leaves a blank white screen: back never
   pops the Japa list (the start page) off the navigation stack.
 
+### Changed
+- Build upgraded to Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0 and Compose
+  Multiplatform 1.13.0, with the library updates from Dependabot (Koin 4.2,
+  SQLDelight 2.4, kotlinx-datetime 0.8, coroutines 1.11, navigation 2.10,
+  Robolectric 4.18, Roborazzi 1.81, Kover 0.9) and newer GitHub Actions.
+- New `:androidApp` module: the Android app shell (`MainActivity`,
+  `PranaApplication`, manifest, icons, signing, build types, R8 rules, baseline
+  profile). AGP 9 no longer lets an Android app share a module with Kotlin
+  Multiplatform, so `:composeApp` is now a shared KMP library (`prana.kmp.app`)
+  that also builds the iOS framework. APKs and bundles are now under
+  `androidApp/build/outputs/`; use `:androidApp:installDebug`, `:androidApp:lintDebug`
+  and `:androidApp:bundleRelease`.
+- KMP library modules use AGP 9's `com.android.kotlin.multiplatform.library`.
+  Android tests moved from `src/androidUnitTest` to `src/androidHostTest`, and
+  the screenshot tasks are now `verifyRoborazziAndroidHostTest` and
+  `recordRoborazziAndroidHostTest`.
+- compileSdk is now 37.1 (required by Compose 1.13); targetSdk stays 35.
+- `kotlin.time.Clock` and `Instant` replace the ones removed from kotlinx-datetime.
+- Outlined buttons keep the app's orange text and outline border (Material 3 in
+  Compose 1.13 switched the default to grey). Screenshot baselines re-recorded
+  for Roborazzi's taller Pixel 5 frame.
+
 ### Added
 - README: app icon, badges, screenshots, feature list, download section and
   license section; MIT license.

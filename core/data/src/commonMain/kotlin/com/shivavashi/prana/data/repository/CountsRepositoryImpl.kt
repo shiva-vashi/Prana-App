@@ -19,10 +19,10 @@ import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Local-first [CountsRepository]: the device DB is the source of truth, reads
@@ -61,7 +61,7 @@ class CountsRepositoryImpl(
         }
     }
 
-    override suspend fun rename(id: Long, title: String) = storageCatching { counts.rename(title, id) }
+    override suspend fun rename(id: Long, title: String): Outcome<Unit> = storageCatching { counts.rename(title, id) }
 
     override suspend fun adjust(id: Long, delta: Int) = storageCatching {
         recordingDaily(id, record = true) { counts.adjust(delta.toLong(), id) }
@@ -90,7 +90,7 @@ class CountsRepositoryImpl(
         view: CounterViewMode?,
         sound: Boolean?,
         haptics: Boolean?,
-    ) = storageCatching {
+    ): Outcome<Unit> = storageCatching {
         counts.updateCountSettings(
             goal = goal?.toLong(),
             viewMode = view?.name,
@@ -100,15 +100,16 @@ class CountsRepositoryImpl(
         )
     }
 
-    override suspend fun completeReached() = storageCatching {
+    override suspend fun completeReached(): Outcome<Unit> = storageCatching {
         counts.completeReached(clock.now().toEpochMilliseconds())
     }
 
-    override suspend fun delete(id: Long) = storageCatching { counts.deleteById(id) }
+    override suspend fun delete(id: Long): Outcome<Unit> = storageCatching { counts.deleteById(id) }
 
-    override suspend fun restore(count: Count) = storageCatching { counts.restoreCount(count.toEntity()) }
+    override suspend fun restore(count: Count): Outcome<Unit> =
+        storageCatching { counts.restoreCount(count.toEntity()) }
 
-    override suspend fun updateSettings(settings: CounterSettings) = storageCatching {
+    override suspend fun updateSettings(settings: CounterSettings): Outcome<Unit> = storageCatching {
         this.settings.upsertSettings(
             defaultView = settings.defaultView.name,
             sound = settings.sound.toLong(),

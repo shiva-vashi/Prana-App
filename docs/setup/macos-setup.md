@@ -154,7 +154,7 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 From the repo root:
 
 ```zsh
-./gradlew :composeApp:assembleDebug
+./gradlew :androidApp:assembleDebug
 ```
 
 This downloads the Gradle distribution and all dependencies on first run
@@ -219,7 +219,7 @@ refresh. A free account allows up to 3 app IDs on a device.
 |---|---|---|
 | Xcode | latest from the App Store (tested with 27.2) | App Store |
 | JDK | 17 (Homebrew OpenJDK) | `brew install openjdk@17` |
-| Gradle | 8.11.1 (via wrapper) | committed in repo |
+| Gradle | 9.9.3 (via wrapper) | committed in repo |
 | Kotlin | 2.1.0 | pinned in `libs.versions.toml` |
 | Compose Multiplatform | 1.7.3 | pinned in `libs.versions.toml` |
 | SQLDelight | 2.0.2 | pinned in `libs.versions.toml` |

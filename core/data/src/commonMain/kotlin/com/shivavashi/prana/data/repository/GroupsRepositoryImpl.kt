@@ -14,9 +14,9 @@ import com.shivavashi.prana.model.GroupMember
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** SQLDelight-backed [GroupsRepository]. */
 @Suppress("TooManyFunctions") // one function per repository operation
@@ -83,7 +83,7 @@ class GroupsRepositoryImpl(
         }
     }
 
-    override suspend fun setCollapsed(id: Long, collapsed: Boolean) =
+    override suspend fun setCollapsed(id: Long, collapsed: Boolean): Outcome<Unit> =
         storageCatching { queries.setCollapsed(if (collapsed) 1L else 0L, id) }
 
     override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = storageCatching {

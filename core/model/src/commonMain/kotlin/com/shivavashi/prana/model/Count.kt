@@ -1,6 +1,6 @@
 package com.shivavashi.prana.model
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 /** How the counter screen is laid out. */
 enum class CounterViewMode { BIG_PLUS, BIG_MINUS, CLASSIC }

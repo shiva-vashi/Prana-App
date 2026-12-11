@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Testing guide
@@ -15,9 +15,9 @@ last_updated: 2026-12-05
 | One module | `.\gradlew.bat :core:data:testDebugUnitTest` |
 | Merged coverage report | `.\gradlew.bat :koverHtmlReport` → `build/reports/kover/html/index.html` |
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
-| Verify screenshots | `.\gradlew.bat verifyRoborazziDebug` |
-| Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziDebug` |
-| Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :composeApp:lintDebug` |
+| Verify screenshots | `.\gradlew.bat verifyRoborazziAndroidHostTest` |
+| Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziAndroidHostTest` |
+| Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :androidApp:lintDebug` |
 
 Reports land in each module's `build/reports/`.
 
