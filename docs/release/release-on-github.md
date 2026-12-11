@@ -10,7 +10,7 @@ The app's **More → Share Prana** and **More → Check for updates**, and the g
 **How it works:** there are two kinds of release.
 
 - **App release** (with `Prana.apk`): run **Actions → App Release** ([workflow](../../.github/workflows/app-release.yml)). It runs the checks, builds and signs `Prana.apk`, tags the commit and publishes the release.
-- **Code release** (source code only): run **Actions → Code Release** ([workflow](../../.github/workflows/code-release.yml)). It takes the same inputs as App Release, runs the checks, tags the commit `code-v<version>` and publishes a release with just GitHub's source zip and tarball. It builds no app and is not marked *latest*, so the download links above keep pointing at the newest app release.
+- **Code release** (source code only): run **Actions → Code Release** ([workflow](../../.github/workflows/code-release.yml)). It runs the checks and pushes a `code-v<version>` tag only: no GitHub Release and no app, so users never see it and the download links above keep pointing at the newest app release.
 
 ---
 
@@ -98,7 +98,7 @@ keyPassword=YOUR_PASSWORD
 3. Open **Actions → App Release → Run workflow**, enter the version (e.g. `1.0.1`, matching `appVersionName`), pick `stable` or `prerelease` and the branch (stable releases only from `main`), and run it. The [App Release workflow](../../.github/workflows/app-release.yml) checks the version, runs the checks, builds and signs **Prana.apk**, creates the `v1.0.1` tag and publishes the release. Its notes come from the matching `## [1.0.1]` section of `CHANGELOG.md` (or `## [Unreleased]`); you can add a title, extra notes, or save it as a draft.
 4. When it is green, the new release with **Prana.apk** is under **Releases**.
 
-**Code release only (no app):** run **Actions → Code Release → Run workflow** with the same inputs (version, `stable` or `prerelease`, branch, optional title, notes and draft, plus *generate notes* to append GitHub's list of merged PRs). It runs the checks, creates a **`code-v<version>`** tag (e.g. `code-v1.0.1`) and publishes a release titled **v1.0.1 (source)** with only the source code, never marked *latest*. App releases keep the `v<version>` tags. A version can have both: e.g. `code-v1.0.0` alongside the `v1.0.0` app release. Code releases are for small fixes that don't need a new app version, so a **stable** code release may carry a suffix (e.g. `1.0.1-a` → `code-v1.0.1-a`). App Release stays strict: stable versions have no suffix and must match `appVersionName`, because every app release tells users a new version is out.
+**Code release only (no app):** run **Actions → Code Release → Run workflow** with the version, `stable` or `prerelease`, the branch, and optional notes. It runs the checks and pushes an annotated **`code-v<version>`** tag (e.g. `code-v1.0.1`) whose message holds your notes and the matching `CHANGELOG.md` section. **No GitHub Release is published**, so code releases show only under **Tags** and never on the Releases page users download from. App releases keep the `v<version>` tags. A version can have both: e.g. `code-v1.0.0` alongside the `v1.0.0` app release. Code releases are for small fixes that don't need a new app version, so a **stable** code release may carry a suffix (e.g. `1.0.1-a` → `code-v1.0.1-a`). App Release stays strict: stable versions have no suffix and must match `appVersionName`, because every app release tells users a new version is out.
 
 ---
 
