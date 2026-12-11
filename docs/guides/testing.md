@@ -17,9 +17,65 @@ last_updated: 2026-12-11
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
 | Verify screenshots | `.\gradlew.bat verifyRoborazziAndroidHostTest` |
 | Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziAndroidHostTest` |
+| Instrumented tests (emulator) | `$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugAndroidTest` |
 | Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :androidApp:lintDebug` |
 
 Reports land in each module's `build/reports/`.
+
+## Emulator smoke test
+
+`deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
+starts the `prana_pixel` emulator if needed, builds and installs the debug app,
+then taps through the list, counter, row and sort menus, global settings, More
+(privacy, about, licences) and a group with its Insights. After each step it
+reads the screen with `uiautomator dump` and checks the expected texts.
+
+```powershell
+.\deployments\emulator\smoke-test.ps1
+```
+
+- `-SkipBuild` reuses the last debug APK.
+- It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
+  to a phone, and finds adb through `sdk.dir` in `local.properties`.
+- Each step prints PASS or FAIL. A failure lists the missing texts and what is
+  on screen, saves a screenshot to `deployments/emulator/out/` (gitignored) and
+  skips the rest. The crash log (`logcat -b crash`) must be empty at the end.
+  The script exits 1 on any failure.
+- It creates "Smoke Count" and "Smoke Group" and deletes both, so the
+  emulator keeps its data. A run that stops early can leave them behind:
+  delete them by hand.
+- To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
+  `menuFor`, `none`) and the texts expected afterwards (`=` for an exact
+  match, otherwise a substring).
+
+## Instrumented end-to-end tests
+
+`androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
+drives the real debug app on a device with `createAndroidComposeRule` on
+`MainActivity`. Each test states its expected results in comments and covers
+one flow: the list screen (empty state, then list and Sort), a new count
+incremented to 1, the counter settings dialog, the row menu with delete and
+undo, the sort menu, global settings (the defaults hint, exactly, with no
+backslash), More with Privacy, About and Licences, and a group with target
+1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
+delete with Keep counts).
+
+Start the `prana_pixel` emulator, then run them against it only. Set
+`ANDROID_SERIAL` so a paired phone is never used:
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugAndroidTest
+```
+
+- One test: add
+  `"-Pandroid.testInstrumentationRunnerArguments.class=com.shivavashi.prana.AppEndToEndTest#<test>"`.
+- Every test starts from a clean install: the AndroidX Test Orchestrator runs
+  each test in its own process with `clearPackageData`, so the tests need no
+  existing data. This also wipes the debug app's data on the emulator.
+- The report lands in `androidApp/build/reports/androidTests/connected/`.
+- Use `menuItem(...)` for dropdown items: it matches only text inside the open
+  popup, not the same text elsewhere (for example the row's swipe "Delete").
+- They are not part of CI.
 
 ## Screenshot baselines
 

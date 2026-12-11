@@ -8,6 +8,20 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- Testing: `deployments/emulator/smoke-test.ps1`, an emulator-only smoke test.
+  It builds and installs the debug app on the `prana_pixel` emulator, walks
+  the list, counter, menus, settings, More, group and Insights screens,
+  checks the texts on each with `uiautomator dump`, and fails on any crash.
+- Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
+  (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
+  `prana_pixel` emulator. They cover the list, a new count, counter and global
+  settings, the row and sort menus with delete and undo, More pages, and a
+  group with Insights. The AndroidX Test Orchestrator with `clearPackageData`
+  gives each test a clean install. New test-only dependencies:
+  `androidx.test:runner`, `androidx.test:rules`, `androidx.test.ext:junit`,
+  `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
+
 ### Changed
 - All user-facing text in the counter feature (screens, dialogs, menus,
   snackbars, accessibility labels, share and feedback text, the privacy policy)
