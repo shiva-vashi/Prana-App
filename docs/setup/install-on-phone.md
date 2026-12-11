@@ -76,13 +76,13 @@ cd "D:\Work\Orgs\shiva-vashi\Prana App"
 If **only your phone** is connected (no emulator running):
 
 ```powershell
-.\gradlew.bat :composeApp:installDebug
+.\gradlew.bat :androidApp:installDebug
 ```
 
 If the **emulator is running too**, tell it which device to use. Replace `R58M12ABCDE` with your phone's ID from Step 4:
 
 ```powershell
-$env:ANDROID_SERIAL = "R58M12ABCDE"; .\gradlew.bat :composeApp:installDebug
+$env:ANDROID_SERIAL = "R58M12ABCDE"; .\gradlew.bat :androidApp:installDebug
 ```
 
 Wait for **`BUILD SUCCESSFUL`** and **`Installed on 1 device.`**

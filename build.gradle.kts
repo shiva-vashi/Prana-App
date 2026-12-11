@@ -3,6 +3,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.kmp.library) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.compose.multiplatform) apply false
@@ -19,6 +20,7 @@ plugins {
 // counts. `./gradlew koverVerify` fails the build below 90% line coverage.
 dependencies {
     listOf(
+        ":androidApp",
         ":composeApp",
         ":core:model",
         ":core:common",

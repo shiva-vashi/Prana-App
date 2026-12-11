@@ -1,15 +1,19 @@
 name: Record screenshots
 
-# Re-records Roborazzi baselines on Linux, the same OS that runs verifyRoborazziDebug
+# Re-records Roborazzi baselines on Linux, the same OS that runs verifyRoborazziAndroidHostTest
 # in pr.yml and release.yml. Baselines recorded on Windows or macOS render fonts and
 # anti-aliasing differently and fail verification. Run this manually after an
-# intended UI change; it commits the new PNGs back to the selected branch.
+# intended UI change; it commits the new PNGs back to the selected branch and
+# re-runs the PR workflow on that commit. Verification allows a 0.1% pixel
+# difference, so baselines recorded on another OS pass as well.
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
+  # Lets the job start the PR workflow below (pushes made with GITHUB_TOKEN don't).
+  actions: write
 
 jobs:
   record:
@@ -17,25 +21,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           # Default list includes the removed 'tools' package, which makes sdkmanager fail.
           packages: 'platform-tools'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Record baselines (Roborazzi)
-        run: ./gradlew recordRoborazziDebug --no-daemon --stacktrace
+        run: ./gradlew recordRoborazziAndroidHostTest --no-daemon --stacktrace
 
       - name: Commit updated baselines
         run: |
@@ -47,4 +51,9 @@ jobs:
           else
             git commit -m "test: re-record Roborazzi baselines on Linux"
             git push
+            # A push made with GITHUB_TOKEN starts no workflows, so the PR's required
+            # `verify` check would stay on the old result. Run it on the new commit.
+            gh workflow run pr.yml --ref "${{ github.ref_name }}"
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}

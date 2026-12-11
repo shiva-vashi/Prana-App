@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountListOverview
@@ -14,15 +15,18 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
+import kotlin.time.Instant
 
-/** Visual baselines (recordRoborazziDebug / verifyRoborazziDebug) for the list, views and settings. */
+/**
+ * Visual baselines (recordRoborazziAndroidHostTest / verifyRoborazziAndroidHostTest)
+ * for the list, views and settings.
+ */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -58,7 +62,7 @@ class CounterScreenshotsTest {
     private fun counter(count: Count, view: CounterViewMode) =
         CounterState(count = count.copy(view = view), settings = CounterSettings(), isLoading = false)
 
-    // --- Visual baselines (recordRoborazziDebug / verifyRoborazziDebug) ---
+    // --- Visual baselines (recordRoborazziAndroidHostTest / verifyRoborazziAndroidHostTest) ---
 
     @Test
     fun screenshotList() = shot("screenshots/counts_list_light.png", dark = false) {
@@ -85,7 +89,16 @@ class CounterScreenshotsTest {
         CounterScreen(counter(shiva, CounterViewMode.CLASSIC), {}, onBack = {})
     }
 
+    // Text anti-aliasing differs between Linux (CI), Windows and macOS by about
+    // 0.01% of pixels. Allow 0.1% so a baseline from any OS verifies on any
+    // other, while a real UI change (colours, layout, text) still fails.
+    private val options = RoborazziOptions(
+        compareOptions = RoborazziOptions.CompareOptions(changeThreshold = CHANGE_THRESHOLD),
+    )
+
     private fun shot(name: String, dark: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
-        captureRoboImage(name) { PranaTheme(darkTheme = dark) { content() } }
+        captureRoboImage(name, roborazziOptions = options) { PranaTheme(darkTheme = dark) { content() } }
     }
 }
+
+private const val CHANGE_THRESHOLD = 0.001f

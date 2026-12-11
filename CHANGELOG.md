@@ -9,8 +9,47 @@ workflow.
 ## [Unreleased]
 
 ### Fixed
+- Counter taps no longer click twice: Compose 1.13 plays the system touch sound
+  on every click, on top of the counter's own click.
 - Going back from a page no longer leaves a blank white screen: back never
   pops the Japa list (the start page) off the navigation stack.
+
+### Changed
+- Build: Gradle wrapper 9.9.3 → 9.9.4 (every other dependency was already on
+  its latest stable release). Kotlin compiler warnings now fail the build;
+  Gradle deprecations are listed as warnings.
+- Build: replaced the deprecated `compose.*` dependency shortcuts with version
+  catalog entries, and migrated deprecated code (kotlinx-datetime `dayOfMonth`
+  → `day`, swipe-to-delete without `confirmValueChange`).
+- The global Click sound and Haptics settings now apply to every button in the
+  app, not just the counter. The counting buttons still follow each count's own
+  setting (or the global default).
+- Build upgraded to Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0 and Compose
+  Multiplatform 1.13.0, with the library updates from Dependabot (Koin 4.2,
+  SQLDelight 2.4, kotlinx-datetime 0.8, coroutines 1.11, navigation 2.10,
+  Robolectric 4.18, Roborazzi 1.81, Kover 0.9), activity-compose 1.13, the
+  ktlint Gradle plugin 15 (code reformatted to its rules) and newer GitHub Actions.
+- New `:androidApp` module: the Android app shell (`MainActivity`,
+  `PranaApplication`, manifest, icons, signing, build types, R8 rules, baseline
+  profile). AGP 9 no longer lets an Android app share a module with Kotlin
+  Multiplatform, so `:composeApp` is now a shared KMP library (`prana.kmp.app`)
+  that also builds the iOS framework. APKs and bundles are now under
+  `androidApp/build/outputs/`; use `:androidApp:installDebug`, `:androidApp:lintDebug`
+  and `:androidApp:bundleRelease`.
+- KMP library modules use AGP 9's `com.android.kotlin.multiplatform.library`.
+  Android tests moved from `src/androidUnitTest` to `src/androidHostTest`, and
+  the screenshot tasks are now `verifyRoborazziAndroidHostTest` and
+  `recordRoborazziAndroidHostTest`.
+- compileSdk is now 37.1 (required by Compose 1.13); targetSdk stays 35.
+- `kotlin.time.Clock` and `Instant` replace the ones removed from kotlinx-datetime.
+- Outlined buttons keep the app's orange text and outline border (Material 3 in
+  Compose 1.13 switched the default to grey). Screenshot baselines re-recorded
+  for Roborazzi's taller Pixel 5 frame.
+- Screenshot verification allows up to 0.1% of pixels to differ, so baselines
+  recorded on Windows or macOS no longer fail on Linux CI (OS anti-aliasing
+  differs by about 0.01%). The Record screenshots workflow now re-runs the PR
+  workflow after committing new baselines, so the required `verify` check updates.
+- Compose UI tests use the v2 `runComposeUiTest` (the v1 API is deprecated).
 
 ### Added
 - README: app icon, badges, screenshots, feature list, download section and

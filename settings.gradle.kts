@@ -33,6 +33,7 @@ dependencyResolutionManagement {
 }
 
 // Modules are wired as each phase delivers them.
+include(":androidApp")
 include(":composeApp")
 include(":core:model")
 include(":core:common")

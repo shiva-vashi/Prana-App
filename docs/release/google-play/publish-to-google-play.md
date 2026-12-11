@@ -72,11 +72,11 @@ The upload key proves future updates come from you.
 cd "D:\Work\Orgs\shiva-vashi\Prana App"
 ```
 ```powershell
-.\gradlew.bat :composeApp:bundleRelease
+.\gradlew.bat :androidApp:bundleRelease
 ```
 
 Your file is here:
-`composeApp\build\outputs\bundle\release\composeApp-release.aab`
+`androidApp\build\outputs\bundle\release\androidApp-release.aab`
 
 Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
 
@@ -121,7 +121,7 @@ Google requires new personal developer accounts to run a **closed test with at l
 
 1. **Testing → Closed testing → Create track.** Name it `Friends`.
 2. **Testers:** create an email list of **12 or more** friends/family. They need Gmail or Google accounts, on Android phones.
-3. **Create new release → upload** `composeApp-release.aab`.
+3. **Create new release → upload** `androidApp-release.aab`.
    - When asked about **Play App Signing**, choose **Use Google-generated key** (recommended).
    - Release name: `1.0.0`
    - Release notes: `First release.`
@@ -147,7 +147,7 @@ After 14 days, Play Console unlocks **Apply for production**.
    - `appVersionName` → e.g. `1.0.1`
    - `appVersionCode` → **always +1** (e.g. `2`). Play rejects a file with a code it has seen before.
 2. Add a line to `CHANGELOG.md`.
-3. Build: `.\gradlew.bat :composeApp:bundleRelease`
+3. Build: `.\gradlew.bat :androidApp:bundleRelease`
 4. **Play Console → Production → Create new release**, upload, then roll out.
 
 ## Common problems

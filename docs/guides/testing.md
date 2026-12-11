@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Testing guide
@@ -15,20 +15,23 @@ last_updated: 2026-12-05
 | One module | `.\gradlew.bat :core:data:testDebugUnitTest` |
 | Merged coverage report | `.\gradlew.bat :koverHtmlReport` → `build/reports/kover/html/index.html` |
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
-| Verify screenshots | `.\gradlew.bat verifyRoborazziDebug` |
-| Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziDebug` |
-| Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :composeApp:lintDebug` |
+| Verify screenshots | `.\gradlew.bat verifyRoborazziAndroidHostTest` |
+| Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziAndroidHostTest` |
+| Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :androidApp:lintDebug` |
 
 Reports land in each module's `build/reports/`.
 
 ## Screenshot baselines
 
-CI verifies screenshots on Linux, and fonts and anti-aliasing render differently on
-Windows and macOS. Baselines recorded locally therefore fail in CI. To update them
-after an intended UI change, run the **Record screenshots** workflow
-(`.github/workflows/record-screenshots.yml`) from the Actions tab on your branch.
-It records on Ubuntu and commits the PNGs back to the branch. Its commit does not
-start a new PR run, so push again or re-run the PR workflow afterwards.
+CI verifies screenshots on Linux. Text anti-aliasing differs slightly between Linux,
+Windows and macOS (about 0.01% of pixels), so the comparison allows up to 0.1% of
+pixels to differ (`CHANGE_THRESHOLD` in `CounterScreenshotsTest`). Baselines from any
+OS therefore verify on any other, while a real UI change still fails.
+
+To update baselines after an intended UI change, run the **Record screenshots**
+workflow (`.github/workflows/record-screenshots.yml`) from the Actions tab on your
+branch. It records on Ubuntu, commits the PNGs back to the branch, and re-runs the
+PR workflow on that commit so the required `verify` check updates.
 
 ## Coverage
 

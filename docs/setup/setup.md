@@ -1,6 +1,6 @@
 ---
 title: Setup Guide (Windows)
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Prana App — Setup Guide
@@ -137,7 +137,7 @@ Verify:
 ```
 
 You should see `platform-tools`, `platforms;android-35`, `build-tools;34.0.0`.
-(Build-tools 34 is the default for AGP 8.7.3; nothing in the project sets
+(Build-tools is picked by AGP 9.5.3; nothing in the project sets
 `buildToolsVersion`.)
 
 ### 2.4 Write local.properties
@@ -155,11 +155,11 @@ Android build. Use forward slashes:
 .\gradlew.bat assembleDebug --no-daemon --console=plain
 ```
 
-First run downloads the Gradle 8.11.1 distribution and all dependencies (several
+First run downloads the Gradle 9.9.4 distribution and all dependencies (several
 minutes). Output APK:
 
 ```
-composeApp\build\outputs\apk\debug\composeApp-debug.apk
+androidApp\build\outputs\apk\debug\androidApp-debug.apk
 ```
 
 ---
@@ -174,7 +174,7 @@ prompt on the phone, then:
 ```powershell
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 & $adb devices                                   # confirm it shows as 'device'
-& $adb install -r composeApp\build\outputs\apk\debug\composeApp-debug.apk
+& $adb install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
 & $adb shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
 ```
 
@@ -205,7 +205,7 @@ Start-Process "$sdk\emulator\emulator.exe" -ArgumentList "-avd","prana_pixel","-
 # 5. Wait for boot, then install + launch
 & $adb wait-for-device
 do { Start-Sleep 3; $b = "$(& $adb shell getprop sys.boot_completed 2>$null)".Trim() } until ($b -eq "1")
-& $adb install -r composeApp\build\outputs\apk\debug\composeApp-debug.apk
+& $adb install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
 & $adb shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
 ```
 
@@ -236,16 +236,22 @@ reopen the app: the count is still there.
 | Tool | Version |
 | --- | --- |
 | JDK | 17 (Microsoft OpenJDK) |
-| Gradle | 8.11.1 (via wrapper) |
-| AGP | 8.7.3 |
-| Kotlin | 2.1.0 |
-| Compose Multiplatform | 1.7.3 |
-| compileSdk / minSdk / targetSdk | 35 / 24 / 35 |
+| Gradle | 9.9.4 (via wrapper) |
+| AGP | 9.5.3 |
+| Kotlin | 2.5.0 |
+| Compose Multiplatform | 1.13.0 |
+| compileSdk / minSdk / targetSdk | 37.1 / 24 / 35 |
 | Android system image | `android-35;google_apis;x86_64` |
 | cmdline-tools | `11076708` |
 
 All library/plugin versions are pinned in
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
+
+Warnings fail the build. Every Kotlin compile (including `build-logic`) runs
+with `allWarningsAsErrors`, and `gradle.properties` sets
+`org.gradle.warning.mode=all`, so every Gradle deprecation is listed as a
+warning. These are left as warnings because they come from third-party plugins
+(Kover, Detekt, SQLDelight) that have no fixed stable release yet.
 
 ---
 

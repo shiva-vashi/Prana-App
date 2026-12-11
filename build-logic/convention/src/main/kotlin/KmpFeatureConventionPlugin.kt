@@ -1,8 +1,6 @@
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.getByType
-import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
@@ -18,15 +16,15 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
             apply("org.jetbrains.kotlin.plugin.compose")
         }
 
-        val compose = extensions.getByType<ComposeExtension>().dependencies
-
         extensions.configure<KotlinMultiplatformExtension> {
             sourceSets.getByName("commonMain").dependencies {
-                implementation(compose.runtime)
-                implementation(compose.foundation)
-                implementation(compose.material3)
-                implementation(compose.ui)
-                implementation(compose.components.resources)
+                listOf(
+                    "compose-runtime",
+                    "compose-foundation",
+                    "compose-material3",
+                    "compose-ui",
+                    "compose-components-resources",
+                ).forEach { alias -> implementation(libs.findLibrary(alias).get()) }
             }
         }
     }

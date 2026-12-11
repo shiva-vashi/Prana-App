@@ -9,7 +9,7 @@ kotlin {
             api(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
         }
-        androidUnitTest.dependencies {
+        androidHostTest.dependencies {
             implementation(kotlin("test"))
         }
     }

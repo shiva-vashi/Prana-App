@@ -16,6 +16,7 @@ java {
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        allWarningsAsErrors = true
     }
 }
 
@@ -40,6 +41,10 @@ gradlePlugin {
         register("kmpFeature") {
             id = "prana.kmp.feature"
             implementationClass = "KmpFeatureConventionPlugin"
+        }
+        register("kmpApp") {
+            id = "prana.kmp.app"
+            implementationClass = "KmpAppConventionPlugin"
         }
         register("androidApplication") {
             id = "prana.android.application"

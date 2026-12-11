@@ -9,12 +9,15 @@ style:
     active: true
     ignoreNumbers: ['-1', '0', '1', '2']
     # Compose layouts use dp/sp literals heavily; tests use literal expecteds.
-    excludes: ['**/commonMain/**', '**/androidMain/**', '**/androidUnitTest/**', '**/commonTest/**', '**/*Test.kt']
+    excludes: ['**/commonMain/**', '**/androidMain/**', '**/androidHostTest/**', '**/commonTest/**', '**/*Test.kt']
   MaxLineLength:
     active: true
     maxLineLength: 120
 
 complexity:
+  TooManyFunctions:
+    # Detekt's default test-folder excludes, plus AGP 9's androidHostTest/androidDeviceTest.
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']
   LongMethod:
     active: true
     threshold: 60
@@ -29,6 +32,13 @@ naming:
   FunctionNaming:
     # @Composable functions are PascalCase by convention.
     ignoreAnnotated: ['Composable']
+    # Detekt's default test-folder excludes, plus AGP 9's androidHostTest/androidDeviceTest.
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']
   MatchingDeclarationName:
     # Allow files that group related declarations (e.g. a route + its section).
     active: false
+
+exceptions:
+  ThrowingExceptionsWithoutMessageOrCause:
+    # Detekt's default test-folder excludes, plus AGP 9's androidHostTest/androidDeviceTest.
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']

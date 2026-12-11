@@ -1,6 +1,5 @@
 package com.shivavashi.prana.feature.counter.common
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -10,6 +9,7 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.absoluteValue
+import kotlin.time.Instant
 
 /** 1080 -> "1,080", -5 -> "−5". */
 internal fun formatCount(value: Int): String {
@@ -19,7 +19,7 @@ internal fun formatCount(value: Int): String {
 }
 
 private val startedFormat = LocalDate.Format {
-    dayOfMonth(Padding.NONE)
+    day(Padding.NONE)
     chars(" ")
     monthName(MonthNames.ENGLISH_ABBREVIATED)
     chars(" ")

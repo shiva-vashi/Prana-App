@@ -30,9 +30,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /** MVI holder for the count list: sorted counts, dialogs, delete + undo. */
 @Suppress("LongParameterList", "CyclomaticComplexMethod")

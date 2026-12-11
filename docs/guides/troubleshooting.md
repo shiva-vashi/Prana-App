@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Troubleshooting
@@ -11,7 +11,7 @@ last_updated: 2026-12-05
 | --- | --- | --- |
 | `SDK location not found` | No `local.properties` | Run the setup script, or write `sdk.dir=…` |
 | Build uses wrong Java | JDK other than 17 on `PATH` | Set `JAVA_HOME` to JDK 17 |
-| `verifyRoborazziDebug` fails | UI changed | Check `*_compare.png`; re-record if intended |
+| `verifyRoborazziAndroidHostTest` fails | UI changed | Check `*_compare.png`; re-record if intended |
 | Detekt or ktlint fails | Style issue | `.\gradlew.bat ktlintFormat`, then fix Detekt findings in code |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Installed app signed with another key | Uninstall the old app first (this deletes its data) |
 | Phone not listed by `adb devices` | USB debugging off or not authorized | Enable it and accept the prompt; see [install-on-phone.md](../setup/install-on-phone.md) |

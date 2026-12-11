@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # 1. Introduction and goals
@@ -29,7 +29,7 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Groups | Shared target across counts, optional target date, days left and daily pace. |
 | Group links | Share a group as a link; the receiver imports it. Counts never travel. |
 | Insights | Daily totals chart per group. |
-| Feedback | Click sound and haptics, per count or as defaults. Night mode. |
+| Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
 
 ## Quality goals
 

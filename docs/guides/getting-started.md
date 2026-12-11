@@ -1,6 +1,6 @@
 ---
 title: Getting started
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Getting started
@@ -13,7 +13,7 @@ This tutorial takes you from a fresh clone to Prana running on an emulator or ph
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| JDK | 17 (Temurin) | Required by AGP 8.7 |
+| JDK | 17 (Temurin) | Required by AGP 9.5 |
 | Android SDK | Platform 35, build-tools 35 | Installed by the setup script |
 | PowerShell | 7+ | Windows setup script |
 | Xcode | Current | Only for iOS, on a Mac |
@@ -35,7 +35,7 @@ Every manual step is in [setup/setup.md](../setup/setup.md).
 ## 2. Build and install yourself
 
 ```powershell
-.\gradlew.bat :composeApp:installDebug
+.\gradlew.bat :androidApp:installDebug
 ```
 
 The debug app installs as **Prana** with package `com.shivavashi.prana.dev`.

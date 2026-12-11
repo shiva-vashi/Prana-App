@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Configuration
@@ -18,7 +18,7 @@ and per-developer.
 | `gradle.properties` | Gradle JVM args, caching, configuration cache, AndroidX | Yes |
 | `local.properties` | `sdk.dir` for the Android SDK | No |
 | `config/detekt/detekt.yml` | Detekt rules | Yes |
-| `composeApp/proguard-rules.pro` | R8 keep rules for release | Yes |
+| `androidApp/proguard-rules.pro` | R8 keep rules for release | Yes |
 
 ### Version overrides
 
@@ -59,3 +59,7 @@ and per-developer.
 | Haptics | On | Yes |
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
+
+The global Click sound and Haptics settings apply to every button in the app.
+On the counter, the count's own setting (or the global default) applies to the
+counting buttons instead.
