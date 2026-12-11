@@ -21,8 +21,7 @@ kotlin {
         androidHostTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.koin.test)
-            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+            implementation(libs.compose.ui.test)
             implementation(libs.androidx.ui.test.manifest)
             implementation(libs.robolectric)
         }

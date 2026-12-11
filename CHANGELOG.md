@@ -15,6 +15,12 @@ workflow.
   pops the Japa list (the start page) off the navigation stack.
 
 ### Changed
+- Build: Gradle wrapper 9.9.3 → 9.9.4 (every other dependency was already on
+  its latest stable release). Kotlin compiler warnings now fail the build;
+  Gradle deprecations are listed as warnings.
+- Build: replaced the deprecated `compose.*` dependency shortcuts with version
+  catalog entries, and migrated deprecated code (kotlinx-datetime `dayOfMonth`
+  → `day`, swipe-to-delete without `confirmValueChange`).
 - The global Click sound and Haptics settings now apply to every button in the
   app, not just the counter. The counting buttons still follow each count's own
   setting (or the global default).

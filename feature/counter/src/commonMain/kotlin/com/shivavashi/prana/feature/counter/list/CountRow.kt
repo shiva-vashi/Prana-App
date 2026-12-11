@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.common.formatStarted
 import com.shivavashi.prana.feature.counter.detail.goalColor
 import com.shivavashi.prana.model.Count
+import kotlinx.coroutines.launch
 
 private const val COMPLETED_ALPHA = 0.6f
 
@@ -74,16 +76,16 @@ internal fun CountItem(count: Count, onIntent: (CountListIntent) -> Unit, onOpen
 
 @Composable
 private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(
-        // Swiping only asks; the row springs back and the confirm dialog does the delete.
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) onDelete()
-            false
-        },
-    )
+    val state = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
     SwipeToDismissBox(
         state = state,
         enableDismissFromStartToEnd = false,
+        // Swiping only asks; the row springs back and the confirm dialog does the delete.
+        onDismiss = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) onDelete()
+            scope.launch { state.reset() }
+        },
         backgroundContent = {
             Box(
                 contentAlignment = Alignment.CenterEnd,

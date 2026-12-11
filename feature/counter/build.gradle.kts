@@ -25,8 +25,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
 
-            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+            implementation(libs.compose.ui.test)
             implementation(libs.androidx.ui.test.manifest)
             implementation(libs.robolectric)
             implementation(libs.roborazzi)

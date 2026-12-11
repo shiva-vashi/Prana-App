@@ -2,6 +2,8 @@ import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 /**
@@ -15,6 +17,11 @@ class QualityConventionPlugin : Plugin<Project> {
             apply("io.gitlab.arturbosch.detekt")
             apply("org.jlleitschuh.gradle.ktlint")
             apply("org.jetbrains.kotlinx.kover")
+        }
+
+        // Any compiler warning (deprecations included) fails the build.
+        tasks.withType<KotlinCompilationTask<*>>().configureEach {
+            compilerOptions.allWarningsAsErrors.set(true)
         }
 
         extensions.configure<DetektExtension> {

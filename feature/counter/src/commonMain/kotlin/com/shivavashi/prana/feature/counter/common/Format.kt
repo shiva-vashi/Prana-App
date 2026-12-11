@@ -19,7 +19,7 @@ internal fun formatCount(value: Int): String {
 }
 
 private val startedFormat = LocalDate.Format {
-    dayOfMonth(Padding.NONE)
+    day(Padding.NONE)
     chars(" ")
     monthName(MonthNames.ENGLISH_ABBREVIATED)
     chars(" ")

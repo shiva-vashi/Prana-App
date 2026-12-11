@@ -155,7 +155,7 @@ Android build. Use forward slashes:
 .\gradlew.bat assembleDebug --no-daemon --console=plain
 ```
 
-First run downloads the Gradle 9.9.3 distribution and all dependencies (several
+First run downloads the Gradle 9.9.4 distribution and all dependencies (several
 minutes). Output APK:
 
 ```
@@ -236,16 +236,22 @@ reopen the app: the count is still there.
 | Tool | Version |
 | --- | --- |
 | JDK | 17 (Microsoft OpenJDK) |
-| Gradle | 9.9.3 (via wrapper) |
+| Gradle | 9.9.4 (via wrapper) |
 | AGP | 9.5.3 |
-| Kotlin | 2.1.0 |
-| Compose Multiplatform | 1.7.3 |
+| Kotlin | 2.5.0 |
+| Compose Multiplatform | 1.13.0 |
 | compileSdk / minSdk / targetSdk | 37.1 / 24 / 35 |
 | Android system image | `android-35;google_apis;x86_64` |
 | cmdline-tools | `11076708` |
 
 All library/plugin versions are pinned in
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
+
+Warnings fail the build. Every Kotlin compile (including `build-logic`) runs
+with `allWarningsAsErrors`, and `gradle.properties` sets
+`org.gradle.warning.mode=all`, so every Gradle deprecation is listed as a
+warning. These are left as warnings because they come from third-party plugins
+(Kover, Detekt, SQLDelight) that have no fixed stable release yet.
 
 ---
 

@@ -26,7 +26,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 
 private val dateFormat = LocalDate.Format {
-    dayOfMonth(Padding.NONE)
+    day(Padding.NONE)
     chars(" ")
     monthName(MonthNames.ENGLISH_ABBREVIATED)
     chars(" ")

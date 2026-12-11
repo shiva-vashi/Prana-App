@@ -145,7 +145,7 @@ private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
                         pace = pace,
                         isToday = day.day == today,
                         isFuture = today != null && day.day > today,
-                        showMonth = index == 0 || day.day.dayOfMonth == 1,
+                        showMonth = index == 0 || day.day.day == 1,
                     )
                 }
             }
@@ -205,7 +205,7 @@ private fun DayColumn(
             }
         }
         Text(
-            day.day.dayOfMonth.toString(),
+            day.day.day.toString(),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
