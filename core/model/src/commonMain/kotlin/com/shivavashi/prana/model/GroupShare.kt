@@ -3,12 +3,7 @@ package com.shivavashi.prana.model
 import kotlinx.datetime.LocalDate
 
 /** The parts of a group that travel in a share link. Counts are never included. */
-data class SharedGroup(
-    val name: String,
-    val description: String?,
-    val target: Int,
-    val targetDate: LocalDate?,
-)
+data class SharedGroup(val name: String, val description: String?, val target: Int, val targetDate: LocalDate?)
 
 /**
  * Group share links. The web link opens a small page that hands off to the app

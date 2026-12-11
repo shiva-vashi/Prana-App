@@ -16,7 +16,8 @@ workflow.
 - Build upgraded to Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0 and Compose
   Multiplatform 1.13.0, with the library updates from Dependabot (Koin 4.2,
   SQLDelight 2.4, kotlinx-datetime 0.8, coroutines 1.11, navigation 2.10,
-  Robolectric 4.18, Roborazzi 1.81, Kover 0.9) and newer GitHub Actions.
+  Robolectric 4.18, Roborazzi 1.81, Kover 0.9), activity-compose 1.13, the
+  ktlint Gradle plugin 15 (code reformatted to its rules) and newer GitHub Actions.
 - New `:androidApp` module: the Android app shell (`MainActivity`,
   `PranaApplication`, manifest, icons, signing, build types, R8 rules, baseline
   profile). AGP 9 no longer lets an Android app share a module with Kotlin

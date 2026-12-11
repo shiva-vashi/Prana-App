@@ -40,12 +40,8 @@ sealed interface CounterIntent {
     data class OpenDialog(val dialog: CounterDialog) : CounterIntent
     data object DismissDialog : CounterIntent
     data class SaveDone(val done: Int) : CounterIntent
-    data class SaveSettings(
-        val goal: Int?,
-        val view: CounterViewMode?,
-        val sound: Boolean?,
-        val haptics: Boolean?,
-    ) : CounterIntent
+    data class SaveSettings(val goal: Int?, val view: CounterViewMode?, val sound: Boolean?, val haptics: Boolean?) :
+        CounterIntent
     data object ConfirmReset : CounterIntent
     data class SaveGroups(val groupIds: Set<Long>) : CounterIntent
     data class CreateGroup(val input: GroupInput) : CounterIntent

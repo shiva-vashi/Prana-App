@@ -17,9 +17,8 @@ import kotlin.time.Instant
  * Set [failWrites] to exercise error paths.
  */
 @Suppress("TooManyFunctions") // one function per repository operation
-class FakeCountsRepository(
-    private val now: Instant = Instant.fromEpochMilliseconds(1_764_201_600_000),
-) : CountsRepository {
+class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseconds(1_764_201_600_000)) :
+    CountsRepository {
 
     var failWrites: Boolean = false
 

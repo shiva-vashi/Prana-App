@@ -29,11 +29,7 @@ data class GroupInsightsState(
 }
 
 /** One group's insights: japa per day and each count's share. */
-class GroupInsightsViewModel(
-    groupId: Long,
-    observe: ObserveGroupInsightsUseCase,
-    today: TodayProvider,
-) : ViewModel() {
+class GroupInsightsViewModel(groupId: Long, observe: ObserveGroupInsightsUseCase, today: TodayProvider) : ViewModel() {
 
     val state: StateFlow<GroupInsightsState> = observe(groupId)
         .map { insights ->
