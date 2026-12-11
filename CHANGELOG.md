@@ -8,6 +8,10 @@ workflow.
 
 ## [Unreleased]
 
+### Fixed
+- Going back from a page no longer leaves a blank white screen: back never
+  pops the Japa list (the start page) off the navigation stack.
+
 ### Added
 - README: app icon, badges, screenshots, feature list, download section and
   license section; MIT license.

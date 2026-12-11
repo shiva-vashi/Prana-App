@@ -13,6 +13,7 @@ import com.shivavashi.prana.feature.counter.more.MoreScreen
 import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
+import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -45,7 +46,7 @@ fun AppNavHost() {
 
 /** App-level pages: More, Privacy policy, About, Licences. */
 private fun NavGraphBuilder.moreSection(navController: NavController) {
-    val back: () -> Unit = { navController.popBackStack() }
+    val back: () -> Unit = { navController.popBackStackSafely() }
     composable<MoreRoute> {
         MoreScreen(onBack = back) { destination ->
             when (destination) {

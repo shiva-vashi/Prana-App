@@ -38,6 +38,15 @@ data class GroupRoute(val groupId: Long)
 data class GroupInsightsRoute(val groupId: Long)
 
 /**
+ * Goes back one page, but never pops the start page: popping it leaves the
+ * NavHost empty and the app shows a blank white screen (e.g. a double tap on
+ * a back arrow, or a back tap racing a "count deleted" auto-back).
+ */
+fun NavController.popBackStackSafely() {
+    if (previousBackStackEntry != null) popBackStack()
+}
+
+/**
  * The feature's navigation entry point. The app module calls this inside its
  * NavHost; features never reference each other's routes directly.
  */
@@ -60,16 +69,16 @@ fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () 
             onIntent = viewModel::onIntent,
             onOpenCount = { navController.navigate(CounterRoute(it)) },
             onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
-            onBack = { navController.popBackStack() },
+            onBack = { navController.popBackStackSafely() },
         )
     }
     composable<GroupInsightsRoute> { entry ->
         val route = entry.toRoute<GroupInsightsRoute>()
-        GroupInsightsHost(groupId = route.groupId, onBack = { navController.popBackStack() })
+        GroupInsightsHost(groupId = route.groupId, onBack = { navController.popBackStackSafely() })
     }
     composable<CounterRoute> { entry ->
         val route = entry.toRoute<CounterRoute>()
-        CounterHost(countId = route.countId, onBack = { navController.popBackStack() })
+        CounterHost(countId = route.countId, onBack = { navController.popBackStackSafely() })
     }
 }
 
