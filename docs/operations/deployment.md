@@ -26,9 +26,9 @@ short version.
 5. Run **Actions → App Release → Run workflow** with the version. It checks the
    version, runs the gate, creates the `v1.0.1` tag and publishes `Prana.apk` and the `.aab`.
 
-For a code-only release (small fixes, no app), run **Actions → Code Release**
-instead. It only pushes a `code-v<version>` tag (no GitHub Release), which can
-sit alongside the app release's `v<version>` tag.
+For a source-code-only release (no app, never marked latest), run
+**Actions → Code Release** instead with the same inputs. It tags `code-v<version>`,
+which can sit alongside the app release's `v<version>` tag.
 
 ## Verify
 
