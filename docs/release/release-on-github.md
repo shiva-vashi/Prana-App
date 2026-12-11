@@ -108,6 +108,8 @@ keyPassword=YOUR_PASSWORD
    ```
 4. When **Actions → Release** is green, the new release with **Prana.apk** is under **Releases**.
 
+**Or, without tagging by hand:** after steps 1–2, open **Actions → Create Release → Run workflow**, enter the version (e.g. `1.0.1`, matching `appVersionName`), pick `stable` or `prerelease` and the branch (stable releases only from `main`), and run it. The [Create Release workflow](../../.github/workflows/create-release.yml) checks the version, runs the same checks, builds and signs **Prana.apk**, creates the `v1.0.1` tag and publishes the release. Its notes come from the matching `## [1.0.1]` section of `CHANGELOG.md` (or `## [Unreleased]`); you can add a title, extra notes, or save it as a draft.
+
 ---
 
 ## How people install it

@@ -8,6 +8,12 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- Release: a **Create Release** workflow (Actions → Run workflow) that
+  validates a version, runs the quality gate, builds the signed APK and App
+  Bundle, tags the commit and publishes the GitHub Release (stable or
+  pre-release, optional draft).
+
 ### Fixed
 - Counter taps no longer click twice: Compose 1.13 plays the system touch sound
   on every click, on top of the counter's own click.
