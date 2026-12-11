@@ -2,7 +2,7 @@
 
 > **First time?** Follow [publish-to-google-play.md](publish-to-google-play.md), a step-by-step walkthrough. This page is the technical reference.
 
-How Prana reaches the Play Store. The Release workflow produces a signed `.aab`
+How Prana reaches the Play Store. The App Release workflow produces a signed `.aab`
 and a GitHub Release; this doc covers the one-time Play setup and the per-release
 upload (Section 12/13/16).
 
@@ -38,7 +38,7 @@ it to the Play Console **Internal testing** track. Promote to Closed → Product
 with a staged rollout.
 
 **Automated (later):** add a `PLAY_SERVICE_ACCOUNT_JSON` secret and a publish
-step (e.g. `r0adkll/upload-google-play`) to the Release workflow targeting the
+step (e.g. `r0adkll/upload-google-play`) to the App Release workflow targeting the
 `internal` track. Gate production promotion on a manual approval.
 
 ## Data Safety form

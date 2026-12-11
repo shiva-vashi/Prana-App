@@ -1,6 +1,6 @@
 ---
 title: Deployment
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Deployment
@@ -22,14 +22,13 @@ short version.
    [branch protection](../ci/branch-protection.md).
 2. Bump `appVersionName` in `gradle/libs.versions.toml`.
 3. Move `[Unreleased]` items in `CHANGELOG.md` under the new version and date.
-4. Commit, then tag and push:
+4. Commit and push.
+5. Run **Actions → App Release → Run workflow** with the version. It checks the
+   version, runs the gate, creates the `v1.0.1` tag and publishes `Prana.apk` and the `.aab`.
 
-   ```powershell
-   git tag v1.0.1
-   git push origin v1.0.1
-   ```
-
-5. Watch the **Release** workflow. It publishes `Prana.apk` and the `.aab`.
+For a source-code-only release (no app, never marked latest), run
+**Actions → Code Release** instead with the same inputs. It tags `code-v<version>`
+and is refused for a version that already has an app release.
 
 ## Verify
 
@@ -43,7 +42,7 @@ Android cannot downgrade over an installed newer version without uninstalling,
 which deletes data. So roll **forward**:
 
 1. Fix or revert on `main`.
-2. Bump the version and tag a new release.
+2. Bump the version and run **App Release** again.
 3. If a release is badly broken, mark it as a pre-release or delete it on GitHub so
    `latest` points back to the previous one, until the fix ships.
 

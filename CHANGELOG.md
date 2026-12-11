@@ -8,6 +8,21 @@ workflow.
 
 ## [Unreleased]
 
+### Changed
+- Release: **Code Release** is now started from Actions (Run workflow), like
+  App Release: it validates the version, runs the quality gate, creates a
+  `code-v<version>` tag (refused if `v<version>` already has an app release)
+  and publishes a release titled `v<version> (source)`: a source-code-only GitHub Release (no APK or App
+  Bundle, never marked latest) with notes from `CHANGELOG.md` and optional
+  GitHub-generated notes. Pushing a tag no longer starts a release.
+- Release workflows renamed to match what they do: **Create Release**
+  (`create-release.yml`) is now **App Release** (`app-release.yml`), and
+  **Release** (`release.yml`) is now **Code Release** (`code-release.yml`).
+
+## [1.0.0] - 2026-12-11
+
+First public release.
+
 ### Added
 - Release: a **Create Release** workflow (Actions → Run workflow) that
   validates a version, runs the quality gate, builds the signed APK and App
@@ -98,10 +113,6 @@ workflow.
   packages, and the More / About / Privacy / Licences screens moved there from `:composeApp`.
   Large screen files are split into smaller ones. Sharing now uses one platform implementation
   (`PlatformActions`). Removed the empty `core/network`, `core/datastore` and `core/ui` folders.
-
-## [1.0.0] - 2026-11-27
-
-First public release.
 
 ### Added
 - Named japa counts with optional goals; Big Plus, Big Minus (counts down

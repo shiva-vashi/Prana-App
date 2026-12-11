@@ -7,7 +7,10 @@ People download **Prana.apk** from the repo's Releases page and install it. No P
 
 The app's **More → Share Prana** and **More → Check for updates**, and the group share page, all point to the download page.
 
-**How it works:** you push a version tag (e.g. `v1.0.1`). GitHub's [Release workflow](../../.github/workflows/release.yml) runs the checks, builds and signs `Prana.apk`, and publishes a release with it attached.
+**How it works:** there are two kinds of release.
+
+- **App release** (with `Prana.apk`): run **Actions → App Release** ([workflow](../../.github/workflows/app-release.yml)). It runs the checks, builds and signs `Prana.apk`, tags the commit and publishes the release.
+- **Code release** (source code only): run **Actions → Code Release** ([workflow](../../.github/workflows/code-release.yml)). It takes the same inputs as App Release, runs the checks, tags the commit `code-v<version>` and publishes a release with just GitHub's source zip and tarball. It builds no app and is not marked *latest*, so the download links above keep pointing at the newest app release.
 
 ---
 
@@ -64,20 +67,13 @@ The app's **More → Share Prana** and **More → Check for updates**, and the g
 
 ### 4. Publish the first release
 
-The version is already `1.0.0`. Make sure everything is committed and pushed, then:
-
-```powershell
-git tag v1.0.0
-```
-```powershell
-git push origin v1.0.0
-```
+The version is already `1.0.0`. Make sure everything is committed and pushed, then open **Actions → App Release → Run workflow**, enter `1.0.0`, pick `stable` and `main`, and run it.
 
 Follow it at https://github.com/shiva-vashi/Prana-App/actions (about 10–15 minutes).
 
 ### 5. Check it and install it on a phone
 
-- The **Release** run is green.
+- The **App Release** run is green.
 - https://github.com/shiva-vashi/Prana-App/releases/latest shows **v1.0.0** with **Prana.apk**.
 - Install it on a phone (see [How people install it](#how-people-install-it)).
 - In the app, **≡ More → Check for updates** opens the release page.
@@ -99,16 +95,10 @@ keyPassword=YOUR_PASSWORD
 
 1. Raise `appVersionName` in `gradle/libs.versions.toml` (e.g. `1.0.1`). GitHub sets the version code itself, so updates always install over the old version.
 2. Add a line to `CHANGELOG.md`, commit and push.
-3. Tag and push the tag (it must start with `v` and match the version):
-   ```powershell
-   git tag v1.0.1
-   ```
-   ```powershell
-   git push origin v1.0.1
-   ```
-4. When **Actions → Release** is green, the new release with **Prana.apk** is under **Releases**.
+3. Open **Actions → App Release → Run workflow**, enter the version (e.g. `1.0.1`, matching `appVersionName`), pick `stable` or `prerelease` and the branch (stable releases only from `main`), and run it. The [App Release workflow](../../.github/workflows/app-release.yml) checks the version, runs the checks, builds and signs **Prana.apk**, creates the `v1.0.1` tag and publishes the release. Its notes come from the matching `## [1.0.1]` section of `CHANGELOG.md` (or `## [Unreleased]`); you can add a title, extra notes, or save it as a draft.
+4. When it is green, the new release with **Prana.apk** is under **Releases**.
 
-**Or, without tagging by hand:** after steps 1–2, open **Actions → Create Release → Run workflow**, enter the version (e.g. `1.0.1`, matching `appVersionName`), pick `stable` or `prerelease` and the branch (stable releases only from `main`), and run it. The [Create Release workflow](../../.github/workflows/create-release.yml) checks the version, runs the same checks, builds and signs **Prana.apk**, creates the `v1.0.1` tag and publishes the release. Its notes come from the matching `## [1.0.1]` section of `CHANGELOG.md` (or `## [Unreleased]`); you can add a title, extra notes, or save it as a draft.
+**Code release only (no app):** run **Actions → Code Release → Run workflow** with the same inputs (version, `stable` or `prerelease`, branch, optional title, notes and draft, plus *generate notes* to append GitHub's list of merged PRs). It runs the checks, creates a **`code-v<version>`** tag (e.g. `code-v1.0.1`) and publishes a release titled **v1.0.1 (source)** with only the source code, never marked *latest*. App releases keep the `v<version>` tags. A code release is refused for a version that already has an app release (`v<version>` exists).
 
 ---
 
@@ -131,6 +121,6 @@ Send them **https://github.com/shiva-vashi/Prana-App/releases/latest** (or use *
 | Problem | Fix |
 |---|---|
 | Run fails at *Check the signing secrets are set* | One of the 4 secrets is missing or misspelled (first-time step 3). |
-| Run fails at *Full quality gate* | Run `.\gradlew.bat ktlintCheck detekt test` on your PC, fix, push. Then re-tag: `git tag -d v1.0.1`, `git push origin :v1.0.1`, and tag again. |
+| Run fails at *Full quality gate* | Run `.\gradlew.bat ktlintCheck detekt test` on your PC, fix, push, and run **App Release** again. |
 | Phone says *App not installed* / *package conflicts* on an update | The APK was signed with a different key. Always use the same `prana-upload.jks`. If the key really changed, uninstall the old app first (counts are lost). |
 | Download link shows "404" | No release yet, or the newest one has no Prana.apk. Check **Releases** on GitHub. |

@@ -1,7 +1,7 @@
 name: Record screenshots
 
 # Re-records Roborazzi baselines on Linux, the same OS that runs verifyRoborazziAndroidHostTest
-# in pr.yml and release.yml. Baselines recorded on Windows or macOS render fonts and
+# in pr.yml and app-release.yml. Baselines recorded on Windows or macOS render fonts and
 # anti-aliasing differently and fail verification. Run this manually after an
 # intended UI change; it commits the new PNGs back to the selected branch and
 # re-runs the PR workflow on that commit. Verification allows a 0.1% pixel
