@@ -9,6 +9,15 @@ workflow.
 ## [Unreleased]
 
 ### Changed
+- All user-facing text in the counter feature (screens, dialogs, menus,
+  snackbars, accessibility labels, share and feedback text, the privacy policy)
+  now comes from Compose Multiplatform resources
+  (`feature/counter/src/commonMain/composeResources/values/strings.xml`)
+  instead of literals in Kotlin, so the app can be translated. The English
+  text is unchanged. Day counts in group lines and Insights now use plural
+  rules ("1 day" / "3 days").
+- Build: feature modules (`prana.kmp.feature`) enable Android resources so
+  Compose resources are packaged.
 - Release: **Code Release** is now started from Actions (Run workflow), like
   App Release: it validates the version, runs the quality gate, creates a
   `code-v<version>` tag (allowed alongside an app release's `v<version>`;

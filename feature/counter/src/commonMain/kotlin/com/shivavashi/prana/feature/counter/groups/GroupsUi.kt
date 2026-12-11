@@ -19,11 +19,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.formatCount
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.days_count
+import com.shivavashi.prana.feature.counter.generated.resources.group_completed
+import com.shivavashi.prana.feature.counter.generated.resources.group_completed_early
+import com.shivavashi.prana.feature.counter.generated.resources.group_days_left_pace
+import com.shivavashi.prana.feature.counter.generated.resources.group_ended_short
+import com.shivavashi.prana.feature.counter.generated.resources.group_japa_line
+import com.shivavashi.prana.feature.counter.generated.resources.group_last_day
 import com.shivavashi.prana.model.GroupProgress
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val dateFormat = LocalDate.Format {
     day(Padding.NONE)
@@ -36,25 +46,29 @@ private val dateFormat = LocalDate.Format {
 internal fun formatDate(date: LocalDate): String = date.format(dateFormat)
 
 /** "2,700 / 10,000 japa". */
-internal fun GroupProgress.japaLine(): String = "${formatCount(done)} / ${formatCount(group.target)} japa"
+@Composable
+internal fun GroupProgress.japaLine(): String =
+    stringResource(Res.string.group_japa_line, formatCount(done), formatCount(group.target))
 
 /**
  * The days/pace line. Null when there's nothing to say (no date and not completed),
  * so groups without a target date show only japas.
  */
+@Composable
 internal fun GroupProgress.statusLine(): String? {
     val days = daysLeft
     return when {
-        isCompleted && days != null && days > 0 -> "✓ Goal completed · ${plural(days, "day")} early"
-        isCompleted -> "✓ Goal completed"
+        isCompleted && days != null && days > 0 -> stringResource(Res.string.group_completed_early, days(days))
+        isCompleted -> stringResource(Res.string.group_completed)
         days == null -> null
-        days < 0 -> "Ended · ${formatCount(remaining)} short"
-        days == 0 -> "Last day · ${formatCount(remaining)} to go"
-        else -> "${plural(days, "day")} left · ~${formatCount(dailyPace ?: 0)}/day"
+        days < 0 -> stringResource(Res.string.group_ended_short, formatCount(remaining))
+        days == 0 -> stringResource(Res.string.group_last_day, formatCount(remaining))
+        else -> stringResource(Res.string.group_days_left_pace, days(days), formatCount(dailyPace ?: 0))
     }
 }
 
-private fun plural(n: Int, word: String) = if (n == 1) "1 $word" else "${formatCount(n)} ${word}s"
+@Composable
+private fun days(n: Int): String = pluralStringResource(Res.plurals.days_count, n, formatCount(n))
 
 @Composable
 internal fun statusColor(progress: GroupProgress): Color = when {

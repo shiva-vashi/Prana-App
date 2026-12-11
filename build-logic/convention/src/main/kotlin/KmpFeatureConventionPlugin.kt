@@ -1,4 +1,6 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -17,6 +19,12 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
         }
 
         extensions.configure<KotlinMultiplatformExtension> {
+            // Compose Multiplatform resources (strings.xml under composeResources/)
+            // are packaged as Android resources, which the KMP library target
+            // leaves off by default.
+            (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
+                androidResources.enable = true
+            }
             sourceSets.getByName("commonMain").dependencies {
                 listOf(
                     "compose-runtime",

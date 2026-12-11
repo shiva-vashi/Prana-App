@@ -23,6 +23,7 @@ import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
+import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
@@ -93,10 +94,11 @@ class CounterScreensTest {
         val intents = mutableListOf<CountListIntent>()
         setContent {
             PranaTheme {
-                CountListScreen(listState.copy(notice = "Group already exists"), { intents += it }, onOpenCount = {})
+                val state = listState.copy(notice = ListNotice.GroupExists("Ekadashi"))
+                CountListScreen(state, { intents += it }, onOpenCount = {})
             }
         }
-        onNodeWithText("Group already exists").assertExists()
+        onNodeWithText("Group \u201CEkadashi\u201D already exists").assertExists()
         assertTrue(CountListIntent.NoticeShown !in intents)
     }
 

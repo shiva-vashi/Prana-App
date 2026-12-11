@@ -48,22 +48,46 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatCount
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_back
+import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
+import com.shivavashi.prana.feature.counter.generated.resources.days_count
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
+import com.shivavashi.prana.feature.counter.generated.resources.insights_avg
+import com.shivavashi.prana.feature.counter.generated.resources.insights_best
+import com.shivavashi.prana.feature.counter.generated.resources.insights_daily
+import com.shivavashi.prana.feature.counter.generated.resources.insights_days_left
+import com.shivavashi.prana.feature.counter.generated.resources.insights_empty_days
+import com.shivavashi.prana.feature.counter.generated.resources.insights_no_counts
+import com.shivavashi.prana.feature.counter.generated.resources.insights_pace
+import com.shivavashi.prana.feature.counter.generated.resources.insights_percent_done
+import com.shivavashi.prana.feature.counter.generated.resources.insights_share
+import com.shivavashi.prana.feature.counter.generated.resources.insights_share_value
+import com.shivavashi.prana.feature.counter.generated.resources.insights_to_go
+import com.shivavashi.prana.feature.counter.generated.resources.insights_today
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** A group's insights: daily progress against the pace needed, and each count's share. */
 @Composable
 fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
     Scaffold(
         topBar = {
+            val backLabel = stringResource(Res.string.action_back)
             TopAppBar(
                 title = {
-                    Text(state.progress?.group?.name ?: "Insights", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        state.progress?.group?.name ?: stringResource(Res.string.group_action_insights),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "Back" }) {
+                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
                         Text("←", style = MaterialTheme.typography.titleLarge)
                     }
                 },
@@ -88,14 +112,29 @@ private fun Summary(progress: GroupProgress) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(
-                "${formatCount(progress.done)} / ${formatCount(progress.group.target)}",
+                stringResource(
+                    Res.string.count_row_amount_goal,
+                    formatCount(progress.done),
+                    formatCount(progress.group.target),
+                ),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             val parts = buildList {
-                add("${(progress.progress * PERCENT).toInt()}% done")
-                if (!progress.isCompleted) add("${formatCount(progress.remaining)} to go")
-                progress.daysLeft?.takeIf { it >= 0 && !progress.isCompleted }?.let { add("$it days left") }
+                add(stringResource(Res.string.insights_percent_done, "${(progress.progress * PERCENT).toInt()}%"))
+                if (!progress.isCompleted) {
+                    add(
+                        stringResource(Res.string.insights_to_go, formatCount(progress.remaining)),
+                    )
+                }
+                progress.daysLeft?.takeIf { it >= 0 && !progress.isCompleted }?.let {
+                    add(
+                        stringResource(
+                            Res.string.insights_days_left,
+                            pluralStringResource(Res.plurals.days_count, it, formatCount(it)),
+                        ),
+                    )
+                }
             }
             Text(
                 parts.joinToString(" · "),
@@ -108,20 +147,23 @@ private fun Summary(progress: GroupProgress) {
 
 @Composable
 private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
-    ChartCard("Daily progress") {
+    ChartCard(stringResource(Res.string.insights_daily)) {
         val past = days.filter { today == null || it.day <= today }
         val active = past.filter { it.amount > 0 }
         val stats = buildList {
-            today?.let { t -> add("Today ${formatCount(days.firstOrNull { it.day == t }?.amount ?: 0)}") }
+            if (today != null) {
+                val amount = days.firstOrNull { it.day == today }?.amount ?: 0
+                add(stringResource(Res.string.insights_today, formatCount(amount)))
+            }
             if (active.isNotEmpty()) {
-                add("best ${formatCount(active.maxOf { it.amount })}")
-                add("avg ${formatCount(active.sumOf { it.amount } / active.size)}")
+                add(stringResource(Res.string.insights_best, formatCount(active.maxOf { it.amount })))
+                add(stringResource(Res.string.insights_avg, formatCount(active.sumOf { it.amount } / active.size)))
             }
         }
         Text(stats.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
         if (pace != null) {
             Text(
-                "- - -  ${formatCount(pace)} a day needed to finish on time",
+                stringResource(Res.string.insights_pace, formatCount(pace)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
@@ -151,7 +193,7 @@ private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
             }
         }
         if (active.isEmpty()) {
-            Hint("Japa you count from today is recorded here, one bar per day.")
+            Hint(stringResource(Res.string.insights_empty_days))
         }
     }
 }
@@ -221,9 +263,9 @@ private fun DayColumn(
 
 @Composable
 private fun ShareByCount(progress: GroupProgress) {
-    ChartCard("Share by count") {
+    ChartCard(stringResource(Res.string.insights_share)) {
         if (progress.counts.isEmpty()) {
-            Hint("No counts in this group yet.")
+            Hint(stringResource(Res.string.insights_no_counts))
             return@ChartCard
         }
         val total = progress.done.coerceAtLeast(1)
@@ -244,7 +286,11 @@ private fun ShareBar(count: Count, total: Int) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                "${formatCount(count.done)} · ${(fraction * PERCENT).toInt()}%",
+                stringResource(
+                    Res.string.insights_share_value,
+                    formatCount(count.done),
+                    "${(fraction * PERCENT).toInt()}%",
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End,

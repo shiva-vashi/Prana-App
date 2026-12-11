@@ -46,6 +46,34 @@ last_updated: 2026-12-11
 3. `FooScreen(state, onIntent)`: stateless composable.
 4. Register the ViewModel in the feature's Koin module and add a `@Serializable` route.
 
+## User-facing text
+
+Every string a user can see or hear (labels, dialogs, snackbars, content
+descriptions, share text, the privacy policy) lives in the feature's
+`src/commonMain/composeResources/values/strings.xml`, never as a literal in Kotlin.
+The build generates `Res.string.<name>` keys from it, so a typo in a key fails the
+build.
+
+- **In a composable:** `stringResource(Res.string.name)`, or
+  `stringResource(Res.string.name, arg)` for `%1$s` placeholders. Use
+  `pluralStringResource(Res.plurals.name, n, ...)` for counts ("1 day" / "3 days").
+- **In a suspend block** (snackbars in `LaunchedEffect`): `getString(Res.string.name)`.
+- **In a ViewModel:** don't build text. Put a typed value in state (for example
+  `ListNotice.GroupExists(name)`) and let the screen turn it into a string.
+- **Inside `semantics { }` or click lambdas:** these aren't composable. Read the
+  string into a `val` first, then use it inside the lambda.
+- **Placeholders:** use `%1$s` and pass already-formatted values (`formatCount(n)`,
+  `"42%"`). Don't use `%%` or `%d`.
+- **Apostrophes and quotes:** write them plainly (`doesn't`). Compose resources don't
+  unescape `\'` the way Android's own resources do, so a backslash shows on screen.
+- **Not translated:** test tags, log messages, analytics event names, URLs, the app
+  name and library names stay in Kotlin (`AppInfo`, `TestTags`).
+- **Privacy policy:** its text is in `strings.xml` (`privacy_*`). Keep it in sync with
+  [privacy-policy.md](../privacy-policy.md).
+
+To add a language, create `values-<code>/strings.xml` (for example `values-hi`) with
+the same names. Any string it leaves out falls back to English.
+
 ## Changing the database
 
 SQLDelight generates code from `.sq` files on build. Users already have data, so
@@ -57,5 +85,6 @@ numbered migration (`8.sqm` after `7.sqm`) in the same folder. Then add a case t
 
 - Layers respected (features do not import `:core:data`).
 - Writes return `Outcome`; failures reach the UI.
+- No user-facing string literals in Kotlin; new text goes in `strings.xml`.
 - Tests added or updated; screenshots re-recorded on purpose only.
 - Changelog and docs updated.

@@ -28,6 +28,7 @@ import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
+import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -216,17 +217,17 @@ class CounterViewModelsTest {
         val list = listVm()
         val link = "Join: prana://group?n=Navaratri%20Japa&t=100000&d=2026-12-06&s=For%20family"
         list.onIntent(CountListIntent.ImportGroup(link))
-        assertEquals("Added group \u201CNavaratri Japa\u201D", list.state.value.notice)
+        assertEquals(ListNotice.GroupAdded("Navaratri Japa"), list.state.value.notice)
         val group = groups.groups.single()
         assertEquals("For family", group.description)
         assertEquals(100000, group.target)
         assertEquals(LocalDate(2026, 12, 6), group.targetDate)
         list.onIntent(CountListIntent.NoticeShown)
         list.onIntent(CountListIntent.ImportGroup(link.replace("Navaratri", "navaratri")))
-        assertEquals("Group \u201Cnavaratri Japa\u201D already exists", list.state.value.notice)
+        assertEquals(ListNotice.GroupExists("navaratri Japa"), list.state.value.notice)
         assertEquals(1, groups.groups.size)
         list.onIntent(CountListIntent.ImportGroup("hello"))
-        assertEquals("That link isn't a Prana group", list.state.value.notice)
+        assertEquals(ListNotice.NotALink, list.state.value.notice)
     }
 
     @Test

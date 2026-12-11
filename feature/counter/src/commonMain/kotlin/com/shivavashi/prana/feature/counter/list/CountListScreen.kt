@@ -36,8 +36,22 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberShareText
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_undo
+import com.shivavashi.prana.feature.counter.generated.resources.list_deleted
+import com.shivavashi.prana.feature.counter.generated.resources.list_empty
+import com.shivavashi.prana.feature.counter.generated.resources.list_more
+import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
+import com.shivavashi.prana.feature.counter.generated.resources.list_section_completed
+import com.shivavashi.prana.feature.counter.generated.resources.list_title
+import com.shivavashi.prana.feature.counter.generated.resources.notice_group_added
+import com.shivavashi.prana.feature.counter.generated.resources.notice_group_exists
+import com.shivavashi.prana.feature.counter.generated.resources.notice_not_a_link
+import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.GroupProgress
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** The master page: groups and ungrouped counts, split into Active and Completed. */
 @Composable
@@ -59,8 +73,8 @@ fun CountListScreen(
     LaunchedEffect(state.lastDeleted) {
         val deleted = state.lastDeleted ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(
-            message = "Deleted “${deleted.title}”",
-            actionLabel = "Undo",
+            message = getString(Res.string.list_deleted, deleted.title),
+            actionLabel = getString(Res.string.action_undo),
             withDismissAction = true,
         )
         val undo = result == SnackbarResult.ActionPerformed
@@ -70,24 +84,26 @@ fun CountListScreen(
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights, share)
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(error.message)
+        snackbar.showSnackbar(getString(error.message))
         onIntent(CountListIntent.DismissError)
     }
 
     Scaffold(
         modifier = modifier,
         topBar = {
+            val settingsLabel = stringResource(Res.string.settings_title)
+            val moreLabel = stringResource(Res.string.list_more)
             TopAppBar(
-                title = { Text("Japa") },
+                title = { Text(stringResource(Res.string.list_title)) },
                 actions = {
                     SortMenu(sort = state.settings.sort, onSort = { onIntent(CountListIntent.SetSort(it)) })
                     IconButton(
                         onClick = { onIntent(CountListIntent.OpenDialog(ListDialog.GlobalSettings)) },
-                        modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = "Settings" },
+                        modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = settingsLabel },
                     ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
                     IconButton(
                         onClick = onOpenMore,
-                        modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = "More" },
+                        modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
                     ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
                 },
             )
@@ -122,7 +138,7 @@ fun CountListScreen(
                 if (active > 0) {
                     item(key = "active") {
                         SectionToggle(
-                            "Active ($active)",
+                            stringResource(Res.string.list_section_active, active),
                             showActive,
                             { showActive = !showActive },
                             TestTags.ACTIVE_TOGGLE,
@@ -136,7 +152,10 @@ fun CountListScreen(
                 val completed = state.overview.completed.size + state.completedCounts.size
                 if (completed > 0) {
                     item(key = "completed") {
-                        SectionToggle("Completed ($completed)", showCompleted, { showCompleted = !showCompleted })
+                        SectionToggle(stringResource(Res.string.list_section_completed, completed), showCompleted, {
+                            showCompleted =
+                                !showCompleted
+                        })
                     }
                     if (showCompleted) {
                         items(state.overview.completed, key = { "g${it.group.id}" }) { groupItem(it) }
@@ -166,7 +185,7 @@ internal fun OneOffEffects(
     LaunchedEffect(state.notice) {
         val notice = state.notice ?: return@LaunchedEffect
         // Clear only after it's shown: clearing first restarts this effect and cancels the snackbar.
-        snackbar.showSnackbar(notice)
+        snackbar.showSnackbar(notice.text())
         onIntent(CountListIntent.NoticeShown)
     }
 }
@@ -175,10 +194,16 @@ internal fun OneOffEffects(
 private fun EmptyState(modifier: Modifier = Modifier) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize().padding(32.dp)) {
         Text(
-            "No counts yet.\nTap + to start one.",
+            stringResource(Res.string.list_empty),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+private suspend fun ListNotice.text(): String = when (this) {
+    is ListNotice.GroupAdded -> getString(Res.string.notice_group_added, name)
+    is ListNotice.GroupExists -> getString(Res.string.notice_group_exists, name)
+    ListNotice.NotALink -> getString(Res.string.notice_not_a_link)
 }

@@ -49,7 +49,23 @@ import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.counter_add_one
+import com.shivavashi.prana.feature.counter.generated.resources.counter_count_down
+import com.shivavashi.prana.feature.counter.generated.resources.counter_done_edit
+import com.shivavashi.prana.feature.counter.generated.resources.counter_goal_reached
+import com.shivavashi.prana.feature.counter.generated.resources.counter_goal_reached_down
+import com.shivavashi.prana.feature.counter.generated.resources.counter_japa_done
+import com.shivavashi.prana.feature.counter.generated.resources.counter_left_edit
+import com.shivavashi.prana.feature.counter.generated.resources.counter_left_of
+import com.shivavashi.prana.feature.counter.generated.resources.counter_needs_goal
+import com.shivavashi.prana.feature.counter.generated.resources.counter_of_goal
+import com.shivavashi.prana.feature.counter.generated.resources.counter_over
+import com.shivavashi.prana.feature.counter.generated.resources.counter_remove_one
+import com.shivavashi.prana.feature.counter.generated.resources.counter_set_goal
+import com.shivavashi.prana.feature.counter.generated.resources.counter_undo_one
 import com.shivavashi.prana.model.Count
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Big Plus / Big Minus: a dominant pad and a small opposite button.
@@ -59,6 +75,7 @@ import com.shivavashi.prana.model.Count
 @Composable
 internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit, minus: Boolean) {
     val feedback = rememberTapFeedback(state.sound, state.haptics)
+    val undoLabel = stringResource(Res.string.counter_undo_one)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         // Compact header: count + goal on the left, the small opposite button on the right.
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -81,7 +98,7 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
                     modifier = Modifier
                         .size(width = 64.dp, height = 48.dp)
                         .testTag(TestTags.SMALL_BUTTON)
-                        .semantics { contentDescription = "Undo one" },
+                        .semantics { contentDescription = undoLabel },
                 ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.titleLarge) }
             }
         }
@@ -90,7 +107,9 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
             CounterTapControls {
                 BigPad(
                     symbol = if (minus) "−" else "+",
-                    description = if (minus) "Count one down" else "Add one",
+                    description = stringResource(
+                        if (minus) Res.string.counter_count_down else Res.string.counter_add_one,
+                    ),
                     reached = count.isGoalReached,
                     enabled = !count.isCompleted,
                     onTap = {
@@ -107,6 +126,8 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
 @Composable
 internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
     val feedback = rememberTapFeedback(state.sound, state.haptics)
+    val removeLabel = stringResource(Res.string.counter_remove_one)
+    val addLabel = stringResource(Res.string.counter_add_one)
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             CountHeader(
@@ -128,7 +149,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                         .weight(1f)
                         .height(112.dp)
                         .testTag(TestTags.MINUS)
-                        .semantics { contentDescription = "Remove one" },
+                        .semantics { contentDescription = removeLabel },
                 ) { Text("−", style = MaterialTheme.typography.displayMedium) }
                 Button(
                     onClick = {
@@ -141,7 +162,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                         .weight(1f)
                         .height(112.dp)
                         .testTag(TestTags.PLUS)
-                        .semantics { contentDescription = "Add one" },
+                        .semantics { contentDescription = addLabel },
                 ) { Text("+", style = MaterialTheme.typography.displayMedium) }
             }
         }
@@ -161,6 +182,10 @@ private fun CountHeader(
     val shown = if (countDown) count.remaining ?: count.done else count.done
     val goal = count.goal
     val align = if (compact) Alignment.Start else Alignment.CenterHorizontally
+    val description = stringResource(
+        if (countDown) Res.string.counter_left_edit else Res.string.counter_done_edit,
+        shown.toString(),
+    )
     Column(horizontalAlignment = align, modifier = modifier) {
         Text(
             text = formatCount(shown),
@@ -170,7 +195,7 @@ private fun CountHeader(
                 .clickable(enabled = !count.isCompleted, onClick = onEdit)
                 .semantics {
                     liveRegion = LiveRegionMode.Polite
-                    contentDescription = if (countDown) "$shown left. Tap to edit." else "$shown done. Tap to edit."
+                    contentDescription = description
                 }
                 .testTag(TestTags.COUNT),
         )
@@ -196,17 +221,17 @@ private fun CountHeader(
     }
 }
 
+@Composable
 private fun subline(count: Count, countDown: Boolean): String {
-    val goal = count.goal ?: return "japa done"
+    val goal = count.goal ?: return stringResource(Res.string.counter_japa_done)
     val done = formatCount(count.done)
+    val over = count.done - goal
     return when {
-        countDown && count.isGoalReached -> "✓ Goal reached · $done done"
-        countDown -> "left of ${formatCount(goal)} · $done done"
-        count.isGoalReached -> {
-            val over = count.done - goal
-            "of ${formatCount(goal)}  ✓" + if (over > 0) " +${formatCount(over)} over" else " Goal reached"
-        }
-        else -> "of ${formatCount(goal)}"
+        countDown && count.isGoalReached -> stringResource(Res.string.counter_goal_reached_down, done)
+        countDown -> stringResource(Res.string.counter_left_of, formatCount(goal), done)
+        count.isGoalReached && over > 0 -> stringResource(Res.string.counter_over, formatCount(goal), formatCount(over))
+        count.isGoalReached -> stringResource(Res.string.counter_goal_reached, formatCount(goal))
+        else -> stringResource(Res.string.counter_of_goal, formatCount(goal))
     }
 }
 
@@ -274,12 +299,14 @@ internal fun NeedsGoal(onSetGoal: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(32.dp),
     ) {
         Text(
-            "Big Minus counts down from a goal.",
+            stringResource(Res.string.counter_needs_goal),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onSetGoal, modifier = Modifier.testTag(TestTags.SET_GOAL)) { Text("Set a goal") }
+        Button(onClick = onSetGoal, modifier = Modifier.testTag(TestTags.SET_GOAL)) {
+            Text(stringResource(Res.string.counter_set_goal))
+        }
     }
 }
 

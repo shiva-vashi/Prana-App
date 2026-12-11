@@ -61,7 +61,7 @@ class AppNavigationTest {
         onNodeWithTag(MoreTags.LIST).assertExists()
 
         onNodeWithTag(MoreTags.ABOUT).performClick()
-        onNodeWithText(AppInfo.TAGLINE).assertExists()
+        onNodeWithText("A simple, private japa counter.").assertExists()
         onNodeWithTag(MoreTags.VERSION).assertExists()
         onNodeWithContentDescription("Back").performClick()
 

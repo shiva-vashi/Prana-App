@@ -24,21 +24,43 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
+import com.shivavashi.prana.feature.counter.generated.resources.action_create
+import com.shivavashi.prana.feature.counter.generated.resources.action_delete
+import com.shivavashi.prana.feature.counter.generated.resources.action_reset
+import com.shivavashi.prana.feature.counter.generated.resources.action_save
+import com.shivavashi.prana.feature.counter.generated.resources.count_delete_body
+import com.shivavashi.prana.feature.counter.generated.resources.count_delete_title
+import com.shivavashi.prana.feature.counter.generated.resources.count_field_done
+import com.shivavashi.prana.feature.counter.generated.resources.count_field_goal_optional
+import com.shivavashi.prana.feature.counter.generated.resources.count_field_title
+import com.shivavashi.prana.feature.counter.generated.resources.count_new_title
+import com.shivavashi.prana.feature.counter.generated.resources.count_rename_title
+import com.shivavashi.prana.feature.counter.generated.resources.count_reset_body
+import com.shivavashi.prana.feature.counter.generated.resources.count_reset_title
+import com.shivavashi.prana.feature.counter.generated.resources.count_set_title
+import com.shivavashi.prana.feature.counter.generated.resources.view_big_minus
+import com.shivavashi.prana.feature.counter.generated.resources.view_big_plus
+import com.shivavashi.prana.feature.counter.generated.resources.view_classic
 import com.shivavashi.prana.model.CounterViewMode
+import org.jetbrains.compose.resources.stringResource
 
 internal val CounterViewMode.label: String
-    get() = when (this) {
-        CounterViewMode.BIG_PLUS -> "Big Plus"
-        CounterViewMode.BIG_MINUS -> "Big Minus"
-        CounterViewMode.CLASSIC -> "Classic"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            CounterViewMode.BIG_PLUS -> Res.string.view_big_plus
+            CounterViewMode.BIG_MINUS -> Res.string.view_big_minus
+            CounterViewMode.CLASSIC -> Res.string.view_classic
+        },
+    )
 
 /** Title + optional goal, for creating a count. */
 @Composable
 internal fun NewCountDialog(
     onCreate: (title: String, goal: Int?) -> Unit,
     onDismiss: () -> Unit,
-    heading: String = "New count",
+    heading: String = stringResource(Res.string.count_new_title),
     defaultTitle: String = "",
     /** Pre-filled goal, e.g. a group's daily pace; null leaves it empty (it's optional). */
     defaultGoal: Int? = null,
@@ -59,14 +81,14 @@ internal fun NewCountDialog(
                         title = if (it.text.length > MAX_TITLE) it.copy(text = it.text.take(MAX_TITLE)) else it
                     },
                     singleLine = true,
-                    label = { Text("Title") },
+                    label = { Text(stringResource(Res.string.count_field_title)) },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.TITLE_FIELD),
                 )
                 Spacer(Modifier.height(8.dp))
                 NumberField(
                     value = goal,
                     onValueChange = { goal = it },
-                    label = "Goal (optional)",
+                    label = stringResource(Res.string.count_field_goal_optional),
                     tag = TestTags.GOAL_FIELD,
                 )
             }
@@ -76,9 +98,9 @@ internal fun NewCountDialog(
                 onClick = { onCreate(title.text.trim(), goal.toIntOrNull()) },
                 enabled = title.text.isNotBlank(),
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Create") }
+            ) { Text(stringResource(Res.string.action_create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -87,13 +109,13 @@ internal fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss
     var title by remember { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename") },
+        title = { Text(stringResource(Res.string.count_rename_title)) },
         text = {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it.take(MAX_TITLE) },
                 singleLine = true,
-                label = { Text("Title") },
+                label = { Text(stringResource(Res.string.count_field_title)) },
                 modifier = Modifier.fillMaxWidth().testTag(TestTags.TITLE_FIELD),
             )
         },
@@ -102,9 +124,9 @@ internal fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss
                 onClick = { onRename(title.trim()) },
                 enabled = title.isNotBlank(),
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -115,12 +137,12 @@ internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -
     val parsed = text.toIntOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Set count") },
+        title = { Text(stringResource(Res.string.count_set_title)) },
         text = {
             NumberField(
                 value = text,
                 onValueChange = { text = it },
-                label = "Japa done",
+                label = stringResource(Res.string.count_field_done),
                 tag = TestTags.DONE_FIELD,
             )
         },
@@ -129,9 +151,9 @@ internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -
                 onClick = { parsed?.let(onSave) },
                 enabled = parsed != null,
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -139,12 +161,14 @@ internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -
 internal fun ConfirmResetDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset “$title” to 0?") },
-        text = { Text("The count goes back to zero. Its goal and settings stay.") },
+        title = { Text(stringResource(Res.string.count_reset_title, title)) },
+        text = { Text(stringResource(Res.string.count_reset_body)) },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) { Text("Reset") }
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
+                Text(stringResource(Res.string.action_reset))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -152,14 +176,14 @@ internal fun ConfirmResetDialog(title: String, onConfirm: () -> Unit, onDismiss:
 internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete “$title”?") },
-        text = { Text("The count and its total are removed, including from its groups.") },
+        title = { Text(stringResource(Res.string.count_delete_title, title)) },
+        text = { Text(stringResource(Res.string.count_delete_body)) },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
