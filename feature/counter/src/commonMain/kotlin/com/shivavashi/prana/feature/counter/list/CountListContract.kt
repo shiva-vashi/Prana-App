@@ -38,7 +38,7 @@ data class CountListState(
     /** A just-created count to open; cleared once opened. */
     val openCountId: Long? = null,
     /** A one-off message for the snackbar (e.g. an import result). */
-    val notice: String? = null,
+    val notice: ListNotice? = null,
 ) {
     /** Every count, sorted. */
     val counts: List<Count> get() = overview.all
@@ -102,4 +102,13 @@ sealed interface CountListIntent {
     data class ConfirmResetGroup(val id: Long) : CountListIntent
     data class DeleteGroup(val id: Long, val deleteCounts: Boolean) : CountListIntent
     data class SaveCountGroups(val countId: Long, val groupIds: Set<Long>) : CountListIntent
+}
+
+/** One-off snackbar messages; the screen turns them into text. */
+sealed interface ListNotice {
+    data class GroupAdded(val name: String) : ListNotice
+
+    data class GroupExists(val name: String) : ListNotice
+
+    data object NotALink : ListNotice
 }

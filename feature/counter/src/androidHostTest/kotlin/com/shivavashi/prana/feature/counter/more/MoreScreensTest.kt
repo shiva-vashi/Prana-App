@@ -49,7 +49,7 @@ class MoreScreensTest {
         onNodeWithText("Share ${AppInfo.NAME}").performClick()
         val send = nextIntent().getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
         assertEquals(
-            "${AppInfo.NAME} — ${AppInfo.TAGLINE} Download it here: ${AppInfo.RELEASES_URL}",
+            "${AppInfo.NAME} — A simple, private japa counter. Download it here: ${AppInfo.RELEASES_URL}",
             send.getStringExtra(Intent.EXTRA_TEXT),
         )
     }

@@ -12,6 +12,14 @@ import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.common.RenameDialog
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_delete
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_edit
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_export
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_new_count
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_reset
+import com.shivavashi.prana.feature.counter.generated.resources.group_share_message
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
@@ -20,12 +28,16 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
-/** The text sent when a group is exported: a link that opens the app and adds the group (no counts). */
-internal fun shareMessage(group: CountGroup): String {
+/**
+ * The text sent when a group is exported: a link that opens the app and adds the group (no counts).
+ * [template] is `group_share_message`, with the name as %1$s and the link as %2$s.
+ */
+internal fun shareMessage(group: CountGroup, template: String): String {
     val link = GroupShare.webLink(SharedGroup(group.name, group.description, group.target, group.targetDate))
-    return "Join my japa group \u201C${group.name}\u201D in Prana:\n$link\n\n" +
-        "Tap the link to add it, or copy this message and use New group \u2192 Import from copied link."
+    return template.replace("%1\$s", group.name).replace("%2\$s", link)
 }
 
 @Composable
@@ -107,15 +119,19 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
     }
 }
 
+@Composable
 internal fun groupActionHandler(
     onIntent: (CountListIntent) -> Unit,
     onOpenInsights: (Long) -> Unit,
     share: (String) -> Unit,
-): (GroupAction, GroupProgress) -> Unit = { action, progress ->
-    when (action) {
-        GroupAction.Insights -> onOpenInsights(progress.group.id)
-        GroupAction.Export -> share(shareMessage(progress.group))
-        else -> onIntent(action.toIntent(progress))
+): (GroupAction, GroupProgress) -> Unit {
+    val template = stringResource(Res.string.group_share_message)
+    return { action, progress ->
+        when (action) {
+            GroupAction.Insights -> onOpenInsights(progress.group.id)
+            GroupAction.Export -> share(shareMessage(progress.group, template))
+            else -> onIntent(action.toIntent(progress))
+        }
     }
 }
 
@@ -126,11 +142,11 @@ internal fun GroupAction.toIntent(progress: GroupProgress): CountListIntent = wh
     else -> CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group))
 }
 
-internal enum class GroupAction(val label: String) {
-    NewCount("New count"),
-    Insights("Insights"),
-    Export("Export"),
-    Edit("Edit"),
-    Reset("Reset all to 0"),
-    Delete("Delete"),
+internal enum class GroupAction(val label: StringResource) {
+    NewCount(Res.string.group_action_new_count),
+    Insights(Res.string.group_action_insights),
+    Export(Res.string.group_action_export),
+    Edit(Res.string.group_action_edit),
+    Reset(Res.string.group_action_reset),
+    Delete(Res.string.action_delete),
 }

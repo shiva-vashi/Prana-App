@@ -26,6 +26,15 @@ android {
         versionName = libs.versions.appVersionName.get()
         versionCode = (project.findProperty("versionCode") as String?)?.toInt()
             ?: libs.versions.appVersionCode.get().toInt()
+
+        // Instrumented end-to-end tests (src/androidTest): each test runs in its
+        // own process under the orchestrator, with app data wiped in between.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     signingConfigs {
@@ -67,4 +76,11 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.profileinstaller)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.ui.test.manifest)
+    androidTestUtil(libs.androidx.test.orchestrator)
 }

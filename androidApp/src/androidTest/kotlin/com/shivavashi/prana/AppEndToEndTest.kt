@@ -1,0 +1,234 @@
+package com.shivavashi.prana
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.more.MoreTags
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * End-to-end walk-through of the installed debug app on a device or emulator.
+ *
+ * Every test starts from an empty install: the test orchestrator runs each test
+ * in its own process with `clearPackageData`, so nothing depends on earlier data.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class AppEndToEndTest {
+
+    @get:Rule
+    val rule: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity> =
+        createAndroidComposeRule<MainActivity>()
+
+    private fun waitForTag(tag: String) = rule.waitUntilAtLeastOneExists(hasTestTag(tag), TIMEOUT)
+
+    private fun waitForText(text: String, substring: Boolean = false) =
+        rule.waitUntilAtLeastOneExists(hasText(text, substring = substring), TIMEOUT)
+
+    private fun text(text: String): SemanticsNodeInteraction {
+        waitForText(text)
+        return rule.onNodeWithText(text)
+    }
+
+    /** An item in an open dropdown menu (a popup), not same-named text behind it. */
+    private fun menuItem(label: String): SemanticsNodeInteraction {
+        val matcher = hasText(label) and hasAnyAncestor(isPopup())
+        rule.waitUntilAtLeastOneExists(matcher, TIMEOUT)
+        return rule.onNode(matcher)
+    }
+
+    /** Add → New count, then back to the list. Expected: one row with a menu. */
+    private fun createCountAndReturn() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+        rule.onNodeWithTag(TestTags.BACK).performClick()
+        waitForTag(TestTags.ROW_MENU)
+    }
+
+    private fun createGroup(name: String, target: String) {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        waitForTag(TestTags.NEW_GROUP)
+        rule.onNodeWithTag(TestTags.NEW_GROUP).performClick()
+        waitForTag(TestTags.GROUP_NAME)
+        rule.onNodeWithTag(TestTags.GROUP_NAME).performTextReplacement(name)
+        rule.onNodeWithTag(TestTags.GROUP_TARGET).performTextReplacement(target)
+        rule.onNodeWithTag(TestTags.CONFIRM).performClick()
+    }
+
+    @Test
+    fun listScreen_showsToolbarOnEmptyInstall() {
+        // Expected: an empty install shows the empty state, not a list.
+        waitForText("No counts yet.", substring = true)
+        rule.onNodeWithTag(TestTags.LIST).assertDoesNotExist()
+        // Expected: Add, Settings and More are on screen.
+        rule.onNodeWithTag(TestTags.NEW_COUNT).assertIsDisplayed()
+        rule.onNodeWithTag(TestTags.SETTINGS).assertIsDisplayed()
+        rule.onNodeWithTag(TestTags.MORE).assertIsDisplayed()
+
+        // Expected: once a count exists, the list and its Sort control appear.
+        createCountAndReturn()
+        rule.onNodeWithTag(TestTags.LIST).assertIsDisplayed()
+        rule.onNodeWithTag(TestTags.SORT).assertIsDisplayed()
+    }
+
+    @Test
+    fun newCount_startsAtZeroAndIncrementsToOne() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+        // Expected: a new count starts at 0 and one tap makes it 1.
+        rule.onNodeWithTag(TestTags.COUNT).assertTextEquals("0")
+        rule.onNodeWithTag(TestTags.BIG_BUTTON).performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag(TestTags.COUNT) and hasText("1"), TIMEOUT)
+        rule.onNodeWithTag(TestTags.COUNT).assertTextEquals("1")
+        // Expected: back on the list, the new count is there.
+        rule.onNodeWithTag(TestTags.BACK).performClick()
+        waitForTag(TestTags.ROW_MENU)
+    }
+
+    @Test
+    fun counterSettings_opensDialogAndCancels() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.SETTINGS)
+        rule.onNodeWithTag(TestTags.SETTINGS).performClick()
+        // Expected: the per-count dialog with goal, view, sound and haptics choices.
+        waitForTag(TestTags.OPEN_GROUPS)
+        text("Goal (empty = none)").assertExists()
+        text("Click sound").assertExists()
+        text("Haptics").assertExists()
+        text("Cancel").performClick()
+        // Expected: dialog closed, counter still showing.
+        rule.waitUntilDoesNotExist(hasTestTag(TestTags.OPEN_GROUPS), TIMEOUT)
+        rule.onNodeWithTag(TestTags.BIG_BUTTON).assertIsDisplayed()
+    }
+
+    @Test
+    fun rowMenu_deleteThenUndoRestoresCount() {
+        createCountAndReturn()
+        rule.onNodeWithTag(TestTags.ROW_MENU).performClick()
+        // Expected: the row menu lists its actions.
+        menuItem("Rename").assertIsDisplayed()
+        menuItem("Reset to 0").assertIsDisplayed()
+        menuItem("Delete").performClick()
+        // A confirm dialog may come first; accept it if shown.
+        rule.waitForIdle()
+        rule.onAllNodesWithTag(TestTags.CONFIRM).fetchSemanticsNodes().let {
+            if (it.isNotEmpty()) rule.onNodeWithTag(TestTags.CONFIRM).performClick()
+        }
+        // Expected: the row is gone and a "Deleted …" snackbar offers Undo.
+        rule.waitUntilDoesNotExist(hasTestTag(TestTags.ROW_MENU), TIMEOUT)
+        waitForText("Deleted", substring = true)
+        text("Undo").performClick()
+        // Expected: the count is back.
+        waitForTag(TestTags.ROW_MENU)
+    }
+
+    @Test
+    fun sortMenu_listsTheThreeOrders() {
+        createCountAndReturn()
+        waitForTag(TestTags.SORT)
+        rule.onNodeWithTag(TestTags.SORT).performClick()
+        // Expected: Japa count, Started date and Title.
+        menuItem("Japa count").assertIsDisplayed()
+        // Started date is the default sort, so it carries a direction arrow.
+        menuItem("Started date  ↓").assertIsDisplayed()
+        menuItem("Title").performClick()
+        // Expected: the menu closes and the list stays.
+        rule.waitUntilDoesNotExist(hasText("Started date", substring = true), TIMEOUT)
+        rule.onNodeWithTag(TestTags.LIST).assertExists()
+    }
+
+    @Test
+    fun globalSettings_showsDefaultsHintWithoutBackslash() {
+        waitForTag(TestTags.SETTINGS)
+        rule.onNodeWithTag(TestTags.SETTINGS).performClick()
+        // Expected: the exact hint text — an escaped apostrophe would show "doesn\'t".
+        text(DEFAULTS_HINT).assertTextEquals(DEFAULTS_HINT)
+        check(DEFAULTS_HINT.none { it == '\\' })
+        text("Click sound").assertExists()
+        text("Haptics").assertExists()
+    }
+
+    @Test
+    fun more_opensPrivacyAboutAndLicences() {
+        waitForTag(TestTags.MORE)
+        rule.onNodeWithTag(TestTags.MORE).performClick()
+        waitForTag(MoreTags.LIST)
+
+        // Expected: Privacy shows its policy text.
+        rule.onNodeWithTag(MoreTags.PRIVACY).performClick()
+        waitForTag(MoreTags.PRIVACY_TEXT)
+        rule.onNodeWithContentDescription("Back").performClick()
+
+        // Expected: About shows the tagline and a version.
+        waitForTag(MoreTags.ABOUT)
+        rule.onNodeWithTag(MoreTags.ABOUT).performClick()
+        text("A simple, private japa counter.").assertIsDisplayed()
+        rule.onNodeWithTag(MoreTags.VERSION).assertExists()
+        rule.onNodeWithContentDescription("Back").performClick()
+
+        // Expected: Licences thanks the open-source authors.
+        text("Open-source licences").performClick()
+        waitForText("is built with these open-source libraries", substring = true)
+        rule.onNodeWithContentDescription("Back").performClick()
+
+        // Expected: back to the list.
+        waitForTag(MoreTags.LIST)
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(TestTags.NEW_COUNT)
+    }
+
+    @Test
+    fun group_target1000_showsProgressInsightsAndDeletesKeepingCounts() {
+        createGroup("Japa group", "1000")
+        // Expected: the card shows 0 of 1,000.
+        text("0 / 1,000 japa").assertIsDisplayed()
+
+        // Expected: the group menu lists Insights, Edit and Delete.
+        waitForTag(TestTags.GROUP_MENU)
+        rule.onAllNodesWithTag(TestTags.GROUP_MENU).onFirst().performClick()
+        menuItem("Edit").assertIsDisplayed()
+        menuItem("Insights").performClick()
+        // Expected: Insights says nothing is done yet.
+        text("0% done · 1,000 to go").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Back").performClick()
+
+        waitForTag(TestTags.GROUP_MENU)
+        rule.onAllNodesWithTag(TestTags.GROUP_MENU).onFirst().performClick()
+        menuItem("Delete").performClick()
+        // Expected: the delete dialog offers Keep counts.
+        text("Keep counts").performClick()
+        // Expected: the group card is gone.
+        rule.waitUntilDoesNotExist(hasText("0 / 1,000 japa"), TIMEOUT)
+    }
+
+    private companion object {
+        const val TIMEOUT = 10_000L
+        const val DEFAULTS_HINT = "Defaults for every count that doesn't set its own."
+    }
+}

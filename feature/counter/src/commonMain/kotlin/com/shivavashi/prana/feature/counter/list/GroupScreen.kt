@@ -36,7 +36,15 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberShareText
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_back
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
+import com.shivavashi.prana.feature.counter.generated.resources.group_page_new_count
+import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
+import com.shivavashi.prana.feature.counter.generated.resources.list_section_completed
 import com.shivavashi.prana.feature.counter.groups.GroupHeaderContent
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One group's page: its summary, then its counts split into Active (below target) and
@@ -61,17 +69,19 @@ fun GroupScreen(
     OneOffEffects(state, onIntent, onOpenCount, snackbar)
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(error.message)
+        snackbar.showSnackbar(getString(error.message))
         onIntent(CountListIntent.DismissError)
     }
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights, share)
 
     Scaffold(
         topBar = {
+            val backLabel = stringResource(Res.string.action_back)
+            val insightsLabel = stringResource(Res.string.group_action_insights)
             TopAppBar(
                 title = { Text(progress?.group?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "Back" }) {
+                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
                         Text("←", style = MaterialTheme.typography.titleLarge)
                     }
                 },
@@ -79,7 +89,7 @@ fun GroupScreen(
                     if (progress != null) {
                         IconButton(
                             onClick = { onOpenInsights(groupId) },
-                            modifier = Modifier.semantics { contentDescription = "Insights" },
+                            modifier = Modifier.semantics { contentDescription = insightsLabel },
                         ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
                         GroupMenu(
                             actions = PAGE_ACTIONS,
@@ -105,7 +115,7 @@ fun GroupScreen(
             }
             item(key = "active") {
                 SectionToggle(
-                    "Active (${active.size})",
+                    stringResource(Res.string.list_section_active, active.size),
                     showActive,
                     { showActive = !showActive },
                     TestTags.ACTIVE_TOGGLE,
@@ -117,12 +127,15 @@ fun GroupScreen(
                     TextButton(
                         onClick = { onIntent(CountListIntent.NewCount(groupId, open = false)) },
                         modifier = Modifier.testTag(TestTags.GROUP_NEW_COUNT),
-                    ) { Text("+ New count (today)") }
+                    ) { Text(stringResource(Res.string.group_page_new_count)) }
                 }
             }
             if (completed.isNotEmpty()) {
                 item(key = "completed") {
-                    SectionToggle("Completed (${completed.size})", showCompleted, { showCompleted = !showCompleted })
+                    SectionToggle(stringResource(Res.string.list_section_completed, completed.size), showCompleted, {
+                        showCompleted =
+                            !showCompleted
+                    })
                 }
                 if (showCompleted) items(completed, key = { "d${it.id}" }) { CountItem(it, onIntent, onOpenCount) }
             }

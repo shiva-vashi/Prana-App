@@ -27,10 +27,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
+import com.shivavashi.prana.feature.counter.generated.resources.action_save
+import com.shivavashi.prana.feature.counter.generated.resources.settings_click_sound
+import com.shivavashi.prana.feature.counter.generated.resources.settings_default_value
+import com.shivavashi.prana.feature.counter.generated.resources.settings_defaults_hint
+import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_or_none
+import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_required
+import com.shivavashi.prana.feature.counter.generated.resources.settings_haptics
+import com.shivavashi.prana.feature.counter.generated.resources.settings_off
+import com.shivavashi.prana.feature.counter.generated.resources.settings_on
+import com.shivavashi.prana.feature.counter.generated.resources.settings_open_groups
+import com.shivavashi.prana.feature.counter.generated.resources.settings_theme
+import com.shivavashi.prana.feature.counter.generated.resources.settings_title
+import com.shivavashi.prana.feature.counter.generated.resources.settings_view
+import com.shivavashi.prana.feature.counter.generated.resources.theme_dark
+import com.shivavashi.prana.feature.counter.generated.resources.theme_light
+import com.shivavashi.prana.feature.counter.generated.resources.theme_system
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.ThemeMode
+import org.jetbrains.compose.resources.stringResource
 
 /** Global defaults: view, click sound, haptics. */
 @Composable
@@ -45,26 +64,28 @@ internal fun GlobalSettingsDialog(
     var theme by remember { mutableStateOf(settings.theme) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Settings") },
+        title = { Text(stringResource(Res.string.settings_title)) },
         text = {
             Column {
-                Text("Defaults for every count that doesn't set its own.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(12.dp))
                 ChoiceRow(
-                    label = "View",
+                    label = stringResource(Res.string.settings_view),
                     options = CounterViewMode.entries.map { it to it.label },
                     selected = view,
                     onSelect = { view = it },
                 )
-                SwitchRow("Click sound", sound, TestTags.SOUND_SWITCH) { sound = it }
-                SwitchRow("Haptics", haptics, TestTags.HAPTICS_SWITCH) { haptics = it }
+                SwitchRow(stringResource(Res.string.settings_click_sound), sound, TestTags.SOUND_SWITCH) { sound = it }
+                SwitchRow(stringResource(Res.string.settings_haptics), haptics, TestTags.HAPTICS_SWITCH) {
+                    haptics = it
+                }
                 Spacer(Modifier.height(8.dp))
                 ChoiceRow(
-                    label = "Theme",
+                    label = stringResource(Res.string.settings_theme),
                     options = listOf(
-                        ThemeMode.SYSTEM to "Phone setting",
-                        ThemeMode.LIGHT to "Light",
-                        ThemeMode.DARK to "Night",
+                        ThemeMode.SYSTEM to stringResource(Res.string.theme_system),
+                        ThemeMode.LIGHT to stringResource(Res.string.theme_light),
+                        ThemeMode.DARK to stringResource(Res.string.theme_dark),
                     ),
                     selected = theme,
                     onSelect = { theme = it },
@@ -76,10 +97,10 @@ internal fun GlobalSettingsDialog(
                 onClick = { onSave(view, sound, haptics, theme) },
                 modifier = Modifier.testTag(TestTags.CONFIRM),
             ) {
-                Text("Save")
+                Text(stringResource(Res.string.action_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -101,7 +122,9 @@ internal fun CountSettingsDialog(
     var haptics by remember { mutableStateOf(count.haptics) }
     val goalValue = goal.toIntOrNull()?.takeIf { it > 0 }
     val missingGoal = (view ?: globals.defaultView) == CounterViewMode.BIG_MINUS && goalValue == null
-    val onOff = { on: Boolean -> if (on) "On" else "Off" }
+    val on = stringResource(Res.string.settings_on)
+    val off = stringResource(Res.string.settings_off)
+    val onOff = { value: Boolean -> if (value) on else off }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -110,18 +133,18 @@ internal fun CountSettingsDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (onOpenGroups != null) {
                     TextButton(onClick = onOpenGroups, modifier = Modifier.testTag(TestTags.OPEN_GROUPS)) {
-                        Text("Groups…")
+                        Text(stringResource(Res.string.settings_open_groups))
                     }
                 }
                 NumberField(
                     value = goal,
                     onValueChange = { goal = it },
-                    label = "Goal (empty = none)",
+                    label = stringResource(Res.string.settings_goal_or_none),
                     tag = TestTags.GOAL_FIELD,
                 )
                 if (missingGoal) {
                     Text(
-                        "Big Minus counts down from the goal — set one.",
+                        stringResource(Res.string.settings_goal_required),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.testTag(TestTags.GOAL_REQUIRED),
@@ -129,21 +152,32 @@ internal fun CountSettingsDialog(
                 }
                 Spacer(Modifier.height(12.dp))
                 ChoiceRow(
-                    label = "View",
-                    options = listOf<Pair<CounterViewMode?, String>>(null to "Default (${globals.defaultView.label})") +
+                    label = stringResource(Res.string.settings_view),
+                    options =
+                    listOf<Pair<CounterViewMode?, String>>(
+                        null to stringResource(Res.string.settings_default_value, globals.defaultView.label),
+                    ) +
                         CounterViewMode.entries.map { it to it.label },
                     selected = view,
                     onSelect = { view = it },
                 )
                 ChoiceRow(
-                    label = "Click sound",
-                    options = listOf(null to "Default (${onOff(globals.sound)})", true to "On", false to "Off"),
+                    label = stringResource(Res.string.settings_click_sound),
+                    options = listOf(
+                        null to stringResource(Res.string.settings_default_value, onOff(globals.sound)),
+                        true to on,
+                        false to off,
+                    ),
                     selected = sound,
                     onSelect = { sound = it },
                 )
                 ChoiceRow(
-                    label = "Haptics",
-                    options = listOf(null to "Default (${onOff(globals.haptics)})", true to "On", false to "Off"),
+                    label = stringResource(Res.string.settings_haptics),
+                    options = listOf(
+                        null to stringResource(Res.string.settings_default_value, onOff(globals.haptics)),
+                        true to on,
+                        false to off,
+                    ),
                     selected = haptics,
                     onSelect = { haptics = it },
                 )
@@ -154,9 +188,9 @@ internal fun CountSettingsDialog(
                 onClick = { onSave(goalValue, view, sound, haptics) },
                 enabled = !missingGoal,
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 

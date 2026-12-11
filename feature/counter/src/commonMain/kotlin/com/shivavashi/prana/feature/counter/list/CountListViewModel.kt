@@ -162,9 +162,9 @@ class CountListViewModel(
         val outcome = importGroup(text)
         if (outcome is Outcome.Success) {
             val notice = when (val result = outcome.value) {
-                is ImportResult.Imported -> "Added group “${result.name}”"
-                is ImportResult.AlreadyExists -> "Group “${result.name}” already exists"
-                ImportResult.NotALink -> "That link isn't a Prana group"
+                is ImportResult.Imported -> ListNotice.GroupAdded(result.name)
+                is ImportResult.AlreadyExists -> ListNotice.GroupExists(result.name)
+                ImportResult.NotALink -> ListNotice.NotALink
             }
             _state.update { it.copy(notice = notice) }
         }
