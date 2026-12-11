@@ -27,8 +27,8 @@ short version.
    version, runs the gate, creates the `v1.0.1` tag and publishes `Prana.apk` and the `.aab`.
 
 For a source-code-only release (no app, never marked latest), run
-**Actions → Code Release** instead with the same inputs. It tags `code-v<version>`
-and is refused for a version that already has an app release.
+**Actions → Code Release** instead with the same inputs. It tags `code-v<version>`,
+which can sit alongside the app release's `v<version>` tag.
 
 ## Verify
 

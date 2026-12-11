@@ -2,7 +2,7 @@ name: Code Release
 
 # Source-code-only release from the Actions tab (Run workflow): enter a version and
 # it validates it, runs the full quality gate, creates the code-v<version> tag on
-# the chosen branch (refused if v<version> already has an app release) and publishes a GitHub Release with just GitHub's source zip and
+# the chosen branch (it can sit alongside an app release's v<version> tag) and publishes a GitHub Release with just GitHub's source zip and
 # tarball. No app is built or signed; use App Release (app-release.yml) for a
 # release with Prana.apk. The release is never marked "latest", so
 # .../releases/latest/download/Prana.apk keeps pointing at the newest app release.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, Semantic Versioning without the leading v (e.g. 1.0.0 or 1.1.0-rc.1)"
+        description: "Version to release, Semantic Versioning without the leading v (e.g. 1.0.1 or 1.0.1-a; a suffix is allowed for stable code releases)"
         required: true
         type: string
       release_type:
@@ -87,10 +87,8 @@ jobs:
             echo "::error::'$VERSION' is not a valid Semantic Version: it needs three numbers, MAJOR.MINOR.PATCH (e.g. 1.0.0, 1.2.3, or 1.2.3-rc.1), with no leading v and no leading zeros."
             exit 1
           fi
-          if [[ "$RELEASE_TYPE" == "stable" && "$VERSION" == *-* ]]; then
-            echo "::error::'$VERSION' has a pre-release suffix; choose release_type 'prerelease'."
-            exit 1
-          fi
+          # Unlike App Release, a stable code release may carry a suffix (e.g. 1.0.1-a)
+          # for small fixes that don't warrant a new app version.
           if [[ "$RELEASE_TYPE" == "stable" && "$TARGET_BRANCH" != "main" ]]; then
             echo "::error::Stable releases can only be created from main."
             exit 1
@@ -100,12 +98,7 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "::error::Tag $tag already exists."
             exit 1
-          fi
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
-            echo "::error::$VERSION already has an app release (tag v$VERSION); code releases are only for versions without one."
-            exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
