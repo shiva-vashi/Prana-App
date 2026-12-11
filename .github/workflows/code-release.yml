@@ -1,0 +1,204 @@
+name: Code Release
+
+# Source-code-only release from the Actions tab (Run workflow): enter a version and
+# it validates it, runs the full quality gate, creates the code-v<version> tag on
+# the chosen branch (refused if v<version> already has an app release) and publishes a GitHub Release with just GitHub's source zip and
+# tarball. No app is built or signed; use App Release (app-release.yml) for a
+# release with Prana.apk. The release is never marked "latest", so
+# .../releases/latest/download/Prana.apk keeps pointing at the newest app release.
+# See docs/release/release-on-github.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, Semantic Versioning without the leading v (e.g. 1.0.0 or 1.1.0-rc.1)"
+        required: true
+        type: string
+      release_type:
+        description: "Stable releases must come from main; pre-releases may come from main or stage"
+        required: true
+        type: choice
+        default: stable
+        options:
+          - stable
+          - prerelease
+      target_branch:
+        description: "Branch to tag"
+        required: true
+        type: choice
+        default: main
+        options:
+          - main
+          - stage
+      title:
+        description: "Release title (defaults to v<version> (source))"
+        required: false
+        type: string
+      notes:
+        description: "Extra release notes shown above the changelog section"
+        required: false
+        type: string
+      generate_notes:
+        description: "Append GitHub's auto-generated notes (merged PRs and contributors)"
+        required: false
+        type: boolean
+        default: true
+      draft:
+        description: "Create the release as a draft"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      sha: ${{ steps.check.outputs.sha }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Check out ${{ inputs.target_branch }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.target_branch }}
+          fetch-depth: 0
+
+      - name: Validate version, branch, and tag
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          # Spaces pasted around the version would otherwise fail the check with a hard-to-see reason.
+          VERSION="$(echo "$VERSION" | xargs)"
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+          if [[ ! "$VERSION" =~ $semver ]]; then
+            echo "::error::'$VERSION' is not a valid Semantic Version: it needs three numbers, MAJOR.MINOR.PATCH (e.g. 1.0.0, 1.2.3, or 1.2.3-rc.1), with no leading v and no leading zeros."
+            exit 1
+          fi
+          if [[ "$RELEASE_TYPE" == "stable" && "$VERSION" == *-* ]]; then
+            echo "::error::'$VERSION' has a pre-release suffix; choose release_type 'prerelease'."
+            exit 1
+          fi
+          if [[ "$RELEASE_TYPE" == "stable" && "$TARGET_BRANCH" != "main" ]]; then
+            echo "::error::Stable releases can only be created from main."
+            exit 1
+          fi
+          # Code releases use their own tag namespace (code-v*), apart from app releases (v*).
+          tag="code-v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "::error::Tag $tag already exists."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::$VERSION already has an app release (tag v$VERSION); code releases are only for versions without one."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: Quality gate
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          # Default list includes the removed 'tools' package, which makes sdkmanager fail.
+          packages: 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Full quality gate
+        run: ./gradlew ktlintCheck detekt test koverXmlReport :koverVerify verifyRoborazziAndroidHostTest :androidApp:lintDebug --no-daemon --stacktrace
+
+  release:
+    name: Publish release
+    needs: [validate, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+
+      - name: Build release notes
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          EXTRA_NOTES: ${{ inputs.notes }}
+        run: |
+          # Use the "## [<version>]" CHANGELOG section if present, otherwise "## [Unreleased]".
+          extract() {
+            awk -v heading="## [$1]" '
+              index($0, heading) == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+          }
+          section="$(extract "$VERSION")"
+          [ -z "${section//[[:space:]]/}" ] && section="$(extract "Unreleased")"
+          {
+            if [ -n "$EXTRA_NOTES" ]; then
+              printf '%s\n\n' "$EXTRA_NOTES"
+            fi
+            echo "Source code release. To install the app, download **Prana.apk** from the"
+            echo "[latest app release](https://github.com/${{ github.repository }}/releases/latest)."
+            echo
+            if [ -n "${section//[[:space:]]/}" ]; then
+              echo "## Changelog"
+              printf '%s\n' "$section"
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate.outputs.tag }}
+          SHA: ${{ needs.validate.outputs.sha }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          TITLE: ${{ inputs.title }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          DRAFT: ${{ inputs.draft }}
+          GENERATE_NOTES: ${{ inputs.generate_notes }}
+        run: |
+          # Never "latest": that would break .../releases/latest/download/Prana.apk.
+          args=(--target "$SHA" --title "${TITLE:-v$VERSION (source)}" --notes-file release-notes.md --latest=false)
+          if [ "$RELEASE_TYPE" = "prerelease" ]; then args+=(--prerelease); fi
+          if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
+          if [ "$GENERATE_NOTES" = "true" ]; then args+=(--generate-notes); fi
+          gh release create "$TAG" "${args[@]}"
+          {
+            echo "## Code release $TAG"
+            echo "- Commit: \`$SHA\`"
+            echo "- Type: $RELEASE_TYPE (draft: $DRAFT)"
+          } >> "$GITHUB_STEP_SUMMARY"

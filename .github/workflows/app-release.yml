@@ -1,10 +1,10 @@
-name: Create Release
+name: App Release
 
-# One-click release from the Actions tab (Run workflow): enter a version and it
-# validates it, runs the full quality gate, builds the signed Prana.apk and App
+# One-click app release from the Actions tab (Run workflow): enter a version and
+# it validates it, runs the full quality gate, builds the signed Prana.apk and App
 # Bundle, creates the v<version> tag on the chosen branch and publishes the
-# GitHub Release. Same output as release.yml (push a tag), without tagging by
-# hand. The tag is created with GITHUB_TOKEN, so release.yml does not run again.
+# GitHub Release. The tag is created with GITHUB_TOKEN, so code-release.yml does
+# not run for it.
 # See docs/release/release-on-github.md.
 
 on:
@@ -48,7 +48,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: create-release
+  group: app-release
   cancel-in-progress: false
 
 jobs:
