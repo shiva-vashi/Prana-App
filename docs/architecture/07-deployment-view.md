@@ -40,7 +40,7 @@ Debug and release use different application IDs, so both can be installed side b
 | --- | --- | --- |
 | [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, manual | gitleaks, ktlint, Detekt, unit tests + Kover (90% line gate), Roborazzi verify, Android Lint, debug APK |
 | [`app-release.yml`](../../.github/workflows/app-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, decode keystore from secrets, build APK + AAB, create `v*` tag, notes from `CHANGELOG.md`, publish release |
-| [`code-release.yml`](../../.github/workflows/code-release.yml) | Manual (version, stable/prerelease) | Validate version (refused if `v<version>` exists), full gate, create `code-v*` tag, notes from `CHANGELOG.md` (+ optional GitHub notes), publish a source-code-only release titled `v<version> (source)` (not marked latest) |
+| [`code-release.yml`](../../.github/workflows/code-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, create `code-v*` tag, notes from `CHANGELOG.md` (+ optional GitHub notes), publish a source-code-only release titled `v<version> (source)` (not marked latest) |
 
 To make these checks block merges into `main`, set them as required checks:
 [branch protection](../ci/branch-protection.md).

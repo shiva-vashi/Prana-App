@@ -11,8 +11,8 @@ workflow.
 ### Changed
 - Release: **Code Release** is now started from Actions (Run workflow), like
   App Release: it validates the version, runs the quality gate, creates a
-  `code-v<version>` tag (refused if `v<version>` already has an app release)
-  and publishes a release titled `v<version> (source)`: a source-code-only GitHub Release (no APK or App
+  `code-v<version>` tag (allowed alongside an app release's `v<version>`;
+  stable code releases may carry a suffix such as `1.0.1-a`) and publishes a release titled `v<version> (source)`: a source-code-only GitHub Release (no APK or App
   Bundle, never marked latest) with notes from `CHANGELOG.md` and optional
   GitHub-generated notes. Pushing a tag no longer starts a release.
 - Release workflows renamed to match what they do: **Create Release**
