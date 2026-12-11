@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.common.CounterTapControls
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatCount
@@ -69,31 +70,37 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(12.dp))
-            PranaOutlinedButton(
-                onClick = {
-                    feedback()
-                    onIntent(CounterIntent.Decrement)
-                },
-                enabled = count.done > 0 && !count.isCompleted,
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier
-                    .size(width = 64.dp, height = 48.dp)
-                    .testTag(TestTags.SMALL_BUTTON)
-                    .semantics { contentDescription = "Undo one" },
-            ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.titleLarge) }
+            CounterTapControls {
+                PranaOutlinedButton(
+                    onClick = {
+                        feedback()
+                        onIntent(CounterIntent.Decrement)
+                    },
+                    enabled = count.done > 0 && !count.isCompleted,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .size(width = 64.dp, height = 48.dp)
+                        .testTag(TestTags.SMALL_BUTTON)
+                        .semantics { contentDescription = "Undo one" },
+                ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.titleLarge) }
+            }
         }
         Spacer(Modifier.height(8.dp))
-        BigPad(
-            symbol = if (minus) "−" else "+",
-            description = if (minus) "Count one down" else "Add one",
-            reached = count.isGoalReached,
-            enabled = !count.isCompleted,
-            onTap = {
-                feedback()
-                onIntent(CounterIntent.Increment)
-            },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-        )
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CounterTapControls {
+                BigPad(
+                    symbol = if (minus) "−" else "+",
+                    description = if (minus) "Count one down" else "Add one",
+                    reached = count.isGoalReached,
+                    enabled = !count.isCompleted,
+                    onTap = {
+                        feedback()
+                        onIntent(CounterIntent.Increment)
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
     }
 }
 
@@ -108,33 +115,35 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                 onEdit = { onIntent(CounterIntent.OpenDialog(CounterDialog.EditCount)) },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-            PranaOutlinedButton(
-                onClick = {
-                    feedback()
-                    onIntent(CounterIntent.Decrement)
-                },
-                enabled = count.done > 0 && !count.isCompleted,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(112.dp)
-                    .testTag(TestTags.MINUS)
-                    .semantics { contentDescription = "Remove one" },
-            ) { Text("−", style = MaterialTheme.typography.displayMedium) }
-            Button(
-                onClick = {
-                    feedback()
-                    onIntent(CounterIntent.Increment)
-                },
-                enabled = !count.isCompleted,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(112.dp)
-                    .testTag(TestTags.PLUS)
-                    .semantics { contentDescription = "Add one" },
-            ) { Text("+", style = MaterialTheme.typography.displayMedium) }
+        CounterTapControls {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
+                PranaOutlinedButton(
+                    onClick = {
+                        feedback()
+                        onIntent(CounterIntent.Decrement)
+                    },
+                    enabled = count.done > 0 && !count.isCompleted,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(112.dp)
+                        .testTag(TestTags.MINUS)
+                        .semantics { contentDescription = "Remove one" },
+                ) { Text("−", style = MaterialTheme.typography.displayMedium) }
+                Button(
+                    onClick = {
+                        feedback()
+                        onIntent(CounterIntent.Increment)
+                    },
+                    enabled = !count.isCompleted,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(112.dp)
+                        .testTag(TestTags.PLUS)
+                        .semantics { contentDescription = "Add one" },
+                ) { Text("+", style = MaterialTheme.typography.displayMedium) }
+            }
         }
         Spacer(Modifier.height(16.dp))
     }

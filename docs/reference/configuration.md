@@ -59,3 +59,7 @@ and per-developer.
 | Haptics | On | Yes |
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
+
+The global Click sound and Haptics settings apply to every button in the app.
+On the counter, the count's own setting (or the global default) applies to the
+counting buttons instead.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
+import com.shivavashi.prana.feature.counter.common.AppTapFeedback
 import com.shivavashi.prana.model.ThemeMode
 import org.koin.compose.koinInject
 
@@ -27,8 +28,11 @@ fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
         ThemeMode.DARK -> true
     }
     LaunchedEffect(dark) { onDarkThemeChange(dark) }
-    PranaTheme(darkTheme = dark) {
-        // Paint the window background so no light flash shows between screens in night mode.
-        Surface(color = MaterialTheme.colorScheme.background) { AppNavHost() }
+    // The global Click sound and Haptics settings decide tap feedback app-wide.
+    AppTapFeedback(sound = settings?.sound ?: false, haptics = settings?.haptics ?: false) {
+        PranaTheme(darkTheme = dark) {
+            // Paint the window background so no light flash shows between screens in night mode.
+            Surface(color = MaterialTheme.colorScheme.background) { AppNavHost() }
+        }
     }
 }

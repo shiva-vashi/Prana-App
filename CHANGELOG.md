@@ -9,10 +9,15 @@ workflow.
 ## [Unreleased]
 
 ### Fixed
+- Counter taps no longer click twice: Compose 1.13 plays the system touch sound
+  on every click, on top of the counter's own click.
 - Going back from a page no longer leaves a blank white screen: back never
   pops the Japa list (the start page) off the navigation stack.
 
 ### Changed
+- The global Click sound and Haptics settings now apply to every button in the
+  app, not just the counter. The counting buttons still follow each count's own
+  setting (or the global default).
 - Build upgraded to Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0 and Compose
   Multiplatform 1.13.0, with the library updates from Dependabot (Koin 4.2,
   SQLDelight 2.4, kotlinx-datetime 0.8, coroutines 1.11, navigation 2.10,
