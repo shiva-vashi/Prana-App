@@ -34,6 +34,11 @@ workflow.
 - Outlined buttons keep the app's orange text and outline border (Material 3 in
   Compose 1.13 switched the default to grey). Screenshot baselines re-recorded
   for Roborazzi's taller Pixel 5 frame.
+- Screenshot verification allows up to 0.1% of pixels to differ, so baselines
+  recorded on Windows or macOS no longer fail on Linux CI (OS anti-aliasing
+  differs by about 0.01%). The Record screenshots workflow now re-runs the PR
+  workflow after committing new baselines, so the required `verify` check updates.
+- Compose UI tests use the v2 `runComposeUiTest` (the v1 API is deprecated).
 
 ### Added
 - README: app icon, badges, screenshots, feature list, download section and

@@ -19,7 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri

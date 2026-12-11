@@ -28,7 +28,7 @@ last_updated: 2026-12-11
 | Issue | Detail | Source |
 | --- | --- | --- |
 | iOS status bar ignores the in-app theme | Status bar icons follow the phone's light/dark setting; `App`'s `onDarkThemeChange` isn't used on iOS yet | [iOS plan](../plan/ios.md) |
-| Screenshot checks fail on macOS | `verifyRoborazziAndroidHostTest` fails on 5 screenshots from anti-aliasing differences; baselines match on Linux, where CI runs | [iOS plan](../plan/ios.md) |
+| Screenshot checks differ by OS | Anti-aliasing differs by about 0.01% of pixels between Linux, Windows and macOS; verification allows 0.1%, so baselines from any OS pass | [iOS plan](../plan/ios.md) |
 
 ## Planned
 
