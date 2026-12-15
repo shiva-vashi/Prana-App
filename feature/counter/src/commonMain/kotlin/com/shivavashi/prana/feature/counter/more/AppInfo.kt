@@ -1,12 +1,35 @@
 package com.shivavashi.prana.feature.counter.more
 
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_backups_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_backups_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_changes_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_changes_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_children_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_children_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_contact_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_contact_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_sharing_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_sharing_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_short_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_short_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_stores_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_stores_title
+import org.jetbrains.compose.resources.StringResource
+
 /**
  * Public-facing app details, in one place so they're easy to change before
- * publishing. Keep the privacy policy text in sync with docs/privacy-policy.md.
+ * publishing. User-facing sentences (tagline, policy text) live in strings.xml;
+ * keep the policy text there in sync with docs/privacy-policy.md.
  */
 object AppInfo {
     const val NAME = "Prana"
-    const val TAGLINE = "A simple, private japa counter."
     const val DEVELOPER = "Shiva Vashi"
     const val SUPPORT_EMAIL = "shiva.vashi.hari@gmail.com"
 
@@ -22,58 +45,21 @@ object AppInfo {
     const val PRIVACY_UPDATED = "28 November 2026"
 }
 
-/** A titled block of plain text. */
-data class InfoSection(val title: String, val body: String)
+/** A titled block of text; [arg], if any, fills the body's %1$s placeholder. */
+data class InfoSection(val title: StringResource, val body: StringResource, val arg: String? = null)
 
 /** The in-app privacy policy. Mirrors docs/privacy-policy.md. */
 val privacyPolicy: List<InfoSection> = listOf(
-    InfoSection(
-        "In short",
-        "${AppInfo.NAME} does not collect, send or share any of your data. Everything you enter stays on your phone.",
-    ),
-    InfoSection(
-        "What the app stores",
-        "Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights " +
-            "charts) and settings (view, sound, haptics, theme). They are saved only in the app's private " +
-            "storage on your device.",
-    ),
-    InfoSection(
-        "What the app sends",
-        "Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.",
-    ),
-    InfoSection(
-        "Sharing a group",
-        "If you tap Export on a group, your phone's share menu opens with a message and a link. The link " +
-            "contains only that group's name, description, target and target date, never your counts or totals. " +
-            "You choose whether and where to send it. When someone opens the link, a page on our website " +
-            "(shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in " +
-            "the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking.",
-    ),
-    InfoSection(
-        "Feedback emails",
-        "If you tap Send feedback, your own email app opens with a pre-filled message that includes the " +
-            "app version, Android version and phone model. Nothing is sent unless you send it, and you can " +
-            "edit or remove any of it first. We use emails only to reply and improve the app.",
-    ),
-    InfoSection(
-        "Deleting your data",
-        "Delete counts and groups in the app, or remove everything by uninstalling the app or clearing " +
-            "its storage in your phone's settings. Uninstalling cannot be undone.",
-    ),
-    InfoSection(
-        "Backups",
-        "If Android's own device backup is turned on, your phone may include the app's data in its backup " +
-            "to your Google account. This is handled by Android, not by the app.",
-    ),
-    InfoSection(
-        "Children",
-        "The app is suitable for everyone and collects no information from anyone, including children.",
-    ),
-    InfoSection(
-        "Changes",
-        "If this policy changes, the new version will appear in the app and at ${AppInfo.PRIVACY_URL}.",
-    ),
-    InfoSection("Contact", "Questions? Email ${AppInfo.SUPPORT_EMAIL}."),
+    InfoSection(Res.string.privacy_short_title, Res.string.privacy_short_body, AppInfo.NAME),
+    InfoSection(Res.string.privacy_stores_title, Res.string.privacy_stores_body),
+    InfoSection(Res.string.privacy_sends_title, Res.string.privacy_sends_body),
+    InfoSection(Res.string.privacy_sharing_title, Res.string.privacy_sharing_body),
+    InfoSection(Res.string.privacy_feedback_title, Res.string.privacy_feedback_body),
+    InfoSection(Res.string.privacy_delete_title, Res.string.privacy_delete_body),
+    InfoSection(Res.string.privacy_backups_title, Res.string.privacy_backups_body),
+    InfoSection(Res.string.privacy_children_title, Res.string.privacy_children_body),
+    InfoSection(Res.string.privacy_changes_title, Res.string.privacy_changes_body, AppInfo.PRIVACY_URL),
+    InfoSection(Res.string.privacy_contact_title, Res.string.privacy_contact_body, AppInfo.SUPPORT_EMAIL),
 )
 
 /** Open-source libraries shipped in the app. */

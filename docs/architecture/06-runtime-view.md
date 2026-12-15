@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-05
+last_updated: 2026-12-15
 ---
 
 # 6. Runtime view
@@ -60,7 +60,8 @@ SQL level (`WHERE completedAt IS NULL`).
 flowchart TD
     A([Link tapped or pasted]) --> B{Opened app via link?}
     B -- Yes --> C[Platform shell calls IncomingGroupLinks.offer]
-    C --> D[CountListHost consumes it]
+    C --> C2[AppNavHost opens the Japa list]
+    C2 --> D[CountListHost consumes it]
     B -- Pasted in New group dialog --> E[Dialog reads text]
     D --> F[ImportGroup intent → ImportGroupUseCase]
     E --> F

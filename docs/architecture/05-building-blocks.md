@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # 5. Building blocks
@@ -35,6 +35,9 @@ C4Container
 flowchart TD
     android[":androidApp"] --> app
     app[":composeApp"] --> counter[":feature:counter"]
+    app --> widget[":feature:widget"]
+    android --> widget
+    widget --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
     app --> analytics[":core:analytics"]
@@ -55,9 +58,10 @@ module sees the implementations and wires them through Koin.
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types |
-| `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`); no screens of its own |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`) |
+| `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
+| `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl` |
@@ -74,7 +78,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter` (screens and ViewModels) |
+| ui | `:feature:counter`, `:feature:widget` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |

@@ -39,6 +39,33 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
+import com.shivavashi.prana.feature.counter.generated.resources.action_clear
+import com.shivavashi.prana.feature.counter.generated.resources.action_ok
+import com.shivavashi.prana.feature.counter.generated.resources.action_save
+import com.shivavashi.prana.feature.counter.generated.resources.group_counts_header
+import com.shivavashi.prana.feature.counter.generated.resources.group_delete_body
+import com.shivavashi.prana.feature.counter.generated.resources.group_delete_keep_counts
+import com.shivavashi.prana.feature.counter.generated.resources.group_delete_title
+import com.shivavashi.prana.feature.counter.generated.resources.group_delete_with_counts
+import com.shivavashi.prana.feature.counter.generated.resources.group_edit_title
+import com.shivavashi.prana.feature.counter.generated.resources.group_field_description
+import com.shivavashi.prana.feature.counter.generated.resources.group_field_name
+import com.shivavashi.prana.feature.counter.generated.resources.group_field_target
+import com.shivavashi.prana.feature.counter.generated.resources.group_for_count_title
+import com.shivavashi.prana.feature.counter.generated.resources.group_import_button
+import com.shivavashi.prana.feature.counter.generated.resources.group_import_done
+import com.shivavashi.prana.feature.counter.generated.resources.group_import_exists
+import com.shivavashi.prana.feature.counter.generated.resources.group_import_no_link
+import com.shivavashi.prana.feature.counter.generated.resources.group_new_from_count
+import com.shivavashi.prana.feature.counter.generated.resources.group_new_title
+import com.shivavashi.prana.feature.counter.generated.resources.group_none_active
+import com.shivavashi.prana.feature.counter.generated.resources.group_reset_body
+import com.shivavashi.prana.feature.counter.generated.resources.group_reset_confirm
+import com.shivavashi.prana.feature.counter.generated.resources.group_reset_title
+import com.shivavashi.prana.feature.counter.generated.resources.group_target_date_optional
+import com.shivavashi.prana.feature.counter.generated.resources.group_target_date_value
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.GroupProgress
@@ -48,6 +75,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** Create (group == null) or edit a group, including which counts it holds. */
@@ -71,7 +99,19 @@ internal fun GroupDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (group == null) "New group" else "Edit group") },
+        title = {
+            Text(
+                stringResource(
+                    if (group ==
+                        null
+                    ) {
+                        Res.string.group_new_title
+                    } else {
+                        Res.string.group_edit_title
+                    },
+                ),
+            )
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (group == null) {
@@ -86,14 +126,14 @@ internal fun GroupDialog(
                     value = name,
                     onValueChange = { name = it.take(MAX_NAME) },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(Res.string.group_field_name)) },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_NAME),
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it.take(MAX_DESCRIPTION) },
                     singleLine = true,
-                    label = { Text("Description (optional)") },
+                    label = { Text(stringResource(Res.string.group_field_description)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -101,19 +141,26 @@ internal fun GroupDialog(
                     onValueChange = { input -> target = input.filter { it.isDigit() }.take(MAX_TARGET_DIGITS) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text("Target count") },
+                    label = { Text(stringResource(Res.string.group_field_target)) },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_TARGET),
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PranaOutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
-                        Text(date?.let { "Target date: ${formatDate(it)}" } ?: "Target date (optional)")
+                        Text(
+                            date?.let { stringResource(Res.string.group_target_date_value, formatDate(it)) }
+                                ?: stringResource(Res.string.group_target_date_optional),
+                        )
                     }
-                    if (date != null) TextButton(onClick = { date = null }) { Text("Clear") }
+                    if (date !=
+                        null
+                    ) {
+                        TextButton(onClick = { date = null }) { Text(stringResource(Res.string.action_clear)) }
+                    }
                 }
                 if (allCounts.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
-                    Text("Counts", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(Res.string.group_counts_header), style = MaterialTheme.typography.labelLarge)
                     allCounts.forEach { count ->
                         CheckRow(
                             checked = count.id in members,
@@ -132,9 +179,9 @@ internal fun GroupDialog(
                 },
                 enabled = name.isNotBlank() && targetValue != null && (group != null || name.isNewAmong(existingNames)),
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
     if (pickingDate) {
@@ -163,9 +210,9 @@ private fun TargetDatePicker(initial: LocalDate?, onPick: (LocalDate) -> Unit, o
                     }
                 },
                 enabled = state.selectedDateMillis != null,
-            ) { Text("OK") }
+            ) { Text(stringResource(Res.string.action_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     ) { DatePicker(state) }
 }
 
@@ -186,11 +233,14 @@ internal fun CountGroupsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Groups for “${count.title}”") },
+        title = { Text(stringResource(Res.string.group_for_count_title, count.title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (offered.isEmpty()) {
-                    Text("No active groups yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(Res.string.group_none_active),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 offered.forEach { p ->
                     CheckRow(
@@ -204,7 +254,7 @@ internal fun CountGroupsDialog(
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TextButton(onClick = onNewGroup, modifier = Modifier.testTag(TestTags.NEW_GROUP_FROM_COUNT)) {
-                    Text("+ New group…")
+                    Text(stringResource(Res.string.group_new_from_count))
                 }
             }
         },
@@ -212,9 +262,9 @@ internal fun CountGroupsDialog(
             TextButton(
                 onClick = { onSave(selected + keep) },
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -222,12 +272,14 @@ internal fun CountGroupsDialog(
 internal fun ResetGroupDialog(group: CountGroup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset all in “${group.name}”?") },
-        text = { Text("Every count in this group goes back to zero, and the group restarts from 0.") },
+        title = { Text(stringResource(Res.string.group_reset_title, group.name)) },
+        text = { Text(stringResource(Res.string.group_reset_body)) },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) { Text("Reset all") }
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
+                Text(stringResource(Res.string.group_reset_confirm))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 
@@ -235,19 +287,19 @@ internal fun ResetGroupDialog(group: CountGroup, onConfirm: () -> Unit, onDismis
 internal fun DeleteGroupDialog(group: CountGroup, onDelete: (deleteCounts: Boolean) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete “${group.name}”?") },
-        text = { Text("Keep its counts (they stay in your list), or delete them too?") },
+        title = { Text(stringResource(Res.string.group_delete_title, group.name)) },
+        text = { Text(stringResource(Res.string.group_delete_body)) },
         confirmButton = {
             TextButton(
                 onClick = { onDelete(false) },
                 modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text("Keep counts") }
+            ) { Text(stringResource(Res.string.group_delete_keep_counts)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
                 TextButton(onClick = { onDelete(true) }, modifier = Modifier.testTag(TestTags.DELETE_WITH_COUNTS)) {
-                    Text("Delete counts too", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.group_delete_with_counts), color = MaterialTheme.colorScheme.error)
                 }
             }
         },
@@ -284,27 +336,38 @@ private fun rememberClipboardReader(): () -> String? {
 
 private fun String.isNewAmong(names: List<String>): Boolean = names.none { it.equals(trim(), ignoreCase = true) }
 
+/** What the last Import tap did; turned into text when shown. */
+private sealed interface ImportResult {
+    data object NoLink : ImportResult
+    data class Exists(val name: String) : ImportResult
+    data class Imported(val name: String) : ImportResult
+}
+
 /** Fills the New group form from a copied share link, or says why it can't. */
 @Composable
 private fun ImportFromLink(readClipboard: () -> String?, existingNames: List<String>, onImport: (SharedGroup) -> Unit) {
-    var message by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<ImportResult?>(null) }
     PranaOutlinedButton(
         onClick = {
             val shared = readClipboard()?.let(GroupShare::parse)
-            message = when {
-                shared == null -> "Copy a Prana group link first, then tap Import."
-                !shared.name.isNewAmong(existingNames) -> "Group \u201C${shared.name}\u201D already exists."
+            result = when {
+                shared == null -> ImportResult.NoLink
+                !shared.name.isNewAmong(existingNames) -> ImportResult.Exists(shared.name)
                 else -> {
                     onImport(shared)
-                    "Imported \u201C${shared.name}\u201D. Add counts if you like, then Save."
+                    ImportResult.Imported(shared.name)
                 }
             }
         },
         modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_IMPORT),
-    ) { Text("Import from copied link") }
-    message?.let {
+    ) { Text(stringResource(Res.string.group_import_button)) }
+    result?.let {
         Text(
-            it,
+            when (it) {
+                ImportResult.NoLink -> stringResource(Res.string.group_import_no_link)
+                is ImportResult.Exists -> stringResource(Res.string.group_import_exists, it.name)
+                is ImportResult.Imported -> stringResource(Res.string.group_import_done, it.name)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp).testTag(TestTags.GROUP_IMPORT_MESSAGE),

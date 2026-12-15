@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bhagavad Gita widget, light theme. -->
+    <color name="gita_widget_background">#FFFFF8EE</color>
+    <color name="gita_widget_text">#FF3E2A14</color>
+    <color name="gita_widget_accent">#FFC1571B</color>
+
+    <!-- Fixed palettes for the widget's Light and Dark themes (System uses the colours above). -->
+    <color name="gita_widget_background_light">#FFFFF8EE</color>
+    <color name="gita_widget_text_light">#FF3E2A14</color>
+    <color name="gita_widget_accent_light">#FFC1571B</color>
+    <color name="gita_widget_background_dark">#FF2A2118</color>
+    <color name="gita_widget_text_dark">#FFF3E6D3</color>
+    <color name="gita_widget_accent_dark">#FFFFA766</color>
+</resources>

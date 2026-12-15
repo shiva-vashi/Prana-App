@@ -38,3 +38,6 @@ xcuserdata/
 *.xcworkspace/xcuserdata/
 iosApp/build/
 iosApp/Signing.local.xcconfig
+
+# Emulator smoke test screenshots
+deployments/emulator/out/

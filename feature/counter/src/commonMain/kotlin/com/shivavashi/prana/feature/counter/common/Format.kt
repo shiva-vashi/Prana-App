@@ -1,5 +1,8 @@
 package com.shivavashi.prana.feature.counter.common
 
+import androidx.compose.runtime.Composable
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.count_started
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -8,6 +11,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.time.Instant
 
@@ -27,8 +31,9 @@ private val startedFormat = LocalDate.Format {
 }
 
 /** "Started 3 Nov 2026". */
+@Composable
 internal fun formatStarted(instant: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): String =
-    "Started " + instant.toLocalDateTime(zone).date.format(startedFormat)
+    stringResource(Res.string.count_started, instant.toLocalDateTime(zone).date.format(startedFormat))
 
 private val titleFormat = LocalDateTime.Format {
     date(LocalDate.Formats.ISO)

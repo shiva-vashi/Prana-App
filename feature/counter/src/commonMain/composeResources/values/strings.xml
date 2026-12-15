@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_ok">OK</string>
+    <string name="action_clear">Clear</string>
+
+    <!-- Group dialogs -->
+    <string name="group_new_title">New group</string>
+    <string name="group_edit_title">Edit group</string>
+    <string name="group_field_name">Name</string>
+    <string name="group_field_description">Description (optional)</string>
+    <string name="group_field_target">Target count</string>
+    <string name="group_target_date_value">Target date: %1$s</string>
+    <string name="group_target_date_optional">Target date (optional)</string>
+    <string name="group_counts_header">Counts</string>
+    <string name="group_for_count_title">Groups for “%1$s”</string>
+    <string name="group_none_active">No active groups yet.</string>
+    <string name="group_new_from_count">+ New group…</string>
+    <string name="group_reset_title">Reset all in “%1$s”?</string>
+    <string name="group_reset_body">Every count in this group goes back to zero, and the group restarts from 0.</string>
+    <string name="group_reset_confirm">Reset all</string>
+    <string name="group_delete_title">Delete “%1$s”?</string>
+    <string name="group_delete_body">Keep its counts (they stay in your list), or delete them too?</string>
+    <string name="group_delete_keep_counts">Keep counts</string>
+    <string name="group_delete_with_counts">Delete counts too</string>
+    <string name="group_import_button">Import from copied link</string>
+    <string name="group_import_no_link">Copy a Prana group link first, then tap Import.</string>
+    <string name="group_import_exists">Group “%1$s” already exists.</string>
+    <string name="group_import_done">Imported “%1$s”. Add counts if you like, then Save.</string>
+
+    <!-- Count dialogs -->
+    <string name="view_big_plus">Big Plus</string>
+    <string name="view_big_minus">Big Minus</string>
+    <string name="view_classic">Classic</string>
+    <string name="count_new_title">New count</string>
+    <string name="count_field_title">Title</string>
+    <string name="count_field_goal_optional">Goal (optional)</string>
+    <string name="action_create">Create</string>
+    <string name="count_rename_title">Rename</string>
+    <string name="count_set_title">Set count</string>
+    <string name="count_field_done">Japa done</string>
+    <string name="count_reset_title">Reset “%1$s” to 0?</string>
+    <string name="count_reset_body">The count goes back to zero. Its goal and settings stay.</string>
+    <string name="action_reset">Reset</string>
+    <string name="count_delete_title">Delete “%1$s”?</string>
+    <string name="count_delete_body">The count and its total are removed, including from its groups.</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_defaults_hint">Defaults for every count that doesn't set its own.</string>
+    <string name="settings_view">View</string>
+    <string name="settings_click_sound">Click sound</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Phone setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Night</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_open_groups">Groups…</string>
+    <string name="settings_goal_or_none">Goal (empty = none)</string>
+    <string name="settings_goal_required">Big Minus counts down from the goal — set one.</string>
+    <string name="settings_default_value">Default (%1$s)</string>
+
+    <!-- Group progress lines -->
+    <string name="group_japa_line">%1$s / %2$s japa</string>
+    <string name="group_completed">✓ Goal completed</string>
+    <string name="group_completed_early">✓ Goal completed · %1$s early</string>
+    <string name="group_ended_short">Ended · %1$s short</string>
+    <string name="group_last_day">Last day · %1$s to go</string>
+    <string name="group_days_left_pace">%1$s left · ~%2$s/day</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+
+    <!-- Count row -->
+    <string name="count_started">Started %1$s</string>
+    <string name="count_row_amount_goal">%1$s / %2$s</string>
+    <string name="count_row_completed">✓ Completed</string>
+    <string name="count_row_menu">More options</string>
+    <string name="row_action_rename">Rename</string>
+    <string name="row_action_groups">Groups…</string>
+    <string name="row_action_settings">Settings</string>
+    <string name="row_action_reset">Reset to 0</string>
+
+    <!-- Errors -->
+    <string name="error_storage">Couldn't save — please try again.</string>
+    <string name="error_unknown">Something went wrong.</string>
+
+    <!-- List screen -->
+    <string name="list_title">Japa</string>
+    <string name="list_more">More</string>
+    <string name="list_add">Add</string>
+    <string name="list_new_group">New group</string>
+    <string name="list_sort">⇅ Sort</string>
+    <string name="sort_japa_count">Japa count</string>
+    <string name="sort_started">Started date</string>
+    <string name="sort_title">Title</string>
+    <string name="list_group_options">Group options</string>
+    <string name="list_section_active">Active (%1$d)</string>
+    <string name="list_section_completed">Completed (%1$d)</string>
+    <string name="list_empty">No counts yet.\nTap + to start one.</string>
+    <string name="list_deleted">Deleted “%1$s”</string>
+    <string name="action_undo">Undo</string>
+    <string name="group_action_new_count">New count</string>
+    <string name="group_action_insights">Insights</string>
+    <string name="group_action_export">Export</string>
+    <string name="group_action_edit">Edit</string>
+    <string name="group_action_reset">Reset all to 0</string>
+    <string name="group_page_new_count">+ New count (today)</string>
+    <string name="action_back">Back</string>
+    <string name="notice_group_added">Added group “%1$s”</string>
+    <string name="notice_group_exists">Group “%1$s” already exists</string>
+    <string name="notice_not_a_link">That link isn't a Prana group</string>
+    <string name="group_share_message">Join my japa group “%1$s” in Prana:\n%2$s\n\nTap the link to add it, or copy this message and use New group → Import from copied link.</string>
+
+    <!-- Counter screen -->
+    <string name="counter_undo_one">Undo one</string>
+    <string name="counter_count_down">Count one down</string>
+    <string name="counter_add_one">Add one</string>
+    <string name="counter_remove_one">Remove one</string>
+    <string name="counter_left_edit">%1$s left. Tap to edit.</string>
+    <string name="counter_done_edit">%1$s done. Tap to edit.</string>
+    <string name="counter_japa_done">japa done</string>
+    <string name="counter_goal_reached_down">✓ Goal reached · %1$s done</string>
+    <string name="counter_left_of">left of %1$s · %2$s done</string>
+    <string name="counter_over">of %1$s  ✓ +%2$s over</string>
+    <string name="counter_goal_reached">of %1$s  ✓ Goal reached</string>
+    <string name="counter_of_goal">of %1$s</string>
+    <string name="counter_needs_goal">Big Minus counts down from a goal.</string>
+    <string name="counter_set_goal">Set a goal</string>
+    <string name="counter_reset">Reset to 0</string>
+    <string name="counter_locked">✓ Completed · this count is locked</string>
+
+    <!-- Insights -->
+    <string name="insights_percent_done">%1$s done</string>
+    <string name="insights_to_go">%1$s to go</string>
+    <string name="insights_days_left">%1$s left</string>
+    <string name="insights_daily">Daily progress</string>
+    <string name="insights_today">Today %1$s</string>
+    <string name="insights_best">best %1$s</string>
+    <string name="insights_avg">avg %1$s</string>
+    <string name="insights_pace">- - -  %1$s a day needed to finish on time</string>
+    <string name="insights_empty_days">Japa you count from today is recorded here, one bar per day.</string>
+    <string name="insights_share">Share by count</string>
+    <string name="insights_no_counts">No counts in this group yet.</string>
+    <string name="insights_share_value">%1$s · %2$s</string>
+
+    <!-- More pages -->
+    <string name="more_title">More</string>
+    <string name="more_feedback">Send feedback</string>
+    <string name="more_feedback_sub">Report a problem or suggest an idea</string>
+    <string name="more_feedback_subject">%1$s feedback (v%2$s)</string>
+    <string name="more_no_email">No email app found. Write to %1$s</string>
+    <string name="more_updates">Check for updates</string>
+    <string name="more_updates_sub">Get the newest version from GitHub</string>
+    <string name="more_share">Share %1$s</string>
+    <string name="more_share_sub">Send the app to a friend</string>
+    <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="more_privacy">Privacy policy</string>
+    <string name="more_privacy_sub">Your data stays on your phone</string>
+    <string name="more_about">About</string>
+    <string name="more_version">Version %1$s</string>
+    <string name="more_licences">Open-source licences</string>
+    <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
+    <string name="privacy_updated">Last updated %1$s</string>
+    <string name="privacy_read_online">Read online</string>
+    <string name="about_tagline">A simple, private japa counter.</string>
+    <string name="about_description">Count japa, set goals, and track shared targets with groups. Works fully offline — nothing leaves your phone.</string>
+    <string name="about_made_by">Made by %1$s</string>
+    <string name="licences_intro">%1$s is built with these open-source libraries. Thank you to their authors.</string>
+    <string name="licences_apache">Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="library_line">%1$s · %2$s</string>
+
+    <!-- Privacy policy (mirror docs/privacy-policy.md) -->
+    <string name="privacy_short_title">In short</string>
+    <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
+    <string name="privacy_stores_title">What the app stores</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, theme). They are saved only in the app's private storage on your device.</string>
+    <string name="privacy_sends_title">What the app sends</string>
+    <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
+    <string name="privacy_sharing_title">Sharing a group</string>
+    <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking.</string>
+    <string name="privacy_feedback_title">Feedback emails</string>
+    <string name="privacy_feedback_body">If you tap Send feedback, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.</string>
+    <string name="privacy_delete_title">Deleting your data</string>
+    <string name="privacy_delete_body">Delete counts and groups in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone.</string>
+    <string name="privacy_backups_title">Backups</string>
+    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app.</string>
+    <string name="privacy_children_title">Children</string>
+    <string name="privacy_children_body">The app is suitable for everyone and collects no information from anyone, including children.</string>
+    <string name="privacy_changes_title">Changes</string>
+    <string name="privacy_changes_body">If this policy changes, the new version will appear in the app and at %1$s.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Questions? Email %1$s.</string>
+</resources>

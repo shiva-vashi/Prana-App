@@ -35,6 +35,11 @@ kotlin {
     }
 }
 
+// UI strings live in src/commonMain/composeResources/values/strings.xml.
+compose.resources {
+    packageOfResClass = "com.shivavashi.prana.feature.counter.generated.resources"
+}
+
 // Commit screenshot baselines so verifyRoborazzi can catch regressions in CI.
 roborazzi {
     outputDir.set(layout.projectDirectory.dir("screenshots"))

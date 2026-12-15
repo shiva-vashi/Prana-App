@@ -28,6 +28,19 @@
                 <data android:scheme="prana" android:host="group" />
             </intent-filter>
         </activity>
+
+        <!-- Home-screen widget: a random Bhagavad Gita verse; set up on the app's Gita widget page. -->
+        <receiver
+            android:name=".widget.GitaWidgetProvider"
+            android:exported="false"
+            android:label="@string/gita_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gita_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

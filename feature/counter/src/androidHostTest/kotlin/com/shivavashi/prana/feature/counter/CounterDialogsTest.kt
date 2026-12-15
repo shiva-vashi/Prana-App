@@ -18,6 +18,7 @@ import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
 import com.shivavashi.prana.feature.counter.Fixtures.started
+import com.shivavashi.prana.feature.counter.common.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.common.NewCountDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -150,5 +151,12 @@ class CounterDialogsTest {
         assertEquals("Hare Krishna" to 216, created)
         onNodeWithTag(TestTags.TITLE_FIELD).performTextReplacement(" ")
         onNodeWithTag(TestTags.CONFIRM).assertIsNotEnabled()
+    }
+
+    /** Compose resources don't unescape \' like Android's aapt does, so apostrophes must be plain in strings.xml. */
+    @Test
+    fun resourceText_showsApostrophesWithoutBackslashes() = runComposeUiTest {
+        setContent { PranaTheme { GlobalSettingsDialog(settings = quiet, onSave = { _, _, _, _ -> }, onDismiss = {}) } }
+        onNode(hasText("Defaults for every count that doesn't set its own.")).assertExists()
     }
 }

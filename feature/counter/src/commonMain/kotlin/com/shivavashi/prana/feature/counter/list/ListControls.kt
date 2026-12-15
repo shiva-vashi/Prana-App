@@ -30,10 +30,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.count_new_title
+import com.shivavashi.prana.feature.counter.generated.resources.list_add
+import com.shivavashi.prana.feature.counter.generated.resources.list_group_options
+import com.shivavashi.prana.feature.counter.generated.resources.list_new_group
+import com.shivavashi.prana.feature.counter.generated.resources.list_sort
+import com.shivavashi.prana.feature.counter.generated.resources.sort_japa_count
+import com.shivavashi.prana.feature.counter.generated.resources.sort_started
+import com.shivavashi.prana.feature.counter.generated.resources.sort_title
 import com.shivavashi.prana.feature.counter.groups.GroupHeaderContent
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
+import org.jetbrains.compose.resources.stringResource
 
 /** A group on the master page: summary only; tap opens the group page. */
 @Composable
@@ -56,15 +66,16 @@ internal fun GroupCard(progress: GroupProgress, onOpen: () -> Unit, onMenu: (Gro
 @Composable
 internal fun GroupMenu(actions: List<GroupAction> = GroupAction.entries, onMenu: (GroupAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val menuLabel = stringResource(Res.string.list_group_options)
     Box {
         IconButton(
             onClick = { open = true },
-            modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = "Group options" },
+            modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = menuLabel },
         ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 DropdownMenuItem(
-                    text = { Text(action.label) },
+                    text = { Text(stringResource(action.label)) },
                     onClick = {
                         open = false
                         onMenu(action)
@@ -85,21 +96,22 @@ internal fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Uni
 @Composable
 internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val addLabel = stringResource(Res.string.list_add)
     Box {
         FloatingActionButton(
             onClick = { open = true },
-            modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = "Add" },
+            modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = addLabel },
         ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("New count") },
+                text = { Text(stringResource(Res.string.count_new_title)) },
                 onClick = {
                     open = false
                     onNewCount()
                 },
             )
             DropdownMenuItem(
-                text = { Text("New group") },
+                text = { Text(stringResource(Res.string.list_new_group)) },
                 onClick = {
                     open = false
                     onNewGroup()
@@ -114,7 +126,9 @@ internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
 internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, modifier = Modifier.testTag(TestTags.SORT)) { Text("⇅ Sort") }
+        TextButton(onClick = {
+            open = true
+        }, modifier = Modifier.testTag(TestTags.SORT)) { Text(stringResource(Res.string.list_sort)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SortField.entries.forEach { field ->
                 val isCurrent = field == sort.field
@@ -147,10 +161,12 @@ internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
 }
 
 private val SortField.label: String
-    get() = when (this) {
-        SortField.COUNT -> "Japa count"
-        SortField.STARTED -> "Started date"
-        SortField.TITLE -> "Title"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            SortField.COUNT -> Res.string.sort_japa_count
+            SortField.STARTED -> Res.string.sort_started
+            SortField.TITLE -> Res.string.sort_title
+        },
+    )
 
 private val SortField.defaultDescending: Boolean get() = this != SortField.TITLE

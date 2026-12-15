@@ -1,0 +1,66 @@
+package com.shivavashi.prana.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.os.Build
+import com.shivavashi.prana.feature.widget.GitaVerse
+import com.shivavashi.prana.feature.widget.GitaWidgetController
+import com.shivavashi.prana.feature.widget.GitaWidgetSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
+
+/** Binds the Android widget controller; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
+val gitaWidgetModule = module {
+    single<GitaWidgetController> { AndroidGitaWidgetController(androidContext()) }
+}
+
+/** The app's Gita widget page, backed by [GitaWidgetPrefs], [SlokaRepository] and [GitaWidgetProvider]. */
+class AndroidGitaWidgetController(context: Context) : GitaWidgetController {
+
+    private val context = context.applicationContext
+    private val prefs = GitaWidgetPrefs(this.context)
+    private val state = MutableStateFlow(prefs.load())
+
+    override val settings: StateFlow<GitaWidgetSettings> = state.asStateFlow()
+
+    override suspend fun updateSettings(settings: GitaWidgetSettings) {
+        state.value = settings
+        withContext(Dispatchers.IO) {
+            prefs.save(settings)
+            GitaWidgetProvider.renderAll(context)
+        }
+    }
+
+    override suspend fun currentVerse(): GitaVerse? = withContext(Dispatchers.IO) {
+        SlokaRepository(context).currentSloka()?.toVerse()
+    }
+
+    override suspend fun nextVerse(): GitaVerse? = withContext(Dispatchers.IO) {
+        val sloka = SlokaRepository(context).nextSloka()
+        GitaWidgetProvider.renderAll(context)
+        sloka?.toVerse()
+    }
+
+    override fun canAddToHomeScreen(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+
+    override fun isOnHomeScreen(): Boolean = GitaWidgetProvider.widgetIds(context).isNotEmpty()
+
+    /** Never pins a second widget: returns true without asking when one is already placed. */
+    override fun requestAddToHomeScreen(): Boolean {
+        if (isOnHomeScreen()) return true
+        val manager = AppWidgetManager.getInstance(context)
+        val provider = ComponentName(context, GitaWidgetProvider::class.java)
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.isRequestPinAppWidgetSupported &&
+            manager.requestPinAppWidget(provider, null, null)
+    }
+
+    private fun Sloka.toVerse() = GitaVerse(chapter, verse, translation, explanation, wordMeanings)
+}

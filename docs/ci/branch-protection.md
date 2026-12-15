@@ -11,6 +11,8 @@ rule*) for `main`:
 - ✅ **Require a pull request before merging** (no direct pushes to `main`)
 - ✅ **Require status checks to pass before merging**, and select:
   - `verify` (the job in [`.github/workflows/pr.yml`](../../.github/workflows/pr.yml))
+  - `review / Dependency Review` (the shared Dependency Review workflow,
+    [`.github/workflows/dependency-review.yml`](../../.github/workflows/dependency-review.yml))
 - ✅ **Require branches to be up to date before merging**
 - ✅ **Do not allow bypassing the above settings** (applies to admins too)
 
@@ -21,14 +23,19 @@ gh api -X PUT repos/<owner>/<repo>/branches/main/protection \
   -H "Accept: application/vnd.github+json" \
   -f 'required_status_checks[strict]=true' \
   -f 'required_status_checks[contexts][]=verify' \
+  -f 'required_status_checks[contexts][]=review / Dependency Review' \
   -f 'enforce_admins=true' \
   -f 'required_pull_request_reviews[required_approving_review_count]=1' \
   -f 'restrictions=' 
 ```
 
-> The status-check context name is the **job id** (`verify`). It appears in the
-> checks list only after the workflow has run at least once, so open one PR
-> first, then add the check to the rule.
+> The status-check context name is the **job id** (`verify`). A check from a
+> shared workflow is named `<caller job id> / <shared job name>`
+> (`review / Dependency Review`). A check appears in the list only after it has
+> run at least once, so open one PR first, then add it to the rule.
+>
+> Don't require `lint / actionlint`: Workflow Lint runs only when a PR changes
+> `.github/workflows/`, and a required check that never runs blocks the merge.
 
 ## What the check enforces
 

@@ -40,17 +40,28 @@ import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.common.formatStarted
 import com.shivavashi.prana.feature.counter.detail.goalColor
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_delete
+import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
+import com.shivavashi.prana.feature.counter.generated.resources.count_row_completed
+import com.shivavashi.prana.feature.counter.generated.resources.count_row_menu
+import com.shivavashi.prana.feature.counter.generated.resources.row_action_groups
+import com.shivavashi.prana.feature.counter.generated.resources.row_action_rename
+import com.shivavashi.prana.feature.counter.generated.resources.row_action_reset
+import com.shivavashi.prana.feature.counter.generated.resources.row_action_settings
 import com.shivavashi.prana.model.Count
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val COMPLETED_ALPHA = 0.6f
 
-private enum class RowAction(val label: String) {
-    Rename("Rename"),
-    Groups("Groups…"),
-    Settings("Settings"),
-    Reset("Reset to 0"),
-    Delete("Delete"),
+private enum class RowAction(val label: StringResource) {
+    Rename(Res.string.row_action_rename),
+    Groups(Res.string.row_action_groups),
+    Settings(Res.string.row_action_settings),
+    Reset(Res.string.row_action_reset),
+    Delete(Res.string.action_delete),
 }
 
 private fun RowAction.toIntent(count: Count): CountListIntent = when (this) {
@@ -93,7 +104,7 @@ private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Un
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
                     .padding(end = 24.dp),
-            ) { Text("Delete", color = MaterialTheme.colorScheme.onErrorContainer) }
+            ) { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.onErrorContainer) }
         },
     ) { content() }
 }
@@ -112,9 +123,10 @@ private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Un
                 Text(count.title, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(2.dp))
                 val done = formatCount(count.done)
-                val amount = count.goal?.let { "$done / ${formatCount(it)}" } ?: done
+                val amount =
+                    count.goal?.let { stringResource(Res.string.count_row_amount_goal, done, formatCount(it)) } ?: done
                 val tick = when {
-                    count.isCompleted -> " ✓ Completed"
+                    count.isCompleted -> " " + stringResource(Res.string.count_row_completed)
                     count.isGoalReached -> " ✓"
                     else -> ""
                 }
@@ -140,10 +152,11 @@ private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Un
 @Composable
 private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val menuLabel = stringResource(Res.string.count_row_menu)
     Box {
         IconButton(
             onClick = { open = true },
-            modifier = Modifier.testTag(TestTags.ROW_MENU).semantics { contentDescription = "More options" },
+            modifier = Modifier.testTag(TestTags.ROW_MENU).semantics { contentDescription = menuLabel },
         ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // A completed count can't be reset.
@@ -151,7 +164,7 @@ private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
                 DropdownMenuItem(
                     text = {
                         Text(
-                            action.label,
+                            stringResource(action.label),
                             color = if (action == RowAction.Delete) {
                                 MaterialTheme.colorScheme.error
                             } else {

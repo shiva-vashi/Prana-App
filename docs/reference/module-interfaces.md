@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-05
+last_updated: 2026-12-15
 ---
 
 # Module interfaces
@@ -72,11 +72,51 @@ renameCount(id, "Gayatri 108")
 ## Feature entry point (`:feature:counter`)
 
 ```kotlin
-fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () -> Unit = {})
+fun NavGraphBuilder.counterSection(
+    navController: NavController,
+    onOpenMore: () -> Unit = {},
+    onBackFromList: (() -> Unit)? = null,
+)
 ```
 
-Routes: `CountListRoute` (start), `CounterRoute(countId)`, `GroupRoute(groupId)`,
-`GroupInsightsRoute(groupId)`.
+Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow),
+`CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`.
+
+## App start page (`:composeApp`)
+
+`HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
+a grid; `AppNavHost` builds the tiles: Japa, Gita widget (only when a
+`GitaWidgetController` is bound) and More. To add a section, add its route and
+one `HomeTile`.
+
+## Feature entry point (`:feature:widget`)
+
+```kotlin
+fun NavGraphBuilder.widgetSection(onBack: () -> Unit)
+```
+
+Route: `WidgetSettingsRoute`. The page needs a platform `GitaWidgetController`:
+
+```kotlin
+interface GitaWidgetController {
+    val settings: StateFlow<GitaWidgetSettings>
+    suspend fun updateSettings(settings: GitaWidgetSettings)
+    suspend fun currentVerse(): GitaVerse?
+    suspend fun nextVerse(): GitaVerse?
+    fun canAddToHomeScreen(): Boolean
+    fun isOnHomeScreen(): Boolean
+    fun requestAddToHomeScreen(): Boolean
+}
+```
+
+`requestAddToHomeScreen()` never places a second widget: when
+`isOnHomeScreen()` is true it returns true without asking the launcher, and the
+page says the widget is already there.
+
+Android binds `AndroidGitaWidgetController` in `PranaApplication`
+(`appModules + gitaWidgetModule`). iOS binds none, so Home hides the tile.
+`RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
+widget wake-up shows a new verse.
 
 ## User-facing errors
 

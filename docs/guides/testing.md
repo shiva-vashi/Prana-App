@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Testing guide
@@ -17,9 +17,74 @@ last_updated: 2026-12-11
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
 | Verify screenshots | `.\gradlew.bat verifyRoborazziAndroidHostTest` |
 | Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziAndroidHostTest` |
+| Instrumented tests (emulator) | `$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugAndroidTest` |
 | Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :androidApp:lintDebug` |
 
 Reports land in each module's `build/reports/`.
+
+## Emulator smoke test
+
+`deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
+starts the `prana_pixel` emulator if needed, builds and installs the debug app,
+then opens Home and the Gita widget page, and taps through the Japa list,
+counter, row and sort menus, global settings, More
+(privacy, about, licences) and a group with its Insights. After each step it
+reads the screen with `uiautomator dump` and checks the expected texts.
+
+```powershell
+.\deployments\emulator\smoke-test.ps1
+```
+
+- `-SkipBuild` reuses the last debug APK.
+- It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
+  to a phone, and finds adb through `sdk.dir` in `local.properties`.
+- Each step prints PASS or FAIL. A failure lists the missing texts and what is
+  on screen, saves a screenshot to `deployments/emulator/out/` (gitignored) and
+  skips the rest. The crash log (`logcat -b crash`) must be empty at the end.
+  The script exits 1 on any failure.
+- It creates "Smoke Count" and "Smoke Group" and deletes both, so the
+  emulator keeps its data. A run that stops early can leave them behind:
+  delete them by hand.
+- `type` taps a field, waits until the keyboard is fully open (keys sent
+  earlier can be lost), clears the field and types, and tries again (up to 3
+  times) if the field doesn't hold exactly the typed text. It leaves the
+  keyboard open unless it covers part of the dialog (read from
+  `dumpsys window`); then it presses Back to hide it. A Back
+  sent while the keyboard is still opening closes the dialog too, so the step
+  then checks the field is still on screen and fails if it isn't.
+- To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
+  `menuFor`, `none`) and the texts expected afterwards (`=` for an exact
+  match, otherwise a substring).
+
+## Instrumented end-to-end tests
+
+`androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
+drives the real debug app on a device with `createAndroidComposeRule` on
+`MainActivity`. Each test opens Japa from Home first, states its expected
+results in comments and covers one flow: Home and the Gita widget page, the
+list screen (empty state, then list and Sort), a new count
+incremented to 1, the counter settings dialog, the row menu with delete and
+undo, the sort menu, global settings (the defaults hint, exactly, with no
+backslash), More with Privacy, About and Licences, and a group with target
+1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
+delete with Keep counts).
+
+Start the `prana_pixel` emulator, then run them against it only. Set
+`ANDROID_SERIAL` so a paired phone is never used:
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugAndroidTest
+```
+
+- One test: add
+  `"-Pandroid.testInstrumentationRunnerArguments.class=com.shivavashi.prana.AppEndToEndTest#<test>"`.
+- Every test starts from a clean install: the AndroidX Test Orchestrator runs
+  each test in its own process with `clearPackageData`, so the tests need no
+  existing data. This also wipes the debug app's data on the emulator.
+- The report lands in `androidApp/build/reports/androidTests/connected/`.
+- Use `menuItem(...)` for dropdown items: it matches only text inside the open
+  popup, not the same text elsewhere (for example the row's swipe "Delete").
+- They are not part of CI.
 
 ## Screenshot baselines
 
@@ -42,7 +107,8 @@ tests exercise in another counts. The build fails below **90% line coverage**
 Excluded from the number, because there is nothing of ours to test:
 
 - SQLDelight-generated code (`*Queries`, `*Entity`, `PranaDatabase`, `PranaDatabaseImpl`)
-- Compose-generated resources (`pranaapp.*.generated.resources`)
+- Compose-generated resources (`pranaapp.*.generated.resources` and
+  `com.shivavashi.prana.*generated.resources`)
 - `MainActivity` and `PranaApplication` (OS entry points)
 - `:core:testing` (test fakes)
 
@@ -56,9 +122,10 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Model (`GroupProgress`, `GroupShare`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
-| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `MoreScreensTest`) |
-| Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation |
+| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`) |
+| Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
+| Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`) |
 
 ## Conventions

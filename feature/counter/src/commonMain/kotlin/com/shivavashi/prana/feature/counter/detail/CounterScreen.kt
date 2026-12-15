@@ -35,6 +35,11 @@ import com.shivavashi.prana.feature.counter.common.EditDoneDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberHaptics
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_back
+import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
+import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
+import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
 import com.shivavashi.prana.feature.counter.groups.japaLine
@@ -43,6 +48,8 @@ import com.shivavashi.prana.feature.counter.groups.statusLine
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic). */
 @Composable
@@ -55,7 +62,7 @@ fun CounterScreen(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(error.message)
+        snackbar.showSnackbar(getString(error.message))
         onIntent(CounterIntent.DismissError)
     }
     val count = state.count
@@ -63,11 +70,14 @@ fun CounterScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
+            val backLabel = stringResource(Res.string.action_back)
+            val resetLabel = stringResource(Res.string.counter_reset)
+            val settingsLabel = stringResource(Res.string.settings_title)
             TopAppBar(
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
-                        modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = "Back" },
+                        modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
                     ) { Text("←", style = MaterialTheme.typography.titleLarge) }
                 },
                 title = { Text(count?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -76,14 +86,14 @@ fun CounterScreen(
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
-                                modifier = Modifier.semantics { contentDescription = "Reset to 0" },
+                                modifier = Modifier.semantics { contentDescription = resetLabel },
                             ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
                         }
                         IconButton(
                             onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) },
                             modifier = Modifier
                                 .testTag(TestTags.SETTINGS)
-                                .semantics { contentDescription = "Settings" },
+                                .semantics { contentDescription = settingsLabel },
                         ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
                     }
                 },
@@ -108,7 +118,7 @@ fun CounterScreen(
 @Composable
 private fun CompletedBanner() {
     Text(
-        "✓ Completed · this count is locked",
+        stringResource(Res.string.counter_locked),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.tertiary,
         textAlign = TextAlign.Center,

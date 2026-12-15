@@ -17,3 +17,8 @@
 - [ ] Added or updated tests
 - [ ] Added a line under `[Unreleased]` in `CHANGELOG.md`
 - [ ] Updated any doc whose behavior changed, including its `last_updated` date
+
+## Checks
+
+<!-- pr-body:checks:start -->
+<!-- pr-body:checks:end -->

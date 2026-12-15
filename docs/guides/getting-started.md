@@ -1,6 +1,6 @@
 ---
 title: Getting started
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Getting started
@@ -38,7 +38,7 @@ Every manual step is in [setup/setup.md](../setup/setup.md).
 .\gradlew.bat :androidApp:installDebug
 ```
 
-The debug app installs as **Prana** with package `com.shivavashi.prana.dev`.
+The debug app installs as **prana-debug** with package `com.shivavashi.prana.dev`. The release app is called **Prana**.
 
 ## 3. Verify
 

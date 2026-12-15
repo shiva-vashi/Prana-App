@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The default page: the list of counts. */
+/** The Japa page: the list of counts and groups. */
 @Serializable
 data object CountListRoute
 
@@ -49,12 +49,18 @@ fun NavController.popBackStackSafely() {
 /**
  * The feature's navigation entry point. The app module calls this inside its
  * NavHost; features never reference each other's routes directly.
+ * [onBackFromList], when given, puts a back arrow on the Japa list.
  */
-fun NavGraphBuilder.counterSection(navController: NavController, onOpenMore: () -> Unit = {}) {
+fun NavGraphBuilder.counterSection(
+    navController: NavController,
+    onOpenMore: () -> Unit = {},
+    onBackFromList: (() -> Unit)? = null,
+) {
     composable<CountListRoute> {
         CountListHost(
             onOpenCount = { navController.navigate(CounterRoute(it)) },
             onOpenMore = onOpenMore,
+            onBack = onBackFromList,
             onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
             onOpenGroup = { navController.navigate(GroupRoute(it)) },
         )
@@ -88,6 +94,7 @@ private fun CountListHost(
     onOpenMore: () -> Unit,
     onOpenInsights: (Long) -> Unit,
     onOpenGroup: (Long) -> Unit,
+    onBack: (() -> Unit)?,
     viewModel: CountListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -105,6 +112,7 @@ private fun CountListHost(
         onOpenMore = onOpenMore,
         onOpenInsights = onOpenInsights,
         onOpenGroup = onOpenGroup,
+        onBack = onBack,
     )
 }
 

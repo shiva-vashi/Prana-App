@@ -35,7 +35,35 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.about_description
+import com.shivavashi.prana.feature.counter.generated.resources.about_made_by
+import com.shivavashi.prana.feature.counter.generated.resources.about_tagline
+import com.shivavashi.prana.feature.counter.generated.resources.action_back
+import com.shivavashi.prana.feature.counter.generated.resources.feedback_details
+import com.shivavashi.prana.feature.counter.generated.resources.library_line
+import com.shivavashi.prana.feature.counter.generated.resources.licences_apache
+import com.shivavashi.prana.feature.counter.generated.resources.licences_intro
+import com.shivavashi.prana.feature.counter.generated.resources.more_about
+import com.shivavashi.prana.feature.counter.generated.resources.more_feedback
+import com.shivavashi.prana.feature.counter.generated.resources.more_feedback_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_feedback_subject
+import com.shivavashi.prana.feature.counter.generated.resources.more_licences
+import com.shivavashi.prana.feature.counter.generated.resources.more_no_email
+import com.shivavashi.prana.feature.counter.generated.resources.more_privacy
+import com.shivavashi.prana.feature.counter.generated.resources.more_privacy_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_share
+import com.shivavashi.prana.feature.counter.generated.resources.more_share_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_share_text
+import com.shivavashi.prana.feature.counter.generated.resources.more_title
+import com.shivavashi.prana.feature.counter.generated.resources.more_updates
+import com.shivavashi.prana.feature.counter.generated.resources.more_updates_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_version
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_read_online
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_updated
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
 enum class MoreDestination { Privacy, About, Licenses }
@@ -46,52 +74,82 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
     val actions = rememberPlatformActions()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    PageScaffold(title = "More", onBack = onBack, snackbar = snackbar) {
+    val feedbackSubject = stringResource(Res.string.more_feedback_subject, AppInfo.NAME, actions.appVersion)
+    val feedbackDetails =
+        stringResource(Res.string.feedback_details, AppInfo.NAME, actions.appVersion, actions.deviceInfo)
+    val shareText =
+        stringResource(
+            Res.string.more_share_text,
+            AppInfo.NAME,
+            stringResource(Res.string.about_tagline),
+            AppInfo.RELEASES_URL,
+        )
+    PageScaffold(title = stringResource(Res.string.more_title), onBack = onBack, snackbar = snackbar) {
         LazyColumn(Modifier.fillMaxSize().testTag(MoreTags.LIST)) {
             item {
-                MoreRow("✉", "Send feedback", "Report a problem or suggest an idea", MoreTags.FEEDBACK) {
+                MoreRow(
+                    "✉",
+                    stringResource(Res.string.more_feedback),
+                    stringResource(Res.string.more_feedback_sub),
+                    MoreTags.FEEDBACK,
+                ) {
                     val sent = actions.sendEmail(
                         to = AppInfo.SUPPORT_EMAIL,
-                        subject = "${AppInfo.NAME} feedback (v${actions.appVersion})",
-                        body = feedbackBody(actions),
+                        subject = feedbackSubject,
+                        body = feedbackBody(feedbackDetails),
                     )
                     if (!sent) {
-                        scope.launch { snackbar.showSnackbar("No email app found. Write to ${AppInfo.SUPPORT_EMAIL}") }
+                        scope.launch {
+                            snackbar.showSnackbar(getString(Res.string.more_no_email, AppInfo.SUPPORT_EMAIL))
+                        }
                     }
                 }
             }
             item {
-                MoreRow("⇩", "Check for updates", "Get the newest version from GitHub") {
+                MoreRow("⇩", stringResource(Res.string.more_updates), stringResource(Res.string.more_updates_sub)) {
                     actions.openUrl(AppInfo.RELEASES_URL)
                 }
             }
             item {
-                MoreRow("↗", "Share ${AppInfo.NAME}", "Send the app to a friend") {
-                    actions.shareText("${AppInfo.NAME} — ${AppInfo.TAGLINE} Download it here: ${AppInfo.RELEASES_URL}")
+                MoreRow(
+                    "↗",
+                    stringResource(Res.string.more_share, AppInfo.NAME),
+                    stringResource(Res.string.more_share_sub),
+                ) {
+                    actions.shareText(shareText)
                 }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
             item {
-                MoreRow("🔒", "Privacy policy", "Your data stays on your phone", MoreTags.PRIVACY) {
+                MoreRow(
+                    "🔒",
+                    stringResource(Res.string.more_privacy),
+                    stringResource(Res.string.more_privacy_sub),
+                    MoreTags.PRIVACY,
+                ) {
                     onOpen(MoreDestination.Privacy)
                 }
             }
             item {
-                MoreRow("ⓘ", "About", "Version ${actions.appVersion}", MoreTags.ABOUT) { onOpen(MoreDestination.About) }
+                MoreRow(
+                    "ⓘ",
+                    stringResource(Res.string.more_about),
+                    stringResource(Res.string.more_version, actions.appVersion),
+                    MoreTags.ABOUT,
+                ) { onOpen(MoreDestination.About) }
             }
-            item { MoreRow("⚖", "Open-source licences", null) { onOpen(MoreDestination.Licenses) } }
+            item { MoreRow("⚖", stringResource(Res.string.more_licences), null) { onOpen(MoreDestination.Licenses) } }
         }
     }
 }
 
-internal fun feedbackBody(actions: PlatformActions): String =
-    "\n\n\n—\nApp: ${AppInfo.NAME} ${actions.appVersion}\nDevice: ${actions.deviceInfo}\n" +
-        "(You can delete these details before sending.)"
+/** Blank lines to write in, then the app/device [details] (the `feedback_details` string). */
+internal fun feedbackBody(details: String): String = "\n\n\n—\n$details"
 
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     val actions = rememberPlatformActions()
-    PageScaffold(title = "Privacy policy", onBack = onBack) {
+    PageScaffold(title = stringResource(Res.string.more_privacy), onBack = onBack) {
         LazyColumn(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -99,15 +157,18 @@ fun PrivacyScreen(onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "Last updated ${AppInfo.PRIVACY_UPDATED}",
+                    stringResource(Res.string.privacy_updated, AppInfo.PRIVACY_UPDATED),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            items(privacyPolicy) { section -> Section(section.title, section.body) }
+            items(privacyPolicy) { section ->
+                val body = section.arg?.let { stringResource(section.body, it) } ?: stringResource(section.body)
+                Section(stringResource(section.title), body)
+            }
             item {
                 Text(
-                    "Read online",
+                    stringResource(Res.string.privacy_read_online),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clickable { actions.openUrl(AppInfo.PRIVACY_URL) }.padding(vertical = 8.dp),
@@ -120,7 +181,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val actions = rememberPlatformActions()
-    PageScaffold(title = "About", onBack = onBack) {
+    PageScaffold(title = stringResource(Res.string.more_about), onBack = onBack) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize().padding(32.dp),
@@ -130,23 +191,29 @@ fun AboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(AppInfo.NAME, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Version ${actions.appVersion}",
+                stringResource(Res.string.more_version, actions.appVersion),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag(MoreTags.VERSION),
             )
             Spacer(Modifier.height(16.dp))
-            Text(AppInfo.TAGLINE, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            Text(
+                stringResource(Res.string.about_tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Count japa, set goals, and track shared targets with groups. " +
-                    "Works fully offline — nothing leaves your phone.",
+                stringResource(Res.string.about_description),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(24.dp))
-            Text("Made by ${AppInfo.DEVELOPER}", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(Res.string.about_made_by, AppInfo.DEVELOPER),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             Text(
                 AppInfo.SUPPORT_EMAIL,
                 style = MaterialTheme.typography.bodyMedium,
@@ -158,18 +225,20 @@ fun AboutScreen(onBack: () -> Unit) {
 
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
-    PageScaffold(title = "Open-source licences", onBack = onBack) {
+    PageScaffold(title = stringResource(Res.string.more_licences), onBack = onBack) {
         LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text(
-                    "${AppInfo.NAME} is built with these open-source libraries. Thank you to their authors.",
+                    stringResource(Res.string.licences_intro, AppInfo.NAME),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            items(libraries) { lib -> Section(lib.name, "${lib.owner} · ${lib.license}") }
+            items(libraries) { lib ->
+                Section(lib.name, stringResource(Res.string.library_line, lib.owner, lib.license))
+            }
             item {
                 Text(
-                    "Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0",
+                    stringResource(Res.string.licences_apache),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -185,12 +254,13 @@ private fun PageScaffold(
     snackbar: SnackbarHostState? = null,
     content: @Composable () -> Unit,
 ) {
+    val backLabel = stringResource(Res.string.action_back)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "Back" }) {
+                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
                         Text("←", style = MaterialTheme.typography.titleLarge)
                     }
                 },

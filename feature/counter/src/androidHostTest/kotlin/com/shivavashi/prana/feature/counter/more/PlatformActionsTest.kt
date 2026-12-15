@@ -77,7 +77,9 @@ class PlatformActionsTest {
             override fun openUrl(url: String) = Unit
             override fun shareText(text: String) = Unit
         }
-        val body = feedbackBody(fake)
+        val body = feedbackBody(
+            "App: Prana ${fake.appVersion}\nDevice: ${fake.deviceInfo}\n(You can delete these details before sending.)",
+        )
         assertTrue("App: Prana 1.0.0 (1)" in body)
         assertTrue("Device: Android 14 · Google Pixel 8" in body)
     }

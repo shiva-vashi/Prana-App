@@ -8,7 +8,75 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- Home page: the app now opens on a grid of tiles, one per section: Japa,
+  Gita widget (Android only) and More. Each tile is a `HomeTile` in
+  `AppNavHost`, so a new section needs one tile and one route
+  (`composeApp/.../home/HomeScreen.kt`).
+- Gita widget page (new `:feature:widget` module) to control the Bhagavad Gita
+  home-screen widget:
+  - A preview of the verse on the widget now, and **Next verse**, which also
+    changes the widget.
+  - **Add to home screen**, which asks the launcher to place the widget
+    (Android 8+). If the launcher can't, the page explains how to add it by hand.
+    If the widget is already on the home screen, it doesn't add another; the
+    page says it's already there.
+  - **Theme**: System, Light or Dark.
+  - **Show on the widget**: verse number, translation, explanation and word
+    meanings. At least one of the last three stays on.
+  - **Change the verse**: every 30 minutes, every hour, every 6 hours, once a
+    day, or only when ↻ is tapped. Android still wakes the widget every 30
+    minutes; it moves to a new verse only once the chosen time has passed
+    (`RefreshPolicy`).
+  - Settings live in the widget's `gita_widget` SharedPreferences
+    (`GitaWidgetPrefs`). The page talks to Android through the
+    `GitaWidgetController` interface, bound in `PranaApplication`. iOS binds
+    none, so it shows no widget tile.
+- Bhagavad Gita home-screen widget (Android). It shows a random verse
+  (chapter.verse and its English translation) and Android refreshes it every
+  30 minutes (`updatePeriodMillis`, the shortest period allowed; Doze can delay
+  it). The ↻ button shows another verse at once, tapping the verse opens Prana,
+  the same verse never shows twice in a row, and it has light and dark colors.
+  The 701 verses (chapter 13 counted as 35) come from `en.json` of
+  [AdiyogiArts/gita-json](https://github.com/AdiyogiArts/gita-json) (MIT),
+  bundled as `androidApp/src/main/res/raw/gita_en.json` and streamed with
+  `JsonReader`. Code in `androidApp/.../widget/`, unit tests in
+  `SlokaPickerTest`. New test-only dependency: `kotlin-test-junit`.
+- Testing: `deployments/emulator/smoke-test.ps1`, an emulator-only smoke test.
+  It builds and installs the debug app on the `prana_pixel` emulator, walks
+  the list, counter, menus, settings, More, group and Insights screens,
+  checks the texts on each with `uiautomator dump`, and fails on any crash.
+- Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
+  (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
+  `prana_pixel` emulator. They cover the list, a new count, counter and global
+  settings, the row and sort menus with delete and undo, More pages, and a
+  group with Insights. The AndroidX Test Orchestrator with `clearPackageData`
+  gives each test a clean install. New test-only dependencies:
+  `androidx.test:runner`, `androidx.test:rules`, `androidx.test.ext:junit`,
+  `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
+
 ### Changed
+- The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
+  the launcher, so it can't be mistaken for the release app, **Prana**
+  (`androidApp/src/debug/res/values/strings.xml`).
+- The Japa list is no longer the first screen. It has a back arrow to Home,
+  and a tapped group link now opens the Japa list to import it.
+- Tapping anywhere on the Gita widget (not just the verse) opens the app.
+- Coverage: Compose resource code generated under `com.shivavashi.prana.*`
+  (modules that set `packageOfResClass`) is now excluded like the default
+  `pranaapp.*` package already was.
+- Testing: the emulator smoke test and `AppEndToEndTest` start from Home and
+  open the Gita widget page. `androidApp` unit tests now use Robolectric
+  (`GitaWidgetTest`), with Android resources included.
+- All user-facing text in the counter feature (screens, dialogs, menus,
+  snackbars, accessibility labels, share and feedback text, the privacy policy)
+  now comes from Compose Multiplatform resources
+  (`feature/counter/src/commonMain/composeResources/values/strings.xml`)
+  instead of literals in Kotlin, so the app can be translated. The English
+  text is unchanged. Day counts in group lines and Insights now use plural
+  rules ("1 day" / "3 days").
+- Build: feature modules (`prana.kmp.feature`) enable Android resources so
+  Compose resources are packaged.
 - Release: **Code Release** is now started from Actions (Run workflow), like
   App Release: it validates the version, runs the quality gate, creates a
   `code-v<version>` tag (allowed alongside an app release's `v<version>`;
@@ -18,6 +86,29 @@ workflow.
 - Release workflows renamed to match what they do: **Create Release**
   (`create-release.yml`) is now **App Release** (`app-release.yml`), and
   **Release** (`release.yml`) is now **Code Release** (`code-release.yml`).
+- CI: Workflow Lint (`actionlint.yml`), Dependency Review
+  (`dependency-review.yml`) and Pull Request Body (`pr-body.yml`) now call the
+  shared workflows in `shiva-vashi/shared-workflows` at `@v1`. Dependency
+  Review adds the required check `review / Dependency Review` on PRs to
+  `main`; `verify` stays required. The PR, App Release, Code Release and
+  Record screenshots workflows stay in this repository, because the shared
+  build, test, audit and release workflows are for Python projects. The PR
+  template gains a `## Checks` section that Pull Request Body fills in.
+
+### Removed
+- `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
+  copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
+
+### Fixed
+- Emulator smoke test: typing into a dialog field no longer closes the dialog.
+  The script used to press Back to hide the keyboard, and a Back that arrived
+  while the keyboard was still opening closed the Rename dialog too, so the
+  title was never saved and every later step was skipped. It now waits until
+  the keyboard is fully open, presses Back only when the keyboard covers part
+  of the dialog (the New group dialog), and fails clearly if the dialog closed.
+  It also waits for the keyboard before clearing the field, and retries the
+  clear-and-type if the field doesn't hold exactly the typed text: a lost first
+  key used to leave part of the old title behind ("Smoke Count26-12-15T04:54").
 
 ## [1.0.0] - 2026-12-11
 

@@ -33,6 +33,7 @@ import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
+import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -317,7 +318,7 @@ class ListDialogsTest {
 
     @Test
     fun notice_isClearedAfterShowing() = runComposeUiTest {
-        showList(listState.copy(notice = "Added group “Ekadashi”"))
+        showList(listState.copy(notice = ListNotice.GroupAdded("Ekadashi")))
         waitUntil(timeoutMillis = 10_000) { CountListIntent.NoticeShown in intents }
     }
 
