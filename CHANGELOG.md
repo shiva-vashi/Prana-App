@@ -9,6 +9,27 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Home page: the app now opens on a grid of tiles, one per section: Japa,
+  Gita widget (Android only) and More. Each tile is a `HomeTile` in
+  `AppNavHost`, so a new section needs one tile and one route
+  (`composeApp/.../home/HomeScreen.kt`).
+- Gita widget page (new `:feature:widget` module) to control the Bhagavad Gita
+  home-screen widget:
+  - A preview of the verse on the widget now, and **Next verse**, which also
+    changes the widget.
+  - **Add to home screen**, which asks the launcher to place the widget
+    (Android 8+). If the launcher can't, the page explains how to add it by hand.
+  - **Theme**: System, Light or Dark.
+  - **Show on the widget**: verse number, translation, explanation and word
+    meanings. At least one of the last three stays on.
+  - **Change the verse**: every 30 minutes, every hour, every 6 hours, once a
+    day, or only when ↻ is tapped. Android still wakes the widget every 30
+    minutes; it moves to a new verse only once the chosen time has passed
+    (`RefreshPolicy`).
+  - Settings live in the widget's `gita_widget` SharedPreferences
+    (`GitaWidgetPrefs`). The page talks to Android through the
+    `GitaWidgetController` interface, bound in `PranaApplication`. iOS binds
+    none, so it shows no widget tile.
 - Bhagavad Gita home-screen widget (Android). It shows a random verse
   (chapter.verse and its English translation) and Android refreshes it every
   30 minutes (`updatePeriodMillis`, the shortest period allowed; Doze can delay
@@ -33,6 +54,15 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- The Japa list is no longer the first screen. It has a back arrow to Home,
+  and a tapped group link now opens the Japa list to import it.
+- Tapping anywhere on the Gita widget (not just the verse) opens the app.
+- Coverage: Compose resource code generated under `com.shivavashi.prana.*`
+  (modules that set `packageOfResClass`) is now excluded like the default
+  `pranaapp.*` package already was.
+- Testing: the emulator smoke test and `AppEndToEndTest` start from Home and
+  open the Gita widget page. `androidApp` unit tests now use Robolectric
+  (`GitaWidgetTest`), with Android resources included.
 - All user-facing text in the counter feature (screens, dialogs, menus,
   snackbars, accessibility labels, share and feedback text, the privacy policy)
   now comes from Compose Multiplatform resources

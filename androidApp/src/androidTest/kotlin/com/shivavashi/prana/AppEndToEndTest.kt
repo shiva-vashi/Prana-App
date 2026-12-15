@@ -21,12 +21,16 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.MoreTags
+import com.shivavashi.prana.feature.widget.WidgetTags
+import com.shivavashi.prana.home.HomeTags
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * End-to-end walk-through of the installed debug app on a device or emulator.
+ * The app opens on Home; each test starts by tapping the Japa tile.
  *
  * Every test starts from an empty install: the test orchestrator runs each test
  * in its own process with `clearPackageData`, so nothing depends on earlier data.
@@ -40,6 +44,12 @@ class AppEndToEndTest {
         createAndroidComposeRule<MainActivity>()
 
     private fun waitForTag(tag: String) = rule.waitUntilAtLeastOneExists(hasTestTag(tag), TIMEOUT)
+
+    @Before
+    fun openJapa() {
+        waitForTag(HomeTags.TILE_PREFIX + "japa")
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "japa").performClick()
+    }
 
     private fun waitForText(text: String, substring: Boolean = false) =
         rule.waitUntilAtLeastOneExists(hasText(text, substring = substring), TIMEOUT)
@@ -225,6 +235,24 @@ class AppEndToEndTest {
         text("Keep counts").performClick()
         // Expected: the group card is gone.
         rule.waitUntilDoesNotExist(hasText("0 / 1,000 japa"), TIMEOUT)
+    }
+
+    @Test
+    fun home_listsSectionsAndOpensGitaWidgetPage() {
+        // Expected: back from Japa lands on Home, with a tile per section.
+        waitForTag(TestTags.BACK)
+        rule.onNodeWithTag(TestTags.BACK).performClick()
+        waitForTag(HomeTags.GRID)
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertIsDisplayed()
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "more").assertIsDisplayed()
+
+        // Expected: the Gita widget tile opens its page with a verse preview.
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "widget").performClick()
+        waitForTag(WidgetTags.PREVIEW)
+        waitForText("Bhagavad Gita", substring = true)
+        rule.onNodeWithTag(WidgetTags.NEXT).assertIsDisplayed()
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(HomeTags.GRID)
     }
 
     private companion object {

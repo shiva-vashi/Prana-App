@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gita widget background for its fixed Dark theme. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/gita_widget_background_dark" />
+    <corners android:radius="16dp" />
+</shape>

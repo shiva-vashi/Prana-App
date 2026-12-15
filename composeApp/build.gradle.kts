@@ -14,6 +14,7 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.core.analytics)
             implementation(projects.feature.counter)
+            implementation(projects.feature.widget)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
             implementation(libs.kotlinx.serialization.json)
@@ -26,4 +27,9 @@ kotlin {
             implementation(libs.robolectric)
         }
     }
+}
+
+// UI strings live in src/commonMain/composeResources/values/strings.xml.
+compose.resources {
+    packageOfResClass = "com.shivavashi.prana.generated.resources"
 }

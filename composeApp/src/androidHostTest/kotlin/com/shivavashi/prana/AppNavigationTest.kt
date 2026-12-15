@@ -1,6 +1,7 @@
 package com.shivavashi.prana
 
 import android.app.Application
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,12 +14,21 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
+import com.shivavashi.prana.feature.widget.GitaVerse
+import com.shivavashi.prana.feature.widget.GitaWidgetController
+import com.shivavashi.prana.feature.widget.GitaWidgetSettings
+import com.shivavashi.prana.feature.widget.WidgetTags
+import com.shivavashi.prana.home.HomeTags
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -45,18 +55,58 @@ class AppNavigationTest {
     @After
     fun stopGraph() = stopKoin()
 
+    private fun ComposeUiTest.openJapa() {
+        onNodeWithTag(HomeTags.TILE_PREFIX + "japa").performClick()
+        onNodeWithTag(TestTags.NEW_COUNT).assertExists()
+    }
+
     @Test
-    fun app_startsOnCountListAndReportsLightTheme() = runComposeUiTest {
+    fun app_startsOnHomeAndReportsLightTheme() = runComposeUiTest {
         var dark: Boolean? = null
         setContent { App(onDarkThemeChange = { dark = it }) }
         waitForIdle()
-        onNodeWithTag(TestTags.NEW_COUNT).assertExists()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+        onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
+        onNodeWithTag(HomeTags.TILE_PREFIX + "more").assertExists()
+        // No platform widget controller is bound here, so there is no widget tile.
+        onNodeWithTag(HomeTags.TILE_PREFIX + "widget").assertDoesNotExist()
         assertEquals(false, dark)
+    }
+
+    @Test
+    fun home_japaTileOpensListAndBackReturnsHome() = runComposeUiTest {
+        setContent { App() }
+        openJapa()
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_moreTileOpensMore() = runComposeUiTest {
+        setContent { App() }
+        onNodeWithTag(HomeTags.TILE_PREFIX + "more").performClick()
+        onNodeWithTag(MoreTags.LIST).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_widgetTileOpensWidgetPageWhenPlatformHasWidget() = runComposeUiTest {
+        loadKoinModules(module { single<GitaWidgetController> { StubWidgetController() } })
+        setContent { App() }
+        onNodeWithTag(HomeTags.TILE_PREFIX + "widget").performClick()
+        onNodeWithTag(WidgetTags.PREVIEW).assertExists()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText("Bhagavad Gita 2.47")).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
     }
 
     @Test
     fun more_opensEachPageAndReturns() = runComposeUiTest {
         setContent { App() }
+        openJapa()
         onNodeWithTag(TestTags.MORE).performClick()
         onNodeWithTag(MoreTags.LIST).assertExists()
 
@@ -81,6 +131,7 @@ class AppNavigationTest {
     @Test
     fun newCount_opensCounterAndCountsATap() = runComposeUiTest {
         setContent { App() }
+        openJapa()
         onNodeWithTag(TestTags.NEW_COUNT).performClick()
         onNodeWithText("New count").performClick()
         waitUntil(timeoutMillis = 5_000) {
@@ -95,4 +146,14 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("1", substring = true))
     }
+}
+
+/** A widget controller with one verse, standing in for the Android one. */
+private class StubWidgetController : GitaWidgetController {
+    override val settings: StateFlow<GitaWidgetSettings> = MutableStateFlow(GitaWidgetSettings())
+    override suspend fun updateSettings(settings: GitaWidgetSettings) = Unit
+    override suspend fun currentVerse() = GitaVerse(2, 47, "You have a right to your actions.")
+    override suspend fun nextVerse() = currentVerse()
+    override fun canAddToHomeScreen() = false
+    override fun requestAddToHomeScreen() = false
 }

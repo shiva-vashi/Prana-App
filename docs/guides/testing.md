@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Testing guide
@@ -26,7 +26,8 @@ Reports land in each module's `build/reports/`.
 
 `deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
-then taps through the list, counter, row and sort menus, global settings, More
+then opens Home and the Gita widget page, and taps through the Japa list,
+counter, row and sort menus, global settings, More
 (privacy, about, licences) and a group with its Insights. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
@@ -52,8 +53,9 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 
 `androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
 drives the real debug app on a device with `createAndroidComposeRule` on
-`MainActivity`. Each test states its expected results in comments and covers
-one flow: the list screen (empty state, then list and Sort), a new count
+`MainActivity`. Each test opens Japa from Home first, states its expected
+results in comments and covers one flow: Home and the Gita widget page, the
+list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
 undo, the sort menu, global settings (the defaults hint, exactly, with no
 backslash), More with Privacy, About and Licences, and a group with target
@@ -98,7 +100,8 @@ tests exercise in another counts. The build fails below **90% line coverage**
 Excluded from the number, because there is nothing of ours to test:
 
 - SQLDelight-generated code (`*Queries`, `*Entity`, `PranaDatabase`, `PranaDatabaseImpl`)
-- Compose-generated resources (`pranaapp.*.generated.resources`)
+- Compose-generated resources (`pranaapp.*.generated.resources` and
+  `com.shivavashi.prana.*generated.resources`)
 - `MainActivity` and `PranaApplication` (OS entry points)
 - `:core:testing` (test fakes)
 
@@ -112,9 +115,10 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Model (`GroupProgress`, `GroupShare`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
-| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `MoreScreensTest`) |
-| Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation |
+| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`) |
+| Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
+| Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`) |
 
 ## Conventions

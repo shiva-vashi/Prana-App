@@ -2,8 +2,14 @@ package com.shivavashi.prana.widget
 
 import kotlin.random.Random
 
-/** One verse as the widget shows it: where it sits in the Gita and its English translation. */
-data class Sloka(val chapter: Int, val verse: Int, val translation: String) {
+/** One verse as the widget shows it: where it sits in the Gita, its English translation and notes. */
+data class Sloka(
+    val chapter: Int,
+    val verse: Int,
+    val translation: String,
+    val explanation: String = "",
+    val wordMeanings: String = "",
+) {
     /** "2.47": the usual way to cite a Gita verse. */
     val reference: String get() = "$chapter.$verse"
 }

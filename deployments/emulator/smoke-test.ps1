@@ -180,6 +180,10 @@ $count = 'Smoke Count'
 $group = 'Smoke Group'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $steps = @(
+    @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Gita widget', '=More' }
+    @{ Name = 'Gita widget page'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now', 'Next verse', '=Theme' }
+    @{ Name = 'Back to home'; Do = 'back'; Expect = '=Japa', '=Gita widget' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add', '=Settings' }
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }
     @{ Name = 'Add menu'; Do = 'tap'; Arg = 'Add'; Expect = '=New count', '=New group' }
     @{ Name = 'New count opens counter'; Do = 'tap'; Arg = 'New count'; Expect = '=0', 'japa done', '=Undo one', '=Add one' }

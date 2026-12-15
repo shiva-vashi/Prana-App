@@ -4,7 +4,7 @@
 
     <!-- Bhagavad Gita home-screen widget -->
     <string name="gita_widget_label">Bhagavad Gita</string>
-    <string name="gita_widget_description">A random Bhagavad Gita verse, refreshed every 30 minutes</string>
+    <string name="gita_widget_description">A Bhagavad Gita verse on your home screen. Choose its theme and how often it changes in the app.</string>
     <string name="gita_widget_title">Bhagavad Gita</string>
     <!-- %1$s is the verse reference, e.g. "2.47". -->
     <string name="gita_widget_reference">Bhagavad Gita %1$s</string>

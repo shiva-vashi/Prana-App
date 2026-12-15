@@ -29,7 +29,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Home-screen widget: a random Bhagavad Gita verse every 30 minutes. -->
+        <!-- Home-screen widget: a random Bhagavad Gita verse; set up on the app's Gita widget page. -->
         <receiver
             android:name=".widget.GitaWidgetProvider"
             android:exported="false"

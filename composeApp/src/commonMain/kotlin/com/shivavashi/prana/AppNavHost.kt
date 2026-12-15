@@ -1,11 +1,16 @@
 package com.shivavashi.prana
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.more.AboutScreen
 import com.shivavashi.prana.feature.counter.more.LicensesScreen
 import com.shivavashi.prana.feature.counter.more.MoreDestination
@@ -14,7 +19,24 @@ import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
+import com.shivavashi.prana.feature.widget.GitaWidgetController
+import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
+import com.shivavashi.prana.feature.widget.navigation.widgetSection
+import com.shivavashi.prana.generated.resources.Res
+import com.shivavashi.prana.generated.resources.home_japa
+import com.shivavashi.prana.generated.resources.home_japa_sub
+import com.shivavashi.prana.generated.resources.home_more
+import com.shivavashi.prana.generated.resources.home_more_sub
+import com.shivavashi.prana.generated.resources.home_widget
+import com.shivavashi.prana.generated.resources.home_widget_sub
+import com.shivavashi.prana.home.HomeScreen
+import com.shivavashi.prana.home.HomeTile
 import kotlinx.serialization.Serializable
+import org.koin.mp.KoinPlatform
+
+/** The master page: a tile per section of the app. */
+@Serializable
+data object HomeRoute
 
 @Serializable
 data object MoreRoute
@@ -31,17 +53,49 @@ data object LicensesRoute
 /**
  * The single NavHost (Section 6). Each feature contributes its own graph via a
  * NavGraphBuilder extension; the app wires them together and owns navigation.
+ * The app opens on [HomeRoute], whose tiles lead to each section.
  */
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    // Only platforms with a home-screen widget bind a controller (Android today).
+    val hasWidget = remember { KoinPlatform.getKoin().getOrNull<GitaWidgetController>() != null }
+    val back: () -> Unit = { navController.popBackStackSafely() }
+
+    // A tapped group link is imported by the Japa list, so take the user there.
+    val link by IncomingGroupLinks.pending.collectAsState()
+    LaunchedEffect(link) {
+        if (link != null) navController.navigate(CountListRoute) { launchSingleTop = true }
+    }
+
     NavHost(
         navController = navController,
-        startDestination = CountListRoute,
+        startDestination = HomeRoute,
     ) {
-        counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) })
+        composable<HomeRoute> {
+            HomeScreen(tiles = homeTiles(navController, hasWidget))
+        }
+        counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
+        if (hasWidget) widgetSection(onBack = back)
         moreSection(navController)
     }
+}
+
+/** Home's tiles, in order. New sections add a tile here. */
+private fun homeTiles(navController: NavController, hasWidget: Boolean): List<HomeTile> = buildList {
+    add(
+        HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub) {
+            navController.navigate(CountListRoute)
+        },
+    )
+    if (hasWidget) {
+        add(
+            HomeTile("widget", "🪷", Res.string.home_widget, Res.string.home_widget_sub) {
+                navController.navigate(WidgetSettingsRoute)
+            },
+        )
+    }
+    add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
 }
 
 /** App-level pages: More, Privacy policy, About, Licences. */

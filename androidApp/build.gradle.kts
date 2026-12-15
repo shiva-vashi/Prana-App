@@ -35,6 +35,8 @@ android {
 
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        // Robolectric unit tests read the widget's layout and bundled verses.
+        unitTests.isIncludeAndroidResources = true
     }
 
     signingConfigs {
@@ -72,12 +74,14 @@ android {
 dependencies {
     implementation(projects.composeApp)
     implementation(projects.feature.counter)
+    implementation(projects.feature.widget)
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.profileinstaller)
 
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.robolectric)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)

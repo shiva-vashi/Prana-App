@@ -1,6 +1,6 @@
 ---
 title: Development guide
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Development guide
@@ -36,7 +36,7 @@ last_updated: 2026-12-11
 1. Create `feature/<name>/build.gradle.kts` with `plugins { id("prana.kmp.feature") }`.
 2. Add `include(":feature:<name>")` to `settings.gradle.kts`.
 3. Add a Koin module and a `NavGraphBuilder.<name>Section()` extension.
-4. In `:composeApp`, add the dependency, append the Koin module to `appModules`, and call the section in `AppNavHost`.
+4. In `:composeApp`, add the dependency, append the Koin module to `appModules`, call the section in `AppNavHost`, and add a `HomeTile` for it in `homeTiles` so it shows on Home.
 5. Mirror the counter's tests: ViewModel tests with fakes, a screen test and screenshots.
 
 ## Adding a screen (MVI)

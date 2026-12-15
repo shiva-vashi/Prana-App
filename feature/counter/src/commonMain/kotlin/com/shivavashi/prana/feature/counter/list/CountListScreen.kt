@@ -37,6 +37,7 @@ import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberShareText
 import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.action_undo
 import com.shivavashi.prana.feature.counter.generated.resources.list_deleted
 import com.shivavashi.prana.feature.counter.generated.resources.list_empty
@@ -63,6 +64,7 @@ fun CountListScreen(
     onOpenMore: () -> Unit = {},
     onOpenInsights: (Long) -> Unit = {},
     onOpenGroup: (Long) -> Unit = {},
+    onBack: (() -> Unit)? = null,
 ) {
     val share = rememberShareText()
     val snackbar = remember { SnackbarHostState() }
@@ -93,8 +95,17 @@ fun CountListScreen(
         topBar = {
             val settingsLabel = stringResource(Res.string.settings_title)
             val moreLabel = stringResource(Res.string.list_more)
+            val backLabel = stringResource(Res.string.action_back)
             TopAppBar(
                 title = { Text(stringResource(Res.string.list_title)) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
+                        ) { Text("←", style = MaterialTheme.typography.titleLarge) }
+                    }
+                },
                 actions = {
                     SortMenu(sort = state.settings.sort, onSort = { onIntent(CountListIntent.SetSort(it)) })
                     IconButton(

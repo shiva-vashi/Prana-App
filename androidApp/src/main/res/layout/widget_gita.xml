@@ -51,4 +51,34 @@
         android:text="@string/gita_widget_placeholder"
         android:textColor="@color/gita_widget_text"
         android:textSize="14sp" />
+
+    <!-- Shown only when turned on in the app's Gita widget page. -->
+    <TextView
+        android:id="@+id/gita_explanation"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="14sp"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:textColor="@color/gita_widget_text"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/gita_meanings"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="14sp"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:textColor="@color/gita_widget_text"
+        android:textSize="12sp"
+        android:textStyle="italic"
+        android:visibility="gone" />
 </LinearLayout>

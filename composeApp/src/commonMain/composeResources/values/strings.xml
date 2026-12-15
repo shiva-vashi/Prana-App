@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: the app's master page, one tile per section. -->
+    <string name="home_title">Prana</string>
+    <string name="home_japa">Japa</string>
+    <string name="home_japa_sub">Your counts and groups</string>
+    <string name="home_widget">Gita widget</string>
+    <string name="home_widget_sub">Theme, what it shows, how often it changes</string>
+    <string name="home_more">More</string>
+    <string name="home_more_sub">Feedback, privacy, about</string>
+</resources>
