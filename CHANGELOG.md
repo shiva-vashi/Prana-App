@@ -9,6 +9,16 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Bhagavad Gita home-screen widget (Android). It shows a random verse
+  (chapter.verse and its English translation) and Android refreshes it every
+  30 minutes (`updatePeriodMillis`, the shortest period allowed; Doze can delay
+  it). The ↻ button shows another verse at once, tapping the verse opens Prana,
+  the same verse never shows twice in a row, and it has light and dark colors.
+  The 701 verses (chapter 13 counted as 35) come from `en.json` of
+  [AdiyogiArts/gita-json](https://github.com/AdiyogiArts/gita-json) (MIT),
+  bundled as `androidApp/src/main/res/raw/gita_en.json` and streamed with
+  `JsonReader`. Code in `androidApp/.../widget/`, unit tests in
+  `SlokaPickerTest`. New test-only dependency: `kotlin-test-junit`.
 - Testing: `deployments/emulator/smoke-test.ps1`, an emulator-only smoke test.
   It builds and installs the debug app on the `prana_pixel` emulator, walks
   the list, counter, menus, settings, More, group and Insights screens,

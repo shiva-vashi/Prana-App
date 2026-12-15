@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # 5. Building blocks
@@ -55,7 +55,7 @@ module sees the implementations and wires them through Koin.
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, verses in `res/raw/gita_en.json`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`); no screens of its own |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |

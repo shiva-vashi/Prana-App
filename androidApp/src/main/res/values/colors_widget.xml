@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bhagavad Gita widget, light theme. -->
+    <color name="gita_widget_background">#FFFFF8EE</color>
+    <color name="gita_widget_text">#FF3E2A14</color>
+    <color name="gita_widget_accent">#FFC1571B</color>
+</resources>
