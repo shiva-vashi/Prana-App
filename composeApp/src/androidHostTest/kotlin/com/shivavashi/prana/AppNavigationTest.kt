@@ -155,5 +155,6 @@ private class StubWidgetController : GitaWidgetController {
     override suspend fun currentVerse() = GitaVerse(2, 47, "You have a right to your actions.")
     override suspend fun nextVerse() = currentVerse()
     override fun canAddToHomeScreen() = false
+    override fun isOnHomeScreen() = false
     override fun requestAddToHomeScreen() = false
 }

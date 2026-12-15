@@ -24,6 +24,9 @@ interface GitaWidgetController {
     /** True when the launcher can add the widget from inside the app. */
     fun canAddToHomeScreen(): Boolean
 
+    /** True when at least one widget is already on the home screen. */
+    fun isOnHomeScreen(): Boolean
+
     /** Asks the launcher to add the widget; false if it can't. */
     fun requestAddToHomeScreen(): Boolean
 }

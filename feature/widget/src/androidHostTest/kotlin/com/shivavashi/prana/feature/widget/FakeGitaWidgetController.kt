@@ -11,6 +11,7 @@ class FakeGitaWidgetController(
     ),
     var canAdd: Boolean = true,
     var addAccepted: Boolean = true,
+    var onHomeScreen: Boolean = false,
 ) : GitaWidgetController {
 
     private val state = MutableStateFlow(GitaWidgetSettings())
@@ -33,8 +34,11 @@ class FakeGitaWidgetController(
 
     override fun canAddToHomeScreen(): Boolean = canAdd
 
+    override fun isOnHomeScreen(): Boolean = onHomeScreen
+
     override fun requestAddToHomeScreen(): Boolean {
         addRequests++
+        if (addAccepted) onHomeScreen = true
         return addAccepted
     }
 }

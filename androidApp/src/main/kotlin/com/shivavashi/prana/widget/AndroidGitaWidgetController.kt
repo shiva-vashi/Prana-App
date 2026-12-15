@@ -50,11 +50,16 @@ class AndroidGitaWidgetController(context: Context) : GitaWidgetController {
     override fun canAddToHomeScreen(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
+    override fun isOnHomeScreen(): Boolean = GitaWidgetProvider.widgetIds(context).isNotEmpty()
+
+    /** Never pins a second widget: returns true without asking when one is already placed. */
     override fun requestAddToHomeScreen(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        if (isOnHomeScreen()) return true
         val manager = AppWidgetManager.getInstance(context)
         val provider = ComponentName(context, GitaWidgetProvider::class.java)
-        return manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(provider, null, null)
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.isRequestPinAppWidgetSupported &&
+            manager.requestPinAppWidget(provider, null, null)
     }
 
     private fun Sloka.toVerse() = GitaVerse(chapter, verse, translation, explanation, wordMeanings)

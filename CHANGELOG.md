@@ -19,6 +19,8 @@ workflow.
     changes the widget.
   - **Add to home screen**, which asks the launcher to place the widget
     (Android 8+). If the launcher can't, the page explains how to add it by hand.
+    If the widget is already on the home screen, it doesn't add another; the
+    page says it's already there.
   - **Theme**: System, Light or Dark.
   - **Show on the widget**: verse number, translation, explanation and word
     meanings. At least one of the last three stays on.

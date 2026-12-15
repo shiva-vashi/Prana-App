@@ -257,4 +257,18 @@ class GitaWidgetTest {
         assertTrue(controller.canAddToHomeScreen())
         assertTrue(added)
     }
+
+    @Test
+    fun controller_widgetAlreadyPlaced_doesNotPinAnother() {
+        val shadow = shadowOf(AppWidgetManager.getInstance(context))
+        shadow.setRequestPinAppWidgetSupported(true)
+        val controller = AndroidGitaWidgetController(context)
+        assertFalse(controller.isOnHomeScreen())
+
+        placeWidget()
+
+        assertTrue(controller.isOnHomeScreen())
+        assertTrue(controller.requestAddToHomeScreen())
+        assertEquals(1, GitaWidgetProvider.widgetIds(context).size)
+    }
 }

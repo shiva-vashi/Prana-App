@@ -86,4 +86,26 @@ class WidgetSettingsViewModelTest {
         vm.onIntent(WidgetSettingsIntent.AddToHomeScreen)
         assertFalse(vm.state.value.addFailed)
     }
+
+    @Test
+    fun addToHomeScreen_alreadyPlaced_doesNotAskAgain() = runTest(UnconfinedTestDispatcher()) {
+        val controller = FakeGitaWidgetController(onHomeScreen = true)
+        val vm = viewModel(backgroundScope, controller)
+        vm.onIntent(WidgetSettingsIntent.AddToHomeScreen)
+        assertEquals(0, controller.addRequests)
+        assertTrue(vm.state.value.alreadyAdded)
+        assertFalse(vm.state.value.addFailed)
+        vm.onIntent(WidgetSettingsIntent.DismissMessage)
+        assertFalse(vm.state.value.alreadyAdded)
+    }
+
+    @Test
+    fun addToHomeScreen_tappedTwice_asksOnlyOnce() = runTest(UnconfinedTestDispatcher()) {
+        val controller = FakeGitaWidgetController()
+        val vm = viewModel(backgroundScope, controller)
+        vm.onIntent(WidgetSettingsIntent.AddToHomeScreen)
+        vm.onIntent(WidgetSettingsIntent.AddToHomeScreen)
+        assertEquals(1, controller.addRequests)
+        assertTrue(vm.state.value.alreadyAdded)
+    }
 }

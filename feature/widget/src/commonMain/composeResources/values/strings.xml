@@ -16,6 +16,7 @@
     <string name="widget_add">Add to home screen</string>
     <string name="widget_add_manual">To add it, touch and hold your home screen, tap Widgets, and find Prana.</string>
     <string name="widget_add_failed">Your launcher can’t add widgets from the app. Touch and hold your home screen, tap Widgets, and find Prana.</string>
+    <string name="widget_add_already">The widget is already on your home screen.</string>
 
     <!-- Theme -->
     <string name="widget_theme_header">Theme</string>

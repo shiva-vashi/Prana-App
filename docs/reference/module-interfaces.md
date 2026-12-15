@@ -104,9 +104,14 @@ interface GitaWidgetController {
     suspend fun currentVerse(): GitaVerse?
     suspend fun nextVerse(): GitaVerse?
     fun canAddToHomeScreen(): Boolean
+    fun isOnHomeScreen(): Boolean
     fun requestAddToHomeScreen(): Boolean
 }
 ```
+
+`requestAddToHomeScreen()` never places a second widget: when
+`isOnHomeScreen()` is true it returns true without asking the launcher, and the
+page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
 (`appModules + gitaWidgetModule`). iOS binds none, so Home hides the tile.

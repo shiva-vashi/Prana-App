@@ -19,6 +19,8 @@ data class WidgetSettingsState(
     val canAddToHomeScreen: Boolean = false,
     /** Set when the launcher refused to add the widget; the page explains how to add it by hand. */
     val addFailed: Boolean = false,
+    /** Set when Add was tapped but the widget is already on the home screen; nothing was added. */
+    val alreadyAdded: Boolean = false,
 )
 
 sealed interface WidgetSettingsIntent {
@@ -37,6 +39,7 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
         val verse: GitaVerse? = null,
         val isLoadingVerse: Boolean = true,
         val addFailed: Boolean = false,
+        val alreadyAdded: Boolean = false,
     )
 
     private val local = MutableStateFlow(Local())
@@ -48,6 +51,7 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
             isLoadingVerse = local.isLoadingVerse,
             canAddToHomeScreen = controller.canAddToHomeScreen(),
             addFailed = local.addFailed,
+            alreadyAdded = local.alreadyAdded,
         )
     }.stateIn(
         viewModelScope,
@@ -68,11 +72,8 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
             is WidgetSettingsIntent.SetInterval -> save { it.copy(interval = intent.interval) }
             is WidgetSettingsIntent.SetShown -> save { it.with(intent.field, intent.on) }
             WidgetSettingsIntent.NextVerse -> nextVerse()
-            WidgetSettingsIntent.AddToHomeScreen -> {
-                val added = controller.requestAddToHomeScreen()
-                local.update { it.copy(addFailed = !added) }
-            }
-            WidgetSettingsIntent.DismissMessage -> local.update { it.copy(addFailed = false) }
+            WidgetSettingsIntent.AddToHomeScreen -> addToHomeScreen()
+            WidgetSettingsIntent.DismissMessage -> local.update { it.copy(addFailed = false, alreadyAdded = false) }
         }
     }
 
@@ -81,6 +82,16 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
         val next = change(current)
         if (next == current) return
         viewModelScope.launch { controller.updateSettings(next) }
+    }
+
+    /** Checked on every tap, since the widget can be added or removed outside the app. */
+    private fun addToHomeScreen() {
+        if (controller.isOnHomeScreen()) {
+            local.update { it.copy(alreadyAdded = true, addFailed = false) }
+            return
+        }
+        val added = controller.requestAddToHomeScreen()
+        local.update { it.copy(addFailed = !added, alreadyAdded = false) }
     }
 
     private fun nextVerse() {

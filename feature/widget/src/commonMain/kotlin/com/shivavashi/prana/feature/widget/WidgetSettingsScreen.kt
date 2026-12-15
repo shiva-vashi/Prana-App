@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.widget.generated.resources.Res
 import com.shivavashi.prana.feature.widget.generated.resources.action_back
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add
+import com.shivavashi.prana.feature.widget.generated.resources.widget_add_already
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add_failed
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add_manual
 import com.shivavashi.prana.feature.widget.generated.resources.widget_interval_1h
@@ -111,9 +112,13 @@ private val intervalLabels = mapOf(
 @Composable
 fun WidgetSettingsScreen(state: WidgetSettingsState, onIntent: (WidgetSettingsIntent) -> Unit, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.addFailed) {
-        if (!state.addFailed) return@LaunchedEffect
-        snackbar.showSnackbar(getString(Res.string.widget_add_failed))
+    LaunchedEffect(state.addFailed, state.alreadyAdded) {
+        val message = when {
+            state.addFailed -> Res.string.widget_add_failed
+            state.alreadyAdded -> Res.string.widget_add_already
+            else -> return@LaunchedEffect
+        }
+        snackbar.showSnackbar(getString(message))
         onIntent(WidgetSettingsIntent.DismissMessage)
     }
     val backLabel = stringResource(Res.string.action_back)
