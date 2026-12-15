@@ -1,6 +1,6 @@
 ---
 title: 7. Deployment view
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # 7. Deployment view
@@ -41,6 +41,14 @@ Debug and release use different application IDs, so both can be installed side b
 | [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, manual | gitleaks, ktlint, Detekt, unit tests + Kover (90% line gate), Roborazzi verify, Android Lint, debug APK |
 | [`app-release.yml`](../../.github/workflows/app-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, decode keystore from secrets, build APK + AAB, create `v*` tag, notes from `CHANGELOG.md`, publish release |
 | [`code-release.yml`](../../.github/workflows/code-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, create `code-v*` tag, notes from `CHANGELOG.md` (+ optional GitHub notes), publish a source-code-only release titled `v<version> (source)` (not marked latest) |
+| [`record-screenshots.yml`](../../.github/workflows/record-screenshots.yml) | Manual | Re-record Roborazzi baselines on Linux, commit them, re-run the PR workflow |
+| [`actionlint.yml`](../../.github/workflows/actionlint.yml) (shared) | Push or PR that changes `.github/workflows/**` | actionlint with shellcheck on the workflow files (`lint / actionlint`) |
+| [`dependency-review.yml`](../../.github/workflows/dependency-review.yml) (shared) | PR to `main` | Fails a PR that adds a dependency with a high or critical vulnerability (`review / Dependency Review`) |
+| [`pr-body.yml`](../../.github/workflows/pr-body.yml) (shared) | When PR, Workflow Lint or Dependency Review starts or finishes | Fills the PR body from the template and new `CHANGELOG.md` entries, and keeps its list of checks current; runs only once it is on `main` |
+
+Workflows marked *(shared)* are short callers of
+[`shiva-vashi/shared-workflows`](https://github.com/shiva-vashi/shared-workflows), pinned at `@v1`.
+The build, test and release workflows stay in this repository: the shared ones are for Python projects.
 
 To make these checks block merges into `main`, set them as required checks:
 [branch protection](../ci/branch-protection.md).

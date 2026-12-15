@@ -86,6 +86,18 @@ workflow.
 - Release workflows renamed to match what they do: **Create Release**
   (`create-release.yml`) is now **App Release** (`app-release.yml`), and
   **Release** (`release.yml`) is now **Code Release** (`code-release.yml`).
+- CI: Workflow Lint (`actionlint.yml`), Dependency Review
+  (`dependency-review.yml`) and Pull Request Body (`pr-body.yml`) now call the
+  shared workflows in `shiva-vashi/shared-workflows` at `@v1`. Dependency
+  Review adds the required check `review / Dependency Review` on PRs to
+  `main`; `verify` stays required. The PR, App Release, Code Release and
+  Record screenshots workflows stay in this repository, because the shared
+  build, test, audit and release workflows are for Python projects. The PR
+  template gains a `## Checks` section that Pull Request Body fills in.
+
+### Removed
+- `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
+  copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
 ### Fixed
 - Emulator smoke test: typing into a dialog field no longer closes the dialog.

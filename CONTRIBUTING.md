@@ -1,13 +1,15 @@
 ---
 title: Contributing
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Contributing to Prana
 
-By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report
-security problems privately as described in [SECURITY.md](SECURITY.md), not in
-a public issue.
+By taking part you agree to the shiva-vashi
+[Code of Conduct](https://github.com/shiva-vashi/.github/blob/main/CODE_OF_CONDUCT.md).
+Report security problems privately as described in the
+[security policy](https://github.com/shiva-vashi/.github/blob/main/SECURITY.md),
+not in a public issue.
 
 ## Set up
 
@@ -31,7 +33,8 @@ command installs the toolchain and builds the app.
 
 - Use a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 - Keep PRs focused; explain the why.
-- All PR checks must pass ([required checks](docs/ci/branch-protection.md)).
+- All PR checks must pass ([required checks](docs/ci/branch-protection.md)):
+  `verify` and `review / Dependency Review`.
 
 ## Coding standards
 
