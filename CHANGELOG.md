@@ -82,6 +82,17 @@ workflow.
   (`create-release.yml`) is now **App Release** (`app-release.yml`), and
   **Release** (`release.yml`) is now **Code Release** (`code-release.yml`).
 
+### Fixed
+- Emulator smoke test: typing into a dialog field no longer closes the dialog.
+  The script used to press Back to hide the keyboard, and a Back that arrived
+  while the keyboard was still opening closed the Rename dialog too, so the
+  title was never saved and every later step was skipped. It now waits until
+  the keyboard is fully open, presses Back only when the keyboard covers part
+  of the dialog (the New group dialog), and fails clearly if the dialog closed.
+  It also waits for the keyboard before clearing the field, and retries the
+  clear-and-type if the field doesn't hold exactly the typed text: a lost first
+  key used to leave part of the old title behind ("Smoke Count26-12-15T04:54").
+
 ## [1.0.0] - 2026-12-11
 
 First public release.

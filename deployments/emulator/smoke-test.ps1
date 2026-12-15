@@ -138,6 +138,33 @@ function Invoke-Tap($node) {
     Adb shell input tap ([int](($node.X1 + $node.X2) / 2)) ([int](($node.Y1 + $node.Y2) / 2))
 }
 
+# Top edge (y) of the on-screen keyboard once it has finished opening, or $null
+# if it doesn't open within a few seconds.
+function Get-KeyboardTop {
+    $deadline = (Get-Date).AddSeconds(3)
+    do {
+        $win = Adb shell dumpsys window | Out-String
+        if ($win -match 'mImeShowing=true' -and $win -match 'type=ime frame=\[\d+,(\d+)\]') { return [int]$Matches[1] }
+        Start-Sleep -Milliseconds 250
+    } while ((Get-Date) -lt $deadline)
+    return $null
+}
+
+# Hide the keyboard only if it covers part of the dialog (its buttons, say).
+# Back hides it, but a Back that arrives while the keyboard is still opening
+# closes the dialog as well and loses the typed text, so: wait until the
+# keyboard is fully open, press Back only when needed, then check the field
+# is still on screen.
+function Hide-KeyboardIfCovering([string]$field) {
+    $top = Get-KeyboardTop
+    if ($null -eq $top) { return }
+    $covered = @(Get-Nodes | Where-Object { ($_.Text -or $_.Desc) -and $_.Y2 -gt $top })
+    if (-not $covered.Count) { return }
+    Adb shell input keyevent 4
+    Start-Sleep -Milliseconds 300
+    if (-not (Find-Node (Get-Nodes) $field)) { throw "Back closed the dialog along with the keyboard ('$field' is gone)" }
+}
+
 # --- Actions -----------------------------------------------------------------
 function Invoke-Action($step) {
     switch ($step.Do) {
@@ -145,16 +172,19 @@ function Invoke-Action($step) {
         'back' { Adb shell input keyevent 4 }
         'type' {
             # Arg = @(field label, text): focus the field, clear it, type.
-            Invoke-Tap (Wait-Node $step.Arg[0])
-            Start-Sleep -Milliseconds 300
-            Adb shell input keyevent 123 @(,67 * 40)
-            Adb shell input text ($step.Arg[1] -replace ' ', '%s')
-            # Close the keyboard so it can't cover the dialog's buttons.
-            Start-Sleep -Milliseconds 500
-            if ((Adb shell dumpsys input_method | Out-String) -match 'mInputShown=true') {
-                Adb shell input keyevent 4
+            # Keys sent before the keyboard is fully open can be lost (the
+            # field then keeps part of its old text), so wait for it, and try
+            # again if the field doesn't hold exactly the typed text.
+            $field, $text = $step.Arg
+            for ($try = 1; $try -le 3; $try++) {
+                Invoke-Tap (Wait-Node $field)
+                $null = Get-KeyboardTop
+                Adb shell input keyevent 123 @(,67 * 40)
+                Adb shell input text ($text -replace ' ', '%s')
                 Start-Sleep -Milliseconds 300
+                if (Test-Expect @(Get-Nodes) "=$text") { break }
             }
+            Hide-KeyboardIfCovering $field
         }
         'menuFor' {
             # Arg = @(row text, menu content description): the row's ⋮ button.

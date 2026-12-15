@@ -45,6 +45,13 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 - It creates "Smoke Count" and "Smoke Group" and deletes both, so the
   emulator keeps its data. A run that stops early can leave them behind:
   delete them by hand.
+- `type` taps a field, waits until the keyboard is fully open (keys sent
+  earlier can be lost), clears the field and types, and tries again (up to 3
+  times) if the field doesn't hold exactly the typed text. It leaves the
+  keyboard open unless it covers part of the dialog (read from
+  `dumpsys window`); then it presses Back to hide it. A Back
+  sent while the keyboard is still opening closes the dialog too, so the step
+  then checks the field is still on screen and fails if it isn't.
 - To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
   `menuFor`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring).
