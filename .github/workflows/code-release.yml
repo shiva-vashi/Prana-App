@@ -130,6 +130,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Release runs only read the Gradle cache: code from the release branch
+          # (stage included) never writes cache entries that main's jobs restore.
+          cache-read-only: true
 
       - name: Full quality gate
         run: ./gradlew ktlintCheck detekt test koverXmlReport :koverVerify verifyRoborazziAndroidHostTest :androidApp:lintDebug --no-daemon --stacktrace

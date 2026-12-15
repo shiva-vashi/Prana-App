@@ -94,6 +94,9 @@ workflow.
   Record screenshots workflows stay in this repository, because the shared
   build, test, audit and release workflows are for Python projects. The PR
   template gains a `## Checks` section that Pull Request Body fills in.
+- CI: App Release and Code Release now only read the Gradle cache
+  (`cache-read-only: true`), so a release run can't write cache entries that
+  later `main` runs restore (CodeQL cache-poisoning alert).
 
 ### Removed
 - `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
