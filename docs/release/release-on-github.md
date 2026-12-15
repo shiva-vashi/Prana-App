@@ -112,7 +112,7 @@ Send them **https://github.com/shiva-vashi/Prana-App/releases/latest** (or use *
 
 **Updates:** **More → Check for updates** in the app, download the newer Prana.apk, and install it over the old one. Counts and groups are kept.
 
-> The release app (`Prana`) is separate from the test app you install from your PC (`Prana dev`). Both can be on one phone; they don't share counts.
+> The release app (`Prana`) is separate from the test app you install from your PC (`prana-debug`). Both can be on one phone; they don't share counts.
 
 ---
 

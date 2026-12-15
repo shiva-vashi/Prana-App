@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Configuration
@@ -28,10 +28,10 @@ and per-developer.
 
 ### Build types
 
-| Type | Application ID | Minify | Signing |
-| --- | --- | --- | --- |
-| `debug` | `com.shivavashi.prana.dev` | No | Debug key |
-| `release` | `com.shivavashi.prana` | R8 + resource shrinking | `keystore.properties`, else debug key |
+| Type | Launcher name | Application ID | Minify | Signing |
+| --- | --- | --- | --- | --- |
+| `debug` | prana-debug | `com.shivavashi.prana.dev` | No | Debug key |
+| `release` | Prana | `com.shivavashi.prana` | R8 + resource shrinking | `keystore.properties`, else debug key |
 
 ## Secrets and personal files (gitignored)
 

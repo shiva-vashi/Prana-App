@@ -56,6 +56,9 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
+  the launcher, so it can't be mistaken for the release app, **Prana**
+  (`androidApp/src/debug/res/values/strings.xml`).
 - The Japa list is no longer the first screen. It has a back arrow to Home,
   and a tapped group link now opens the Japa list to import it.
 - Tapping anywhere on the Gita widget (not just the verse) opens the app.
