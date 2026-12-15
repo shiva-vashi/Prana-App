@@ -5,6 +5,12 @@
 - **Emulator first, always.** Before anything goes to a phone, install it on the
   `prana_pixel` emulator, launch it, check for crashes (`adb logcat -b crash`)
   and walk the screens the change touches.
+- **Pin every install to the emulator.** The phone stays paired over wireless
+  debugging, so an install with no target can land on it. Before any install,
+  boot `prana_pixel`, wait for `sys.boot_completed`, run `adb devices` and
+  confirm the `emulator-XXXX` serial. Then target it explicitly:
+  `$env:ANDROID_SERIAL = "emulator-5554"` for Gradle, `adb -s emulator-5554`
+  for adb. If no emulator serial is listed, stop: don't install.
 - **Phones get the release build only.** Build with
   `.\gradlew.bat :androidApp:assembleRelease` and install
   `androidApp/build/outputs/apk/release/androidApp-release.apk`
