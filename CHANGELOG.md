@@ -56,6 +56,13 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- README brought up to date: Home page and Gita widget in the features, iPhone
+  install, macOS setup, the App Release / Code Release workflows, the
+  `:feature:widget` module and the emulator smoke test.
+- README screenshots replaced with current ones taken on the `prana_pixel`
+  emulator (Home, Japa list, counter in dark theme, Gita widget page, and the
+  widget on the home screen), kept in `docs/screenshots/` and left out of
+  GitHub Pages. The old pictures showed the counter's first design.
 - The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
   the launcher, so it can't be mistaken for the release app, **Prana**
   (`androidApp/src/debug/res/values/strings.xml`).
@@ -99,6 +106,9 @@ workflow.
   later `main` runs restore (CodeQL cache-poisoning alert).
 
 ### Removed
+- `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and
+  `counter_settings_dialog.png`: no test records them anymore and nothing
+  links to them.
 - `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 

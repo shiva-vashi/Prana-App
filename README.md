@@ -19,16 +19,23 @@
 </p>
 
 <p align="center">
-  <img src="feature/counter/screenshots/counts_list_light.png" width="220" alt="Count list, light theme">
-  <img src="feature/counter/screenshots/counter_light.png" width="220" alt="Counter, light theme">
-  <img src="feature/counter/screenshots/counter_dark.png" width="220" alt="Counter, dark theme">
+  <img src="docs/screenshots/home_light.png" width="220" alt="Home page with Japa, Gita widget and More tiles">
+  <img src="docs/screenshots/japa_list_light.png" width="220" alt="Japa list with a group and a count">
+  <img src="docs/screenshots/counter_dark.png" width="220" alt="Counter with the big + pad, dark theme">
+</p>
+<p align="center">
+  <img src="docs/screenshots/widget_page_light.png" width="220" alt="Gita widget settings page">
+  <img src="docs/screenshots/widget_home.png" width="220" alt="Bhagavad Gita widget on the Android home screen">
 </p>
 
 ## Features
 
+- **Home page** with a tile for each section: Japa, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time
+- **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
+  to once a day, or on tap, with its own settings page in the app
 - **Light and dark themes**
 - **Offline and private:** everything is stored locally with SQLDelight
 
@@ -41,24 +48,38 @@ Grab the latest `Prana.apk` from
 build it yourself (see [Getting started](#getting-started)).
 Step-by-step: [install on your phone](docs/setup/install-on-phone.md).
 
+On iPhone, there's no App Store build yet: install it from Xcode with a free
+Apple ID, see [install on your iPhone](docs/setup/install-on-iphone.md).
+
 ## Why this repo is worth a look for developers
 
-Prana is an Android-first app built on **Kotlin Multiplatform + Compose
-Multiplatform**, structured so iOS and desktop can be added later without a
-rewrite.
+Prana is built on **Kotlin Multiplatform + Compose Multiplatform**. The same
+shared UI and logic run on Android and on iPhone; only small platform pieces
+(database driver, sharing, the Android widget) are written per platform.
 
-The enterprise foundation is complete (Phases 0–7): a modular KMP architecture
-with the Japa Counter vertical slice, full test pyramid, CI, R8-hardened signed
-release, and a tag-driven release pipeline. Adding the reader or panchang module
-is now just repeating the counter's pattern in a new `:feature:*` module.
+The foundation is a modular KMP architecture with the Japa Counter vertical
+slice, a full test pyramid (unit, Roborazzi screenshot, instrumented
+end-to-end and an emulator smoke test), a 90% coverage gate, CI, an
+R8-hardened signed release, and **App Release** / **Code Release** workflows
+started from GitHub Actions. A new section is a new `:feature:*` module plus
+one Home tile and one route, as `:feature:widget` did.
 
 ## Getting started
+
+Windows:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1
 ```
 
-Full instructions: [docs/setup/setup.md](docs/setup/setup.md).
+macOS (Android and iOS):
+
+```sh
+./deployments/setup/setup.sh
+```
+
+Full instructions: [docs/setup/setup.md](docs/setup/setup.md) (Windows) and
+[docs/setup/macos-setup.md](docs/setup/macos-setup.md) (macOS).
 
 ## Documentation
 
@@ -66,8 +87,11 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 
 | Doc | What |
 | --- | --- |
-| [docs/setup/setup.md](docs/setup/setup.md) | Toolchain install, build, run on device/emulator |
-| [docs/setup/install-on-phone.md](docs/setup/install-on-phone.md) | Install the app on your own phone (USB or Wi-Fi) |
+| [docs/setup/setup.md](docs/setup/setup.md) | Windows: toolchain install, build, run on device/emulator |
+| [docs/setup/macos-setup.md](docs/setup/macos-setup.md) | macOS: Xcode, JDK, build, run on the iOS Simulator or iPhone |
+| [docs/setup/install-on-phone.md](docs/setup/install-on-phone.md) | Install the app on your own Android phone (USB or Wi-Fi) |
+| [docs/setup/install-on-iphone.md](docs/setup/install-on-iphone.md) | Install the app on your own iPhone with a free Apple ID |
+| [docs/guides/testing.md](docs/guides/testing.md) | Running and writing tests |
 | [docs/release/release-on-github.md](docs/release/release-on-github.md) | Publish Prana.apk on GitHub Releases |
 | [CHANGELOG.md](CHANGELOG.md) | Release history (SemVer, Conventional Commits) |
 
@@ -75,16 +99,17 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 
 | Path | What |
 | --- | --- |
-| `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types |
-| `composeApp/` | Shared app library: iOS entry point, navigation, DI graph, More pages |
+| `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types, the Gita home-screen widget |
+| `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph, More pages |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
+| `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |
 | `build-logic/` | Gradle convention plugins (`prana.*`) |
 | `iosApp/` | Xcode project that hosts the shared app on iPhone |
-| `deployments/` | Setup and phone-install scripts |
-| `docs/` | Architecture, guides, reference, operations (index: [docs/README.md](docs/README.md)) |
+| `deployments/` | Setup scripts, phone-install script and the emulator smoke test |
+| `docs/` | Architecture, guides, reference, operations, README screenshots (index: [docs/README.md](docs/README.md)) |
 
 Architecture overview: [docs/architecture/05-building-blocks.md](docs/architecture/05-building-blocks.md).
 
