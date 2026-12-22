@@ -2,16 +2,14 @@
 
 package com.shivavashi.prana.feature.counter.reminder
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,38 +23,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shivavashi.prana.feature.counter.common.SwitchRow
-import com.shivavashi.prana.feature.counter.common.formatTime
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_ok
 import com.shivavashi.prana.feature.counter.generated.resources.error_storage
+import com.shivavashi.prana.feature.counter.generated.resources.reminder_add
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_blocked
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_intro
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_late
+import com.shivavashi.prana.feature.counter.generated.resources.reminder_max
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_open_settings
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_refused
-import com.shivavashi.prana.feature.counter.generated.resources.reminder_switch
-import com.shivavashi.prana.feature.counter.generated.resources.reminder_time
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_time_title
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_title
 import com.shivavashi.prana.feature.counter.more.PageScaffold
+import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The "Daily reminder" page, reached from More. */
+/** The Reminders page, reached from More. */
 @Composable
 fun ReminderScreen(onBack: () -> Unit, viewModel: ReminderViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -94,13 +91,16 @@ internal fun ReminderContent(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         ) {
             Text(stringResource(Res.string.reminder_intro), style = MaterialTheme.typography.bodyMedium)
-            state.reminder?.let { ReminderControls(it, onIntent) }
+            state.reminders?.let { reminders ->
+                reminders.forEach { item -> key(item.reminder.id) { ReminderCard(item, state, onIntent) } }
+                AddReminder(state.canAdd, onIntent)
+            }
             Text(
                 stringResource(Res.string.reminder_late),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val isOn = state.reminder?.isOn == true
+            val isOn = state.isAnyOn
             if (!state.isAllowed && (isOn || state.wasRefused)) {
                 Text(
                     stringResource(if (isOn) Res.string.reminder_blocked else Res.string.reminder_refused),
@@ -116,32 +116,24 @@ internal fun ReminderContent(
     }
 }
 
+/** Picks a time for a new reminder and adds it. */
 @Composable
-private fun ReminderControls(reminder: Reminder, onIntent: (ReminderIntent) -> Unit) {
+private fun AddReminder(canAdd: Boolean, onIntent: (ReminderIntent) -> Unit) {
     var isPickingTime by rememberSaveable { mutableStateOf(false) }
-    // The picker follows the phone's 12 or 24-hour setting, so the row does too.
-    val is24Hour = rememberTimePickerState().is24hour
-    SwitchRow(stringResource(Res.string.reminder_switch), reminder.isOn, ReminderTags.SWITCH) {
-        onIntent(ReminderIntent.SetOn(it))
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable { isPickingTime = true }.heightIn(min = 48.dp)
-            .testTag(ReminderTags.TIME),
-    ) {
-        Text(stringResource(Res.string.reminder_time), modifier = Modifier.weight(1f))
-        Text(
-            formatTime(reminder.time, is24Hour),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+    if (canAdd) {
+        Button(
+            onClick = { isPickingTime = true },
+            modifier = Modifier.fillMaxWidth().testTag(ReminderTags.ADD),
+        ) { Text(stringResource(Res.string.reminder_add)) }
+    } else {
+        Text(stringResource(Res.string.reminder_max, MAX_REMINDERS.toString()))
     }
     if (isPickingTime) {
         ReminderTimePicker(
-            initial = reminder.time,
+            initial = Reminder.DEFAULT_TIME,
             onPick = {
                 isPickingTime = false
-                onIntent(ReminderIntent.SetTime(it))
+                onIntent(ReminderIntent.Add(it))
             },
             onDismiss = { isPickingTime = false },
         )
@@ -149,7 +141,7 @@ private fun ReminderControls(reminder: Reminder, onIntent: (ReminderIntent) -> U
 }
 
 @Composable
-private fun ReminderTimePicker(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
+internal fun ReminderTimePicker(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
     val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute)
     TimePickerDialog(
         onDismissRequest = onDismiss,
@@ -170,9 +162,17 @@ private fun ReminderTimePicker(initial: LocalTime, onPick: (LocalTime) -> Unit, 
     ) { TimePicker(state) }
 }
 
+/** Tags that end in PREFIX are followed by the reminder's id; [DAY_PREFIX] also by `_` and the day. */
 object ReminderTags {
-    const val SWITCH = "reminder_switch"
-    const val TIME = "reminder_time"
+    const val ADD = "reminder_add"
+    const val SWITCH_PREFIX = "reminder_switch_"
+    const val TIME_PREFIX = "reminder_time_"
+    const val DAY_PREFIX = "reminder_day_"
+    const val REPEAT_PREFIX = "reminder_repeat_"
+    const val EVERY_PREFIX = "reminder_every_"
+    const val UNTIL_PREFIX = "reminder_until_"
+    const val PURPOSE_PREFIX = "reminder_for_"
+    const val REMOVE_PREFIX = "reminder_remove_"
     const val TIME_OK = "reminder_time_ok"
     const val WARNING = "reminder_warning"
     const val OPEN_SETTINGS = "reminder_open_settings"

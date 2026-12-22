@@ -7,6 +7,7 @@ import com.shivavashi.prana.data.backup.BackupFormat
 import com.shivavashi.prana.database.GroupMemberEntity
 import com.shivavashi.prana.database.JapaGroupEntity
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.database.SankalpaEntity
 import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
@@ -30,6 +31,7 @@ class BackupRepositoryImpl(
     private val settings = database.counterSettingsQueries
     private val vows = database.sankalpaQueries
     private val lotus = database.lotusQueries
+    private val reminders = database.reminderQueries
 
     override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
         @Suppress("TooGenericExceptionCaught")
@@ -74,6 +76,7 @@ class BackupRepositoryImpl(
     }
 
     private fun replaceAll(data: BackupData) = counts.transaction {
+        val before = vows.selectVows().executeAsList().associateBy { it.id }
         counts.deleteAll()
         counts.deleteAllDaily()
         groups.deleteAllGroups()
@@ -98,7 +101,11 @@ class BackupRepositoryImpl(
             groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
         }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
-        data.vows.forEach { vows.restoreVow(it.toEntity()) }
+        data.vows.map { it.toEntity() }.forEach { vow ->
+            vows.restoreVow(vow)
+            // The same id can be another vow here; its reminder then stays as a general one.
+            if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
+        }
         lotus.setCarried(data.lotusCarried)
         skipIdsOfDeletedCounts(data)
         with(data.settings) {
@@ -114,6 +121,9 @@ class BackupRepositoryImpl(
             )
         }
     }
+
+    private fun SankalpaEntity.isSameVowAs(other: SankalpaEntity) =
+        countId == other.countId && startDay == other.startDay && lengthDays == other.lengthDays
 
     /** A vow can point at a deleted count. A new count must not get that id, or it would get the vow too. */
     private fun skipIdsOfDeletedCounts(data: BackupData) {

@@ -58,18 +58,25 @@ workflow.
     is locked while it is open, the normal counter comes back.
 - CI runs the instrumented end-to-end tests on an Android 17
   emulator on every pull request (the `e2e` job). They now also cover malas,
-  count Insights and the reminder page.
+  count Insights and the Reminders page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
-- **Daily reminder** (More → Daily reminder, off by default): a gentle
-  notification at a time you choose, 6:00 AM at first. Turning it on asks for the
-  notification permission; if that is refused, or removed later, the page says how
-  to allow it. On Android it uses an inexact alarm, so it can arrive a little
-  late (at times by up to an hour), and it is set again after a restart, an app update, or a clock or time
+- **Reminders** (More → Reminders, none at first): up to 8 gentle notifications,
+  each with its own time and days of the week.
+  - A reminder can repeat every so many minutes or hours (10 minutes to 12 hours)
+    until a time you choose, 9:00 PM at first. It keeps to those hours: they can't
+    run past midnight, and one the phone held back until later is left out.
+  - A reminder can be for a sankalpa. It then stops when the sankalpa ends and, on
+    Android, is left out once that day's japa is done.
+  - iOS holds at most 64 notifications, so repeating ones there need the app to be
+    opened now and then. The page says so.
+  - Adding the first one asks for the notification permission; if that is refused, or removed later, the page says how
+  to allow it. Android uses inexact alarms, so a reminder can arrive a little
+  late (at times by up to an hour); they are set again after a restart, an app update, or a clock or time
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
-- The reminder is stored in its own table, `reminderEntity` (migration `9.sqm`,
-  schema version 10). It belongs to the phone: backup files leave it out and a
-  restore doesn't change it.
+- Reminders are stored in their own table, `reminderEntity` (migrations `9.sqm` and
+  `11.sqm`, schema version 12). They belong to the phone: backup files leave them out.
+  A restore only unlinks a reminder from a sankalpa that isn't the same any more.
 - Insights for each count, from its ⋮ menu or the 📊 button on its counter:
   total and what's left of the goal, today's japa, current and longest streak,
   best day, average on active days and a japa-per-day chart. A day counts when
@@ -131,7 +138,7 @@ workflow.
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
   It also adds the Gita widget to the home screen and changes its verse, and
-  turns the daily reminder on, fires its alarm and opens its notification.
+  adds a reminder, fires its alarm, opens its notification and removes it.
   It covers malas, count Insights, the volume keys, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.

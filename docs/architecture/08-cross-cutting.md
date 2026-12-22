@@ -44,7 +44,7 @@ test dispatcher. SQLDelight flows map on `io`.
 | Vibration | `Haptics.android.kt` in `:core:designsystem` | `Haptics.ios.kt` |
 | Keep screen on, reduced motion, sharing text | `DeviceControls.android.kt` in `:core:designsystem` | `DeviceControls.ios.kt` |
 | Volume keys, system back | `DeviceControls.android.kt` in `:feature:counter` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
-| Daily reminder | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` (repeating `UNUserNotificationCenter` request) |
+| Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` (`UNUserNotificationCenter` requests, 64 at most) |
 | Notification permission | `NotificationPermission.android.kt` | `NotificationPermission.ios.kt` |
 | Email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
 
@@ -59,10 +59,10 @@ added, which would need a privacy policy change first.
 
 - No internet permission; no accounts; data lives only in `prana.db`.
 - Android permissions: `VIBRATE`; `POST_NOTIFICATIONS`, asked for only when the daily
-  reminder is turned on; and `RECEIVE_BOOT_COMPLETED`, to set the reminder again after a
-  restart. No exact-alarm permission. The reminder's receivers are not exported and its
+  reminder is turned on; and `RECEIVE_BOOT_COMPLETED`, to set the reminders again after a
+  restart. No exact-alarm permission. The reminders' receivers are not exported and its
   pending intents are immutable.
-- The reminder can show on the lock screen, so its text is generic.
+- Reminders can show on the lock screen, so their text is generic.
 - Release builds are minified and resource-shrunk with R8.
 - Signing material and personal config are gitignored; gitleaks scans every PR.
 

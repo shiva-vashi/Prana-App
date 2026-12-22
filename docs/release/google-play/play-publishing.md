@@ -53,8 +53,8 @@ asset:
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
 - **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional
-  daily reminder; asked for only when it is turned on) and `RECEIVE_BOOT_COMPLETED` (sets the
-  reminder again after a restart). No exact-alarm permission and no internet. Each new permission is
+  reminders; asked for only when one is turned on) and `RECEIVE_BOOT_COMPLETED` (sets the
+  reminders again after a restart). No exact-alarm permission and no internet. Each new permission is
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.
 

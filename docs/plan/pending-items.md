@@ -33,7 +33,7 @@ in the commit that finishes it, and delete this file when nothing is left.
     [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
 - [ ] **Smoke test steps for the new features.** `deployments/emulator/smoke-test.ps1`
   doesn't cover these yet, and hasn't been run in full since they were added.
-  Eyes-closed counting has its steps already.
+  Eyes-closed counting and a plain reminder have their steps already.
 
   | Page | Steps | Expect |
   | --- | --- | --- |
@@ -55,6 +55,11 @@ in the commit that finishes it, and delete this file when nothing is left.
   | Sankalpa, removing | `Remove`, confirm | The vow is gone |
   | Lotus, growing | Tap `Lotus`; add 108 to a count and look again | `Petals: n of 108` goes up by one, "Next petal…", `Your pond` |
   | Lotus, deleted count | Delete that count | The petals stay |
+  | Reminders, days | Tap Saturday and Sunday off | The alarm in `dumpsys alarm` skips the weekend |
+  | Reminders, own interval | `Every` 45 `min`; then 5 | "Times a day: 21, only from 6:00 AM to 9:00 PM"; "Choose from 10 minutes to 12 hours." |
+  | Reminders, hours | `Until` before the first time | "Choose a time after 6:00 AM." and nothing changes |
+  | Reminders, sankalpa | `For: Any japa`, choose the sankalpa, fire the alarm; do today's japa and fire it again | "Your sankalpa today", then no notification |
+  | Reminders, sankalpa over | End the sankalpa | "This reminder doesn't come any more…", and its alarm sets no next one |
   | Backup | Back up, end a vow, restore | The vow is active again and the lotus has the same petals |
   | Upgrade | Install over a version from before these features | The counts are still there; Sankalpa and Lotus open |
 
@@ -65,7 +70,8 @@ in the commit that finishes it, and delete this file when nothing is left.
 
 - [ ] **On an iPhone.** CI only builds the iOS app; none of this has been run there:
   - back up to a file, restore it, and try a damaged file
-  - the daily reminder: allow and deny the permission, and see it arrive
+  - reminders: allow and deny the permission, and see them arrive on the chosen days, repeating
+    within their hours, and still coming after a day without opening the app
   - the screen stays on while counting, and can switch off again after leaving
   - the vibration for a tap, a full mala and a reached goal
   - malas, count Insights and the counter title
@@ -76,7 +82,8 @@ in the commit that finishes it, and delete this file when nothing is left.
   - Lotus: how the flower and the pond look
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
-  there, then try the volume keys, vibration and the reminder overnight.
+  there, then try the volume keys, vibration and reminders overnight,
+  including a repeating one: see how late they come, and that none comes at night.
   Make a backup first if the installed version has one.
   - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and
     the long pulse at 108, and its TalkBack actions.

@@ -3,8 +3,12 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.model.Reminder
+import com.shivavashi.prana.model.VowProgress
+import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -13,23 +17,70 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-class ObserveReminderUseCase(private val repository: ReminderRepository) {
-    operator fun invoke(): Flow<Reminder> = repository.observe()
+/** A reminder with the sankalpa it is for, if that is still active. */
+data class ReminderItem(val reminder: Reminder, val vow: VowDays?, private val progress: VowProgress?) {
+    /** Its sankalpa has ended or was removed, so it has nothing left to remind of. */
+    val isOver: Boolean get() = reminder.vowId != null && (progress == null || progress.isFinished)
+
+    /** It is on and will still come. */
+    val isActive: Boolean get() = reminder.isOn && !isOver
+
+    /** Its sankalpa's japa for today is done. */
+    val isKeptToday: Boolean get() = progress?.isTodayKept == true
+}
+
+class ObserveRemindersUseCase(
+    private val reminders: ReminderRepository,
+    private val vows: ObserveVowsUseCase,
+    private val today: TodayProvider,
+) {
+    operator fun invoke(): Flow<List<ReminderItem>> = combine(reminders.observe(), vows()) { list, all ->
+        list.map { reminder ->
+            val vow = all.find { it.vow.id == reminder.vowId && it.vow.status == VowStatus.ACTIVE }
+            ReminderItem(reminder, vow, vow?.progress(today.today()))
+        }
+    }
 }
 
 class SaveReminderUseCase(private val repository: ReminderRepository) {
-    suspend operator fun invoke(reminder: Reminder): Outcome<Unit> = repository.save(reminder)
+    suspend operator fun invoke(reminder: Reminder): Outcome<Long> = repository.save(reminder)
+}
+
+class DeleteReminderUseCase(private val repository: ReminderRepository) {
+    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.delete(id)
 }
 
 /**
- * The first moment after [now] when clocks in [zone] show [time].
+ * The first moment after [now] when [reminder] is due by clocks in [zone].
  *
- * Exactly at [time] it is the next day, so a reminder that has just been shown isn't scheduled again.
- * When clocks go forward over [time], it is that much later that day (2:30 becomes 3:30). When they go
- * back and [time] comes twice, it is the first one only.
+ * Exactly at its time it is a later one, so a reminder that has just been shown isn't scheduled again.
+ * When clocks go forward over its time, it is that much later that day (2:30 becomes 3:30). When they go
+ * back and the time comes twice, it is the first one only.
  */
-fun nextReminder(now: Instant, time: LocalTime, zone: TimeZone): Instant {
+fun nextReminder(now: Instant, reminder: Reminder, zone: TimeZone): Instant {
     val today = now.toLocalDateTime(zone).date
-    val candidate = today.atTime(time).toInstant(zone)
-    return if (candidate > now) candidate else today.plus(1, DateTimeUnit.DAY).atTime(time).toInstant(zone)
+    // A week from today is the answer when today's times have passed and no other day is chosen.
+    return (0..DAYS_PER_WEEK).asSequence()
+        .map { today.plus(it, DateTimeUnit.DAY) }
+        .filter { it.dayOfWeek in reminder.days }
+        .firstNotNullOf { day -> reminder.minutes.map { day.atMinute(it, zone) }.filter { it > now }.minOrNull() }
 }
+
+/**
+ * Whether it is too late to show [reminder] now: a repeating one keeps to its hours even if the phone held
+ * its last alarm back.
+ */
+fun isPastItsHours(reminder: Reminder, now: Instant, zone: TimeZone): Boolean {
+    val repeat = reminder.repeat ?: return false
+    val time = now.toLocalDateTime(zone).time
+    val late = time.toSecondOfDay() - repeat.until.toSecondOfDay()
+    return time < reminder.time || late > GRACE_MINUTES * SECONDS_PER_MINUTE
+}
+
+private fun LocalDate.atMinute(minute: Int, zone: TimeZone): Instant =
+    atTime(LocalTime.fromSecondOfDay(minute * SECONDS_PER_MINUTE)).toInstant(zone)
+
+/** Android delivers no alarm more exactly than this. */
+private const val GRACE_MINUTES = 10
+private const val DAYS_PER_WEEK = 7
+private const val SECONDS_PER_MINUTE = 60

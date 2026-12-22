@@ -79,15 +79,18 @@ erDiagram
         INTEGER carried "japa of deleted counts from a restored backup"
     }
     reminderEntity {
-        INTEGER id PK "always 0"
+        INTEGER id PK
         INTEGER isOn
         INTEGER minuteOfDay "0 to 1439, local time"
+        INTEGER days "bits, 1 is Monday"
+        INTEGER vowId "null for any japa"
+        INTEGER everyMinutes "10 to 720, null for once a day"
+        INTEGER untilMinuteOfDay "null for once a day"
     }
 ```
 
-`reminderEntity` belongs to the phone: `BackupRepositoryImpl` never reads or
-writes it. It has no row until the reminder is first changed; until then it is off
-at 6:00 AM.
+`reminderEntity` belongs to the phone, so a backup never holds it. A restore changes only
+`vowId`: it is cleared when the restored sankalpa with that id isn't the one the reminder was for.
 
 There are no SQL foreign keys. Memberships, vows and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
@@ -164,8 +167,12 @@ classDiagram
         Boolean volumeKeys
     }
     class Reminder {
+        Long id
         Boolean isOn
         LocalTime time
+        Set~DayOfWeek~ days
+        Long vowId
+        ReminderRepeat repeat
     }
     class Vow {
         Long id
@@ -223,7 +230,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
-intact. Gita widget settings (Android only) and the daily reminder are **not** included, and
+intact. Gita widget settings (Android only) and reminders are **not** included, and
 neither are memberships or daily rows of deleted counts, except the daily rows an active
 vow still needs. After a restore, new counts never get the id of a count a vow points at.
 

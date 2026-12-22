@@ -44,7 +44,7 @@ MADE FOR PRACTICE
 • Breath and Om timer: follow a calm circle for 3, 5 or 10 minutes
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
-• An optional daily reminder at the time you choose
+• Optional reminders at the times and on the days you choose
 • Sort by count, start date or name
 • Confirm before deleting, with undo
 

@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             offerGroupLink(intent)
-            // Android drops the alarm without telling the app when the user force-stops it.
+            // Android drops the alarms without telling the app when the user force-stops it.
             lifecycleScope.launch { reminder.reschedule() }
         }
         setContent {

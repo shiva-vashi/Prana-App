@@ -149,29 +149,38 @@ A count with a goal locks once `done >= goal` **and** the user returns to the li
 `CompleteReachedCountsUseCase`. Locked counts reject `adjust` and `setDone` at the
 SQL level (`WHERE completedAt IS NULL`).
 
-## Daily reminder (Android)
+## Reminders (Android)
 
 ```mermaid
 flowchart TD
-    A([Switch turned on]) --> B{Notifications allowed?}
+    A([Reminder added or turned on]) --> B{Notifications allowed?}
     B -- No --> C[Ask for the permission]
     C --> D{Allowed now?}
-    D -- No --> E([Stays off; the page says how to allow it])
+    D -- No --> E([Saved as off; the page says how to allow it])
     B -- Yes --> F[Save it, then schedule]
     D -- Yes --> F
-    F --> G[One inexact alarm at nextReminder]
-    G --> H[ReminderReceiver: set the next alarm]
-    H --> I([Show the notification, if allowed])
-    J([Restart, app update, clock or zone change, app opened]) --> K{Saved as on?}
-    K -- Yes --> G
-    K -- No --> L([Cancel any alarm])
+    F --> G[Its own inexact alarm at nextReminder]
+    G --> H{ReminderReceiver: still on, and its sankalpa not over?}
+    H -- No --> L([Nothing more comes])
+    H -- Yes --> M[Set its next alarm]
+    M --> N{Today's japa for its sankalpa done, past its hours, or not allowed?}
+    N -- No --> I([Show the notification])
+    N -- Yes --> O([Leave this one out])
+    J([Restart, app update, clock or zone change, app opened]) --> K[For each reminder that is on and not over]
+    K --> G
 ```
 
-`nextReminder(now, time, zone)` is a pure function: the first moment after `now`
-at that local time. A time skipped when clocks go forward moves later by the gap;
-a time that comes twice when they go back counts only once. Android may delay the
-alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
-On iOS one repeating notification needs none of this.
+`nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
+at one of its local times on one of its days. A time skipped when clocks go forward moves
+later by the gap; a time that comes twice when they go back counts only once. Android may delay
+an alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
+
+A repeating reminder never passes midnight. `isPastItsHours` leaves it out when Android delivers
+its last alarm more than 10 minutes after the end of its hours.
+
+On iOS the notifications are handed over in advance. A reminder that comes once a day is a
+repeating request (or one per chosen weekday). Repeating ones share what is left of the 64 that iOS
+keeps; `IosReminderController` fills them up whenever the app opens.
 
 ## Importing a shared group
 

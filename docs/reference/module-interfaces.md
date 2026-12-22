@@ -75,8 +75,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observe()` | `Flow<Reminder>` | Off at 6:00 AM if no row yet |
-| `save(reminder)` | `Outcome<Unit>` | Only stores it; the `ReminderController` schedules it |
+| `observe()` | `Flow<List<Reminder>>` | Earliest time first |
+| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` schedules it |
+| `delete(id)` | `Outcome<Unit>` | |
 
 ## `VowsRepository` (`:core:domain`)
 
@@ -110,8 +111,9 @@ first active day.
 
 Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
-Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
-`nextReminder(now, time, zone)`.
+Reminders: `ObserveRemindersUseCase` (each with its sankalpa, and whether that is over or
+kept today), `SaveReminderUseCase`, `DeleteReminderUseCase`, and the pure functions
+`nextReminder(now, reminder, zone)` and `isPastItsHours(reminder, now, zone)`.
 
 Vows: `ObserveVowsUseCase` (each vow with its count and days), `CreateVowUseCase`,
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
@@ -133,15 +135,17 @@ Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow)
 `CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
 `CountInsightsRoute(countId)`.
 
-### Daily reminder
+### Reminders
 
 `ReminderScreen` needs a platform `ReminderController`:
 
 ```kotlin
 interface ReminderController {
     suspend fun isAllowed(): Boolean
-    suspend fun schedule(time: LocalTime)
-    suspend fun cancel()
+    val skipsKeptDays: Boolean
+    val limitsRepeats: Boolean
+    suspend fun schedule(reminder: Reminder)
+    suspend fun cancel(id: Long)
 }
 ```
 

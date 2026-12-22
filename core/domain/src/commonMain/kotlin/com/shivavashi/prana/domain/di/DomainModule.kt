@@ -7,6 +7,7 @@ import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
@@ -17,7 +18,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
-import com.shivavashi.prana.domain.usecase.ObserveReminderUseCase
+import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
@@ -66,8 +67,9 @@ val domainModule = module {
     factoryOf(::CreateBackupUseCase)
     factoryOf(::ReadBackupUseCase)
     factoryOf(::RestoreBackupUseCase)
-    factoryOf(::ObserveReminderUseCase)
+    factoryOf(::ObserveRemindersUseCase)
     factoryOf(::SaveReminderUseCase)
+    factoryOf(::DeleteReminderUseCase)
     factoryOf(::ObserveVowsUseCase)
     factoryOf(::CreateVowUseCase)
     factoryOf(::SettleVowsUseCase)

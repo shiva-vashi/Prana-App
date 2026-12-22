@@ -38,7 +38,7 @@ mistakes before pushing (linking and the Swift app still need macOS):
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
-(daily reminder, privacy, about, licences) and a group with its Insights. After each step it
+(reminders, privacy, about, licences) and a group with its Insights. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
 ```powershell
@@ -65,9 +65,9 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 - **Gita widget:** it adds the widget from the app, finds it on the home screen,
   taps ↻ and checks that the verse changes, then taps the widget to open the app.
   The widget stays on the home screen, and later runs use the one already there.
-- **Daily reminder:** it turns the reminder on, allows notifications, checks the
+- **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
   alarm is set, fires it, reads the notification and taps it to open the app,
-  then turns the reminder off and checks the alarm is gone. Each run first takes
+  then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
   the debug app's notification permission back, so that the app asks for it.
   - Only the system may fire the alarm, so that step briefly runs adb as root.
     This works on the `google_apis` image the setup scripts install, not on a
@@ -104,7 +104,7 @@ incremented to 1, the counter settings dialog, the row menu with delete and
 undo, malas (107 beads, then one tap for the first mala) with the count's
 Insights, eyes-closed counting (its gestures, and leaving by holding and by system
 back), the sort menu, global settings (the defaults hint, exactly, with no
-backslash), More with Privacy, About and Licences, the Daily reminder page
+backslash), More with Privacy, About and Licences, the Reminders page
 (off on a new install), and a group with target
 1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
 delete with Keep counts).

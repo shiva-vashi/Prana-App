@@ -142,7 +142,7 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
 }
 
-/** App-level pages: More, Daily reminder, Back up and restore, Privacy policy, About, Licences. */
+/** App-level pages: More, Reminders, Back up and restore, Privacy policy, About, Licences. */
 private fun NavGraphBuilder.moreSection(navController: NavController) {
     val back: () -> Unit = { navController.popBackStackSafely() }
     composable<MoreRoute> {

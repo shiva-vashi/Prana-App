@@ -9,17 +9,19 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** Receives the reminder's own alarm. */
+/** Receives the reminders' own alarms. */
 class ReminderReceiver :
     BroadcastReceiver(),
     KoinComponent {
     private val reminder: AndroidReminderController by inject()
 
-    override fun onReceive(context: Context, intent: Intent) = runAsync { reminder.onAlarm() }
+    override fun onReceive(context: Context, intent: Intent) = runAsync {
+        reminder.onAlarm(intent.getLongExtra(AndroidReminderController.EXTRA_ID, 0))
+    }
 }
 
 /**
- * Sets the alarm again after what drops it (a restart, an app update) or makes its time wrong (a new
+ * Sets the alarms again after what drops them (a restart, an app update) or makes their time wrong (a new
  * clock time or time zone).
  */
 class ReminderRescheduleReceiver :

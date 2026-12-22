@@ -25,9 +25,9 @@ import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
+import com.shivavashi.prana.model.Reminder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.datetime.LocalTime
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -167,7 +167,7 @@ class AppNavigationTest {
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
         onNodeWithTag(MoreTags.REMINDER).performClick()
         waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasTestTag(ReminderTags.SWITCH)).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasTestTag(ReminderTags.ADD)).fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithContentDescription("Back").performClick()
 
@@ -238,8 +238,10 @@ class AppNavigationTest {
 /** A reminder that is allowed and schedules nothing. */
 private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
-    override suspend fun schedule(time: LocalTime) = Unit
-    override suspend fun cancel() = Unit
+    override val skipsKeptDays = true
+    override val limitsRepeats = false
+    override suspend fun schedule(reminder: Reminder) = Unit
+    override suspend fun cancel(id: Long) = Unit
 }
 
 /** A widget controller with one verse, standing in for the Android one. */

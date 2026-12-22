@@ -46,7 +46,7 @@
   3, 5 or 10 minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
-- **Daily reminder** at a time you choose (off by default)
+- **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
 - **Light and dark themes**
 - **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight

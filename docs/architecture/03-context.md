@@ -1,6 +1,6 @@
 ---
 title: 3. Context and scope
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 3. Context and scope
@@ -40,7 +40,7 @@ C4Context
 | Group link (app) | in / out | `prana://group?n=<name>&t=<target>[&d=<yyyy-MM-dd>][&s=<description>]` |
 | Group link (web) | out | `https://shiva-vashi.github.io/Prana-App/g.html?…` with the same query |
 | Privacy policy | out (link) | `docs/privacy-policy.md` served by GitHub Pages |
-| Daily reminder | out | OS notification; generic text, never a count's name (`ReminderController`) |
+| Reminders | out | OS notification; generic text, never a count's name (`ReminderController`) |
 | Feedback / rate | out | OS email and store intents (`PlatformActions`) |
 
 Group links carry only the group's name, description, target and date. Counts and

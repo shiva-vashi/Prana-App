@@ -4,10 +4,13 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Reminder
 import kotlinx.coroutines.flow.Flow
 
-/** Stores the daily reminder on this phone. */
+/** Stores the reminders on this phone. */
 interface ReminderRepository {
-    /** The saved reminder; off at the default time until one is saved. */
-    fun observe(): Flow<Reminder>
+    /** Earliest time of day first. */
+    fun observe(): Flow<List<Reminder>>
 
-    suspend fun save(reminder: Reminder): Outcome<Unit>
+    /** Adds [reminder] if its id is 0, or else changes the saved one. Returns its id. */
+    suspend fun save(reminder: Reminder): Outcome<Long>
+
+    suspend fun delete(id: Long): Outcome<Unit>
 }

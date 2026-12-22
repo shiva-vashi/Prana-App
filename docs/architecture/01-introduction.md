@@ -30,7 +30,7 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Group links | Share a group as a link; the receiver imports it. Counts never travel. |
 | Insights | Daily totals chart per group and per count; a count also shows its streaks, best day and average. |
 | Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
-| Daily reminder | One gentle notification a day at a chosen local time. Off by default. |
+| Reminders | Up to 8 gentle notifications, each at a local time on chosen days, once or repeating within set hours, for japa or a sankalpa. None by default. |
 | Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
 | Eyes-closed counting | A near-black full screen: tap adds one, swipe left undoes one, hold leaves. A pulse marks each quarter of a mala. |
 | Sankalpa | A vow of a daily amount for 1 to 365 days, with 21, 40 and 108 as quick choices. Missed days are marked, or start it again. |

@@ -3,7 +3,6 @@ package com.shivavashi.prana
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -285,16 +284,15 @@ class AppEndToEndTest {
     }
 
     @Test
-    fun more_opensDailyReminderSwitchedOff() {
+    fun more_opensRemindersWithNoneSet() {
         waitForTag(TestTags.MORE)
         rule.onNodeWithTag(TestTags.MORE).performClick()
         waitForTag(MoreTags.LIST)
         openMorePage(MoreTags.REMINDER)
-        // Expected: off on a new install, at 6:00, with no warning about permissions.
-        waitForTag(ReminderTags.SWITCH)
-        rule.onNodeWithTag(ReminderTags.SWITCH).assertIsOff()
-        rule.onNodeWithTag(ReminderTags.TIME).assertIsDisplayed()
-        waitForText("6:00", substring = true)
+        // Expected: none on a new install, the button to add one, and no warning about permissions.
+        waitForTag(ReminderTags.ADD)
+        rule.onNodeWithTag(ReminderTags.ADD).assertIsDisplayed()
+        rule.onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).assertDoesNotExist()
         rule.onNodeWithTag(ReminderTags.WARNING).assertDoesNotExist()
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(MoreTags.LIST)

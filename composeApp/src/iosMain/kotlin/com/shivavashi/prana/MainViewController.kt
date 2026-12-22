@@ -3,7 +3,10 @@ package com.shivavashi.prana
 import androidx.compose.ui.window.ComposeUIViewController
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.reminder.IosReminderController
 import com.shivavashi.prana.feature.counter.reminder.iosReminderModule
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import platform.UIKit.UIViewController
 
@@ -14,7 +17,8 @@ private var koinStarted = false
 fun MainViewController(): UIViewController {
     // SwiftUI may build the view controller more than once; Koin must start only once.
     if (!koinStarted) {
-        startKoin { modules(appModules + iosReminderModule) }
+        val koin = startKoin { modules(appModules + iosReminderModule) }.koin
+        MainScope().launch { koin.get<IosReminderController>().keepInStep() }
         koinStarted = true
     }
     return ComposeUIViewController { App() }
