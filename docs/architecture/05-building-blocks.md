@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 5. Building blocks
@@ -97,7 +97,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | Package | Contents |
 | --- | --- |
 | `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel`, `CountListContract` |
-| `detail` | One count: `CounterScreen`, `CounterLayouts`, `CounterViewModel`, `CounterContract` |
+| `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel` |
 | `more` | More, About, Privacy, Licences screens; `AppInfo`; `PlatformActions` (`expect`/`actual`) |

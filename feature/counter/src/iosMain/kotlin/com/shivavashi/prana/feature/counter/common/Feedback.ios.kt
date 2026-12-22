@@ -16,11 +16,16 @@ internal actual fun rememberHaptics(): Haptics = remember { IosHaptics() }
 
 private class IosHaptics : Haptics {
     private val tap = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium)
+    private val quarter = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleRigid)
     private val mala = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleHeavy)
     private val goal = UINotificationFeedbackGenerator()
 
     override fun tick() {
         tap.impactOccurred()
+    }
+
+    override fun quarterReached() {
+        quarter.impactOccurred()
     }
 
     override fun malaCompleted() {

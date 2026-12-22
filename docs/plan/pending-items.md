@@ -40,10 +40,14 @@ in the commit that finishes it, and delete this file when nothing is left.
   - the screen stays on while counting, and can switch off again after leaving
   - the vibration for a tap, a full mala and a reached goal
   - malas, count Insights and the counter title
+  - eyes-closed counting: the gestures, the swipe from the left edge to leave, how
+    the pulse at 27, 54 and 81 differs from a tap, and its VoiceOver actions
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
   there, then try the volume keys, vibration and the reminder overnight.
   Make a backup first if the installed version has one.
+  - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and
+    the long pulse at 108, and its TalkBack actions.
 
 ## 3. To release
 

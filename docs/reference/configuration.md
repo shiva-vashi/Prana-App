@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Configuration
@@ -72,4 +72,4 @@ belongs to the phone. It is not in backup files.
 
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
-counting buttons and volume keys instead.
+counting buttons, volume keys and eyes-closed counting instead.

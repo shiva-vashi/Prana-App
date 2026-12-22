@@ -144,6 +144,13 @@
     <string name="counter_reset">Reset to 0</string>
     <string name="counter_locked">✓ Completed · this count is locked</string>
 
+    <!-- Eyes-closed counting. The last three are read by screen readers. -->
+    <string name="eyes_closed_open">Count with eyes closed</string>
+    <string name="eyes_closed_hint">Tap anywhere to add one\nSwipe left to undo one\nPress and hold to leave</string>
+    <string name="eyes_closed_done">Counting with eyes closed. %1$s done.</string>
+    <string name="eyes_closed_left">Counting with eyes closed. %1$s left.</string>
+    <string name="eyes_closed_leave">Leave eyes-closed counting</string>
+
     <!-- Insights -->
     <string name="insights_percent_done">%1$s done</string>
     <string name="insights_to_go">%1$s to go</string>

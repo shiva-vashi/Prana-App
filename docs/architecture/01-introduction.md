@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 1. Introduction and goals
@@ -32,6 +32,7 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
 | Daily reminder | One gentle notification a day at a chosen local time. Off by default. |
 | Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
+| Eyes-closed counting | A near-black full screen: tap adds one, swipe left undoes one, hold leaves. A pulse marks each quarter of a mala. |
 
 ## Quality goals
 

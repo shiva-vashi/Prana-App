@@ -9,6 +9,18 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Count with eyes closed** (a button on every counter): a near-black
+  full-screen mode. Tap anywhere to add one, swipe left to undo one, press and
+  hold (or go back) to leave; a dim hint says so for a few seconds.
+  - A new, stronger pulse at 27, 54 and 81 beads marks each quarter of a mala,
+    besides the usual click per bead and long pulse at 108. It plays only in this
+    mode and only when counting up.
+  - The count's own sound and haptics, the screen staying on and the volume keys
+    work as on the normal counter.
+  - TalkBack and VoiceOver get the total and "Add one", "Undo one" and "Leave"
+    as actions.
+  - A locked count, or Big Minus without a goal, doesn't offer it. If the count
+    is locked while it is open, the normal counter comes back.
 - CI runs the instrumented end-to-end tests on an Android 17
   emulator on every pull request (the `e2e` job). They now also cover malas,
   count Insights and the reminder page.

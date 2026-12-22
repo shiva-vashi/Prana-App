@@ -2,6 +2,9 @@ package com.shivavashi.prana.feature.counter.common
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import platform.UIKit.UIApplication
 
 @Composable
@@ -11,6 +14,11 @@ internal actual fun KeepScreenOn(enabled: Boolean) {
         onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
     }
 }
+
+/** The swipe from the left edge. */
+@Composable
+internal actual fun SystemBackHandler(onBack: () -> Unit) =
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBack)
 
 internal actual val volumeKeysSupported: Boolean = false
 

@@ -15,15 +15,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -40,12 +38,12 @@ import com.shivavashi.prana.feature.counter.common.KeepScreenOn
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
-import com.shivavashi.prana.feature.counter.common.rememberHaptics
 import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
+import com.shivavashi.prana.feature.counter.generated.resources.eyes_closed_open
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
@@ -75,6 +73,35 @@ fun CounterScreen(
         onIntent(CounterIntent.DismissError)
     }
     val count = state.count
+    if (count != null) {
+        val feedback = rememberTapFeedback(state.sound, state.haptics)
+        val onAdd = {
+            feedback()
+            onIntent(CounterIntent.Increment)
+        }
+        val onUndo = {
+            // Nothing to undo at 0, like the disabled undo button.
+            if (count.done > 0) {
+                feedback()
+                onIntent(CounterIntent.Decrement)
+            }
+        }
+        CountingPulses(count, state)
+        KeepScreenOn(state.keepsScreenOn)
+        VolumeKeysEffect(enabled = state.countsWithVolumeKeys, onUp = onAdd, onDown = onUndo)
+        if (state.isEyesClosed) {
+            EyesClosedCounter(
+                count = count,
+                countDown = state.view == CounterViewMode.BIG_MINUS,
+                onAdd = onAdd,
+                onUndo = onUndo,
+                onLeave = { onIntent(CounterIntent.CloseEyesClosed) },
+                snackbar = snackbar,
+                modifier = modifier,
+            )
+            return
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -128,15 +155,19 @@ fun CounterScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (count != null) {
-            GoalReachedPulse(count, enabled = state.haptics)
-            GroupsCompletedPulse(state.memberGroups, enabled = state.haptics)
-            MalaCompletedPulse(state.malaPulses, enabled = state.haptics)
-            KeepScreenOn(state.keepsScreenOn)
-            VolumeKeyCounting(count, state, onIntent)
             Column(Modifier.fillMaxSize().padding(padding)) {
                 GroupLines(state.memberGroups)
                 if (count.isCompleted) CompletedBanner()
                 Box(Modifier.weight(1f)) { CounterBody(count, state, onIntent) }
+                if (state.canCountEyesClosed) {
+                    TextButton(
+                        onClick = { onIntent(CounterIntent.OpenEyesClosed) },
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(bottom = 8.dp)
+                            .testTag(TestTags.EYES_CLOSED_OPEN),
+                    ) { Text(stringResource(Res.string.eyes_closed_open)) }
+                }
             }
         }
     }
@@ -165,26 +196,6 @@ private fun CounterBody(count: Count, state: CounterState, onIntent: (CounterInt
     }
 }
 
-/** Volume up adds one and volume down undoes one, with the count's own sound and haptics. */
-@Composable
-private fun VolumeKeyCounting(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
-    val feedback = rememberTapFeedback(state.sound, state.haptics)
-    VolumeKeysEffect(
-        enabled = state.countsWithVolumeKeys,
-        onUp = {
-            feedback()
-            onIntent(CounterIntent.Increment)
-        },
-        onDown = {
-            // Nothing to undo at 0, like the disabled undo button.
-            if (count.done > 0) {
-                feedback()
-                onIntent(CounterIntent.Decrement)
-            }
-        },
-    )
-}
-
 /** One small line per group this count is in. */
 @Composable
 private fun GroupLines(groups: List<GroupProgress>) {
@@ -199,30 +210,6 @@ private fun GroupLines(groups: List<GroupProgress>) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-/** Goal haptic when any of this count's groups becomes completed while counting. */
-@Composable
-private fun GroupsCompletedPulse(groups: List<GroupProgress>, enabled: Boolean) {
-    val haptics = rememberHaptics()
-    val completed = groups.filter { it.isCompleted }.map { it.group.id }.toSet()
-    var previous by remember { mutableStateOf<Set<Long>?>(null) }
-    LaunchedEffect(completed) {
-        val before = previous
-        if (enabled && before != null && (completed - before).isNotEmpty()) haptics.goalReached()
-        previous = completed
-    }
-}
-
-/** A long pulse each time counting completes a mala. */
-@Composable
-private fun MalaCompletedPulse(pulses: Int, enabled: Boolean) {
-    val haptics = rememberHaptics()
-    var previous by remember { mutableIntStateOf(pulses) }
-    LaunchedEffect(pulses) {
-        if (enabled && pulses > previous) haptics.malaCompleted()
-        previous = pulses
     }
 }
 
@@ -264,17 +251,5 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
             onSave = { onIntent(CounterIntent.CreateGroup(it)) },
             onDismiss = dismiss,
         )
-    }
-}
-
-/** A stronger haptic the moment the goal is first crossed on this screen. */
-@Composable
-private fun GoalReachedPulse(count: Count, enabled: Boolean) {
-    val haptics = rememberHaptics()
-    var previous by remember(count.id) { mutableStateOf<Boolean?>(null) }
-    val reached = count.isGoalReached
-    LaunchedEffect(reached) {
-        if (enabled && previous == false && reached) haptics.goalReached()
-        previous = reached
     }
 }

@@ -89,6 +89,11 @@ class CounterScreenshotsTest {
         CounterScreen(counter(shiva, CounterViewMode.CLASSIC), {}, onBack = {})
     }
 
+    @Test
+    fun screenshotEyesClosed() = shot("screenshots/counter_eyes_closed.png") {
+        CounterScreen(counter(shiva, CounterViewMode.BIG_PLUS).copy(isEyesClosed = true), {}, onBack = {})
+    }
+
     // Text anti-aliasing differs between Linux (CI), Windows and macOS by about
     // 0.01% of pixels. Allow 0.1% so a baseline from any OS verifies on any
     // other, while a real UI change (colours, layout, text) still fails.

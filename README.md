@@ -35,6 +35,8 @@
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
   count (off by default)
+- **Count with eyes closed:** a dark full screen where you tap anywhere, with a
+  pulse at each quarter of a mala
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day

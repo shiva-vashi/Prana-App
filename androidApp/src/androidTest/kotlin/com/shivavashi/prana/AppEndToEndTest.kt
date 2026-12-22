@@ -5,12 +5,15 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -20,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shivavashi.prana.feature.counter.common.TestTags
@@ -57,6 +62,9 @@ class AppEndToEndTest {
 
     private fun waitForText(text: String, substring: Boolean = false) =
         rule.waitUntilAtLeastOneExists(hasText(text, substring = substring), TIMEOUT)
+
+    private fun waitForDescription(description: String) =
+        rule.waitUntilAtLeastOneExists(hasContentDescription(description), TIMEOUT)
 
     private fun text(text: String): SemanticsNodeInteraction {
         waitForText(text)
@@ -148,6 +156,32 @@ class AppEndToEndTest {
             rule.onAllNodesWithText("1 day").fetchSemanticsNodes().size == 2
         }
         rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+    }
+
+    @Test
+    fun eyesClosed_countsWithGesturesAndLeavesWithoutLeavingTheCounter() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.EYES_CLOSED_OPEN)
+        rule.onNodeWithTag(TestTags.EYES_CLOSED_OPEN).performClick()
+        waitForTag(TestTags.EYES_CLOSED)
+        // Expected: two taps and a swipe left make 1.
+        val screen = rule.onNodeWithTag(TestTags.EYES_CLOSED)
+        repeat(2) { screen.performTouchInput { click() } }
+        waitForDescription("Counting with eyes closed. 2 done.")
+        screen.performTouchInput { swipeLeft() }
+        waitForDescription("Counting with eyes closed. 1 done.")
+        // Expected: holding goes back to the normal counter, with the same total.
+        screen.performTouchInput { longClick(durationMillis = 1_200) }
+        waitForTag(TestTags.BIG_BUTTON)
+        rule.onNodeWithTag(TestTags.COUNT).assertTextEquals("1")
+
+        // Expected: system back also stops at the normal counter.
+        rule.onNodeWithTag(TestTags.EYES_CLOSED_OPEN).performClick()
+        waitForTag(TestTags.EYES_CLOSED)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         waitForTag(TestTags.BIG_BUTTON)
     }
 

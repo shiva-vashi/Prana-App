@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 6. Runtime view
@@ -19,7 +19,7 @@ sequenceDiagram
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
-    User->>UI: Tap (or volume key, if enabled)
+    User->>UI: Tap (or volume key, if enabled; a gesture with eyes closed)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
     VM->>UC: invoke(id, +1)
@@ -31,6 +31,40 @@ sequenceDiagram
     VM-->>UI: new CounterState
     Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
 ```
+
+### Vibrations while counting
+
+`CountingPulses` plays them for both the normal counter and eyes-closed counting.
+Every tap has its click; on top of that, one tap gets at most one of these, the
+first that applies:
+
+| Milestone | Decided by | Vibration |
+| --- | --- | --- |
+| Goal reached, or a group completed | The screen, from `CounterState` | Pattern |
+| Mala completed (108) | `completesMala` → `malaPulses` | Long pulse |
+| Quarter of a mala (27, 54, 81), only with eyes closed | `completesQuarter` → `quarterPulses` | Short, strong pulse |
+
+Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
+
+### Eyes-closed counting
+
+`CounterState.isEyesClosed` swaps the counter for `EyesClosedCounter`, on the same
+page and ViewModel, so it survives a rotation. It ends on a hold, on system back, or by
+itself when the count can no longer be counted: locked, deleted (the page
+closes too), or Big Minus without a goal. Reaching the goal doesn't end it, because
+a count locks only back on the list.
+
+One gesture per touch, decided when the finger lifts:
+
+| Touch | Result |
+| --- | --- |
+| Moves up to 24 dp | Adds one |
+| Moves at least 64 dp left, and more sideways than up or down | Undoes one; nothing at 0 |
+| Stays put for 0.8 s | Leaves, without waiting for the finger to lift |
+| Anything else, or taken over by the system | Nothing |
+
+Screen readers handle touches themselves, so the same three are also semantics
+actions, on a node that says the total.
 
 ## Write and error handling
 

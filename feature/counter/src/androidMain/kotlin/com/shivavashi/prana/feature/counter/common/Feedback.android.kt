@@ -36,6 +36,11 @@ private class VibratorHaptics(private val vibrator: Vibrator?) : Haptics {
         v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
     }
 
+    override fun quarterReached() {
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        v.vibrate(VibrationEffect.createOneShot(QUARTER_MS, MAX_AMPLITUDE))
+    }
+
     override fun malaCompleted() {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
         v.vibrate(VibrationEffect.createOneShot(MALA_MS, MAX_AMPLITUDE))
@@ -51,6 +56,7 @@ private fun Context.vibrator(): Vibrator? =
     (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
 
 private const val CLICK_VOLUME = 1.0f
+private const val QUARTER_MS = 70L
 private const val MALA_MS = 150L
 private const val MAX_AMPLITUDE = 255
 private val GOAL_PATTERN = longArrayOf(0, 60, 80, 60, 80, 120)

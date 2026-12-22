@@ -20,6 +20,10 @@ data class CounterState(
     val dialog: CounterDialog? = null,
     /** Grows each time counting up completes a mala; the screen vibrates when it does. */
     val malaPulses: Int = 0,
+    /** Grows each time counting up reaches 27, 54 or 81 in a mala; felt only with eyes closed. */
+    val quarterPulses: Int = 0,
+    /** The dark full-screen mode that counts with gestures instead of buttons. */
+    val isEyesClosed: Boolean = false,
     val error: UiError? = null,
 ) {
     val view: CounterViewMode get() = count?.effectiveView(settings) ?: settings.defaultView
@@ -30,6 +34,9 @@ data class CounterState(
     val needsGoal: Boolean get() = view == CounterViewMode.BIG_MINUS && count?.goal == null
 
     val keepsScreenOn: Boolean get() = settings.keepScreenOn && count?.isCompleted == false
+
+    /** Eyes-closed counting needs a count that can be counted: not locked, and not Big Minus without a goal. */
+    val canCountEyesClosed: Boolean get() = count?.isCompleted == false && !needsGoal
 
     /** Whether the volume keys count now, rather than change the volume. */
     val countsWithVolumeKeys: Boolean
@@ -45,6 +52,8 @@ sealed interface CounterIntent {
 
     /** Undo one japa. Done never goes below zero. */
     data object Decrement : CounterIntent
+    data object OpenEyesClosed : CounterIntent
+    data object CloseEyesClosed : CounterIntent
     data class OpenDialog(val dialog: CounterDialog) : CounterIntent
     data object DismissDialog : CounterIntent
     data class SaveDone(val done: Int) : CounterIntent

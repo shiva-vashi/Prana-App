@@ -38,6 +38,7 @@ GOALS AND GROUPS
 
 MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
+• Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
 • An optional daily reminder at the time you choose

@@ -366,6 +366,101 @@ class CounterViewModelsTest {
     }
 
     @Test
+    fun countingUpToAQuarterMala_pulsesAt27And54And81ButNotAt108() = runTest {
+        repository.create("Gayatri", null)
+        val vm = counterVm(1)
+        val pulsedAt = (1..135).filter {
+            val before = vm.state.value.quarterPulses
+            vm.onIntent(CounterIntent.Increment)
+            vm.state.value.quarterPulses > before
+        }
+        assertEquals(listOf(27, 54, 81, 135), pulsedAt)
+        assertEquals(1, vm.state.value.malaPulses)
+    }
+
+    @Test
+    fun editUndoResetAndOpening_neverPulseAQuarter() = runTest {
+        repository.create("Gayatri", null)
+        repository.setDone(1, 54)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.Increment)
+        repeat(3) { vm.onIntent(CounterIntent.Decrement) }
+        assertEquals(52, vm.state.value.count!!.done)
+        vm.onIntent(CounterIntent.SaveDone(54))
+        vm.onIntent(CounterIntent.SaveDone(81))
+        vm.onIntent(CounterIntent.ConfirmReset)
+        assertEquals(0, vm.state.value.quarterPulses)
+    }
+
+    @Test
+    fun quarterThatAlsoReachesTheGoalOrCompletesAGroup_leavesTheVibrationToThem() = runTest {
+        repository.create("Goal", 27)
+        repository.create("Grouped", null)
+        repository.setDone(1, 26)
+        repository.setDone(2, 53)
+        groups.create("Navaratri", null, 54, null, setOf(2))
+        listOf(1L, 2L).forEach { id ->
+            val vm = counterVm(id)
+            vm.onIntent(CounterIntent.Increment)
+            assertEquals(0, vm.state.value.quarterPulses, "count $id")
+        }
+    }
+
+    @Test
+    fun eyesClosed_opensAndCloses() = runTest {
+        repository.create("Gayatri", null)
+        val vm = counterVm(1)
+        assertFalse(vm.state.value.isEyesClosed)
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        vm.onIntent(CounterIntent.Increment)
+        assertTrue(vm.state.value.isEyesClosed)
+        vm.onIntent(CounterIntent.CloseEyesClosed)
+        assertFalse(vm.state.value.isEyesClosed)
+    }
+
+    @Test
+    fun eyesClosed_staysOpenPastTheGoalButClosesOnceTheCountIsLocked() = runTest {
+        repository.create("Gayatri", 2)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        repeat(3) { vm.onIntent(CounterIntent.Increment) }
+        assertTrue(vm.state.value.isEyesClosed)
+
+        CompleteReachedCountsUseCase(repository)()
+        assertFalse(vm.state.value.isEyesClosed)
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        assertFalse(vm.state.value.isEyesClosed)
+
+        // Unlocking the count later doesn't bring the dark screen back by itself.
+        groups.create("G", null, 10, null, setOf(1))
+        groups.reset(1)
+        assertFalse(vm.state.value.count!!.isCompleted)
+        assertFalse(vm.state.value.isEyesClosed)
+    }
+
+    @Test
+    fun eyesClosed_closesWhenTheCountGoesMissing() = runTest {
+        repository.create("Gayatri", null)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        repository.delete(1)
+        assertTrue(vm.state.value.isMissing)
+        assertFalse(vm.state.value.isEyesClosed)
+    }
+
+    @Test
+    fun eyesClosed_isNotAvailableForBigMinusWithoutAGoal() = runTest {
+        repository.create("Gayatri", null)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.SaveSettings(null, CounterViewMode.BIG_MINUS, sound = null, haptics = null))
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        assertFalse(vm.state.value.isEyesClosed)
+        vm.onIntent(CounterIntent.SaveSettings(108, CounterViewMode.BIG_MINUS, sound = null, haptics = null))
+        vm.onIntent(CounterIntent.OpenEyesClosed)
+        assertTrue(vm.state.value.isEyesClosed)
+    }
+
+    @Test
     fun countingPassesGoalAndBigMinusGoesNegative() = runTest {
         repository.create("Gayatri", 2)
         val vm = counterVm(1)

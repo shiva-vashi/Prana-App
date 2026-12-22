@@ -79,6 +79,8 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   real volume keys on the counter, and checks in `dumpsys window` that the app
   keeps the screen on there and lets go after leaving. It leaves "Keep screen on
   while counting" on and "Count with volume keys" off, their defaults.
+- **Eyes closed:** it opens the dark mode, taps, presses volume up, swipes left,
+  and leaves once by holding and once with Back. Vibrations can't be checked there.
 - **Back up and restore:** it saves a backup through Android's file picker, adds
   one japa, restores the backup and checks that the old count is back. It then
   damages the file and checks that it is refused. The restore replaces the debug
@@ -100,7 +102,8 @@ results in comments and covers one flow: Home and the Gita widget page, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
 undo, malas (107 beads, then one tap for the first mala) with the count's
-Insights, the sort menu, global settings (the defaults hint, exactly, with no
+Insights, eyes-closed counting (its gestures, and leaving by holding and by system
+back), the sort menu, global settings (the defaults hint, exactly, with no
 backslash), More with Privacy, About and Licences, the Daily reminder page
 (off on a new install), and a group with target
 1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
