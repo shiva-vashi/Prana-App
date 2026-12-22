@@ -3,6 +3,7 @@ package com.shivavashi.prana
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -11,16 +12,19 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.MoreTags
+import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import org.junit.Before
@@ -120,6 +124,34 @@ class AppEndToEndTest {
     }
 
     @Test
+    fun counter_countsMalasAndShowsInsights() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+        // Tap the number and type a total one bead short of a mala.
+        rule.onNodeWithTag(TestTags.COUNT).performClick()
+        waitForTag(TestTags.DONE_FIELD)
+        rule.onNodeWithTag(TestTags.DONE_FIELD).performTextReplacement("107")
+        rule.onNodeWithTag(TestTags.CONFIRM).performClick()
+        waitForText("0 malas · 107 / 108")
+        // Expected: one more tap completes the first mala.
+        rule.onNodeWithTag(TestTags.BIG_BUTTON).performClick()
+        waitForText("1 mala · 0 / 108")
+
+        // Expected: Insights shows the streaks of a count with japa today.
+        rule.onNodeWithContentDescription("Insights").performClick()
+        waitForTag(TestTags.INSIGHTS)
+        text("Current streak").assertIsDisplayed()
+        rule.waitUntil(TIMEOUT) {
+            // The current and the longest streak.
+            rule.onAllNodesWithText("1 day").fetchSemanticsNodes().size == 2
+        }
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+    }
+
+    @Test
     fun counterSettings_opensDialogAndCancels() {
         waitForTag(TestTags.NEW_COUNT)
         rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
@@ -191,18 +223,20 @@ class AppEndToEndTest {
         waitForTag(MoreTags.LIST)
 
         // Expected: Privacy shows its policy text.
-        rule.onNodeWithTag(MoreTags.PRIVACY).performClick()
+        openMorePage(MoreTags.PRIVACY)
         waitForTag(MoreTags.PRIVACY_TEXT)
         rule.onNodeWithContentDescription("Back").performClick()
 
         // Expected: About shows the tagline and a version.
-        waitForTag(MoreTags.ABOUT)
-        rule.onNodeWithTag(MoreTags.ABOUT).performClick()
+        waitForTag(MoreTags.LIST)
+        openMorePage(MoreTags.ABOUT)
         text("A simple, private japa counter.").assertIsDisplayed()
         rule.onNodeWithTag(MoreTags.VERSION).assertExists()
         rule.onNodeWithContentDescription("Back").performClick()
 
         // Expected: Licences thanks the open-source authors.
+        waitForTag(MoreTags.LIST)
+        rule.onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         text("Open-source licences").performClick()
         waitForText("is built with these open-source libraries", substring = true)
         rule.onNodeWithContentDescription("Back").performClick()
@@ -211,6 +245,28 @@ class AppEndToEndTest {
         waitForTag(MoreTags.LIST)
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(TestTags.NEW_COUNT)
+    }
+
+    @Test
+    fun more_opensDailyReminderSwitchedOff() {
+        waitForTag(TestTags.MORE)
+        rule.onNodeWithTag(TestTags.MORE).performClick()
+        waitForTag(MoreTags.LIST)
+        openMorePage(MoreTags.REMINDER)
+        // Expected: off on a new install, at 6:00, with no warning about permissions.
+        waitForTag(ReminderTags.SWITCH)
+        rule.onNodeWithTag(ReminderTags.SWITCH).assertIsOff()
+        rule.onNodeWithTag(ReminderTags.TIME).assertIsDisplayed()
+        waitForText("6:00", substring = true)
+        rule.onNodeWithTag(ReminderTags.WARNING).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(MoreTags.LIST)
+    }
+
+    /** Scrolls to a More row first: on a small screen it may be below the fold. */
+    private fun openMorePage(row: String) {
+        rule.onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(row))
+        rule.onNodeWithTag(row).performClick()
     }
 
     @Test
