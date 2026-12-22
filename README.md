@@ -26,7 +26,7 @@
 <p align="center">
   <img src="docs/screenshots/eyes_closed_dark.png" width="220" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
   <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40, with its daily actions to tick">
-  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond: red, yellow, blue and violet lotuses on open water, with lamps in the middle">
+  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond: red, yellow, blue and violet lotuses on clear water, with koi and lamps between them">
 </p>
 <p align="center">
   <img src="docs/screenshots/silence_running.png" width="220" alt="A silence counting down on a near-black screen">
@@ -55,8 +55,8 @@
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
-- **Silence:** sit until the bell, note your thoughts, and see your calm over
-  30, 90 or 360 days
+- **Silence:** sit until the bell, tap when a thought comes, then see when they
+  came on a ring of beads, and your calm over 30, 90 or 360 days
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa

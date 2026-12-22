@@ -23,7 +23,10 @@ class SilenceScreenshotsTest {
     fun setup() = shot("silence_setup") { Page(SilenceState(SilenceStatus.SETUP, isExact = false)) }
 
     @Test
-    fun running() = shot("silence_running") { Page(SilenceState(SilenceStatus.RUNNING, remaining = 245.seconds)) }
+    fun running() = shot("silence_running") {
+        val session = ENDED.copy(actualSeconds = null, taps = listOf(20, 95, 300))
+        Page(SilenceState(SilenceStatus.RUNNING, session = session, remaining = 245.seconds))
+    }
 
     @Test
     fun ringing() = shot("silence_ringing") { Page(SilenceState(SilenceStatus.RINGING)) }
@@ -31,6 +34,12 @@ class SilenceScreenshotsTest {
     @Test
     fun form() = shot("silence_form") {
         Page(SilenceState(SilenceStatus.FORM, session = ENDED, form = SilenceForm("9", "5", "Windy outside")))
+    }
+
+    @Test
+    fun beads() = shot("silence_form_beads_dark", dark = true) {
+        val session = ENDED.copy(taps = listOf(20, 95, 97, 99, 101, 240, 300, 303, 520))
+        Page(SilenceState(SilenceStatus.FORM, session = session, form = SilenceForm("9")))
     }
 
     @Test

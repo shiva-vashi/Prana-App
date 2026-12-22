@@ -132,6 +132,7 @@ internal object BackupFormat {
         thoughts = checkNotNull(thoughts),
         attempts = checkNotNull(attempts),
         note = note,
+        taps = taps,
     )
 
     private fun Vow.toFile() = BackupVow(
@@ -244,6 +245,7 @@ internal object BackupFormat {
         require(id in 1..MAX_ID && note.length <= MAX_TEXT)
         require(plannedSeconds in 1..MAX_SILENCE_MINUTES * SECONDS_PER_MINUTE && actualSeconds in 1..plannedSeconds)
         require(thoughts in 0..MAX_SILENCE_COUNT && attempts in 0..MAX_SILENCE_COUNT)
+        require(taps.size <= MAX_SILENCE_COUNT && taps.all { it in 0..plannedSeconds })
         return SilenceSession(
             id = id,
             startedAt = instant(startedAt),
@@ -253,6 +255,7 @@ internal object BackupFormat {
             thoughts = thoughts,
             attempts = attempts,
             note = note,
+            taps = taps,
         )
     }
 
@@ -375,4 +378,6 @@ internal data class BackupSilence(
     val thoughts: Int,
     val attempts: Int,
     val note: String,
+    /** Seconds from the start; missing in files made before thoughts could be tapped. */
+    val taps: List<Int> = emptyList(),
 )

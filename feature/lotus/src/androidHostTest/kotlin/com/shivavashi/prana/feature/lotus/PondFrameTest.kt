@@ -38,7 +38,16 @@ class PondFrameTest {
     }
 
     @Test
-    fun aFullSection_driftsAwayAndItsFlowerOpensInTheNext() {
+    fun room_shrinksWithEveryFlowerWithoutAJump() {
+        assertEquals(1f, room(flowers = 0f, crowded = 30f))
+        assertEquals(0.5f, room(flowers = 15f, crowded = 30f))
+        assertEquals(0f, room(flowers = 99f, crowded = 30f))
+        assertEquals(3.5f, SectionFrame(settled = 3, growing = 0f, arriving = 1, arrival = 0.5f).flowers)
+        assertEquals(0f, SectionFrame(settled = 99, growing = 1f, leaving = 1f).flowers)
+    }
+
+    @Test
+    fun aHundredFlowers_gatherAndOpenTheNextColour() {
         val drifting = frame(10_692, 10_800, 0.5f)
         assertEquals(99, drifting.getValue(PondSection.RED).settled)
         assertTrue(drifting.getValue(PondSection.RED).leaving > 0f)

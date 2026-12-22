@@ -14,6 +14,9 @@ interface SilenceRepository {
     /** Starts a sitting; does nothing while another one is running or waits for its form. */
     suspend fun start(startedAt: Instant, day: LocalDate, plannedSeconds: Int): Outcome<Unit>
 
+    /** Adds a thought at [second] of the running sitting [id]; does nothing once it is over. */
+    suspend fun addTap(id: Long, second: Int): Outcome<Unit>
+
     /** Stores how long the running sitting [id] was; does nothing if it is over already. */
     suspend fun end(id: Long, actualSeconds: Int): Outcome<Unit>
 

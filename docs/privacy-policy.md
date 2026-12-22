@@ -15,7 +15,7 @@ Prana does **not** collect, send or share any of your data. Everything you enter
 
 ## What the app stores
 
-Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
+Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
 
 ## What the app sends
 

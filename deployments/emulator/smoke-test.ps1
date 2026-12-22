@@ -832,27 +832,38 @@ $settingsPage = @(
     @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
 )
 
-$minutesError = 'Enter a number from 1 to 60.'
+$minutesError = 'Enter a number from 0.1 to 60.'
 $boxError = 'Enter a number from 2 to 20.'
 $breathe = @(
     $start
-    @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy'; Checked = 'Even breath', '3 min'; Enabled = 'Start' }
+    @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy' }
+    # The page remembers the last choices, so an earlier run may have left others.
+    @{ Name = 'Even breath'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
+    @{ Name = '3 minutes'; Do = 'tap'; Arg = '3 min'; Checked = '3 min'; Enabled = 'Start' }
     @{ Name = 'Own length'; Do = 'fill'; Arg = 'Minutes', '7'; Expect = '=7'; Unchecked = '3 min', '5 min', '10 min'; Enabled = 'Start'; Absent = $minutesError }
     @{ Name = 'No minutes'; Do = 'fill'; Arg = 'Minutes', '0'; Expect = "=$minutesError"; Disabled = 'Start' }
     @{ Name = 'Too many minutes'; Do = 'fill'; Arg = 'Minutes', '61'; Expect = "=$minutesError"; Disabled = 'Start' }
+    @{ Name = 'Shortest length'; Do = 'fill'; Arg = 'Minutes', '0.1'; Expect = '=0.1'; Enabled = 'Start'; Absent = $minutesError }
     @{ Name = '5 minutes'; Do = 'tap'; Arg = '5 min'; Expect = '=5'; Checked = '5 min'; Enabled = 'Start'; Absent = $minutesError }
     @{ Name = 'Animations on'; Do = 'run'; Arg = { Set-Animations $true } }
-    @{ Name = 'Om chant'; Do = 'tap'; Arg = 'Om chant'; Checked = 'Om chant'; Unchecked = 'Even breath' }
-    @{ Name = 'Chant Om'; Do = 'tap'; Arg = 'Start'; Expect = '=Chant Om' }
+    @{ Name = 'Om chant'; Do = 'tap'; Arg = 'Om chant'; Expect = '=Seconds for the whole Om', '=7 s', '=35 s'; Checked = 'Om chant'; Unchecked = 'Even breath' }
+    @{ Name = '14 seconds'; Do = 'tap'; Arg = '14 s'; Expect = 'A for 2, U for 4, M for 8, rest for 4'; Checked = '14 s' }
+    @{ Name = '21 seconds'; Do = 'tap'; Arg = '21 s'; Expect = 'A for 3, U for 6, M for 12'; Checked = '21 s'; Unchecked = '14 s' }
+    @{ Name = 'Leave Breathe'; Do = 'back'; Expect = '=Breathe', '=Japa' }
+    @{ Name = 'Choices are remembered'; Do = 'tap'; Arg = 'Breathe'; Checked = 'Om chant', '21 s', '5 min' }
+    @{ Name = 'Chant A'; Do = 'tap'; Arg = 'Start'; Expect = '=A' }
+    @{ Name = 'Chant U'; Do = 'none'; Expect = '=U' }
+    @{ Name = 'Chant M'; Do = 'none'; Expect = '=M' }
+    @{ Name = 'Rest'; Do = 'none'; Expect = '=Rest'; Timeout = 15 }
     @{ Name = 'Stop chanting'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
-    @{ Name = 'Box breath'; Do = 'tap'; Arg = 'Box breath'; Expect = '=Seconds for each side', 'In for 4, hold for 4'; Checked = 'Box breath' }
+    @{ Name = 'Box breath'; Do = 'tap'; Arg = 'Box breath'; Expect = '=Seconds for each side'; Checked = 'Box breath' }
     @{ Name = 'Too many seconds'; Do = 'fill'; Arg = 'Seconds for each side', '21'; Expect = "=$boxError"; Disabled = 'Start' }
     @{ Name = 'Own seconds'; Do = 'fill'; Arg = 'Seconds for each side', '6'; Expect = 'In for 6, hold for 6'; Enabled = 'Start'; Absent = $boxError }
     @{ Name = 'Box in'; Do = 'tap'; Arg = 'Start'; Expect = '=Breathe in', ' left' }
     @{ Name = 'Box hold'; Do = 'none'; Expect = '=Hold' }
     @{ Name = 'Stop the box'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
     @{ Name = 'Even breath again'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
-    @{ Name = 'One minute'; Do = 'fill'; Arg = 'Minutes', '1'; Expect = '=1'; Enabled = 'Start' }
+    @{ Name = 'Half a minute'; Do = 'fill'; Arg = 'Minutes', '0.5'; Expect = '=0.5'; Enabled = 'Start' }
     @{ Name = 'Start'; Do = 'tap'; Arg = 'Start'; Expect = '=Breathe in', ' left', '=Pause', '=Stop' }
     @{ Name = 'Then out'; Do = 'none'; Expect = '=Breathe out' }
     @{ Name = 'Screen is kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
@@ -863,6 +874,7 @@ $breathe = @(
     @{ Name = 'Come back to a pause'; Do = 'run'; Arg = { Open-App }; Expect = '=Paused', '=Resume' }
     @{ Name = 'It ends by itself'; Do = 'tap'; Arg = 'Resume'; Expect = '=Session complete', '=Done'; Timeout = 90 }
     @{ Name = 'Done'; Do = 'tap'; Arg = 'Done'; Expect = '=Start' }
+    @{ Name = 'Back to 3 minutes'; Do = 'tap'; Arg = '3 min'; Checked = '3 min' }
     @{ Name = 'Animations off'; Do = 'run'; Arg = { Set-Animations $false } }
 )
 
@@ -920,21 +932,21 @@ $sankalpa = @(
 $lotus = @(
     $start
     @{ Name = 'A count'; Do = 'run'; Arg = { Invoke-Taps 'Japa'; New-Count $count }; Expect = "=$count" }
-    @{ Name = 'Lotus pond'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:pond = Get-PondJapa }; Expect = '=Lotus pond', 'A pond with four sections', 'Next flower: ', '=Tap a section to look closer.' }
-    @{ Name = 'A section up close'; Do = 'tap'; Arg = '^Red section'; Expect = '=Red · Muladhara (root)', '=Grounding and stability', ' of 108 japa'; Absent = 'Next flower: ' }
-    @{ Name = 'The whole pond again'; Do = 'tap'; Arg = 'Whole pond'; Expect = 'Next flower: ' }
-    @{ Name = 'Zoom in and out'; Do = 'run'; Arg = { Invoke-Taps 'Zoom in', 'Zoom in', 'Zoom out' }; Expect = 'Next flower: ' }
+    @{ Name = 'Lotus pond'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:pond = Get-PondJapa }; Expect = '=Lotus pond', 'A pond with lotuses in four colours', 'Next red flower: ', '=Touch the water, or tap a colour to see only its flowers.' }
+    @{ Name = 'Only the red ones'; Do = 'tap'; Arg = '^Red, flowers'; Expect = '=All flowers', '=Red · Muladhara (root)', '=Grounding and stability', ' of 108 japa', 'Next flower: '; Absent = 'Next red flower: ' }
+    @{ Name = 'All of them again'; Do = 'tap'; Arg = 'All flowers'; Expect = 'Next red flower: '; Absent = '=All flowers' }
+    @{ Name = 'The whole pond'; Do = 'tap'; Arg = 'Whole pond'; Expect = 'Next red flower: '; Absent = '=Whole pond' }
     @{ Name = 'A whole mala'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Set-Japa $count 108 }; Expect = '108 · Started' }
     @{ Name = 'Grows the pond'; Do = 'run'; Arg = { $script:pond += 108; Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
 
     # The summary and its editable total
     @{ Name = 'Summary'; Do = 'tap'; Arg = 'Summary'; Expect = '=Edit total', '=Violet · Sahasrara (crown)', '=Blue · Vishuddha (throat)', '=Yellow · Manipura (solar plexus)'; Absent = 'by you' }
     @{ Name = '99 red flowers'; Do = 'run'; Arg = { Set-PondJapa 10692 }; Expect = '=10,692 japa', 'by you' }
-    @{ Name = 'In the pond'; Do = 'back'; Expect = '=Red section, flowers in bloom: 99', '=Yellow section, flowers in bloom: 0', '=Next flower: 108 japa to go' }
+    @{ Name = 'In the pond'; Do = 'back'; Expect = '=Red, flowers in bloom: 99', '=Yellow, flowers in bloom: 0', '=Next red flower: 108 japa to go' }
     @{ Name = 'The hundredth'; Do = 'run'; Arg = { Invoke-Taps 'Summary'; Set-PondJapa 10800 }; Expect = '=In bloom: 1 · 10,800 japa' }
-    @{ Name = 'Clears the section'; Do = 'back'; Expect = '=Red cleared: its 100 flowers became a new one in Yellow.', '=Red section, flowers in bloom: 0', '=Yellow section, flowers in bloom: 1' }
+    @{ Name = 'A hundred become one'; Do = 'back'; Expect = '=Red cleared: its 100 flowers became a new one in Yellow.', '=Red, flowers in bloom: 0', '=Yellow, flowers in bloom: 1' }
     @{ Name = 'Told only once'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus' }; Expect = '=10,800 japa'; Absent = 'Red cleared' }
-    @{ Name = 'From the summary to a section'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Yellow · Manipura (solar plexus)' }; Expect = '=Lotus pond', '=Power and will', '=Growing: 0 of 10,800 japa' }
+    @{ Name = 'From the summary to a colour'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Yellow · Manipura (solar plexus)' }; Expect = '=Lotus pond', '=Power and will', '=Growing: 0 of 10,800 japa' }
     @{ Name = 'Back to the recorded japa'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Edit total', 'Use my recorded japa'; Test-PondJapa $script:pond }; Absent = 'by you' }
     @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', '<', 'Japa'; Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
     @{ Name = 'Its japa stays'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }

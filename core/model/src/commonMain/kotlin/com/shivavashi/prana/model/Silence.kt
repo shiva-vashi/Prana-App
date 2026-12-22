@@ -33,10 +33,19 @@ data class SilenceSession(
     /** How often the user tried to regain calm. */
     val attempts: Int? = null,
     val note: String = "",
+    /** When a thought was tapped during the countdown, in seconds from the start; the form starts with how many. */
+    val taps: List<Int> = emptyList(),
 ) {
     val isRunning: Boolean get() = actualSeconds == null
     val isSaved: Boolean get() = thoughts != null
     val endsAt: Instant get() = startedAt + plannedSeconds.seconds
+
+    /** The time sat laid out over a mala: how many thoughts were tapped during each of its [MALA_BEADS] beads. */
+    fun tapsPerBead(): List<Int> {
+        val length = actualSeconds ?: plannedSeconds
+        val beads = taps.groupingBy { (it * MALA_BEADS / length).coerceIn(0, MALA_BEADS - 1) }.eachCount()
+        return List(MALA_BEADS) { beads[it] ?: 0 }
+    }
 
     /** Never negative, and never more than the whole, even if the phone's clock is changed meanwhile. */
     fun remaining(now: Instant): Duration = (endsAt - now).coerceIn(Duration.ZERO, plannedSeconds.seconds)

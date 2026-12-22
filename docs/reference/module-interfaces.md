@@ -97,6 +97,13 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `setTotal(total)` | `Outcome<Unit>` | Changes only `added`; null goes back to the recorded japa |
 | `markSeen(total)` | `Outcome<Unit>` | The pond has shown its growth up to `total` |
 
+## `BreathRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `choices()` | `BreathChoices?` | What was last chosen for breathing; null before the first choice |
+| `saveChoices(choices)` | `Outcome<Unit>` | Replaces the last choices |
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
@@ -126,7 +133,10 @@ pure function `vowProgress` is in `:core:model`.
 Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, what was added and the total last seen),
 `EditLotusTotalUseCase` (keeps the total within 0 to 1,000,000,000,000), `MarkLotusSeenUseCase`.
 
-Silence: `ObserveSilenceUseCase`, `StartSilenceUseCase`, `EndSilenceUseCase` (works out the time
+Breath: `GetBreathChoicesUseCase`, `SaveBreathChoicesUseCase`.
+
+Silence: `ObserveSilenceUseCase`, `StartSilenceUseCase`, `CountThoughtUseCase` (a tap during
+the countdown), `EndSilenceUseCase` (works out the time
 really sat), `SaveSilenceUseCase` (the form, first or edited), `DeleteSilenceUseCase`, over
 `SilenceRepository`. The pure functions `silencePoints(sessions, metric, range, today)` and
 `silenceStats(sessions, today)` are behind the insights.

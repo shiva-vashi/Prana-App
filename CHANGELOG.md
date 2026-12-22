@@ -12,6 +12,13 @@ workflow.
 - **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
   minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
   thoughts came, how many times you tried to regain calm, and for a note if you like.
+  - Tap anywhere during the countdown when a thought comes. The form then starts with that
+    number, which you can still change. A short pulse confirms each tap, if Haptics is on in
+    Settings.
+  - The form also shows your silence as a ring of 108 beads, clockwise from the top. The beads
+    glow where thoughts came, more so where several did. Past sessions show it too.
+  - The moments are stored with the session (migration `17.sqm`, schema version 18) and in
+    backup files.
   - The countdown goes on while the phone is locked or the app is closed. Ending it early asks
     for the same form. A form that wasn't filled in waits for you.
   - The bell rings for a minute, or until you close it. On silent the phone only vibrates.
@@ -23,18 +30,38 @@ workflow.
     for it. Without it the bell can be late then. Reminders don't use it.
   - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
     version 5. Older backups still restore; an older app refuses the new files.
-- **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with four
-  sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
+- **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with
+  lotuses in four colours: red (108 japa), yellow (10,800), blue (1,080,000) and
   violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
-  from there. When a section has 100 flowers it clears, and they become one flower in
-  the next. Every completed sankalpa lights a lamp where the sections meet.
-  - The flowers, buds, leaves and water are photos, seen from above. A flower unfolds out of
-    its bud.
-  - Pinch, drag or use the buttons to look closer; tap a section to fill the screen with
-    it. The colours stand for four chakras.
+  from there. When there are 100 flowers of one colour, they gather and become one flower
+  of the next. Every completed sankalpa lights a lamp in the middle of the pond.
+  - The flowers of all colours are scattered over the pond, each always in the same place. The
+    first ones are near the middle, and the pond fills outward.
+  - The flowers, buds, leaves and the pebbles under the clear water are photos, the same
+    in the light and the dark theme. The petals have the soft colours of real lotuses, paler
+    towards their golden middle. A flower unfolds out of its bud.
+  - Lotus leaves, fallen leaves and twigs float between the flowers, and moss
+    grows on the stones.
+  - Koi swim under the leaves and linger under swaying water grass and
+    bushes of different shapes and colours. They dart away to
+    hide there when you touch the water near them.
+  - Touch the water and ripples spread from your finger, cross each other and rock the leaves.
+    Now and then a drop falls by itself, and at random times a low wave rolls over all of the
+    pond, from side to side or from top to bottom or back.
+  - Each colour's growing flower has a large leaf, larger still while there are few flowers, and
+    a ring around it fills up with every japa.
+  - Leaves sway and lamps flicker. With "Remove animations" (Reduce Motion on
+    iOS) all of it stands still, fish included, and there are no ripples.
+  - The pond is larger than the screen: drag to look around, pinch to zoom in (up to 16 times)
+    or out, double-tap to zoom in on a spot, or tap
+    "Whole pond" to see all of it. Screen readers get "Zoom in" and "Zoom out" as actions.
+  - Tap a colour's card to see only its flowers, and again, or "All flowers", to see all of them.
+    The colours stand for four chakras.
+  - Each colour's card has a bar for its next flower. Its flower is faint until the first
+    one has bloomed.
   - What grew since the last look is shown once. A tap skips it, and with "Remove
     animations" (Reduce Motion on iOS) the pond just shows the result.
-  - A summary counts every japa once: the flowers in bloom, and the growing one only for red.
+  - A summary shows each colour's flowers in bloom and how far its next one is.
   - It grows from every day recorded so far, on any count, deleted counts included. Days
     without japa and resets take nothing away; undoing japa can.
   - "Edit total" on the summary changes the pond's total, for japa done before the app. No
@@ -62,10 +89,15 @@ workflow.
     Older backups still restore, converted the same way; an older app refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
-  and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
-  minutes up to 60, and end with a whole breath.
-  - Each side of the box can be 2 to 20 seconds instead of 4. Like the rhythm and the
-    length, it goes back when you leave the page.
+  and Om (in for 4, then A for 2, U for 4, M for 8 and a rest of 4). Sessions last 3, 5,
+  10 or any number of minutes from 0.1 (6 seconds) to 60, and end with a whole breath.
+  - Each side of the box can be 2 to 20 seconds instead of 4.
+  - An Om is chanted as A, U and M, each twice as long as the one before and with its own
+    name, countdown and pulse. The whole Om lasts 7, 14, 21, 28 or 35 seconds.
+  - While chanting, a bar under the circle fills through A, U and M, and a faint ॐ is behind
+    the letter. The circle and the countdown are dimmer during the rest.
+  - The page remembers the rhythm, the seconds and the length you last chose. They are stored
+    in `breathEntity` (migration `16.sqm`, schema version 17), not in backup files.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when

@@ -101,8 +101,10 @@ class BreathScreenTest {
     fun everyPhase_hasItsName() = runComposeUiTest {
         show(running.copy(pattern = BreathPattern.BOX))
         onNodeWithTag(BreathTags.PHASE).assertTextEquals("Hold")
-        update(running.copy(pattern = BreathPattern.OM))
-        onNodeWithTag(BreathTags.PHASE).assertTextEquals("Chant Om")
+        listOf(4 to "A", 6 to "U", 10 to "M", 18 to "Rest").forEach { (second, name) ->
+            update(running.copy(pattern = BreathPattern.OM, elapsed = second.seconds))
+            onNodeWithTag(BreathTags.PHASE).assertTextEquals(name)
+        }
         update(running.copy(elapsed = 0.seconds))
         onNodeWithTag(BreathTags.PHASE).assertTextEquals("Breathe in")
     }
@@ -191,9 +193,32 @@ class BreathScreenTest {
     }
 
     @Test
+    fun omSeconds_areOfferedOnlyWithAnOmChant() = runComposeUiTest {
+        show(BreathState())
+        onNodeWithTag(BreathTags.OM_SECONDS_PREFIX + "14").assertDoesNotExist()
+        update(BreathState(pattern = BreathPattern.OM))
+        onNodeWithTag(BreathTags.OM_SECONDS_PREFIX + "14").assertIsSelected()
+        onNodeWithTag(BreathTags.OM_SECONDS_PREFIX + "21").performScrollTo().performClick()
+        assertEquals(listOf<BreathIntent>(BreathIntent.ChooseOmSeconds(21)), sent)
+        update(state.copy(omSeconds = 21))
+        onNodeWithText("In for 4, then A for 3, U for 6, M for 12, rest for 4").assertExists()
+    }
+
+    @Test
+    fun chantBarAndOmSign_showOnlyWhereTheyBelong() = runComposeUiTest {
+        show(running)
+        onNodeWithTag(BreathTags.CHANT_BAR).assertDoesNotExist()
+        listOf(1 to false, 5 to true, 19 to false).forEach { (second, isChant) ->
+            update(running.copy(pattern = BreathPattern.OM, elapsed = second.seconds))
+            onNodeWithTag(BreathTags.CHANT_BAR).assertExists()
+            onNodeWithTag(BreathTags.OM_SIGN).run { if (isChant) assertExists() else assertDoesNotExist() }
+        }
+    }
+
+    @Test
     fun setup_explainsALengthThatMakesNoSense() = runComposeUiTest {
         setContent { BreathScreen(BreathState(typedMinutes = "90"), {}, {}) }
-        onNodeWithText("Enter a number from 1 to 60.").assertExists()
+        onNodeWithText("Enter a number from 0.1 to 60.").assertExists()
         onNodeWithTag(BreathTags.START).assertIsNotEnabled()
     }
 }

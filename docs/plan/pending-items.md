@@ -60,6 +60,7 @@ in the commit that finishes it, and delete this file when nothing is left.
     the long pulse at 108, and its TalkBack actions.
   - Breathe: whether the pulses can be followed with eyes closed.
   - Silence: how the bell sounds, whether it is on time with the phone locked, and only vibrates on silent.
+    Whether the pulse for a tapped thought can be felt with eyes closed.
 
 ## 3. To release
 

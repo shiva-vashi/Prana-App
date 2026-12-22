@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.lotus
 
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -7,7 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -18,8 +25,10 @@ import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.PondSection
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 /** Visual baselines of the flowers, the pond and its summary. */
@@ -27,6 +36,13 @@ import kotlin.test.Test
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel5)
 class LotusScreenshotsTest {
+
+    /** With "Remove animations" the water stands still, so every picture is the same. */
+    @BeforeTest
+    fun removeAnimations() {
+        val resolver = RuntimeEnvironment.getApplication().contentResolver
+        Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+    }
 
     @Test
     fun fromBudToFlower() = shot("lotus_flowers") {
@@ -54,7 +70,24 @@ class LotusScreenshotsTest {
     fun pondInDarkTheme() = pond("pond_dark", LotusGrowth(1_234_567, diyas = 1), dark = true)
 
     @Test
-    fun section() = pond("pond_section", LotusGrowth(1_234_567), open = PondSection.YELLOW)
+    fun oneColour() = pond("pond_section", LotusGrowth(1_234_567), open = PondSection.YELLOW)
+
+    /** As deep as two fingers can zoom, where plants and flowers are still sharp. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun pondUpClose() = runComposeUiTest {
+        val lotus = Lotus(LotusGrowth(1_234_567), seen = 1_234_567)
+        setContent { PranaTheme { PondScreen(LotusState(lotus), {}, {}, {}) } }
+        val pond = onNodeWithTag(LotusTags.POND)
+        repeat(3) {
+            pond.performTouchInput {
+                val near = Offset(width * 0.05f, 0f)
+                val far = Offset(width * 0.45f, 0f)
+                pinch(center - near, center - far, center + near, center + far)
+            }
+        }
+        pond.captureRoboImage("screenshots/pond_close.png", roborazziOptions = options)
+    }
 
     @Test
     fun summary() = shot("lotus_summary") {

@@ -1,7 +1,11 @@
 package com.shivavashi.prana.feature.breath
 
+import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
+import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
+import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.testing.FakeBreathRepository
 import com.shivavashi.prana.testing.FakeCountsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +22,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
@@ -32,6 +37,7 @@ class BreathViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val counts = FakeCountsRepository()
+    private val breath = FakeBreathRepository()
 
     @BeforeTest
     fun setMain() = Dispatchers.setMain(dispatcher)
@@ -39,8 +45,12 @@ class BreathViewModelTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(clock: TimeSource = testTimeSource) =
-        BreathViewModel(ObserveCounterSettingsUseCase(counts), clock).also { runCurrent() }
+    private fun TestScope.viewModel(clock: TimeSource = testTimeSource) = BreathViewModel(
+        ObserveCounterSettingsUseCase(counts),
+        GetBreathChoicesUseCase(breath),
+        SaveBreathChoicesUseCase(breath),
+        clock,
+    ).also { runCurrent() }
 
     private fun TestScope.pass(time: Duration) {
         advanceTimeBy(time)
@@ -56,24 +66,38 @@ class BreathViewModelTest {
         vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
         vm.onIntent(BreathIntent.ChangeMinutes("10"))
         assertEquals(BreathPattern.BOX, vm.state.value.pattern)
-        assertEquals(5, vm.state.value.minutes)
+        assertEquals(5.0, vm.state.value.minutes)
         vm.onIntent(BreathIntent.Stop)
     }
 
     @Test
     fun anyLengthUpToAnHour_canBeTyped() = runTest(dispatcher) {
         val vm = viewModel()
-        listOf("", "0", "61").forEach {
+        listOf("", ".", "0", "0.09", "60.01", "61").forEach {
             vm.onIntent(BreathIntent.ChangeMinutes(it))
             vm.onIntent(BreathIntent.Start)
             assertEquals(BreathStatus.SETUP, vm.state.value.status, "\"$it\"")
         }
         vm.onIntent(BreathIntent.ChangeMinutes("1a7"))
         vm.onIntent(BreathIntent.Start)
-        assertEquals(17, vm.state.value.minutes)
+        assertEquals(17.0, vm.state.value.minutes)
         // 17 minutes is 127.5 even breaths, so it ends with the 128th.
         assertEquals(1024.seconds, vm.state.value.length)
         vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun aTenthOfAMinute_isOneBreath() = runTest(dispatcher) {
+        val vm = viewModel()
+        listOf("0.1", "0,1", ".1").forEach {
+            vm.onIntent(BreathIntent.ChangeMinutes(it))
+            assertEquals(0.1, vm.state.value.minutes, it)
+        }
+        vm.onIntent(BreathIntent.Start)
+        pass(7.seconds)
+        assertEquals(BreathStatus.RUNNING, vm.state.value.status)
+        pass(1.seconds)
+        assertEquals(BreathStatus.FINISHED, vm.state.value.status)
     }
 
     @Test
@@ -110,6 +134,65 @@ class BreathViewModelTest {
         vm.onIntent(BreathIntent.ChangeBoxSeconds("21"))
         vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.EVEN))
         assertTrue(vm.state.value.canStart)
+    }
+
+    @Test
+    fun omSeconds_setTheSoundsAndCueEachOne() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
+        vm.onIntent(BreathIntent.ChooseOmSeconds(7))
+        vm.onIntent(BreathIntent.Start)
+        // 3 minutes is exactly 12 breaths of 15 seconds.
+        assertEquals(180.seconds, vm.state.value.length)
+        val sounds = listOf(4, 1, 2, 4).map { seconds ->
+            pass(seconds.seconds)
+            vm.state.value.moment.phase
+        }
+        assertEquals(
+            listOf(BreathPhase.CHANT_A, BreathPhase.CHANT_U, BreathPhase.CHANT_M, BreathPhase.REST),
+            sounds,
+        )
+        assertEquals(5, vm.state.value.cues)
+        vm.onIntent(BreathIntent.ChooseOmSeconds(21))
+        assertEquals(7, vm.state.value.omSeconds)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun choices_areThereTheNextTime() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertNull(breath.saved)
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
+        vm.onIntent(BreathIntent.ChooseOmSeconds(21))
+        vm.onIntent(BreathIntent.ChangeBoxSeconds("6"))
+        vm.onIntent(BreathIntent.ChangeMinutes("0.5"))
+        runCurrent()
+        assertEquals(BreathChoices("OM", boxSeconds = 6, omSeconds = 21, minutes = 0.5), breath.saved)
+
+        val next = viewModel().state.value
+        assertEquals(BreathPattern.OM, next.pattern)
+        assertEquals(listOf("6", "0.5"), listOf(next.typedBoxSeconds, next.typedMinutes))
+        assertEquals(21, next.omSeconds)
+    }
+
+    @Test
+    fun aNumberThatMakesNoSense_isNotRemembered() = runTest(dispatcher) {
+        breath.saved = BreathChoices("BOX", boxSeconds = 6, omSeconds = 14, minutes = 5.0)
+        val vm = viewModel()
+        assertEquals("5", vm.state.value.typedMinutes)
+        vm.onIntent(BreathIntent.ChangeMinutes("0"))
+        vm.onIntent(BreathIntent.ChangeBoxSeconds(""))
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.EVEN))
+        runCurrent()
+        assertEquals(BreathChoices("EVEN", boxSeconds = 6, omSeconds = 14, minutes = 5.0), breath.saved)
+    }
+
+    @Test
+    fun rememberedChoicesThatAreGone_fallBackToTheUsualOnes() = runTest(dispatcher) {
+        breath.saved = BreathChoices("GONE", boxSeconds = 4, omSeconds = 10, minutes = 3.0)
+        val state = viewModel().state.value
+        assertEquals(BreathPattern.EVEN, state.pattern)
+        assertEquals(DEFAULT_OM_SECONDS, state.omSeconds)
     }
 
     @Test

@@ -244,7 +244,15 @@ private fun EditDialog(session: SilenceSession, onIntent: (SilenceInsightsIntent
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(Res.string.silence_edit_title)) },
-        text = { SilenceFormFields(form, { form = it }, Modifier.verticalScroll(rememberScrollState())) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            ) {
+                ThoughtBeads(session)
+                SilenceFormFields(form, { form = it })
+            }
+        },
         confirmButton = {
             TextButton(
                 onClick = {

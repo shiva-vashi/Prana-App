@@ -62,10 +62,11 @@ import com.shivavashi.prana.designsystem.device.rememberReduceMotion
 import com.shivavashi.prana.feature.breath.generated.resources.Res
 import com.shivavashi.prana.feature.breath.generated.resources.action_back
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box
-import com.shivavashi.prana.feature.breath.generated.resources.breath_box_seconds_error
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box_seconds_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box_sub
-import com.shivavashi.prana.feature.breath.generated.resources.breath_chant
+import com.shivavashi.prana.feature.breath.generated.resources.breath_chant_a
+import com.shivavashi.prana.feature.breath.generated.resources.breath_chant_m
+import com.shivavashi.prana.feature.breath.generated.resources.breath_chant_u
 import com.shivavashi.prana.feature.breath.generated.resources.breath_dizzy
 import com.shivavashi.prana.feature.breath.generated.resources.breath_done
 import com.shivavashi.prana.feature.breath.generated.resources.breath_even
@@ -80,11 +81,15 @@ import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes
 import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes_error
 import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_om
+import com.shivavashi.prana.feature.breath.generated.resources.breath_om_seconds_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_om_sub
 import com.shivavashi.prana.feature.breath.generated.resources.breath_pattern_header
 import com.shivavashi.prana.feature.breath.generated.resources.breath_pause
 import com.shivavashi.prana.feature.breath.generated.resources.breath_paused
+import com.shivavashi.prana.feature.breath.generated.resources.breath_rest
 import com.shivavashi.prana.feature.breath.generated.resources.breath_resume
+import com.shivavashi.prana.feature.breath.generated.resources.breath_seconds
+import com.shivavashi.prana.feature.breath.generated.resources.breath_seconds_error
 import com.shivavashi.prana.feature.breath.generated.resources.breath_start
 import com.shivavashi.prana.feature.breath.generated.resources.breath_stop
 import com.shivavashi.prana.feature.breath.generated.resources.breath_time_left
@@ -106,6 +111,9 @@ object BreathTags {
     const val FINISHED = "breath_finished"
     const val PATTERN_PREFIX = "breath_pattern_"
     const val BOX_SECONDS = "breath_box_seconds"
+    const val OM_SECONDS_PREFIX = "breath_om_seconds_"
+    const val CHANT_BAR = "breath_chant_bar"
+    const val OM_SIGN = "breath_om_sign"
     const val MINUTES = "breath_minutes"
     const val MINUTES_PREFIX = "breath_minutes_"
 }
@@ -117,19 +125,28 @@ private val BreathPattern.label: StringResource
         BreathPattern.OM -> Res.string.breath_om
     }
 
-private val BreathPattern.explanation: StringResource
-    get() = when (this) {
-        BreathPattern.EVEN -> Res.string.breath_even_sub
-        BreathPattern.BOX -> Res.string.breath_box_sub
-        BreathPattern.OM -> Res.string.breath_om_sub
+/** Uses the usual seconds while what is typed makes no sense. */
+@Composable
+private fun BreathPattern.explanation(state: BreathState): String = when (this) {
+    BreathPattern.EVEN -> stringResource(Res.string.breath_even_sub)
+    BreathPattern.BOX ->
+        stringResource(Res.string.breath_box_sub, (state.boxSeconds ?: DEFAULT_BOX_SECONDS).toString())
+    BreathPattern.OM -> {
+        val (a, u, m) = BreathPattern.OM.rhythm(omSeconds = state.omSeconds)
+            .steps.filter { it.phase.isChant }.map { it.length.inWholeSeconds.toString() }
+        stringResource(Res.string.breath_om_sub, a, u, m)
     }
+}
 
-private val BreathPhase.label: StringResource
+internal val BreathPhase.label: StringResource
     get() = when (this) {
         BreathPhase.INHALE -> Res.string.breath_inhale
         BreathPhase.HOLD -> Res.string.breath_hold
         BreathPhase.EXHALE -> Res.string.breath_exhale
-        BreathPhase.CHANT -> Res.string.breath_chant
+        BreathPhase.CHANT_A -> Res.string.breath_chant_a
+        BreathPhase.CHANT_U -> Res.string.breath_chant_u
+        BreathPhase.CHANT_M -> Res.string.breath_chant_m
+        BreathPhase.REST -> Res.string.breath_rest
     }
 
 /** The breath and Om timer: choose, breathe with the circle, and a quiet end. */
@@ -191,28 +208,17 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         Header(Res.string.breath_pattern_header)
         Column(Modifier.selectableGroup()) {
             BreathPattern.entries.forEach { pattern ->
-                PatternRow(pattern, state.boxSeconds, selected = pattern == state.pattern) {
+                PatternRow(pattern, pattern.explanation(state), selected = pattern == state.pattern) {
                     onIntent(BreathIntent.ChoosePattern(pattern))
                 }
             }
         }
-        if (state.pattern == BreathPattern.BOX) {
-            NumberField(
-                value = state.typedBoxSeconds,
-                label = stringResource(Res.string.breath_box_seconds_label),
-                error = stringResource(
-                    Res.string.breath_box_seconds_error,
-                    BOX_SECONDS.first.toString(),
-                    BOX_SECONDS.last.toString(),
-                ).takeIf { state.boxSeconds == null },
-                tag = BreathTags.BOX_SECONDS,
-            ) { onIntent(BreathIntent.ChangeBoxSeconds(it)) }
-        }
+        PatternSeconds(state, onIntent)
         Header(Res.string.breath_length_header)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SESSION_MINUTES.forEachIndexed { index, minutes ->
                 SegmentedButton(
-                    selected = minutes == state.minutes,
+                    selected = minutes.toDouble() == state.minutes,
                     onClick = { onIntent(BreathIntent.ChangeMinutes(minutes.toString())) },
                     shape = SegmentedButtonDefaults.itemShape(index, SESSION_MINUTES.size),
                     modifier = Modifier.testTag(BreathTags.MINUTES_PREFIX + minutes),
@@ -222,9 +228,13 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         NumberField(
             value = state.typedMinutes,
             label = stringResource(Res.string.breath_minutes_label),
-            error = stringResource(Res.string.breath_minutes_error, MAX_SESSION_MINUTES.toString())
-                .takeIf { state.minutes == null },
+            error = stringResource(
+                Res.string.breath_minutes_error,
+                MIN_SESSION_MINUTES.toString(),
+                MAX_SESSION_MINUTES.toString(),
+            ).takeIf { state.minutes == null },
             tag = BreathTags.MINUTES,
+            keyboardType = KeyboardType.Decimal,
         ) { onIntent(BreathIntent.ChangeMinutes(it)) }
         Spacer(Modifier.height(8.dp))
         DizzyNote()
@@ -236,9 +246,49 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
     ) { Text(stringResource(Res.string.breath_start)) }
 }
 
+/** The seconds of a rhythm that has a choice of them. */
+@Composable
+private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit) {
+    when (state.pattern) {
+        BreathPattern.EVEN -> Unit
+        BreathPattern.BOX -> NumberField(
+            value = state.typedBoxSeconds,
+            label = stringResource(Res.string.breath_box_seconds_label),
+            error = secondsError(BOX_SECONDS).takeIf { state.boxSeconds == null },
+            tag = BreathTags.BOX_SECONDS,
+        ) { onIntent(BreathIntent.ChangeBoxSeconds(it)) }
+        BreathPattern.OM -> {
+            Header(Res.string.breath_om_seconds_label)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                OM_SECONDS.forEachIndexed { index, seconds ->
+                    SegmentedButton(
+                        selected = seconds == state.omSeconds,
+                        onClick = { onIntent(BreathIntent.ChooseOmSeconds(seconds)) },
+                        shape = SegmentedButtonDefaults.itemShape(index, OM_SECONDS.size),
+                        // Five buttons leave no room for the check mark.
+                        icon = {},
+                        modifier = Modifier.testTag(BreathTags.OM_SECONDS_PREFIX + seconds),
+                    ) { Text(stringResource(Res.string.breath_seconds, seconds.toString())) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun secondsError(range: IntRange) =
+    stringResource(Res.string.breath_seconds_error, range.first.toString(), range.last.toString())
+
 /** Shows [error] below the field when there is one. */
 @Composable
-private fun NumberField(value: String, label: String, error: String?, tag: String, onChange: (String) -> Unit) {
+private fun NumberField(
+    value: String,
+    label: String,
+    error: String?,
+    tag: String,
+    keyboardType: KeyboardType = KeyboardType.Number,
+    onChange: (String) -> Unit,
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -246,7 +296,7 @@ private fun NumberField(value: String, label: String, error: String?, tag: Strin
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = Modifier.fillMaxWidth().testTag(tag),
     )
 }
@@ -262,7 +312,7 @@ private fun Header(text: StringResource) {
 }
 
 @Composable
-private fun PatternRow(pattern: BreathPattern, boxSeconds: Int?, selected: Boolean, onSelect: () -> Unit) {
+private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -276,8 +326,7 @@ private fun PatternRow(pattern: BreathPattern, boxSeconds: Int?, selected: Boole
         Column {
             Text(stringResource(pattern.label), style = MaterialTheme.typography.bodyLarge)
             Text(
-                // Only the box breath's text has a place for the number.
-                stringResource(pattern.explanation, (boxSeconds ?: DEFAULT_BOX_SECONDS).toString()),
+                explanation,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -299,8 +348,11 @@ private fun DizzyNote() {
 @Composable
 private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> Unit) {
     val isPaused = state.status == BreathStatus.PAUSED
+    // The rest is a pause, not another step to follow.
+    val strength by animateFloatAsState(if (state.moment.phase == BreathPhase.REST) RESTING else 1f, label = "strength")
     Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxWidth()) {
-        BreathCircle(state.moment.fullness, Modifier.fillMaxSize())
+        BreathCircle(state.moment.fullness, strength, Modifier.fillMaxSize())
+        if (state.moment.phase.isChant) OmSign()
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 stringResource(if (isPaused) Res.string.breath_paused else state.moment.phase.label),
@@ -312,10 +364,12 @@ private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> 
             Text(
                 state.moment.secondsLeft.toString(),
                 style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = strength),
                 modifier = Modifier.testTag(BreathTags.SECONDS),
             )
         }
     }
+    if (state.pattern == BreathPattern.OM) ChantBar(state.rhythm, state.moment)
     Text(
         stringResource(Res.string.breath_time_left, formatClock(state.remaining)),
         style = MaterialTheme.typography.bodyLarge,
@@ -338,9 +392,12 @@ private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> 
     }
 }
 
-/** Grows with the in-breath and shrinks with the out-breath; stays still when the phone asks for less motion. */
+/**
+ * Grows with the in-breath and shrinks with the out-breath; stays still when the phone asks for less motion.
+ * A [strength] below 1 makes it fainter.
+ */
 @Composable
-private fun BreathCircle(fullness: Float, modifier: Modifier) {
+private fun BreathCircle(fullness: Float, strength: Float, modifier: Modifier) {
     val reduceMotion = rememberReduceMotion()
     val size by animateFloatAsState(
         targetValue = if (reduceMotion) 1f else SMALLEST + (1f - SMALLEST) * fullness,
@@ -350,8 +407,8 @@ private fun BreathCircle(fullness: Float, modifier: Modifier) {
     val color = MaterialTheme.colorScheme.primary
     Canvas(modifier) {
         val full = this.size.minDimension / 2 * CIRCLE_SHARE
-        drawCircle(color.copy(alpha = 0.3f), radius = full * size)
-        drawCircle(color.copy(alpha = 0.5f), radius = full, style = Stroke(1.dp.toPx()))
+        drawCircle(color.copy(alpha = 0.3f * strength), radius = full * size)
+        drawCircle(color.copy(alpha = 0.5f * strength), radius = full, style = Stroke(1.dp.toPx()))
     }
 }
 
@@ -388,4 +445,5 @@ internal fun formatClock(time: Duration): String {
 }
 
 private const val SMALLEST = 0.4f
+private const val RESTING = 0.5f
 private const val CIRCLE_SHARE = 0.95f

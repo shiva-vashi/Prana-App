@@ -1,0 +1,2 @@
+-- Migration v17 -> v18: when thoughts were tapped during a silence.
+ALTER TABLE silenceEntity ADD COLUMN taps TEXT NOT NULL DEFAULT '';

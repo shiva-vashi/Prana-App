@@ -8,15 +8,19 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.domain.usecase.Lotus
 import com.shivavashi.prana.model.LotusGrowth
@@ -48,30 +52,68 @@ class LotusScreensTest {
     fun pond_isDescribedAndRemembersWhatItShowed() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(1_234_567, diyas = 2)))
         onNodeWithTag(LotusTags.POND).assertContentDescriptionEquals(
-            "A pond with four sections. Flowers in bloom: red 31, yellow 14, blue 1, violet 0. Lamps: 2.",
+            "A pond with lotuses in four colours. Flowers in bloom: red 31, yellow 14, blue 1, violet 0. Lamps: 2.",
         )
         onNodeWithText("1,234,567 japa").assertExists()
-        onNodeWithText("Next flower: 89 japa to go").assertExists()
+        onNodeWithText("Next red flower: 89 japa to go").assertExists()
         waitForIdle()
         assertEquals<List<LotusIntent>>(listOf(LotusIntent.Seen(1_234_567)), sent)
     }
 
     @Test
-    fun aSection_opensByItsButtonAndClosesWithTheWholePond() = runComposeUiTest {
+    fun aColour_isFilteredByItsCardAndBackToAll() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(50), seen = 50))
-        onNodeWithContentDescription("Red section, flowers in bloom: 0").performClick()
-        onNodeWithTag(LotusTags.section(PondSection.RED)).assertIsSelected()
+        val red = onNodeWithContentDescription("Red, flowers in bloom: 0")
+        red.performClick()
+        red.assertIsSelected()
         onNodeWithText("Red · Muladhara (root)").assertExists()
+        onNodeWithText("Next flower: 58 japa to go").assertExists()
         onNodeWithText("Growing: 50 of 108 japa").assertExists()
-        onNodeWithContentDescription("Whole pond").performClick()
+        onNodeWithText("All flowers").performClick()
+        red.assertIsNotSelected()
         onNodeWithText("50 japa").assertExists()
+        onNodeWithText("All flowers").assertDoesNotExist()
+        red.performClick()
+        red.performClick()
+        red.assertIsNotSelected()
     }
 
     @Test
-    fun aSection_opensWithATapInThePond() = runComposeUiTest {
+    fun draggingAround_keepsTheFilter() = runComposeUiTest {
+        showPond(Lotus(LotusGrowth(50), seen = 50), open = PondSection.RED)
+        onNodeWithTag(LotusTags.POND).performTouchInput { swipe(centerRight, centerLeft) }
+        onNodeWithTag(LotusTags.section(PondSection.RED)).assertIsSelected()
+    }
+
+    @Test
+    fun thePond_isLargerThanTheViewUntilAllOfItIsShown() = runComposeUiTest {
+        showPond(Lotus(LotusGrowth(50), seen = 50))
+        onNodeWithText("Whole pond").performClick()
+        onNodeWithText("Whole pond").assertDoesNotExist()
+        onNodeWithTag(LotusTags.POND).performCustomAccessibilityActionWithLabel("Zoom in")
+        onNodeWithText("Whole pond").assertExists()
+        onNodeWithTag(LotusTags.POND).performCustomAccessibilityActionWithLabel("Zoom out")
+        onNodeWithText("Whole pond").assertDoesNotExist()
+    }
+
+    @Test
+    fun aDoubleTap_zoomsInButASingleOneDoesNot() = runComposeUiTest {
+        showPond(Lotus(LotusGrowth(50), seen = 50))
+        onNodeWithText("Whole pond").performClick()
+        onNodeWithTag(LotusTags.POND).performTouchInput { click() }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithText("Whole pond").assertDoesNotExist()
+        onNodeWithTag(LotusTags.POND).performTouchInput { doubleClick() }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithText("Whole pond").assertExists()
+    }
+
+    @Test
+    fun aTapInThePond_onlyTouchesTheWater() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(50), seen = 50))
         onNodeWithTag(LotusTags.POND).performTouchInput { click(percentOffset(0.7f, 0.7f)) }
-        onNodeWithText("Violet · Sahasrara (crown)").assertExists()
+        onNodeWithText("Violet · Sahasrara (crown)").assertDoesNotExist()
+        onNodeWithText("All flowers").assertDoesNotExist()
     }
 
     @Test
@@ -119,14 +161,13 @@ class LotusScreensTest {
     }
 
     @Test
-    fun summary_countsEveryJapaOnce() = runComposeUiTest {
+    fun summary_showsFlowersAndWhatIsGrowing() = runComposeUiTest {
         var opened: PondSection? = null
         showSummary(Lotus(LotusGrowth(1_234_567, diyas = 2))) { opened = it }
         listOf("0 · 0", "1 · 1,080,000", "14 · 151,200", "31 · 3,348")
             .forEach { onNodeWithText("In bloom: $it japa", useUnmergedTree = true).assertExists() }
-        // Only red shows the flower that is growing.
-        onNodeWithText("Growing: ", substring = true, useUnmergedTree = true).assertExists()
-        onNodeWithText("Growing: 19 of 108 japa", useUnmergedTree = true).assertExists()
+        listOf("1,234,567 of 108,000,000", "154,567 of 1,080,000", "3,367 of 10,800", "19 of 108")
+            .forEach { onNodeWithText("Growing: $it japa", useUnmergedTree = true).assertExists() }
         onNodeWithText("Completed sankalpas: 2").assertExists()
         onNodeWithText("by you", substring = true).assertDoesNotExist()
         onNodeWithTag(LotusTags.section(PondSection.YELLOW)).performScrollTo().performClick()

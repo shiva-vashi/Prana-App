@@ -73,6 +73,16 @@ class SilenceRepositoryImplTest {
     }
 
     @Test
+    fun taps_keepTheirMomentAndCountOnlyWhileItRuns() = runTest {
+        repository.start(at, day, 600)
+        listOf(0, 95, 95).forEach { repository.addTap(1, it) }
+        repository.end(1, 480)
+        repository.addTap(1, 500)
+        repository.save(1, 3, 0, "")
+        assertEquals(listOf(0, 95, 95), sessions().single().taps)
+    }
+
+    @Test
     fun delete_removesIt() = runTest {
         repository.start(at, day, 600)
         repository.delete(1)

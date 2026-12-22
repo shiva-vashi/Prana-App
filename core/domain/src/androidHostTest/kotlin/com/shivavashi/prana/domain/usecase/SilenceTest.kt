@@ -1,5 +1,6 @@
 package com.shivavashi.prana.domain.usecase
 
+import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.test.runTest
@@ -79,6 +80,35 @@ class SilenceTest {
         assertFailsWith<IllegalArgumentException> { start(180 * 60 + 1) }
         assertFailsWith<IllegalArgumentException> { save(1, -1, 0, "") }
         assertFailsWith<IllegalArgumentException> { save(1, 0, 10_000, "") }
+    }
+
+    @Test
+    fun aThought_isStoredWithItsMoment() = runTest {
+        start()
+        val countThought = CountThoughtUseCase(repository, clock)
+        // The clock can be set back or forward meanwhile.
+        listOf(0.seconds, 95.seconds, (-5).minutes, 20.minutes).forEach {
+            now = startedAt + it
+            countThought(repository.sessions.value.single())
+        }
+        assertEquals(listOf(0, 95, 0, 600), repository.sessions.value.single().taps)
+        val full = repository.sessions.value.single().copy(taps = List(MAX_SILENCE_COUNT) { 0 })
+        countThought(full)
+        assertEquals(4, repository.sessions.value.single().taps.size)
+    }
+
+    @Test
+    fun tapsPerBead_spreadTheTimeSatOverAMala() {
+        val session = saved(0, thoughts = 5).copy(actualSeconds = 540, taps = listOf(0, 4, 5, 270, 540))
+        val beads = session.tapsPerBead()
+        assertEquals(108, beads.size)
+        assertEquals(
+            mapOf(0 to 2, 1 to 1, 54 to 1, 107 to 1),
+            beads.withIndex().filter { it.value > 0 }.associate {
+                it.index to
+                    it.value
+            },
+        )
     }
 
     @Test
