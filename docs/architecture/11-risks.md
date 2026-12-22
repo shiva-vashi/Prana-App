@@ -21,7 +21,8 @@ last_updated: 2026-12-21
 
 - `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
 - `AppError.Network` and the analytics/crash interfaces exist but have no real use.
-- iOS has no automated tests or CI job; it is verified by hand on a Mac.
+- iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so
+  how it behaves is checked by hand on a Mac or iPhone.
 
 ## Known issues
 

@@ -9,6 +9,7 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- CI builds the iOS app for the Simulator on every pull request (the `ios` job).
 - **Daily reminder** (More → Daily reminder, off by default): a gentle
   notification at a time you choose, 6:00 AM at first. Turning it on asks for the
   notification permission; if that is refused, or removed later, the page says how

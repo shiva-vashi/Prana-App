@@ -22,6 +22,16 @@ last_updated: 2026-12-21
 
 Reports land in each module's `build/reports/`.
 
+## iOS
+
+There are no iOS tests. CI's `ios` job builds the app for the Simulator. The
+shared Kotlin code also compiles on Windows and Linux, which catches most iOS
+mistakes before pushing (linking and the Swift app still need macOS):
+
+```bash
+./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64
+```
+
 ## Emulator smoke test
 
 `deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
