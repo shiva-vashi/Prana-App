@@ -58,6 +58,8 @@
       "description": "Module to test",
       "options": [
         ":feature:counter",
+        ":feature:reminder",
+        ":feature:settings",
         ":composeApp",
         ":core:domain",
         ":core:data",

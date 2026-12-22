@@ -3,8 +3,8 @@ package com.shivavashi.prana
 import androidx.compose.ui.window.ComposeUIViewController
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
-import com.shivavashi.prana.feature.counter.reminder.IosReminderController
-import com.shivavashi.prana.feature.counter.reminder.iosReminderModule
+import com.shivavashi.prana.feature.reminder.IosReminderController
+import com.shivavashi.prana.feature.reminder.iosReminderModule
 import com.shivavashi.prana.feature.silence.iosSilenceModule
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch

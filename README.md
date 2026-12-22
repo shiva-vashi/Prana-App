@@ -124,8 +124,10 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | Path | What |
 | --- | --- |
 | `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types, the Gita home-screen widget |
-| `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph, More pages |
+| `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
+| `feature/reminder/` | Reminders page (talks to the phone through `ReminderController`) |
+| `feature/settings/` | More, Settings, About, Privacy and Licences pages, backup and restore |
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
 | `feature/silence/` | Timed silence with its form and insights |

@@ -70,7 +70,7 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
 | `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
 
-`BackupScreen` (`:feature:counter`) picks files through `BackupFilePicker`:
+`BackupScreen` (`:feature:settings`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
 
 ## `ReminderRepository` (`:core:domain`)
@@ -160,9 +160,16 @@ Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow)
 `CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
 `CountInsightsRoute(countId)`.
 
-### Reminders
+`GlobalSettingsFields(settings, showVolumeKeys, onChange)` draws the app-wide settings. The ⚙ dialog of the
+Japa page uses it, and `AppNavHost` passes it to the Settings page.
 
-`ReminderScreen` needs a platform `ReminderController`:
+## Feature entry point (`:feature:reminder`)
+
+```kotlin
+fun NavGraphBuilder.reminderSection(onBack: () -> Unit)
+```
+
+Route: `ReminderRoute`. The page needs a platform `ReminderController`:
 
 ```kotlin
 interface ReminderController {
@@ -174,11 +181,27 @@ interface ReminderController {
 }
 ```
 
-Android binds `AndroidReminderController` in `PranaApplication` (`reminderModule`);
+Android binds `AndroidReminderController` in `PranaApplication` (`androidReminderModule`);
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
 Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app runs.
 `isAllowed()` can change at any time in the phone's settings, so the page checks it
 whenever it is shown.
+
+## Feature entry point (`:feature:settings`)
+
+```kotlin
+fun NavGraphBuilder.settingsSection(
+    navController: NavController,
+    settingsFields: SettingsFields,
+    onOpenReminders: () -> Unit,
+    onOpenWidget: (() -> Unit)?,
+    onBack: () -> Unit,
+)
+```
+
+Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
+`settingsFields` are the fields on the Settings page, which saves each change at once. Without `onOpenWidget`
+the row of the Gita widget is left out.
 
 ## App start page (`:composeApp`)
 
@@ -212,7 +235,7 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + reminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
+(`appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
 `GitaWidgetSupport.isAvailable`, which `AppNavHost` injects, tells whether there is one.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
@@ -271,7 +294,9 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | --- | --- |
 | `BackButton(onClick, modifier)` | The "←" of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
-| `formatCount`, `formatDay`, `formatClock` | "1,080", "3 Nov 2026" and "4:05" |
+| `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
+| `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off |
+| `formatCount`, `formatDay`, `formatTime`, `formatClock` | "1,080", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

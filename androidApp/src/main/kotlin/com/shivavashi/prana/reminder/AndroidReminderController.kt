@@ -12,7 +12,7 @@ import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.isPastItsHours
 import com.shivavashi.prana.domain.usecase.nextReminder
-import com.shivavashi.prana.feature.counter.reminder.ReminderController
+import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.openAppIntent
 import kotlinx.coroutines.flow.first
@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Binds the Android reminders; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
-val reminderModule = module {
+val androidReminderModule = module {
     single { AndroidReminderController(androidContext(), get(), get(), get()) } bind ReminderController::class
 }
 

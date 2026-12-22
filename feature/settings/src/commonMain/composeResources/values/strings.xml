@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_storage">Couldn't save — please try again.</string>
+
+    <!-- More pages -->
+    <string name="more_title">More</string>
+    <string name="more_feedback">Send feedback</string>
+    <string name="more_feedback_sub">Report a problem or suggest an idea</string>
+    <string name="more_feedback_subject">%1$s feedback (v%2$s)</string>
+    <string name="more_no_email">No email app found. Write to %1$s</string>
+    <string name="more_updates">Check for updates</string>
+    <string name="more_updates_sub">Get the newest version</string>
+    <string name="more_share">Share %1$s</string>
+    <string name="more_share_sub">Send the app to a friend</string>
+    <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="settings_title">Settings</string>
+    <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
+    <string name="more_widget">Gita widget</string>
+    <string name="more_widget_sub">Theme, what it shows, how often it changes</string>
+    <string name="reminder_title">Reminders</string>
+    <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
+    <string name="more_backup">Back up and restore</string>
+    <string name="more_backup_sub">Keep your counts in a file</string>
+    <string name="more_privacy">Privacy policy</string>
+    <string name="more_privacy_sub">Your data stays on your phone</string>
+    <string name="more_about">About</string>
+    <string name="more_version">Version %1$s</string>
+    <string name="more_licences">Open-source licences</string>
+    <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
+
+    <!-- Backup page -->
+    <string name="backup_title">Back up and restore</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas, silences and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings and reminders are not included.</string>
+    <string name="backup_save">Back up to a file</string>
+    <string name="backup_restore">Restore from a file</string>
+    <string name="backup_confirm_title">Replace everything?</string>
+    <string name="backup_confirm_body">This backup holds %1$s and %2$s. Restoring it replaces everything now in the app. This can’t be undone.</string>
+    <string name="backup_confirm_restore">Replace</string>
+    <plurals name="backup_counts">
+        <item quantity="one">%1$d count</item>
+        <item quantity="other">%1$d counts</item>
+    </plurals>
+    <plurals name="backup_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_save_failed">Couldn’t save the backup. Please try again.</string>
+    <string name="backup_restored">Backup restored.</string>
+    <string name="backup_restore_failed">Couldn’t restore. Nothing was changed.</string>
+    <string name="backup_read_failed">Couldn’t read that file. Nothing was changed.</string>
+    <string name="backup_too_large">That file is too big to be a Prana backup. Nothing was changed.</string>
+    <string name="backup_invalid">That isn’t a Prana backup, or it is damaged. Nothing was changed.</string>
+    <string name="backup_newer">That backup was made by a newer version of Prana. Update the app first. Nothing was changed.</string>
+    <string name="backup_no_picker">No file picker found on this phone.</string>
+
+    <string name="privacy_updated">Last updated %1$s</string>
+    <string name="privacy_read_online">Read online</string>
+    <string name="about_tagline">A simple, private japa counter.</string>
+    <string name="about_description">Count japa, set goals, and track shared targets with groups. Works fully offline — nothing leaves your phone.</string>
+    <string name="about_made_by">Made by %1$s</string>
+    <string name="licences_intro">%1$s is built with these open-source libraries. Thank you to their authors.</string>
+    <string name="licences_apache">Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="library_line">%1$s · %2$s</string>
+
+    <!-- Privacy policy (mirror docs/privacy-policy.md) -->
+    <string name="privacy_short_title">In short</string>
+    <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
+    <string name="privacy_stores_title">What the app stores</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
+    <string name="privacy_sends_title">What the app sends</string>
+    <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
+    <string name="privacy_notifications_title">Notifications</string>
+    <string name="privacy_notifications_body">The app shows notifications only for reminders you add and for the bell at the end of a silence, and asks for permission only when you use one of them. They are made on your phone, and their text never names your counts or sankalpas. You can turn them off in the app, or take the permission back in your phone's settings.</string>
+    <string name="privacy_sharing_title">Sharing a group</string>
+    <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking. If you tap Share on a completed sankalpa, the message holds its name, its length and the days kept, but not its actions or your intention.</string>
+    <string name="privacy_feedback_title">Feedback emails</string>
+    <string name="privacy_feedback_body">If you tap Send feedback, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.</string>
+    <string name="privacy_delete_title">Deleting your data</string>
+    <string name="privacy_delete_body">Delete counts, groups, past sankalpas and silences in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.</string>
+    <string name="privacy_backups_title">Backups</string>
+    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, groups, daily totals, sankalpas, silences and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
+    <string name="privacy_children_title">Children</string>
+    <string name="privacy_children_body">The app is suitable for everyone and collects no information from anyone, including children.</string>
+    <string name="privacy_changes_title">Changes</string>
+    <string name="privacy_changes_body">If this policy changes, the new version will appear in the app and at %1$s.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Questions? Email %1$s.</string>
+</resources>

@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,10 +22,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_save
@@ -83,11 +82,14 @@ internal fun GlobalSettingsDialog(
     )
 }
 
-/** Every global setting except the list's sort order. [onChange] gets a function that sets the one changed. */
+/**
+ * Every global setting except the list's sort order. [onChange] gets a function that sets the one changed.
+ * The app also shows these on the Settings page of `:feature:settings`.
+ */
 @Composable
-internal fun GlobalSettingsFields(
+fun GlobalSettingsFields(
     settings: CounterSettings,
-    showVolumeKeys: Boolean,
+    showVolumeKeys: Boolean = volumeKeysSupported,
     onChange: ((CounterSettings) -> CounterSettings) -> Unit,
 ) {
     Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
@@ -231,12 +233,4 @@ private fun <T> ChoiceRow(label: String, options: List<Pair<T, String>>, selecte
         }
     }
     Spacer(Modifier.height(8.dp))
-}
-
-@Composable
-internal fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))
-    }
 }

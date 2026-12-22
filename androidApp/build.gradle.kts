@@ -75,6 +75,7 @@ dependencies {
     implementation(projects.composeApp)
     implementation(projects.core.domain)
     implementation(projects.feature.counter)
+    implementation(projects.feature.reminder)
     implementation(projects.feature.widget)
     implementation(projects.feature.silence)
     implementation(libs.androidx.activity.compose)
@@ -88,6 +89,7 @@ dependencies {
 
     androidTestImplementation(projects.feature.breath)
     androidTestImplementation(projects.feature.lotus)
+    androidTestImplementation(projects.feature.settings)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)

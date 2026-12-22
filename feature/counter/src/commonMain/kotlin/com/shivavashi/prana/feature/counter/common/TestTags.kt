@@ -51,7 +51,4 @@ object TestTags {
     const val EYES_CLOSED_OPEN = "counter_eyes_closed_open"
     const val EYES_CLOSED = "counter_eyes_closed"
     const val EYES_CLOSED_HINT = "counter_eyes_closed_hint"
-    const val BACKUP_SAVE = "backup_save"
-    const val BACKUP_RESTORE = "backup_restore"
-    const val BACKUP_BUSY = "backup_busy"
 }

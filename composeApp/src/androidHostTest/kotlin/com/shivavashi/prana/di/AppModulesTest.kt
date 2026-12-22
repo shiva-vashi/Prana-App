@@ -1,6 +1,6 @@
 package com.shivavashi.prana.di
 
-import com.shivavashi.prana.feature.counter.reminder.ReminderController
+import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import org.koin.core.annotation.KoinExperimentalAPI

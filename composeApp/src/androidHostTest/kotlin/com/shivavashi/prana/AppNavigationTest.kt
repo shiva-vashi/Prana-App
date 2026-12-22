@@ -21,12 +21,13 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
-import com.shivavashi.prana.feature.counter.more.AppInfo
-import com.shivavashi.prana.feature.counter.more.MoreTags
-import com.shivavashi.prana.feature.counter.reminder.ReminderController
-import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.lotus.LotusTags
+import com.shivavashi.prana.feature.reminder.ReminderController
+import com.shivavashi.prana.feature.reminder.ReminderTags
 import com.shivavashi.prana.feature.sankalpa.SankalpaTags
+import com.shivavashi.prana.feature.settings.AppInfo
+import com.shivavashi.prana.feature.settings.MoreTags
+import com.shivavashi.prana.feature.settings.backup.BackupTags
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
 import com.shivavashi.prana.feature.widget.GitaVerse
@@ -254,6 +255,11 @@ class AppNavigationTest {
         onNodeWithTag(MoreTags.VERSION).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SETTINGS))
+        onNodeWithTag(MoreTags.SETTINGS).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.SOUND_SWITCH) }
+        onNodeWithContentDescription("Back").performClick()
+
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
         onNodeWithTag(MoreTags.REMINDER).performClick()
         waitUntil(timeoutMillis = 5_000) {
@@ -262,7 +268,7 @@ class AppNavigationTest {
         onNodeWithContentDescription("Back").performClick()
 
         onNodeWithTag(MoreTags.BACKUP).performClick()
-        onNodeWithTag(TestTags.BACKUP_SAVE).assertExists()
+        onNodeWithTag(BackupTags.SAVE).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))

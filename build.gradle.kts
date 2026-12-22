@@ -30,6 +30,8 @@ dependencies {
         ":core:data",
         ":core:analytics",
         ":feature:counter",
+        ":feature:reminder",
+        ":feature:settings",
         ":feature:widget",
         ":feature:breath",
         ":feature:sankalpa",

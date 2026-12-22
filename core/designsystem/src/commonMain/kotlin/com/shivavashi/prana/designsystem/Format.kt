@@ -1,10 +1,16 @@
 package com.shivavashi.prana.designsystem
 
+import androidx.compose.runtime.Composable
+import com.shivavashi.prana.designsystem.generated.resources.Res
+import com.shivavashi.prana.designsystem.generated.resources.time_am
+import com.shivavashi.prana.designsystem.generated.resources.time_pm
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.math.ceil
 import kotlin.time.Duration
@@ -28,6 +34,15 @@ fun formatClock(time: Duration): String {
     return "${total / SECONDS}:${(total % SECONDS).toString().padStart(2, '0')}"
 }
 
+/** "18:05" or "6:05 PM"; midnight is "12:00 AM". */
+@Composable
+fun formatTime(time: LocalTime, is24Hour: Boolean): String {
+    val minute = time.minute.toString().padStart(2, '0')
+    if (is24Hour) return "${time.hour.toString().padStart(2, '0')}:$minute"
+    val hour = (time.hour + HALF_DAY - 1) % HALF_DAY + 1
+    return stringResource(if (time.hour < HALF_DAY) Res.string.time_am else Res.string.time_pm, "$hour:$minute")
+}
+
 private val dayFormat = LocalDate.Format {
     day(Padding.NONE)
     char(' ')
@@ -38,3 +53,4 @@ private val dayFormat = LocalDate.Format {
 
 private const val GROUP = 3
 private const val SECONDS = 60
+private const val HALF_DAY = 12

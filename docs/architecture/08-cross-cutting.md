@@ -28,7 +28,7 @@ last_updated: 2026-12-22
 
 Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
 (`commonModule`, `analyticsModule`, `driverModule`, `databaseModule`, `dataModule`,
-`domainModule`, `counterModule`). Android starts Koin in `PranaApplication`; iOS
+`domainModule`, and one for each feature, such as `counterModule`, `reminderModule` and `settingsModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
 
 What only some platforms have is asked for with `getOrNull` in the feature's own module and wrapped in a small type, as
@@ -75,9 +75,10 @@ test dispatcher. SQLDelight flows map on `io`.
 | Vibration | `Haptics.android.kt` in `:core:designsystem` | `Haptics.ios.kt` |
 | Keep screen on, reduced motion, sharing text | `DeviceControls.android.kt` in `:core:designsystem` | `DeviceControls.ios.kt` |
 | Volume keys, system back | `DeviceControls.android.kt` in `:feature:counter` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
-| Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` (`UNUserNotificationCenter` requests, 64 at most) |
+| Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` in `:feature:reminder` (`UNUserNotificationCenter` requests, 64 at most) |
 | Notification permission | `NotificationPermission.android.kt` | `NotificationPermission.ios.kt` |
-| Email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
+| Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
+| Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 
 ## Logging, analytics and crash reporting
 
