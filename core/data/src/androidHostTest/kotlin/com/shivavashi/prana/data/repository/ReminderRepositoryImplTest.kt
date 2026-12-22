@@ -100,7 +100,7 @@ class ReminderRepositoryImplTest {
     @Test
     fun restore_keepsAReminderOnlyWithTheSameSankalpa() = runTest {
         val vows = VowsRepositoryImpl(database, dispatchers)
-        val vow = Vow(0, 1, "Gayatri", "", 108, 40, LocalDate(2026, 12, 1), restartOnMiss = false)
+        val vow = Vow(0, "Morning", "", listOf("Lamp"), 40, LocalDate(2026, 12, 1), restartOnMiss = false)
         vows.create(vow)
         reminders.save(Reminder(vowId = 1))
         val mine = export()

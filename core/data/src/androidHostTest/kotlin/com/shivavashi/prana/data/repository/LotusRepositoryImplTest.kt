@@ -6,12 +6,10 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.PondJapa
 import com.shivavashi.prana.model.BackupReadResult
-import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,17 +97,6 @@ class LotusRepositoryImplTest {
     }
 
     @Test
-    fun daysOfADeletedCountKeptForAVow_areNotCountedTwice() = runTest {
-        val phone = Phone()
-        val id = phone.countWith(108)
-        phone.vows.create(Vow(0, id, "A", "", 108, 21, LocalDate(2026, 12, 1), restartOnMiss = false))
-        phone.counts.delete(id)
-        val new = Phone()
-        new.restore(phone.backup())
-        assertEquals(108L, new.total())
-    }
-
-    @Test
     fun anEditedTotal_growsOnAndLeavesTheCountsAlone() = runTest {
         val phone = Phone()
         val id = phone.countWith(100)
@@ -136,35 +123,5 @@ class LotusRepositoryImplTest {
         new.lotus.markSeen(9)
         repeat(2) { new.restore(old.backup()) }
         assertEquals(PondJapa(recorded = 100, added = 400, seen = null), new.japa())
-    }
-
-    @Test
-    fun aGroupsVow_keepsItsDaysThroughADeletedCountAndABackup() = runTest {
-        val phone = Phone()
-        val deleted = phone.countWith(60)
-        val kept = phone.countWith(48)
-        val group = (phone.groups.create("G", null, 1_000, null, setOf(deleted, kept)) as Outcome.Success).value
-        phone.vows.create(Vow(0, 0, "G", "", 108, 21, LocalDate(2026, 12, 1), restartOnMiss = false, groupId = group))
-        phone.counts.delete(deleted)
-        assertEquals(108, phone.groups.observeDailyTotalsWithDeleted(group).first().single().amount)
-        assertEquals(48, phone.groups.observeDailyTotals(group).first().single().amount)
-
-        val new = Phone()
-        new.restore(phone.backup())
-        assertEquals(108, new.groups.observeDailyTotalsWithDeleted(group).first().single().amount)
-        assertEquals(group, new.vows.observeVows().first().single().groupId)
-        assertEquals(108L, new.total())
-        // Neither a new count nor a new group may take over what was deleted.
-        assertEquals(3L, new.countWith(5))
-    }
-
-    @Test
-    fun aNewGroup_neverTakesTheIdOfADeletedOne() = runTest {
-        val phone = Phone()
-        val ended = Vow(0, 0, "G", "", 108, 21, LocalDate(2026, 12, 1), restartOnMiss = false, groupId = 9)
-        phone.vows.create(ended)
-        val new = Phone()
-        new.restore(phone.backup())
-        assertEquals(Outcome.Success(10L), new.groups.create("New", null, 10, null, emptySet()))
     }
 }

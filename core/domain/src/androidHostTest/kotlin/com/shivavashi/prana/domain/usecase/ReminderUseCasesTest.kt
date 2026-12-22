@@ -1,13 +1,10 @@
 package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.flow.first
@@ -145,16 +142,12 @@ class ReminderUseCasesTest {
 
     private val start = LocalDate(2026, 12, 1)
     private var today = start
-    private val counts = FakeCountsRepository()
     private val vows = FakeVowsRepository()
 
     /** The state of a reminder for vow [vowId]; every use case takes part. */
     private suspend fun itemFor(vowId: Long?): ReminderItem {
         val repository = FakeReminderRepository()
-        val observe =
-            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
-                today
-            }
+        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { today }
         assertEquals(Outcome.Success(1L), SaveReminderUseCase(repository)(Reminder(vowId = vowId)))
         val item = observe().first().single()
         DeleteReminderUseCase(repository)(1)
@@ -172,17 +165,17 @@ class ReminderUseCasesTest {
 
     @Test
     fun aVowsReminder_knowsWhetherTodayIsKept() = runTest {
-        vows.create(Vow(0, 1, "Gayatri", "", dailyAmount = 10, lengthDays = 2, startDay = start, false))
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false))
         assertTrue(itemFor(vowId = 1).isActive)
         assertFalse(itemFor(vowId = 1).isKeptToday)
-        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(start, 10)))
+        vows.setDone(1, start, position = 0, isDone = true)
         assertTrue(itemFor(vowId = 1).isActive)
         assertTrue(itemFor(vowId = 1).isKeptToday)
     }
 
     @Test
     fun aVowsReminder_isOverWithTheVow() = runTest {
-        val vow = Vow(0, 1, "Gayatri", "", dailyAmount = 10, lengthDays = 2, startDay = start, false)
+        val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false)
         vows.create(vow)
         // Its days have passed, though no page has saved that yet.
         today = LocalDate(2026, 12, 3)

@@ -21,8 +21,6 @@ import com.shivavashi.prana.feature.counter.more.MoreScreen
 import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.more.SettingsScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
-import com.shivavashi.prana.feature.counter.navigation.CounterRoute
-import com.shivavashi.prana.feature.counter.navigation.GroupRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.reminder.ReminderScreen
@@ -103,12 +101,7 @@ fun AppNavHost() {
             HomeScreen(tiles = homeTiles(navController, hasWidget))
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
-        sankalpaSection(
-            onBack = back,
-            onNewVow = { navController.navigate(NewVowRoute) },
-            onOpenCount = { navController.navigate(CounterRoute(it)) },
-            onOpenGroup = { navController.navigate(GroupRoute(it)) },
-        )
+        sankalpaSection(onBack = back, onNewVow = { navController.navigate(NewVowRoute) })
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
         if (hasWidget) widgetSection(onBack = back)

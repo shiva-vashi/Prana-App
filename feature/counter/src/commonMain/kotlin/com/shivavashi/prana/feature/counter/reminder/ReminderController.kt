@@ -8,7 +8,7 @@ interface ReminderController {
     /** Whether the phone lets the app show reminders now; the user can change it at any time in settings. */
     suspend fun isAllowed(): Boolean
 
-    /** Whether a reminder for a sankalpa is left out on days when its japa is done already. */
+    /** Whether a reminder for a sankalpa is left out on days when everything is ticked already. */
     val skipsKeptDays: Boolean
 
     /** Whether repeating reminders run out, a day or more ahead, unless the app is opened now and then. */

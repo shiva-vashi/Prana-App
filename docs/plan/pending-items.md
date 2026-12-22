@@ -32,11 +32,9 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** the technical debt list in
     [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
 - [ ] **The last smoke checks.** `deployments/emulator/smoke-test.ps1` covers the new
-  features, except for these, which need an emulator in a certain state:
-  - New sankalpa with no open count: "Make a count on the Japa page first…" (a unit test
-    covers it).
+  features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
-    Sankalpa and Lotus open.
+    Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
 
 ## 2. To check by hand
 

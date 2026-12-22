@@ -8,7 +8,7 @@
     <string name="reminder_title">Time for japa</string>
     <string name="reminder_text">A quiet moment for your practice today.</string>
     <string name="reminder_vow_title">Your sankalpa today</string>
-    <string name="reminder_vow_text">Your japa for today is waiting for you.</string>
+    <string name="reminder_vow_text">Your practice for today is waiting for you.</string>
 
     <!-- Bhagavad Gita home-screen widget -->
     <string name="gita_widget_label">Bhagavad Gita</string>

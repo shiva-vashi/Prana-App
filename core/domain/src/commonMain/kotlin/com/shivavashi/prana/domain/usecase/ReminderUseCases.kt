@@ -3,8 +3,10 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.model.Reminder
+import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowProgress
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.vowProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
@@ -18,14 +20,14 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** A reminder with the sankalpa it is for, if that is still active. */
-data class ReminderItem(val reminder: Reminder, val vow: VowDays?, private val progress: VowProgress?) {
+data class ReminderItem(val reminder: Reminder, val vow: Vow?, private val progress: VowProgress?) {
     /** Its sankalpa has ended or was removed, so it has nothing left to remind of. */
     val isOver: Boolean get() = reminder.vowId != null && (progress == null || progress.isFinished)
 
     /** It is on and will still come. */
     val isActive: Boolean get() = reminder.isOn && !isOver
 
-    /** Its sankalpa's japa for today is done. */
+    /** Its sankalpa's actions for today are all ticked. */
     val isKeptToday: Boolean get() = progress?.isTodayKept == true
 }
 
@@ -36,8 +38,8 @@ class ObserveRemindersUseCase(
 ) {
     operator fun invoke(): Flow<List<ReminderItem>> = combine(reminders.observe(), vows()) { list, all ->
         list.map { reminder ->
-            val vow = all.find { it.vow.id == reminder.vowId && it.vow.status == VowStatus.ACTIVE }
-            ReminderItem(reminder, vow, vow?.progress(today.today()))
+            val vow = all.find { it.id == reminder.vowId && it.status == VowStatus.ACTIVE }
+            ReminderItem(reminder, vow, vow?.let { vowProgress(it, today.today()) })
         }
     }
 }

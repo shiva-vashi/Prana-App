@@ -11,7 +11,6 @@ import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
@@ -36,7 +35,6 @@ import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
-import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -78,9 +76,7 @@ class CounterViewModelsTest {
         SaveGroupUseCase(groups),
         SetGroupCollapsedUseCase(groups),
         ResetGroupUseCase(groups),
-        FakeVowsRepository().let {
-            DeleteGroupUseCase(groups, ObserveVowsUseCase(it, repository, groups), it, today)
-        },
+        DeleteGroupUseCase(groups),
         SetGroupsForCountUseCase(groups),
         CompleteReachedCountsUseCase(repository),
         ImportGroupUseCase(groups),

@@ -84,7 +84,6 @@ class BackupRepositoryImplTest {
         daily = listOf(
             DailyCount(3, LocalDate(2026, 12, 19), 110),
             DailyCount(3, LocalDate(2026, 12, 20), -2),
-            DailyCount(12, LocalDate(2026, 12, 20), 11),
         ),
         settings = CounterSettings(
             defaultView = CounterViewMode.BIG_MINUS,
@@ -96,14 +95,21 @@ class BackupRepositoryImplTest {
             volumeKeys = true,
         ),
         vows = listOf(
-            // Its count was deleted, but it is still being kept.
-            Vow(5, 12, "Shiva", "", 11, 21, LocalDate(2026, 12, 15), restartOnMiss = false),
+            Vow(
+                id = 5,
+                name = "Morning",
+                intention = "",
+                actions = listOf("Lamp", "Shloka"),
+                lengthDays = 21,
+                startDay = LocalDate(2026, 12, 15),
+                restartOnMiss = false,
+                done = mapOf(LocalDate(2026, 12, 15) to setOf(0, 1), LocalDate(2026, 12, 17) to setOf(1)),
+            ),
             Vow(
                 id = 2,
-                countId = 3,
-                countTitle = "Gayatri",
+                name = "Gayatri",
                 intention = "For peace",
-                dailyAmount = 108,
+                actions = listOf("108 japa"),
                 lengthDays = 40,
                 startDay = LocalDate(2026, 10, 1),
                 restartOnMiss = true,
@@ -192,7 +198,7 @@ class BackupRepositoryImplTest {
 
         assertEquals(data, exported())
         val added = (counts.create("New", null) as Outcome.Success).value
-        assertTrue(added > 12, "id $added would take over the japa of a deleted count's vow")
+        assertTrue(added > 7, "id $added is taken")
         assertEquals(emptyList(), groups.observeDailyTotals(6).first())
     }
 
@@ -238,42 +244,98 @@ class BackupRepositoryImplTest {
         assertEquals(BackupReadResult.Ready(expected), read)
     }
 
-    @Test
-    fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
+    /** The file with version [number], without `vows` and what follows it, and then [end]. */
+    private suspend fun olderFile(number: Int, end: String): String {
         val good = json()
-        val vows = good.substring(good.indexOf(",\"vows\":"), good.length - 1)
-        val old = good.replace(vows, "")
-            .replace("\"version\":3", "\"version\":1")
-            .replace(",{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}", "")
-
-        val read = backups.read(old.encodeToByteArray())
-
-        val expected = data.copy(
-            vows = emptyList(),
-            lotusCarried = 0,
-            lotusAdded = 0,
-            daily = data.daily.filter { it.countId == 3L },
-        )
-        assertEquals(BackupReadResult.Ready(expected), read)
+        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":4", "\"version\":$number") + end + "}"
     }
 
     @Test
-    fun aVersionTwoFileStillRestoresWithNothingAddedToTheLotus() = runTest {
-        val added = ",\"lotusAdded\":-300"
-        val good = json()
-        assertTrue(added in good, good)
+    fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
+        val read = backups.read(olderFile(1, end = "").encodeToByteArray())
+        val expected = data.copy(vows = emptyList(), lotusCarried = 0, lotusAdded = 0)
+        assertEquals(BackupReadResult.Ready(expected), read)
+    }
 
-        val read = backups.read(
-            good.replace(added, "").replace("\"version\":3", "\"version\":2").encodeToByteArray(),
+    private fun japaVow(
+        id: Int,
+        countId: Int,
+        groupId: Int? = null,
+        amount: Int = 108,
+        status: String = "\"ACTIVE\",\"closedDay\":null",
+    ) = "{\"id\":$id,\"countId\":$countId,\"countTitle\":\"Old\",\"intention\":\"For peace\"," +
+        "\"dailyAmount\":$amount,\"lengthDays\":40,\"startDay\":\"2026-12-19\",\"restartOnMiss\":true," +
+        "\"status\":$status,\"keptDays\":0,\"missedDays\":0,\"groupId\":$groupId}"
+
+    private suspend fun fileWithJapaVows(vararg vows: String, version: Int = 3) =
+        olderFile(version, ",\"vows\":[${vows.joinToString(",")}],\"lotusCarried\":5000")
+
+    private fun actionVow(id: Long, name: String, action: String, vararg kept: Int) = Vow(
+        id = id,
+        name = name,
+        intention = "For peace",
+        actions = listOf(action),
+        lengthDays = 40,
+        startDay = LocalDate(2026, 12, 19),
+        restartOnMiss = true,
+        done = kept.associate { LocalDate(2026, 12, it) to setOf(0) },
+    )
+
+    @Test
+    fun japaVowsOfOlderFiles_becomeActionsAndKeepTheirDays() = runTest {
+        // Count 3 has 110 on the 19th; count 12 was deleted and is only in the file for its vow and group 5.
+        val file = fileWithJapaVows(
+            japaVow(id = 1, countId = 3),
+            japaVow(id = 2, countId = 12, amount = 11),
+            japaVow(id = 4, countId = 0, groupId = 5, amount = 9),
+            japaVow(id = 6, countId = 3, status = "\"ENDED\",\"closedDay\":\"2026-12-20\""),
         )
+            .replace("\"amount\":-2}", "\"amount\":-2},{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}")
+            .replace("\"baseline\":2}", "\"baseline\":2},{\"groupId\":5,\"countId\":12,\"baseline\":0}")
 
-        assertEquals(BackupReadResult.Ready(data.copy(lotusAdded = 0)), read)
+        val expected = data.copy(
+            vows = listOf(
+                actionVow(1, "गायत्री \"108\"", "108 japa", 19),
+                actionVow(2, "Old", "11 japa", 20),
+                // On the 20th the group has 11 - 2.
+                actionVow(4, "Navaratri", "9 japa", 19, 20),
+                actionVow(6, "गायत्री \"108\"", "108 japa")
+                    .copy(status = VowStatus.ENDED, closedDay = LocalDate(2026, 12, 20)),
+            ),
+            // The deleted count's days are gone, but the lotus keeps their japa.
+            lotusCarried = 5_011,
+            lotusAdded = 0,
+        )
+        assertEquals(BackupReadResult.Ready(expected), backups.read(file.encodeToByteArray()))
+        assertIs<Outcome.Success<Unit>>(backups.restore(expected))
+        assertEquals(expected.copy(vows = expected.vows.reversed()), exported())
+    }
+
+    @Test
+    fun rejectsJapaVowsThatMakeNoSense() = runTest {
+        suspend fun assertInvalid(vow: String) = assertRejected(BackupRejection.INVALID, fileWithJapaVows(vow))
+        assertIs<BackupReadResult.Ready>(backups.read(fileWithJapaVows(japaVow(1, 3)).encodeToByteArray()))
+        assertInvalid(japaVow(1, 3, amount = 0))
+        assertInvalid(japaVow(1, 3, amount = 100_001))
+        // It follows a count or a group, not both or neither.
+        assertInvalid(japaVow(1, 3, groupId = 5))
+        assertInvalid(japaVow(1, 0))
+        assertInvalid(japaVow(1, 3, status = "\"WON\",\"closedDay\":null"))
+        // Each version takes only its own kind of vow.
+        assertRejected(BackupRejection.INVALID, fileWithJapaVows(japaVow(1, 3), version = 4))
+        assertRejected(BackupRejection.INVALID, json().replace("\"version\":4", "\"version\":3"))
     }
 
     @Test
     fun rejectsVowsThatMakeNoSense() = runTest {
-        assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":0")
-        assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":100001")
+        assertInvalidWith("[\"Lamp\",\"Shloka\"]", "[]")
+        assertInvalidWith("[\"Lamp\",\"Shloka\"]", "[\"Lamp\",\" \"]")
+        assertInvalidWith("[\"Lamp\",\"Shloka\"]", "[${List(11) { "\"Lamp\"" }.joinToString(",")}]")
+        assertInvalidWith("\"actions\":[0,1]", "\"actions\":[0,2]")
+        assertInvalidWith("\"actions\":[0,1]", "\"actions\":[1,1]")
+        assertInvalidWith("\"actions\":[0,1]", "\"actions\":[]")
+        assertInvalidWith("\"day\":\"2026-12-17\"", "\"day\":\"2026-12-15\"")
+        assertInvalidWith("\"day\":\"2026-12-17\"", "\"day\":\"2026-02-30\"")
         assertInvalidWith("\"lengthDays\":40", "\"lengthDays\":366")
         assertInvalidWith("\"keptDays\":40", "\"keptDays\":41")
         assertInvalidWith("\"missedDays\":2", "\"missedDays\":-1")
@@ -281,14 +343,9 @@ class BackupRepositoryImplTest {
         assertInvalidWith("COMPLETED", "WON")
         assertInvalidWith("\"status\":\"ACTIVE\",\"closedDay\":null", "\"status\":\"ENDED\",\"closedDay\":null")
         assertInvalidWith("\"closedDay\":null", "\"closedDay\":\"2026-12-20\"")
-        assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":2,\"countId\":12")
+        assertInvalidWith("\"id\":5,\"name\":\"Morning\"", "\"id\":2,\"name\":\"Morning\"")
         assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
         assertInvalidWith("\"lotusAdded\":-300", "\"lotusAdded\":-9000000000000")
-        // A vow follows a count or a group, not both or neither.
-        assertInvalidWith("\"missedDays\":2,\"groupId\":null", "\"missedDays\":2,\"groupId\":5")
-        assertInvalidWith("\"id\":2,\"countId\":3", "\"id\":2,\"countId\":0")
-        // Days without a count are allowed only for the vow that needs them.
-        assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":5,\"countId\":3")
     }
 
     @Test
@@ -297,7 +354,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":3", "\"version\":0")
+        assertInvalidWith("\"version\":4", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -308,7 +365,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":3", "\"version\":4,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":4", "\"version\":5,\"panchang\":[[{}]]"),
         )
     }
 

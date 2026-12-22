@@ -107,15 +107,15 @@ reads the screen and checks the expected texts.
 - **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
   comes back to a pause, chants Om, tries a box breath with 6 seconds for each side, and
   lets a one-minute session end by itself.
-- **Sankalpa:** one with a group, ended by deleting the group, then one with a count: a
-  reminder for it, a day kept, a backup, ending it, restoring it, and deleting its count.
+- **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
+  and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.
 - **Lotus:** it looks at a section up close, and 108 japa grow the pond. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
   Then it goes back to the recorded japa, which stays when the count is deleted.
 - **Reminder choices:** it turns off the day the alarm is due and checks in `dumpsys alarm`
   that it moves to the next one, then tries its own interval and hours.
-- **Not covered:** a completed sankalpa, a missed day and a lamp in the pond need days to
+- **Not covered:** a completed sankalpa, a missed day, ticking yesterday and a lamp in the pond need days to
   pass, so only unit tests cover them.
 - **Group reset:** it finishes a count in the group, checks that it is locked,
   resets the group and checks that it can be counted again.

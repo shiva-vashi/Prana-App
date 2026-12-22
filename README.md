@@ -46,7 +46,7 @@
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
-- **Sankalpa:** keep a daily vow of japa, on one count or a whole group, for 21, 40, 108 or any number of days up to a year
+- **Sankalpa:** choose what to do every day and tick it off, for 21, 40, 108 or any number of days up to a year
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
@@ -122,7 +122,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
-| `feature/sankalpa/` | Sankalpas: vows of daily japa |
+| `feature/sankalpa/` | Sankalpas: vows of daily actions |
 | `feature/lotus/` | The lotus pond that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |

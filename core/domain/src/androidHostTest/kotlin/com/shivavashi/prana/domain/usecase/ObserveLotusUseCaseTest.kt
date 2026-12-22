@@ -61,7 +61,7 @@ class ObserveLotusUseCaseTest {
 
     @Test
     fun observe_lightsADiyaOnlyForCompletedVows() = runTest {
-        val vow = Vow(1, 1, "A", "", 108, 21, LocalDate(2026, 12, 1), false)
+        val vow = Vow(1, "A", "", listOf("Lamp"), 21, LocalDate(2026, 12, 1), false)
         vows.vows.value = VowStatus.entries.mapIndexed { i, status -> vow.copy(id = i + 1L, status = status) }
         assertEquals(Lotus(LotusGrowth(540, diyas = 1)), observe().first())
     }

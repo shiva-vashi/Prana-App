@@ -16,12 +16,9 @@ import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.runBlocking
@@ -63,7 +60,6 @@ class ReminderAlarmTest {
     private var zone = TimeZone.of("America/New_York")
     private val six = Reminder(id = 1, isOn = true, time = LocalTime(6, 0))
     private val repository = FakeReminderRepository(six)
-    private val counts = FakeCountsRepository()
     private val vows = FakeVowsRepository()
     private lateinit var controller: AndroidReminderController
 
@@ -72,10 +68,7 @@ class ReminderAlarmTest {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        val observe =
-            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
-                now.toLocalDateTime(zone).date
-            }
+        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
         controller = AndroidReminderController(context, observe, clock) { zone }
         startKoin { modules(module { single { controller } }) }
     }
@@ -191,14 +184,15 @@ class ReminderAlarmTest {
 
     @Test
     fun alarm_forASankalpa_isLeftOutOnceTodayIsDone() = runBlocking {
-        vows.create(Vow(0, 1, "Gayatri", "", 108, 21, LocalDate(2026, 12, 21), restartOnMiss = false))
+        val today = LocalDate(2026, 12, 21)
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), 21, today, restartOnMiss = false))
         repository.saved.value = listOf(six.copy(vowId = 1))
-        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(LocalDate(2026, 12, 21), 108)))
+        vows.setDone(1, today, position = 0, isDone = true)
         controller.onAlarm(1)
         assertTrue(shown.isEmpty())
         assertAlarmAt("2026-12-21T06:00:00-05:00")
 
-        counts.dailyTotals.value = emptyMap()
+        vows.setDone(1, today, position = 0, isDone = false)
         controller.onAlarm(1)
         assertEquals(
             context.getString(R.string.reminder_vow_title),

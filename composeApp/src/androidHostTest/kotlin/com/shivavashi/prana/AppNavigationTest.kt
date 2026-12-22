@@ -119,10 +119,7 @@ class AppNavigationTest {
         openTile("sankalpa")
         onNodeWithTag(SankalpaTags.LIST).assertExists()
         onNodeWithTag(SankalpaTags.NEW).performClick()
-        waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasText("Make a count on the Japa page first.", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        onNodeWithTag(SankalpaTags.NAME).assertExists()
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(SankalpaTags.LIST).assertExists()
     }

@@ -7,6 +7,7 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 
 /** In-memory [VowsRepository]; tests can also set [vows] directly, newest first. */
 class FakeVowsRepository : VowsRepository {
@@ -20,6 +21,15 @@ class FakeVowsRepository : VowsRepository {
         val id = (vows.value.maxOfOrNull { it.id } ?: 0) + 1
         return write { vows.value = listOf(vow.copy(id = id)) + vows.value }.let {
             if (it is Outcome.Failure) it else Outcome.Success(id)
+        }
+    }
+
+    override suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> = write {
+        vows.value = vows.value.map { vow ->
+            if (vow.id != id || vow.status != VowStatus.ACTIVE) return@map vow
+            val before = vow.done[day].orEmpty()
+            val after = if (isDone) before + position else before - position
+            vow.copy(done = if (after.isEmpty()) vow.done - day else vow.done + (day to after))
         }
     }
 

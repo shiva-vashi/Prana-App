@@ -84,7 +84,7 @@ class AndroidReminderController(
             .setContentTitle(context.getString(if (isForVow) R.string.reminder_vow_title else R.string.reminder_title))
             .setContentText(context.getString(if (isForVow) R.string.reminder_vow_text else R.string.reminder_text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            // Safe on the lock screen: the text never names a count.
+            // Safe on the lock screen: the text never names a count or a sankalpa.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)

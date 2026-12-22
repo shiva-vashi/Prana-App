@@ -68,12 +68,12 @@ actions, on a node that says the total.
 
 ## Keeping a sankalpa
 
-A vow stores its terms, not its progress. `vowProgress(vow, amounts, today)` works
-it out from the rows of its count, or of its group's members, in `dailyCountEntity`:
+A vow stores its terms and what the user ticked, not its progress. `vowProgress(vow, today)`
+works that out from the ticks. It has nothing to do with japa counts.
 
 ```mermaid
 flowchart TD
-    A([Each day from the first]) --> B{Amount reached?}
+    A([Each day from the first]) --> B{Every action ticked?}
     B -- Yes --> K[Kept]
     B -- No --> C{Day over?}
     C -- No --> P([Today: still open])
@@ -85,20 +85,21 @@ flowchart TD
     E -- Yes --> F([Finished])
 ```
 
-`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a
-finished vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow
-never changes again. Until then, undoing today's japa can reopen today.
+Today and yesterday can be ticked and unticked (`VowProgress.openDays`). A missed yesterday
+counts as missed, and restarts the vow under the restart rule, but ticking it late puts that
+right, because progress is always worked out afresh. `SetVowActionDoneUseCase` ignores any
+other day.
 
-- **Time zones:** the days are those the japa was recorded under, and today is the
-  phone's current day. After travelling west a day can come twice, so it can still be
-  kept; a day skipped by travelling east is missed.
-- **Deleted count:** its daily rows stay, so the days already kept stay too, and Undo
-  brings the count back.
-- **Group:** the amounts are those of its members now, so adding or removing a count
-  changes past days too. Members deleted since still count (`dailyForGroupWithDeleted`).
-  `DeleteGroupUseCase` closes the group's vows, because their days can't be worked out
-  afterwards.
-- **Reset count:** resets aren't in the daily rows, so they change nothing.
+`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a finished
+vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow never changes
+again. It waits while a missed day can still be ticked (`isSettled`), and it doesn't run right
+after the last tick, so a slip of the finger can be undone.
+
+- **Time zones:** today is the phone's current day. After travelling west a day can come
+  twice, so it can still be kept; a day skipped by travelling east is missed, unless it is
+  ticked the next day.
+- **A page left open past midnight:** a tick counts for the day the page shows. The page then
+  moves on to the new day.
 
 ## Growing the lotus
 
@@ -182,7 +183,7 @@ flowchart TD
     G --> H{ReminderReceiver: still on, and its sankalpa not over?}
     H -- No --> L([Nothing more comes])
     H -- Yes --> M[Set its next alarm]
-    M --> N{Today's japa for its sankalpa done, past its hours, or not allowed?}
+    M --> N{Today's actions of its sankalpa all ticked, past its hours, or not allowed?}
     N -- No --> I([Show the notification])
     N -- Yes --> O([Leave this one out])
     J([Restart, app update, clock or zone change, app opened]) --> K[For each reminder that is on and not over]

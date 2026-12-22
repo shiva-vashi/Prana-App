@@ -85,6 +85,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | --- | --- | --- |
 | `observeVows()` | `Flow<List<Vow>>` | Newest first, closed ones included |
 | `create(vow)` | `Outcome<Long>` | New id; always active |
+| `setDone(id, day, position, isDone)` | `Outcome<Unit>` | Ticks or unticks one action of one day; does nothing if the vow is closed |
 | `close(vow)` | `Outcome<Unit>` | Stores status and result; does nothing if closed already |
 | `delete(id)` | `Outcome<Unit>` | |
 
@@ -117,14 +118,13 @@ Reminders: `ObserveRemindersUseCase` (each with its sankalpa, and whether that i
 kept today), `SaveReminderUseCase`, `DeleteReminderUseCase`, and the pure functions
 `nextReminder(now, reminder, zone)` and `isPastItsHours(reminder, now, zone)`.
 
-Vows: `ObserveVowsUseCase` (each vow with its count, or its group and members, and its days), `CreateVowUseCase`,
+Vows: `ObserveVowsUseCase`, `CreateVowUseCase` (trims, leaves out empty actions),
+`SetVowActionDoneUseCase` (only today and yesterday),
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
-pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
+pure function `vowProgress` is in `:core:model`.
 
 Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, what was added and the total last seen),
 `EditLotusTotalUseCase` (keeps the total within 0 to 1,000,000,000,000), `MarkLotusSeenUseCase`.
-
-`DeleteGroupUseCase` also closes the active vows of the group.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -206,16 +206,10 @@ Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass 
 ## Feature entry point (`:feature:sankalpa`)
 
 ```kotlin
-fun NavGraphBuilder.sankalpaSection(
-    onBack: () -> Unit,
-    onNewVow: () -> Unit,
-    onOpenCount: (Long) -> Unit,
-    onOpenGroup: (Long) -> Unit,
-)
+fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit)
 ```
 
-Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
-`onOpenCount` and `GroupRoute` for `onOpenGroup`, so the feature doesn't depend on `:feature:counter`.
+Routes: `SankalpaRoute` and `NewVowRoute`.
 
 ## Feature entry point (`:feature:lotus`)
 

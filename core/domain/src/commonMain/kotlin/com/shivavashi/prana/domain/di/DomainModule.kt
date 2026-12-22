@@ -34,6 +34,7 @@ import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
+import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
@@ -74,6 +75,7 @@ val domainModule = module {
     factoryOf(::DeleteReminderUseCase)
     factoryOf(::ObserveVowsUseCase)
     factoryOf(::CreateVowUseCase)
+    factoryOf(::SetVowActionDoneUseCase)
     factoryOf(::SettleVowsUseCase)
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)

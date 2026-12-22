@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionFourteen() {
-        assertEquals(14L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionFifteen() {
+        assertEquals(15L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -230,20 +230,34 @@ class PranaDatabaseSchemaTest {
         assertEquals(migrated, tables("reminderEntity"))
     }
 
-    @Test
-    fun migrationFromV10KeepsCountsAndAddsVowsAndTheLotus() {
+    /** The tables of v14 that the step to v15 reads, made by the migrations where they make them. */
+    private fun createV14() {
         exec(V3_COUNT_TABLE)
         exec("ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;")
+        exec(GROUP_TABLE)
+        exec(MEMBER_TABLE)
+        exec(DAILY_TABLE)
+        exec(V10_REMINDER_TABLE)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 14)
+    }
+
+    private fun insertV14Vow(countId: Int, title: String, groupId: Int?, status: String = "ACTIVE") = exec(
+        "INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, " +
+            "restartOnMiss, status, groupId) " +
+            "VALUES ($countId, '$title', 'Peace', 108, 40, '2026-12-02', 1, '$status', $groupId);",
+    )
+
+    @Test
+    fun migrationFromV10KeepsCountsAndAddsVowsAndTheLotus() {
+        createV14()
         exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
-        // v12 changed only the reminders.
-        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 14, newVersion = 15)
 
         val db = PranaDatabase(driver)
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
-        db.sankalpaQueries.insertVow(1, "Gayatri", "", 108, 40, "2026-12-22", 0, groupId = 5)
+        db.sankalpaQueries.insertVow("Morning", "", 40, "2026-12-22", 0)
         assertEquals(
-            SankalpaEntity(1, 1, "Gayatri", "", 108, 40, "2026-12-22", 0, "ACTIVE", null, 0, 0, groupId = 5),
+            SankalpaEntity(1, "Morning", "", 40, "2026-12-22", 0, "ACTIVE", null, 0, 0),
             db.sankalpaQueries.selectVows().executeAsOne(),
         )
         db.lotusQueries.restoreLotus(carried = 7, added = 5)
@@ -251,30 +265,72 @@ class PranaDatabaseSchemaTest {
     }
 
     @Test
-    fun migrationFromV12KeepsVowsAndTheLotus() {
+    fun migrationFromV12KeepsTheLotus() {
         PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
-        exec(
-            "INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, " +
-                "restartOnMiss) VALUES (1, 'Gayatri', '', 108, 40, '2026-12-22', 0);",
-        )
         exec("INSERT INTO lotusEntity VALUES (0, 7);")
         PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
+        assertEquals(
+            LotusEntity(0, carried = 7, added = 0, seen = null),
+            PranaDatabase(driver).lotusQueries.selectLotus().executeAsOne(),
+        )
+    }
 
-        val db = PranaDatabase(driver)
-        assertEquals(null, db.sankalpaQueries.selectVows().executeAsOne().groupId)
-        assertEquals(LotusEntity(0, carried = 7, added = 0, seen = null), db.lotusQueries.selectLotus().executeAsOne())
+    @Test
+    fun migrationFromV14TurnsJapaVowsIntoActionsAndKeepsTheirDays() {
+        createV14()
+        exec("INSERT INTO japaCountEntity(id, title, startedAt) VALUES (1, 'Renamed', 0), (2, 'B', 0);")
+        exec("INSERT INTO japaGroupEntity(id, name, target, createdAt) VALUES (5, 'Family', 1, 0);")
+        exec("INSERT INTO groupMemberEntity(groupId, countId) VALUES (5, 1), (5, 2);")
+        exec(
+            "INSERT INTO dailyCountEntity VALUES (1, '2026-12-01', 500), (1, '2026-12-02', 108), " +
+                "(1, '2026-12-03', 107), (2, '2026-12-03', 1), (2, '2026-12-04', 60);",
+        )
+        insertV14Vow(countId = 1, title = "Gayatri", groupId = null)
+        insertV14Vow(countId = 0, title = "Family", groupId = 5)
+        insertV14Vow(countId = 9, title = "Deleted", groupId = null, status = "ENDED")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 14, newVersion = 15)
+
+        val q = PranaDatabase(driver).sankalpaQueries
+        assertEquals(listOf("Deleted", "Family", "Renamed"), q.selectVows().executeAsList().map { it.name })
+        assertEquals(
+            SankalpaEntity(3, "Deleted", "Peace", 40, "2026-12-02", 1, "ENDED", null, 0, 0),
+            q.selectVows().executeAsList().first(),
+        )
+        assertEquals((1L..3L).map { SankalpaActionEntity(it, 0, "108 japa") }, q.selectActions().executeAsList())
+        assertEquals(
+            listOf(
+                SankalpaTickEntity(1, "2026-12-02", 0),
+                SankalpaTickEntity(2, "2026-12-02", 0),
+                SankalpaTickEntity(2, "2026-12-03", 0),
+            ),
+            q.selectTicks().executeAsList(),
+        )
+    }
+
+    @Test
+    fun migrationFromV14NeverGivesARemovedVowsIdToANewOne() {
+        createV14()
+        // Its sankalpa was removed, but the reminder still points at it.
+        exec("INSERT INTO reminderEntity(isOn, minuteOfDay, vowId) VALUES (1, 390, 4);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 14, newVersion = 15)
+
+        val q = PranaDatabase(driver).sankalpaQueries
+        assertEquals(emptyList(), q.selectVows().executeAsList())
+        q.insertVow("New", "", 40, "2026-12-22", 0)
+        assertEquals(5L, q.selectVows().executeAsOne().id)
     }
 
     @Test
     fun migratedTablesMatchTheFreshOnes() {
-        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
-        // v12 changed only the reminders.
-        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
-        val migrated = tables("sankalpaEntity", "lotusEntity")
-        exec("DROP TABLE sankalpaEntity;")
-        exec("DROP TABLE lotusEntity;")
+        val names = arrayOf("sankalpaEntity", "sankalpaActionEntity", "sankalpaTickEntity", "lotusEntity")
+        createV14()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 14, newVersion = 15)
+        val migrated = tables(*names)
+        val old = names.toList() +
+            listOf("japaCountEntity", "japaGroupEntity", "groupMemberEntity", "dailyCountEntity", "reminderEntity")
+        old.forEach { exec("DROP TABLE $it;") }
         PranaDatabase.Schema.create(driver)
-        assertEquals(migrated, tables("sankalpaEntity", "lotusEntity"))
+        assertEquals(migrated, tables(*names))
     }
 
     /** Each table's columns, as SQLite describes them. */
@@ -287,6 +343,19 @@ class PranaDatabaseSchemaTest {
     }
 
     private companion object {
+        const val GROUP_TABLE =
+            "CREATE TABLE japaGroupEntity (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, " +
+                "description TEXT, target INTEGER NOT NULL, targetDate TEXT, createdAt INTEGER NOT NULL, " +
+                "collapsed INTEGER NOT NULL DEFAULT 0);"
+
+        const val MEMBER_TABLE =
+            "CREATE TABLE groupMemberEntity (groupId INTEGER NOT NULL, countId INTEGER NOT NULL, " +
+                "baseline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupId, countId));"
+
+        const val DAILY_TABLE =
+            "CREATE TABLE dailyCountEntity (countId INTEGER NOT NULL, day TEXT NOT NULL, " +
+                "amount INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (countId, day));"
+
         /** The reminder's table in v10 and v11. */
         const val V10_REMINDER_TABLE =
             "CREATE TABLE reminderEntity (id INTEGER NOT NULL PRIMARY KEY, isOn INTEGER NOT NULL DEFAULT 0, " +

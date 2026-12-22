@@ -5,10 +5,9 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shivavashi.prana.designsystem.theme.PranaTheme
-import com.shivavashi.prana.domain.usecase.VowDays
-import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.vowProgress
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -17,7 +16,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
-import kotlin.time.Instant
 
 /** Visual baselines of the sankalpa pages. */
 @RunWith(RobolectricTestRunner::class)
@@ -27,19 +25,23 @@ class SankalpaScreenshotsTest {
 
     private val start = LocalDate(2026, 12, 1)
     private val today = LocalDate(2026, 12, 12)
-    private val count = Count(1, "Gayatri", done = 1_000, goal = null, startedAt = Instant.fromEpochMilliseconds(0))
-    private val vow = Vow(1, 1, "Gayatri", "For my family's health", 108, 40, start, restartOnMiss = false)
-
-    /** Day 12: day 5 was missed, and today has 54. */
-    private val amounts = (0..11).associate {
-        start.plus(it, DateTimeUnit.DAY) to if (it == 4) {
-            0
-        } else if (it == 11) {
-            54
-        } else {
-            108
-        }
-    }
+    private val vow = Vow(
+        id = 1,
+        name = "Morning practice",
+        intention = "For my family's health",
+        actions = listOf("Light the lamp", "Read one shloka", "No sweets"),
+        lengthDays = 40,
+        startDay = start,
+        restartOnMiss = false,
+        // Day 12: day 5 was missed, and today has two of three.
+        done = (0..11).associate {
+            start.plus(it, DateTimeUnit.DAY) to when (it) {
+                4 -> setOf(0)
+                11 -> setOf(0, 1)
+                else -> setOf(0, 1, 2)
+            }
+        },
+    )
     private val completed = vow.copy(
         id = 2,
         status = VowStatus.COMPLETED,
@@ -48,24 +50,17 @@ class SankalpaScreenshotsTest {
         missedDays = 1,
     )
 
-    private fun active(vow: Vow = this.vow, count: Count? = this.count) =
-        VowDays(vow, count, amounts).let { ActiveVow(it, it.progress(today)) }
+    private fun active(vow: Vow = this.vow, today: LocalDate = this.today) =
+        ActiveVow(vow, vowProgress(vow, today), today)
 
     @Test
     fun list() = shot("sankalpa_list") {
-        SankalpaScreen(
-            SankalpaState(listOf(active()), listOf(VowDays(completed, count, emptyMap())), isLoading = false),
-            {},
-            {},
-            {},
-            {},
-            {},
-        )
+        SankalpaScreen(SankalpaState(listOf(active()), listOf(completed), isLoading = false), {}, {}, {})
     }
 
     @Test
     fun form() = shot("sankalpa_new", dark = true) {
-        NewVowScreen(NewVowState(counts = listOf(count), countId = 1, isLoading = false), {}, {})
+        NewVowScreen(NewVowState("Morning practice", listOf("Light the lamp", "Read one shloka")), {}, {})
     }
 
     // CI verifies on Linux; its text anti-aliasing differs slightly from other systems.

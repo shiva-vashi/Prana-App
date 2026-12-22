@@ -95,33 +95,17 @@ WHERE m.groupId = :groupId
 GROUP BY d.day
 ORDER BY d.day;
 
--- For a vow: a count that was deleted keeps the days it had already done.
-dailyForGroupWithDeleted:
-SELECT d.day, SUM(d.amount) AS total
-FROM dailyCountEntity d
-JOIN groupMemberEntity m ON m.countId = d.countId
-WHERE m.groupId = :groupId
-GROUP BY d.day
-ORDER BY d.day;
-
 dailyForCount:
 SELECT day, amount
 FROM dailyCountEntity
 WHERE countId = :countId
 ORDER BY day;
 
--- For a backup. Rows of a deleted count are left out, unless a vow is still being kept with them.
+-- For a backup. Rows of a deleted count are left out.
 selectDaily:
 SELECT *
 FROM dailyCountEntity
 WHERE countId IN (SELECT id FROM japaCountEntity)
-    OR countId IN (SELECT countId FROM sankalpaEntity WHERE status = 'ACTIVE')
-    OR countId IN (
-        SELECT m.countId
-        FROM groupMemberEntity m
-        JOIN sankalpaEntity v ON v.groupId = m.groupId
-        WHERE v.status = 'ACTIVE'
-    )
 ORDER BY countId, day;
 
 insertDaily:

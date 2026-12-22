@@ -26,8 +26,6 @@ import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.Dispatchers
@@ -79,10 +77,10 @@ class ReminderTest {
     private val controller = FakeController(allowed = true)
     private val sixAm = LocalTime(6, 0)
     private val six = Reminder(id = 1, isOn = true, time = sixAm)
-    private val vow = Vow(0, 1, "Gayatri", "", dailyAmount = 108, lengthDays = 40, startDay = start, false)
+    private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 40, startDay = start, false)
 
     private fun viewModel(): ReminderViewModel {
-        val observeVows = FakeCountsRepository().let { ObserveVowsUseCase(vows, it, FakeGroupsRepository(it)) }
+        val observeVows = ObserveVowsUseCase(vows)
         return ReminderViewModel(
             ObserveRemindersUseCase(repository, observeVows) { start },
             observeVows,
@@ -194,7 +192,7 @@ class ReminderTest {
         vows.create(vow)
         repository.saved.value = listOf(six)
         val vm = viewModel()
-        assertEquals("Gayatri", vm.state.value.vows.single().title)
+        assertEquals("Morning", vm.state.value.vows.single().name)
         vm.onIntent(ReminderIntent.SetVow(1, 1))
         assertEquals(1L, controller.scheduled.getValue(1).vowId)
         assertFalse(vm.state.value.reminders.orEmpty().single().isOver)
@@ -351,8 +349,8 @@ class ReminderTest {
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
         onNodeWithText("For: Any japa").performClick()
         onNodeWithText("is left out once that day", substring = true).assertExists()
-        onNodeWithText("Gayatri, 108 a day").performClick()
-        onNodeWithText("For: Gayatri, 108 a day").assertExists()
+        onNodeWithText("Morning").performClick()
+        onNodeWithText("For: Morning").assertExists()
         assertEquals(1L, controller.scheduled.getValue(1).vowId)
     }
 
@@ -362,7 +360,7 @@ class ReminderTest {
         setContent { ReminderContent(state, {}, {}, {}) }
         onNodeWithText("doesn’t come any more", substring = true).assertExists()
         onNodeWithText("For: a sankalpa that has ended").performClick()
-        onNodeWithText("It also comes on days when your japa is done", substring = true).assertExists()
+        onNodeWithText("It also comes on days when you have ticked", substring = true).assertExists()
     }
 
     @Test

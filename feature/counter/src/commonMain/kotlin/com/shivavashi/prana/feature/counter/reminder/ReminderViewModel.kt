@@ -8,10 +8,10 @@ import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
-import com.shivavashi.prana.domain.usecase.VowDays
 import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
+import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +32,7 @@ data class ReminderState(
     /** Null until they have loaded. */
     val reminders: List<ReminderItem>? = null,
     /** The active sankalpas a reminder can be for. */
-    val vows: List<VowDays> = emptyList(),
+    val vows: List<Vow> = emptyList(),
     /** See [ReminderController.skipsKeptDays]. */
     val skipsKeptDays: Boolean = true,
     /** See [ReminderController.limitsRepeats]. */
@@ -92,7 +92,7 @@ class ReminderViewModel(
     init {
         observe().onEach { list -> _state.update { it.copy(reminders = list) } }.launchIn(viewModelScope)
         observeVows().onEach { all ->
-            _state.update { state -> state.copy(vows = all.filter { it.vow.status == VowStatus.ACTIVE }) }
+            _state.update { state -> state.copy(vows = all.filter { it.status == VowStatus.ACTIVE }) }
         }.launchIn(viewModelScope)
     }
 

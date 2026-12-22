@@ -27,7 +27,16 @@ class VowsRepositoryImplTest {
     }
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { PranaDatabase.Schema.create(it) }
     private val vows = VowsRepositoryImpl(PranaDatabase(driver), dispatchers)
-    private val vow = Vow(0, 7, "Gayatri", "For peace", 108, 40, LocalDate(2026, 12, 1), restartOnMiss = true)
+    private val vow = Vow(
+        0,
+        "Morning",
+        "For peace",
+        listOf("Lamp", "Shloka"),
+        40,
+        LocalDate(2026, 12, 1),
+        restartOnMiss = true,
+    )
+    private val today = LocalDate(2026, 12, 1)
 
     @AfterTest
     fun tearDown() = driver.close()
@@ -71,9 +80,39 @@ class VowsRepositoryImplTest {
     }
 
     @Test
-    fun aGroupsVow_isStoredWithItsGroup() = runTest {
-        val forGroup = vow.copy(id = 1, countId = 0, groupId = 5)
-        vows.create(forGroup)
-        assertEquals(listOf(forGroup), all())
+    fun setDone_ticksAndUnticksOneActionOfOneDay() = runTest {
+        vows.create(vow)
+        vows.create(vow)
+        val yesterday = LocalDate(2026, 11, 30)
+        // Ticking twice is the same as once.
+        listOf(today to 1, today to 0, yesterday to 1, today to 1).forEach { (day, position) ->
+            assertEquals(Outcome.Success(Unit), vows.setDone(1, day, position, isDone = true))
+        }
+        assertEquals(mapOf(today to setOf(0, 1), yesterday to setOf(1)), all().last().done)
+        assertEquals(emptyMap(), all().first().done)
+
+        vows.setDone(1, today, position = 0, isDone = false)
+        vows.setDone(1, yesterday, position = 1, isDone = false)
+        assertEquals(mapOf(today to setOf(1)), all().last().done)
+    }
+
+    @Test
+    fun setDone_neverChangesAClosedVow() = runTest {
+        vows.create(vow)
+        vows.setDone(1, today, position = 0, isDone = true)
+        vows.close(vow.copy(id = 1, status = VowStatus.ENDED, closedDay = today))
+        vows.setDone(1, today, position = 1, isDone = true)
+        vows.setDone(1, today, position = 0, isDone = false)
+        assertEquals(mapOf(today to setOf(0)), all().single().done)
+    }
+
+    @Test
+    fun delete_removesTheActionsAndTicksToo() = runTest {
+        vows.create(vow)
+        vows.setDone(1, today, position = 0, isDone = true)
+        vows.delete(1)
+        val queries = PranaDatabase(driver).sankalpaQueries
+        assertEquals(emptyList(), queries.selectActions().executeAsList())
+        assertEquals(emptyList(), queries.selectTicks().executeAsList())
     }
 }

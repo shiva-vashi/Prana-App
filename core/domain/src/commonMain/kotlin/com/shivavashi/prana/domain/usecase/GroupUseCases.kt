@@ -3,12 +3,10 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
-import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
-import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -126,19 +124,8 @@ class ResetGroupUseCase(private val repository: GroupsRepository) {
     suspend operator fun invoke(id: Long): Outcome<Unit> = repository.reset(id)
 }
 
-class DeleteGroupUseCase(
-    private val repository: GroupsRepository,
-    private val observeVows: ObserveVowsUseCase,
-    private val vows: VowsRepository,
-    private val today: TodayProvider,
-) {
-    /** Also closes the group's vows, with the result so far: their days can't be worked out without the group. */
-    suspend operator fun invoke(id: Long, deleteCounts: Boolean): Outcome<Unit> {
-        val open = observeVows().first().filter { it.vow.groupId == id && it.vow.status == VowStatus.ACTIVE }
-        val deleted = repository.delete(id, deleteCounts)
-        if (deleted is Outcome.Success) open.forEach { vows.close(it.closedOn(today.today())) }
-        return deleted
-    }
+class DeleteGroupUseCase(private val repository: GroupsRepository) {
+    suspend operator fun invoke(id: Long, deleteCounts: Boolean): Outcome<Unit> = repository.delete(id, deleteCounts)
 }
 
 /** One group's progress plus its japa per day; null progress once the group is gone. */

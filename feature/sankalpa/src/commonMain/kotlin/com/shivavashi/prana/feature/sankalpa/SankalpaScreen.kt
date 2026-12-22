@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -32,19 +33,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.device.rememberShareText
-import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
-import com.shivavashi.prana.domain.usecase.VowDays
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.action_back
 import com.shivavashi.prana.feature.sankalpa.generated.resources.action_cancel
@@ -54,20 +55,15 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_past
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_title
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_completed
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_count_now
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_dates
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_day
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_deleted_count
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_empty_group
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end_body
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end_title
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_ended
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_group
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_finished
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_kept_missed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_last_day
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_locked_count
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_locked_group
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_body
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_completed_body
@@ -79,7 +75,16 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share_text
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_terms
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_today
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_today_kept
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_hide
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_kept
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_show
+import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Stable tags for UI tests. */
@@ -90,18 +95,23 @@ object SankalpaTags {
 
     // Followed by the vow's id.
     const val VOW_PREFIX = "sankalpa_vow_"
-    const val COUNT_PREFIX = "sankalpa_count_"
+    const val YESTERDAY_PREFIX = "sankalpa_yesterday_"
     const val END_PREFIX = "sankalpa_end_"
     const val SHARE_PREFIX = "sankalpa_share_"
     const val REMOVE_PREFIX = "sankalpa_remove_"
 
+    /** The checkbox of the action at [position] on [day]. */
+    fun tick(vowId: Long, day: LocalDate, position: Int) = "sankalpa_tick_${vowId}_${day}_$position"
+
     // The new sankalpa page.
     const val FORM = "sankalpa_form"
-    const val CHOICE_PREFIX = "sankalpa_choice_"
-    const val GROUP_CHOICE_PREFIX = "sankalpa_group_choice_"
+    const val NAME = "sankalpa_name"
+
+    // Followed by the field's index.
+    const val ACTION_PREFIX = "sankalpa_action_"
+    const val ADD_ACTION = "sankalpa_add_action"
     const val LENGTH_PREFIX = "sankalpa_length_"
     const val LENGTH = "sankalpa_length"
-    const val AMOUNT = "sankalpa_amount"
     const val INTENTION = "sankalpa_intention"
     const val RESTART = "sankalpa_restart"
     const val BEGIN = "sankalpa_begin"
@@ -113,12 +123,10 @@ fun SankalpaScreen(
     state: SankalpaState,
     onIntent: (SankalpaIntent) -> Unit,
     onNewVow: () -> Unit,
-    onOpenCount: (Long) -> Unit,
-    onOpenGroup: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
-    var ending by remember { mutableStateOf<VowDays?>(null) }
-    var removing by remember { mutableStateOf<VowDays?>(null) }
+    var ending by remember { mutableStateOf<Vow?>(null) }
+    var removing by remember { mutableStateOf<Vow?>(null) }
     val snackbars = remember { SnackbarHostState() }
     val errorText = stringResource(Res.string.error_storage)
     LaunchedEffect(state.hasError) {
@@ -151,11 +159,13 @@ fun SankalpaScreen(
                     Text(stringResource(Res.string.sankalpa_empty), Modifier.padding(vertical = 16.dp))
                 }
             }
-            items(state.active, key = { it.item.vow.id }) { active ->
+            items(state.active, key = { it.vow.id }) { active ->
                 ActiveVowCard(
                     active,
-                    onCount = { active.item.vow.run { groupId?.let(onOpenGroup) ?: onOpenCount(countId) } },
-                    onEnd = { ending = active.item },
+                    onSetDone = { day, position, isDone ->
+                        onIntent(SankalpaIntent.SetDone(active.vow, day, position, isDone))
+                    },
+                    onEnd = { ending = active.vow },
                 )
             }
             if (state.closed.isNotEmpty()) {
@@ -167,32 +177,32 @@ fun SankalpaScreen(
                     )
                 }
             }
-            items(state.closed, key = { it.vow.id }) { item ->
-                ClosedVowCard(item, onRemove = { removing = item })
+            items(state.closed, key = { it.id }) { vow ->
+                ClosedVowCard(vow, onRemove = { removing = vow })
             }
         }
     }
-    ending?.let { item ->
+    ending?.let { vow ->
         ConfirmDialog(
             title = stringResource(Res.string.vow_end_title),
             body = stringResource(Res.string.vow_end_body),
             action = stringResource(Res.string.vow_end),
-            onConfirm = { onIntent(SankalpaIntent.End(item)) },
+            onConfirm = { onIntent(SankalpaIntent.End(vow)) },
             onDismiss = { ending = null },
         )
     }
-    removing?.let { item ->
+    removing?.let { vow ->
         ConfirmDialog(
             title = stringResource(Res.string.vow_remove_title),
             body = stringResource(
-                if (item.vow.status == VowStatus.COMPLETED) {
+                if (vow.status == VowStatus.COMPLETED) {
                     Res.string.vow_remove_completed_body
                 } else {
                     Res.string.vow_remove_body
                 },
             ),
             action = stringResource(Res.string.vow_remove),
-            onConfirm = { onIntent(SankalpaIntent.Remove(item.vow.id)) },
+            onConfirm = { onIntent(SankalpaIntent.Remove(vow.id)) },
             onDismiss = { removing = null },
         )
     }
@@ -212,16 +222,16 @@ internal fun SankalpaTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun VowCard(item: VowDays, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().testTag(SankalpaTags.VOW_PREFIX + item.vow.id)) {
+private fun VowCard(vow: Vow, content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth().testTag(SankalpaTags.VOW_PREFIX + vow.id)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                item.title,
+                vow.name,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
-            if (item.vow.intention.isNotEmpty()) {
-                Text(item.vow.intention, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+            if (vow.intention.isNotEmpty()) {
+                Text(vow.intention, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
             }
             content()
         }
@@ -229,56 +239,91 @@ private fun VowCard(item: VowDays, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun ActiveVowCard(active: ActiveVow, onCount: () -> Unit, onEnd: () -> Unit) {
-    val vow = active.item.vow
-    val progress = active.progress
-    val isForGroup = vow.groupId != null
-    VowCard(active.item) {
-        if (isForGroup) SmallText(stringResource(Res.string.vow_group))
+private fun ActiveVowCard(
+    active: ActiveVow,
+    onSetDone: (day: LocalDate, position: Int, isDone: Boolean) -> Unit,
+    onEnd: () -> Unit,
+) {
+    val (vow, progress) = active
+    VowCard(vow) {
         Text(
             stringResource(Res.string.vow_day, progress.dayNumber.toString(), vow.lengthDays.toString()),
             style = MaterialTheme.typography.headlineSmall,
         )
         DayMarks(progress, vow.lengthDays, Modifier.fillMaxWidth())
-        val today = if (progress.isTodayKept) Res.string.vow_today_kept else Res.string.vow_today
-        Text(stringResource(today, formatCount(progress.todayAmount), formatCount(vow.dailyAmount)))
-        LinearProgressIndicator(
-            progress = { (progress.todayAmount.toFloat() / vow.dailyAmount).coerceIn(0f, 1f) },
-            // The line above says the same.
-            modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
-        )
+        OpenDays(active, onSetDone)
+        if (progress.isSettled) Text(stringResource(Res.string.vow_finished))
         SmallText(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
         if (vow.restartOnMiss) SmallText(stringResource(Res.string.vow_restart_rule))
         SmallText(stringResource(Res.string.vow_last_day, formatDay(progress.lastDay)))
-        if (active.item.counts.isEmpty()) {
-            Notice(stringResource(if (isForGroup) Res.string.vow_empty_group else Res.string.vow_deleted_count))
-        } else if (!active.item.canBeCounted) {
-            Notice(stringResource(if (isForGroup) Res.string.vow_locked_group else Res.string.vow_locked_count))
+        TextButton(onClick = onEnd, modifier = Modifier.testTag(SankalpaTags.END_PREFIX + vow.id)) {
+            Text(stringResource(Res.string.vow_end))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (active.item.canBeCounted) {
-                Button(
-                    onClick = onCount,
-                    modifier = Modifier.testTag(SankalpaTags.COUNT_PREFIX + vow.id),
-                ) { Text(stringResource(Res.string.vow_count_now)) }
-            }
-            TextButton(onClick = onEnd, modifier = Modifier.testTag(SankalpaTags.END_PREFIX + vow.id)) {
-                Text(stringResource(Res.string.vow_end))
-            }
+    }
+}
+
+/** Today's actions, and yesterday's behind a button, for when they were done but not ticked. */
+@Composable
+private fun OpenDays(active: ActiveVow, onSetDone: (day: LocalDate, position: Int, isDone: Boolean) -> Unit) {
+    val (vow, progress, today) = active
+    val yesterday = today.minus(1, DateTimeUnit.DAY)
+    if (today in progress.openDays) {
+        DayActions(vow, today, Res.string.vow_today, Res.string.vow_today_kept, onSetDone)
+    }
+    if (yesterday in progress.openDays) {
+        var isShown by rememberSaveable { mutableStateOf(false) }
+        TextButton(
+            onClick = { isShown = !isShown },
+            modifier = Modifier.testTag(SankalpaTags.YESTERDAY_PREFIX + vow.id),
+        ) {
+            Text(stringResource(if (isShown) Res.string.vow_yesterday_hide else Res.string.vow_yesterday_show))
+        }
+        if (isShown) {
+            DayActions(vow, yesterday, Res.string.vow_yesterday, Res.string.vow_yesterday_kept, onSetDone)
         }
     }
 }
 
 @Composable
-private fun ClosedVowCard(item: VowDays, onRemove: () -> Unit) {
-    val vow = item.vow
+private fun DayActions(
+    vow: Vow,
+    day: LocalDate,
+    title: StringResource,
+    keptTitle: StringResource,
+    onSetDone: (day: LocalDate, position: Int, isDone: Boolean) -> Unit,
+) = Column {
+    Text(
+        stringResource(if (vow.isKept(day)) keptTitle else title),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.semantics { heading() },
+    )
+    vow.actions.forEachIndexed { position, action ->
+        val isDone = position in vow.done[day].orEmpty()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(isDone, role = Role.Checkbox) { onSetDone(day, position, it) }
+                .padding(vertical = 12.dp)
+                .testTag(SankalpaTags.tick(vow.id, day, position)),
+        ) {
+            Checkbox(checked = isDone, onCheckedChange = null)
+            Text(action, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
     val isCompleted = vow.status == VowStatus.COMPLETED
-    VowCard(item) {
+    VowCard(vow) {
         Text(
             stringResource(if (isCompleted) Res.string.vow_completed else Res.string.vow_ended),
             style = MaterialTheme.typography.titleLarge,
         )
-        Text(stringResource(Res.string.vow_terms, formatCount(vow.dailyAmount), vow.lengthDays.toString()))
+        Text(stringResource(Res.string.vow_terms, vow.lengthDays.toString()))
+        vow.actions.forEach { Text("• $it") }
         SmallText(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
         vow.closedDay?.let {
             SmallText(stringResource(Res.string.vow_dates, formatDay(vow.startDay), formatDay(it)))
@@ -286,11 +331,10 @@ private fun ClosedVowCard(item: VowDays, onRemove: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isCompleted) {
                 val share = rememberShareText()
-                // The intention is private, so it isn't shared.
+                // The intention and the actions are private, so they aren't shared.
                 val text = stringResource(
                     Res.string.vow_share_text,
-                    item.title,
-                    formatCount(vow.dailyAmount),
+                    vow.name,
                     vow.lengthDays.toString(),
                     vow.keptDays.toString(),
                 )
@@ -320,10 +364,6 @@ private fun SmallText(text: String) = Text(
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
-
-@Composable
-private fun Notice(text: String) =
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 
 @Composable
 private fun ConfirmDialog(title: String, body: String, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
