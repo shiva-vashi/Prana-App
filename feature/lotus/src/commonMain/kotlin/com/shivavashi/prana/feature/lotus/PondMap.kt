@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 private const val SECTION_WIDTH = 1_000f
 private const val SECTION_HEIGHT = 1_300f
 
-/** The stone path between the sections, and the bank around them. */
+/** The open water between the sections, and around them. */
 internal const val PATH_WIDTH = 60f
 internal val POND_SIZE = Size(2 * SECTION_WIDTH + 3 * PATH_WIDTH, 2 * SECTION_HEIGHT + 3 * PATH_WIDTH)
 
@@ -64,7 +64,7 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
         center = center + (other.center - center) * share,
     )
 
-    /** Never looks past the bank, as far as the pond is larger than the view. */
+    /** Never looks past the pond's edge, as far as the pond is larger than the view. */
     private fun within(view: Size): PondCamera {
         val halfWidth = min(view.width / scale(view), POND_SIZE.width) / 2
         val halfHeight = min(view.height / scale(view), POND_SIZE.height) / 2

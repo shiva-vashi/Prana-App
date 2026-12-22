@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -194,8 +193,7 @@ private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
     val isDone by remember(time) { derivedStateOf { time.value >= 1f } }
     LaunchedEffect(growth.japa, isDone) { if (isDone && lotus.seen != growth.japa) onSeen(growth.japa) }
 
-    val pictures = remember { PondSection.entries.associateWith { LotusPictures(it.look) } }
-    val colors = pondColors(isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    val pictures = rememberPondPictures()
     val description = stringResource(
         Res.string.pond_description,
         formatCount(growth.flowers(PondSection.RED)),
@@ -226,7 +224,7 @@ private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
                     contentDescription = description
                     role = Role.Image
                 },
-        ) { drawPond(pondFrame(from, growth, time.value), growth.diyas, pictures, colors, view.camera) }
+        ) { drawPond(pondFrame(from, growth, time.value), growth.diyas, pictures, view.camera) }
         var isTold by remember(growth.japa) { mutableStateOf(false) }
         LaunchedEffect(growth.japa, isDone) {
             if (isDone) {
@@ -319,9 +317,8 @@ private fun SectionRow(growth: LotusGrowth, view: PondView) {
 /** [section]'s full flower. */
 @Composable
 internal fun FlowerIcon(section: PondSection, modifier: Modifier) {
-    Canvas(modifier) {
-        drawLotus(section.look, center + Offset(0f, size.height * 0.08f), size.minDimension / 2, 1f)
-    }
+    val photo = rememberPhoto(section.flower)
+    Canvas(modifier) { drawPhoto(photo.forWidth(size.minDimension), center, size.minDimension / 2 * WITHOUT_LEAF) }
 }
 
 /** In words: the chosen section, or the pond's total. As high for both, so that the pond keeps its size. */
@@ -363,6 +360,8 @@ internal fun Quiet(text: String, modifier: Modifier = Modifier) = Text(
     modifier = modifier,
 )
 
+/** The photo has room for the leaf around the flower. */
+private const val WITHOUT_LEAF = 1.2f
 private const val ZOOM_STEP = 1.6f
 private const val GLIDE_MS = 450
 private const val GROW_MS = 1_800
