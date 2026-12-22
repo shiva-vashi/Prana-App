@@ -39,6 +39,9 @@ in the commit that finishes it, and delete this file when nothing is left.
   | --- | --- | --- |
   | Home | Open the app; scroll to the last tile | `Japa`, `Sankalpa`, `Breathe`, `Lotus`, `Gita widget`, `More` |
   | Breathe, choosing | Tap `Breathe` | `Even breath`, `Box breath`, `Om chant`, `3 min`, `5 min`, `10 min`, "If you feel dizzy…" |
+  | Breathe, own length | `Minutes` = 7; then 0 or 61 | No length button is chosen and `Start` works; "Enter a number from 1 to 60." and `Start` is off |
+  | Settings page | More → `Settings`; turn `Click sound` off, choose `Night`; go back and open the ⚙ on the Japa page | Every change is kept without a Save button; the ⚙ dialog shows the same values |
+  | Settings, links | On that page tap `Reminders`, `Gita widget`, `Back up and restore` | Each opens its page, and Back returns to `Settings` |
   | Breathe, running | Tap `Start`, wait 5 s | `Breathe in`, then `Breathe out`; "… left"; the screen stays on (`dumpsys window`) |
   | Breathe, pausing | Tap `Pause`, then `Resume` | `Paused`; the time left doesn't move until `Resume` |
   | Breathe, background | While running, press Home and come back | `Paused` |

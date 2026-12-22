@@ -58,6 +58,9 @@ class MoreScreensTest {
     fun more_rowsOpenTheirPages() = runComposeUiTest {
         val opened = mutableListOf<MoreDestination>()
         setContent { MoreScreen(onBack = {}, onOpen = { opened += it }) }
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SETTINGS))
+        onNodeWithTag(MoreTags.SETTINGS).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
         onNodeWithTag(MoreTags.REMINDER).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.BACKUP))
         onNodeWithTag(MoreTags.BACKUP).performClick()
@@ -67,7 +70,8 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.ABOUT).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         onNodeWithText("Open-source licences").performClick()
-        assertEquals(MoreDestination.entries.toList(), opened)
+        // The widget's settings open from the Settings page.
+        assertEquals(MoreDestination.entries - MoreDestination.Widget, opened)
     }
 
     @Test

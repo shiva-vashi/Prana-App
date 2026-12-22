@@ -15,6 +15,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -77,7 +78,7 @@ class BreathScreenTest {
         assertEquals(
             listOf(
                 BreathIntent.ChoosePattern(BreathPattern.OM),
-                BreathIntent.ChooseMinutes(10),
+                BreathIntent.ChangeMinutes("10"),
                 BreathIntent.Start,
             ),
             sent,
@@ -169,5 +170,12 @@ class BreathScreenTest {
         show(running)
         onNodeWithTag(BreathTags.PHASE).assertTextEquals("Breathe out")
         onNodeWithTag(BreathTags.SECONDS).assertTextEquals("3")
+    }
+
+    @Test
+    fun setup_explainsALengthThatMakesNoSense() = runComposeUiTest {
+        setContent { BreathScreen(BreathState(typedMinutes = "90"), {}, {}) }
+        onNodeWithText("Enter a number from 1 to 60.").assertExists()
+        onNodeWithTag(BreathTags.START).assertIsNotEnabled()
     }
 }

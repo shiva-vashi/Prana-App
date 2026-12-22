@@ -36,14 +36,17 @@ workflow.
     refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
-  and Om (in for 4, a long chant for 10). Sessions of 3, 5 or 10 minutes end with a
-  whole breath.
+  and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
+  minutes up to 60, and end with a whole breath.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when
     you say so.
   - With animations turned off on the phone, the circle stays still. Screen readers
     hear each phase. There is no Om audio.
+- **Settings** (More → Settings): every app-wide setting on one page, with links to
+  Reminders, the Gita widget and Back up and restore. Changes are saved at once. The ⚙
+  on the Japa page stays, and changes the same settings.
 - **Count with eyes closed** (a button on every counter): a near-black
   full-screen mode. Tap anywhere to add one, swipe left to undo one, press and
   hold (or go back) to leave; a dim hint says so for a few seconds.

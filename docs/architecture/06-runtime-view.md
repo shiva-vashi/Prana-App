@@ -110,6 +110,8 @@ A backup leaves out the days of deleted counts, so it also holds
 
 ## Breath session
 
+The length is 1 to 60 whole minutes, rounded up to a whole breath.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Setup

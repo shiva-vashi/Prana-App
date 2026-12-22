@@ -13,19 +13,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -49,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
@@ -70,6 +75,8 @@ import com.shivavashi.prana.feature.breath.generated.resources.breath_hold
 import com.shivavashi.prana.feature.breath.generated.resources.breath_inhale
 import com.shivavashi.prana.feature.breath.generated.resources.breath_length_header
 import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes
+import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes_error
+import com.shivavashi.prana.feature.breath.generated.resources.breath_minutes_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_om
 import com.shivavashi.prana.feature.breath.generated.resources.breath_om_sub
 import com.shivavashi.prana.feature.breath.generated.resources.breath_pattern_header
@@ -96,6 +103,7 @@ object BreathTags {
     const val TIME_LEFT = "breath_time_left"
     const val FINISHED = "breath_finished"
     const val PATTERN_PREFIX = "breath_pattern_"
+    const val MINUTES = "breath_minutes"
     const val MINUTES_PREFIX = "breath_minutes_"
 }
 
@@ -141,7 +149,13 @@ fun BreathScreen(state: BreathState, onIntent: (BreathIntent) -> Unit, onBack: (
     ) { padding ->
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                // The keyboard covers the navigation bar, so its height isn't added twice.
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             when (state.status) {
                 BreathStatus.SETUP -> Setup(state, onIntent)
@@ -184,17 +198,32 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
             SESSION_MINUTES.forEachIndexed { index, minutes ->
                 SegmentedButton(
                     selected = minutes == state.minutes,
-                    onClick = { onIntent(BreathIntent.ChooseMinutes(minutes)) },
+                    onClick = { onIntent(BreathIntent.ChangeMinutes(minutes.toString())) },
                     shape = SegmentedButtonDefaults.itemShape(index, SESSION_MINUTES.size),
                     modifier = Modifier.testTag(BreathTags.MINUTES_PREFIX + minutes),
                 ) { Text(stringResource(Res.string.breath_minutes, minutes.toString())) }
             }
         }
+        OutlinedTextField(
+            value = state.typedMinutes,
+            onValueChange = { onIntent(BreathIntent.ChangeMinutes(it)) },
+            label = { Text(stringResource(Res.string.breath_minutes_label)) },
+            isError = state.minutes == null,
+            supportingText = if (state.minutes == null) {
+                { Text(stringResource(Res.string.breath_minutes_error, MAX_SESSION_MINUTES.toString())) }
+            } else {
+                null
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth().testTag(BreathTags.MINUTES),
+        )
         Spacer(Modifier.height(8.dp))
         DizzyNote()
     }
     Button(
         onClick = { onIntent(BreathIntent.Start) },
+        enabled = state.canStart,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(BreathTags.START),
     ) { Text(stringResource(Res.string.breath_start)) }
 }

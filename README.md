@@ -43,11 +43,11 @@
 - **Sankalpa:** keep a daily vow of japa for 21, 40, 108 or any number of days up to a year
 - **Growing lotus:** every mala opens a petal, and finished flowers fill a pond
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
-  3, 5 or 10 minutes
+  3, 5, 10 or your own number of minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
-- **Light and dark themes**
+- **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight
 

@@ -61,8 +61,11 @@ data class BreathMoment(
     val phaseNumber: Int,
 )
 
-/** Session lengths to choose from, in minutes. */
+/** Session lengths offered as quick choices, in minutes. */
 val SESSION_MINUTES = listOf(3, 5, 10)
+
+/** The longest session, in minutes. */
+const val MAX_SESSION_MINUTES = 60
 
 private fun inhale(seconds: Int) = BreathStep(BreathPhase.INHALE, seconds, from = 0f, to = 1f)
 

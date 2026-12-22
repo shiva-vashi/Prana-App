@@ -19,6 +19,7 @@ import com.shivavashi.prana.feature.counter.more.LicensesScreen
 import com.shivavashi.prana.feature.counter.more.MoreDestination
 import com.shivavashi.prana.feature.counter.more.MoreScreen
 import com.shivavashi.prana.feature.counter.more.PrivacyScreen
+import com.shivavashi.prana.feature.counter.more.SettingsScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
@@ -56,6 +57,9 @@ data object HomeRoute
 
 @Serializable
 data object MoreRoute
+
+@Serializable
+data object SettingsRoute
 
 @Serializable
 data object ReminderRoute
@@ -106,7 +110,7 @@ fun AppNavHost() {
         breathSection(onBack = back)
         lotusSection(onBack = back)
         if (hasWidget) widgetSection(onBack = back)
-        moreSection(navController)
+        moreSection(navController, hasWidget)
     }
 }
 
@@ -142,23 +146,28 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
 }
 
-/** App-level pages: More, Reminders, Back up and restore, Privacy policy, About, Licences. */
-private fun NavGraphBuilder.moreSection(navController: NavController) {
+/** App-level pages: More, Settings, Reminders, Back up and restore, Privacy policy, About, Licences. */
+private fun NavGraphBuilder.moreSection(navController: NavController, hasWidget: Boolean) {
     val back: () -> Unit = { navController.popBackStackSafely() }
     composable<MoreRoute> {
-        MoreScreen(onBack = back) { destination ->
-            when (destination) {
-                MoreDestination.Reminder -> navController.navigate(ReminderRoute)
-                MoreDestination.Backup -> navController.navigate(BackupRoute)
-                MoreDestination.Privacy -> navController.navigate(PrivacyRoute)
-                MoreDestination.About -> navController.navigate(AboutRoute)
-                MoreDestination.Licenses -> navController.navigate(LicensesRoute)
-            }
-        }
+        MoreScreen(onBack = back, onOpen = navController::open)
+    }
+    composable<SettingsRoute> {
+        SettingsScreen(onBack = back, hasWidget = hasWidget, onOpen = navController::open)
     }
     composable<ReminderRoute> { ReminderScreen(onBack = back) }
     composable<BackupRoute> { BackupScreen(onBack = back) }
     composable<PrivacyRoute> { PrivacyScreen(onBack = back) }
     composable<AboutRoute> { AboutScreen(onBack = back) }
     composable<LicensesRoute> { LicensesScreen(onBack = back) }
+}
+
+private fun NavController.open(destination: MoreDestination) = when (destination) {
+    MoreDestination.Settings -> navigate(SettingsRoute)
+    MoreDestination.Reminder -> navigate(ReminderRoute)
+    MoreDestination.Widget -> navigate(WidgetSettingsRoute)
+    MoreDestination.Backup -> navigate(BackupRoute)
+    MoreDestination.Privacy -> navigate(PrivacyRoute)
+    MoreDestination.About -> navigate(AboutRoute)
+    MoreDestination.Licenses -> navigate(LicensesRoute)
 }

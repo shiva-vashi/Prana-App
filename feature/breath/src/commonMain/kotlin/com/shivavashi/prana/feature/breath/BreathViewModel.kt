@@ -20,7 +20,8 @@ enum class BreathStatus { SETUP, RUNNING, PAUSED, FINISHED }
 
 data class BreathState(
     val pattern: BreathPattern = BreathPattern.EVEN,
-    val minutes: Int = SESSION_MINUTES.first(),
+    /** As typed: digits only, can be empty. */
+    val typedMinutes: String = SESSION_MINUTES.first().toString(),
     val status: BreathStatus = BreathStatus.SETUP,
     val elapsed: Duration = Duration.ZERO,
     /** Grows at the start, at each new phase and at the end; the page vibrates when it does. */
@@ -28,14 +29,18 @@ data class BreathState(
     /** The app's Haptics setting. */
     val haptics: Boolean = false,
 ) {
-    val length: Duration get() = pattern.sessionLength(minutes)
+    /** Null while what is typed makes no sense; a session can't start then. */
+    val minutes: Int? get() = typedMinutes.toIntOrNull()?.takeIf { it in 1..MAX_SESSION_MINUTES }
+    val length: Duration get() = pattern.sessionLength(minutes ?: 0)
+    val canStart: Boolean
+        get() = status == BreathStatus.PAUSED || status == BreathStatus.SETUP && minutes != null
     val remaining: Duration get() = length - elapsed
     val moment: BreathMoment get() = pattern.momentAt(elapsed)
 }
 
 sealed interface BreathIntent {
     data class ChoosePattern(val pattern: BreathPattern) : BreathIntent
-    data class ChooseMinutes(val minutes: Int) : BreathIntent
+    data class ChangeMinutes(val text: String) : BreathIntent
 
     /** Begins a session, or goes on with a paused one. */
     data object Start : BreathIntent
@@ -68,8 +73,9 @@ class BreathViewModel(observeSettings: ObserveCounterSettingsUseCase, private va
         val now = _state.value
         when (intent) {
             is BreathIntent.ChoosePattern -> choose { it.copy(pattern = intent.pattern) }
-            is BreathIntent.ChooseMinutes -> choose { it.copy(minutes = intent.minutes) }
-            BreathIntent.Start -> if (now.status == BreathStatus.SETUP || now.status == BreathStatus.PAUSED) run()
+            is BreathIntent.ChangeMinutes ->
+                choose { it.copy(typedMinutes = intent.text.filter(Char::isDigit).take(MAX_MINUTE_DIGITS)) }
+            BreathIntent.Start -> if (now.canStart) run()
             BreathIntent.Pause -> if (now.status == BreathStatus.RUNNING) pause()
             BreathIntent.Stop -> {
                 ticker?.cancel()
@@ -114,6 +120,8 @@ class BreathViewModel(observeSettings: ObserveCounterSettingsUseCase, private va
         }
     }
 }
+
+private const val MAX_MINUTE_DIGITS = 2
 
 /** Often enough for the seconds; the circle is smoothed between ticks. */
 internal const val TICK_MS = 100L

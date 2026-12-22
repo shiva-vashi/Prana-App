@@ -41,7 +41,7 @@ MADE FOR PRACTICE
 • Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
 • Sankalpa: vow a daily amount for 21, 40, 108 or your own number of days, and see the days you kept
 • A lotus that grows with you: every mala opens a petal
-• Breath and Om timer: follow a calm circle for 3, 5 or 10 minutes
+• Breath and Om timer: follow a calm circle for 3, 5, 10 or your own number of minutes
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
 • Optional reminders at the times and on the days you choose

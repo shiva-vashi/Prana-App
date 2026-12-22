@@ -52,6 +52,8 @@ and per-developer.
 
 ## In-app settings (stored in `counterSettingsEntity`)
 
+Changed under More → Settings, or with the ⚙ on the Japa page. The list sort is changed on that page only.
+
 | Setting | Default | Per-count override |
 | --- | --- | --- |
 | Default view | Big Plus | Yes |

@@ -186,6 +186,9 @@
     <string name="more_share">Share %1$s</string>
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
+    <string name="more_widget">Gita widget</string>
+    <string name="more_widget_sub">Theme, what it shows, how often it changes</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
     <string name="more_backup_sub">Keep your counts in a file</string>

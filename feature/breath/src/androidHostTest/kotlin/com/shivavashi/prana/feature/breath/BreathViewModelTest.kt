@@ -51,12 +51,28 @@ class BreathViewModelTest {
     fun choices_changeTheSessionUntilItStarts() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.BOX))
-        vm.onIntent(BreathIntent.ChooseMinutes(5))
+        vm.onIntent(BreathIntent.ChangeMinutes("5"))
         vm.onIntent(BreathIntent.Start)
         vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
-        vm.onIntent(BreathIntent.ChooseMinutes(10))
+        vm.onIntent(BreathIntent.ChangeMinutes("10"))
         assertEquals(BreathPattern.BOX, vm.state.value.pattern)
         assertEquals(5, vm.state.value.minutes)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun anyLengthUpToAnHour_canBeTyped() = runTest(dispatcher) {
+        val vm = viewModel()
+        listOf("", "0", "61").forEach {
+            vm.onIntent(BreathIntent.ChangeMinutes(it))
+            vm.onIntent(BreathIntent.Start)
+            assertEquals(BreathStatus.SETUP, vm.state.value.status, "\"$it\"")
+        }
+        vm.onIntent(BreathIntent.ChangeMinutes("1a7"))
+        vm.onIntent(BreathIntent.Start)
+        assertEquals(17, vm.state.value.minutes)
+        // 17 minutes is 127.5 even breaths, so it ends with the 128th.
+        assertEquals(1024.seconds, vm.state.value.length)
         vm.onIntent(BreathIntent.Stop)
     }
 
