@@ -40,7 +40,7 @@ then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
 (reminders, privacy, about, licences) and a group with its Insights, and then through
 the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices. After each step it
-reads the screen with `uiautomator dump` and checks the expected texts.
+reads the screen and checks the expected texts.
 
 ```powershell
 .\deployments\emulator\smoke-test.ps1
@@ -48,12 +48,18 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 
 - `-SkipBuild` reuses the last debug APK.
 - `-Part` runs only some parts, each on its own data: `Core`, `Settings`, `Breathe`,
-  `Sankalpa`, `Lotus`, `Reminders`. All of them take long, so run those your change touches:
+  `Sankalpa`, `Lotus`, `Reminders`. To run only those your change touches:
 
   ```powershell
   .\deployments\emulator\smoke-test.ps1 -SkipBuild -Part Breathe, Lotus
   ```
 
+- `ScreenReader.java`, next to the script, reads the screen in about 0.1 seconds, where
+  `uiautomator dump` takes 2, because it stays running. It also does the taps. The script builds it with `javac`
+  (from `JAVA_HOME`, or else the PATH) and the newest SDK platform and build tools, into
+  `deployments/emulator/out/reader/`, and runs it on the emulator. Nothing is installed.
+- It turns the emulator's animations off, except while Breathe runs, and sets them back at the
+  end. A run stopped with Ctrl+C leaves them off: check them in Developer options.
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is

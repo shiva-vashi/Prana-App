@@ -155,6 +155,8 @@ workflow.
   unlocking a finished count.
   It covers the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices too,
   and `-Part` runs only the parts you name.
+  A reader that stays running on the emulator (`ScreenReader.java`) makes each
+  look at the screen take about 0.1 seconds instead of 2.
 - Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
   (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
   `prana_pixel` emulator. They cover the list, a new count, counter and global
