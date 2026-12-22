@@ -1,12 +1,9 @@
--- A vow (sankalpa): a daily amount of one count, or of one group together, for a number of days.
--- While it is ACTIVE its progress is worked out from dailyCountEntity; the result is stored when it closes.
+-- A vow (sankalpa): actions to do every day, ticked by the user, for a number of days.
+-- While it is ACTIVE its progress is worked out from sankalpaTickEntity; the result is stored when it closes.
 CREATE TABLE sankalpaEntity (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    countId INTEGER NOT NULL,
-    -- The name of the count or group, kept for when it is deleted.
-    countTitle TEXT NOT NULL,
+    name TEXT NOT NULL,
     intention TEXT NOT NULL,
-    dailyAmount INTEGER NOT NULL,
     lengthDays INTEGER NOT NULL,
     -- Local day (yyyy-MM-dd), like dailyCountEntity.day.
     startDay TEXT NOT NULL,
@@ -15,9 +12,23 @@ CREATE TABLE sankalpaEntity (
     status TEXT NOT NULL DEFAULT 'ACTIVE',
     closedDay TEXT,
     keptDays INTEGER NOT NULL DEFAULT 0,
-    missedDays INTEGER NOT NULL DEFAULT 0,
-    -- Set when it follows a group; countId is then 0.
-    groupId INTEGER
+    missedDays INTEGER NOT NULL DEFAULT 0
+);
+
+-- What to do every day of a vow, in order from 0.
+CREATE TABLE sankalpaActionEntity (
+    vowId INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    PRIMARY KEY (vowId, position)
+);
+
+-- One row for each action the user ticked on a local day.
+CREATE TABLE sankalpaTickEntity (
+    vowId INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (vowId, day, position)
 );
 
 selectVows:
@@ -25,11 +36,34 @@ SELECT *
 FROM sankalpaEntity
 ORDER BY id DESC;
 
+selectActions:
+SELECT *
+FROM sankalpaActionEntity
+ORDER BY vowId, position;
+
+selectTicks:
+SELECT *
+FROM sankalpaTickEntity
+ORDER BY vowId, day, position;
+
 insertVow:
-INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, restartOnMiss, groupId)
-VALUES (:countId, :countTitle, :intention, :dailyAmount, :lengthDays, :startDay, :restartOnMiss, :groupId);
+INSERT INTO sankalpaEntity(name, intention, lengthDays, startDay, restartOnMiss)
+VALUES (:name, :intention, :lengthDays, :startDay, :restartOnMiss);
+
+insertAction:
+INSERT INTO sankalpaActionEntity
+VALUES ?;
 
 -- A closed vow never changes again.
+tick:
+INSERT OR IGNORE INTO sankalpaTickEntity(vowId, day, position)
+SELECT id, :day, :position FROM sankalpaEntity WHERE id = :vowId AND status = 'ACTIVE';
+
+untick:
+DELETE FROM sankalpaTickEntity
+WHERE vowId = :vowId AND day = :day AND position = :position
+    AND vowId IN (SELECT id FROM sankalpaEntity WHERE status = 'ACTIVE');
+
 closeVow:
 UPDATE sankalpaEntity
 SET status = :status, closedDay = :closedDay, keptDays = :keptDays, missedDays = :missedDays
@@ -39,9 +73,27 @@ deleteVow:
 DELETE FROM sankalpaEntity
 WHERE id = :id;
 
+deleteActionsOfVow:
+DELETE FROM sankalpaActionEntity
+WHERE vowId = :vowId;
+
+deleteTicksOfVow:
+DELETE FROM sankalpaTickEntity
+WHERE vowId = :vowId;
+
 restoreVow:
 INSERT INTO sankalpaEntity
 VALUES ?;
 
+restoreTick:
+INSERT INTO sankalpaTickEntity
+VALUES ?;
+
 deleteAllVows:
 DELETE FROM sankalpaEntity;
+
+deleteAllActions:
+DELETE FROM sankalpaActionEntity;
+
+deleteAllTicks:
+DELETE FROM sankalpaTickEntity;

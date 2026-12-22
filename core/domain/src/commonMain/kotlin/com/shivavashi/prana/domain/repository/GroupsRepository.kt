@@ -18,9 +18,6 @@ interface GroupsRepository {
     /** Net japa per day across the group's counts, oldest first. */
     fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>>
 
-    /** Like [observeDailyTotals], with the days of members that were deleted since. */
-    fun observeDailyTotalsWithDeleted(groupId: Long): Flow<List<DayTotal>>
-
     /** Creates a group with [countIds]; each brings its full total. */
     suspend fun create(
         name: String,

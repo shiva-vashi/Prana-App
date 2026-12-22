@@ -9,6 +9,20 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
+  minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
+  thoughts came, how many times you tried to regain calm, and for a note if you like.
+  - The countdown goes on while the phone is locked or the app is closed. Ending it early asks
+    for the same form. A form that wasn't filled in waits for you.
+  - The bell rings for a minute, or until you close it. On silent the phone only vibrates.
+  - Insights show thoughts, attempts or minutes of silence over 30, 90 or 360 days. Thoughts
+    and attempts are per 10 minutes, so long and short sessions compare fairly. Below are your
+    streaks, the last 30 days against the 30 before, and every session, to edit or delete.
+  - New Android permission `SCHEDULE_EXACT_ALARM`, so the bell can be on time while the phone is
+    locked. On Android 14 and newer you allow it in the phone's settings; the page has a button
+    for it. Without it the bell can be late then. Reminders don't use it.
+  - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
+    version 5. Older backups still restore; an older app refuses the new files.
 - **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with four
   sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
   violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
@@ -27,26 +41,25 @@ workflow.
     count changes, new japa is added on top, and "Use my recorded japa" takes it back.
   - Backup files carry the japa of deleted counts (`lotusCarried`) and the edit
     (`lotusAdded`), so the pond is the same after a restore. Both are in the new table
-    `lotusEntity`. Backups now have version 3; versions 1 and 2 can still be restored.
-- **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
-  amount of one count, or of a group's counts together, for as many days as you choose (1 to 365; 21, 40 and 108 are
-  one tap away), with your intention. Its card shows
-  "Day 12 of 40", today's progress, and the days kept and missed; a completed one
-  can be shared as text, without the intention.
+    `lotusEntity`. Versions 1 and 2 of the backup file can still be restored.
+- **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow to do up to 10
+  actions of your own every day, such as "Light the lamp", for as many days as you choose
+  (1 to 365; 21, 40 and 108 are one tap away), with your intention. You tick the actions
+  yourself each day; nothing is tied to your japa counts. Its card shows "Day 12 of 40",
+  today's actions, and the days kept and missed; a completed one can be shared as text,
+  without the actions and the intention.
+  - A day is kept once every action is ticked. Yesterday can still be ticked or changed,
+    for when you forgot; older days can't.
   - A missed day is marked and the vow goes on. When making a vow you can choose the
     traditional rule instead: a missed day starts it again from day 1.
   - Today is never missed until it is over. Days follow the phone's time zone.
-  - A finished vow is saved with its result, so later changes don't undo it. You can
-    end a vow early, and remove a past one, after confirming.
-  - With a group, japa on any of its counts adds up, and the vow follows the group: a
-    count added to it brings its japa, one removed takes it away, and a deleted one
-    leaves its days. Deleting the group ends the vow with the days kept so far.
-  - If the count is deleted or locked, the vow says so. Resetting the count doesn't
-    change the days already kept. A count whose goal is too close for the vow can't
-    be chosen.
-  - Stored in the new table `sankalpaEntity` (migrations `10.sqm` and `12.sqm`, schema version 13)
-    and in backup files, now version 2. Older backups still restore; an older app
-    refuses the new files.
+  - A finished vow is saved with its result the next time the page opens, so a slip on the
+    last day can be undone. You can end a vow early, and remove a past one, after confirming.
+  - Sankalpas made in earlier builds, which followed japa of a count or group, become a
+    single action such as "108 japa" and keep the days already kept.
+  - Stored in `sankalpaEntity`, `sankalpaActionEntity` and `sankalpaTickEntity` (migrations
+    `10.sqm`, `12.sqm` and `14.sqm`) and in backup files, since version 4.
+    Older backups still restore, converted the same way; an older app refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
   and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
@@ -84,7 +97,7 @@ workflow.
     until a time you choose, 9:00 PM at first. It keeps to those hours: they can't
     run past midnight, and one the phone held back until later is left out.
   - A reminder can be for a sankalpa. It then stops when the sankalpa ends and, on
-    Android, is left out once that day's japa is done.
+    Android, is left out once that day's actions are all ticked.
   - iOS holds at most 64 notifications, so repeating ones there need the app to be
     opened now and then. The page says so.
   - Adding the first one asks for the notification permission; if that is refused, or removed later, the page says how
@@ -93,7 +106,7 @@ workflow.
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
 - Reminders are stored in their own table, `reminderEntity` (migrations `9.sqm` and
-  `11.sqm`, schema version 13). They belong to the phone: backup files leave them out.
+  `11.sqm`). They belong to the phone: backup files leave them out.
   A restore only unlinks a reminder from a sankalpa that isn't the same any more.
 - Insights for each count, from its ⋮ menu or the 📊 button on its counter:
   total and what's left of the goal, today's japa, current and longest streak,
@@ -186,9 +199,10 @@ workflow.
   install, macOS setup, the App Release / Code Release workflows, the
   `:feature:widget` module and the emulator smoke test.
 - README screenshots replaced with current ones taken on the `prana_pixel`
-  emulator (Home, Japa list, counter in dark theme, Gita widget page, and the
-  widget on the home screen), kept in `docs/screenshots/` and left out of
-  GitHub Pages. The old pictures showed the counter's first design.
+  emulator (Home, Japa list, counter in dark theme, eyes closed, Sankalpa,
+  Lotus pond, Breathe, Gita widget page, and the widget on the home screen),
+  kept in `docs/screenshots/` and left out of GitHub Pages. The old pictures
+  showed the counter's first design.
 - The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
   the launcher, so it can't be mistaken for the release app, **Prana**
   (`androidApp/src/debug/res/values/strings.xml`).

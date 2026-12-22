@@ -6,11 +6,8 @@ import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
-import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.Vow
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeLotusRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +30,6 @@ class LotusViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val start = LocalDate(2026, 12, 1)
-    private val counts = FakeCountsRepository()
     private val vows = FakeVowsRepository()
     private val lotus = FakeLotusRepository(recorded = 108)
 
@@ -47,15 +43,14 @@ class LotusViewModelTest {
         ObserveLotusUseCase(lotus, vows),
         EditLotusTotalUseCase(lotus),
         MarkLotusSeenUseCase(lotus),
-        SettleVowsUseCase(ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts)), vows) {
+        SettleVowsUseCase(ObserveVowsUseCase(vows), vows) {
             LocalDate(2027, 1, 1)
         },
     )
 
     @Test
     fun showingThePage_settlesFinishedVows() = runTest(dispatcher) {
-        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(start, 108)))
-        vows.create(Vow(0, 1, "A", "", 108, 21, start, restartOnMiss = false))
+        vows.create(Vow(0, "A", "", listOf("Lamp"), 21, start, restartOnMiss = false, done = mapOf(start to setOf(0))))
         val vm = viewModel()
         vm.state.launchIn(backgroundScope)
 

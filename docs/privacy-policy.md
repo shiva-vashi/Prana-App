@@ -15,7 +15,7 @@ Prana does **not** collect, send or share any of your data. Everything you enter
 
 ## What the app stores
 
-Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their intentions and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
+Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
 
 ## What the app sends
 
@@ -23,7 +23,7 @@ Nothing. The app has no internet permission, no accounts, no ads, no analytics a
 
 ## Notifications
 
-The app shows a notification only if you add a reminder (**More → Reminders**), and only then asks for permission. Reminders are made on your phone, and their text never names your counts. You can turn them off in the app, or take the permission back in your phone's settings.
+The app shows notifications only for reminders you add (**More → Reminders**) and for the bell at the end of a silence, and asks for permission only when you use one of them. They are made on your phone, and their text never names your counts. You can turn them off in the app, or take the permission back in your phone's settings.
 
 ## Sharing a group
 
@@ -31,7 +31,7 @@ If you tap **Export** on a group, your phone's share menu opens with a message a
 
 When someone opens the link, a page on our website (shiva-vashi.github.io) reads the group details from the link and hands them to the Prana app. The group details are part of the link address, so — like any web address — they may appear in the logs of the website host (GitHub). The page itself stores nothing and has no analytics or tracking.
 
-If you tap **Share** on a completed sankalpa, the message holds the count's title, the daily amount, the length and the days kept, but not your intention.
+If you tap **Share** on a completed sankalpa, the message holds its name, its length and the days kept, but not its actions or your intention.
 
 ## Feedback emails
 
@@ -39,13 +39,13 @@ If you tap **Send feedback**, your own email app opens with a pre-filled message
 
 ## Deleting your data
 
-Delete counts, groups and past sankalpas in the app. To remove everything, uninstall the app or clear its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.
+Delete counts, groups, past sankalpas and silences in the app. To remove everything, uninstall the app or clear its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.
 
 ## Backups
 
 If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app.
 
-You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, groups, daily totals, sankalpas and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
+You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, groups, daily totals, sankalpas, silences and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
 
 ## Children
 

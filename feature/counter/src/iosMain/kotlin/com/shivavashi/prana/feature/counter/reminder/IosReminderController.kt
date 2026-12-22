@@ -95,8 +95,8 @@ class IosReminderController(private val observe: ObserveRemindersUseCase) : Remi
         val requests = (fixed + upcoming).mapIndexed { index, (reminder, trigger) ->
             UNNotificationRequest.requestWithIdentifier("reminder_$index", content(reminder), trigger)
         }
-        // The app has no other notifications.
-        center.removeAllPendingNotificationRequests()
+        // Not all of them: the bell of a silence isn't a reminder.
+        center.removePendingNotificationRequestsWithIdentifiers(List(MAX_PENDING) { "reminder_$it" })
         requests.forEach { center.addNotificationRequest(it, withCompletionHandler = null) }
     }
 
@@ -145,7 +145,7 @@ class IosReminderController(private val observe: ObserveRemindersUseCase) : Remi
     }
 
     private companion object {
-        /** iOS drops what an app adds beyond this. */
-        const val MAX_PENDING = 64
+        /** iOS drops what an app adds beyond 64, and the bell of a silence needs one. */
+        const val MAX_PENDING = 63
     }
 }

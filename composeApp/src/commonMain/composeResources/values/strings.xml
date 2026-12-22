@@ -5,9 +5,11 @@
     <string name="home_japa">Japa</string>
     <string name="home_japa_sub">Your counts and groups</string>
     <string name="home_sankalpa">Sankalpa</string>
-    <string name="home_sankalpa_sub">A daily vow of japa</string>
+    <string name="home_sankalpa_sub">A daily vow to keep</string>
     <string name="home_breath">Breathe</string>
     <string name="home_breath_sub">Calm breathing and Om</string>
+    <string name="home_silence">Silence</string>
+    <string name="home_silence_sub">Sit quietly and see your calm grow</string>
     <string name="home_lotus">Lotus</string>
     <string name="home_lotus_sub">Grows with your japa</string>
     <string name="home_widget">Gita widget</string>

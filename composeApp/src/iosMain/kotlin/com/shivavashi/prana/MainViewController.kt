@@ -5,6 +5,7 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.reminder.IosReminderController
 import com.shivavashi.prana.feature.counter.reminder.iosReminderModule
+import com.shivavashi.prana.feature.silence.iosSilenceModule
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
@@ -17,7 +18,7 @@ private var koinStarted = false
 fun MainViewController(): UIViewController {
     // SwiftUI may build the view controller more than once; Koin must start only once.
     if (!koinStarted) {
-        val koin = startKoin { modules(appModules + iosReminderModule) }.koin
+        val koin = startKoin { modules(appModules + iosReminderModule + iosSilenceModule) }.koin
         MainScope().launch { koin.get<IosReminderController>().keepInStep() }
         koinStarted = true
     }

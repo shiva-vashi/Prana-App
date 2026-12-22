@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.counter.reminder
+package com.shivavashi.prana.designsystem.device
 
 import android.Manifest
 import android.content.ActivityNotFoundException

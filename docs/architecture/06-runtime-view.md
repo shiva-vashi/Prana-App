@@ -68,12 +68,12 @@ actions, on a node that says the total.
 
 ## Keeping a sankalpa
 
-A vow stores its terms, not its progress. `vowProgress(vow, amounts, today)` works
-it out from the rows of its count, or of its group's members, in `dailyCountEntity`:
+A vow stores its terms and what the user ticked, not its progress. `vowProgress(vow, today)`
+works that out from the ticks. It has nothing to do with japa counts.
 
 ```mermaid
 flowchart TD
-    A([Each day from the first]) --> B{Amount reached?}
+    A([Each day from the first]) --> B{Every action ticked?}
     B -- Yes --> K[Kept]
     B -- No --> C{Day over?}
     C -- No --> P([Today: still open])
@@ -85,20 +85,21 @@ flowchart TD
     E -- Yes --> F([Finished])
 ```
 
-`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a
-finished vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow
-never changes again. Until then, undoing today's japa can reopen today.
+Today and yesterday can be ticked and unticked (`VowProgress.openDays`). A missed yesterday
+counts as missed, and restarts the vow under the restart rule, but ticking it late puts that
+right, because progress is always worked out afresh. `SetVowActionDoneUseCase` ignores any
+other day.
 
-- **Time zones:** the days are those the japa was recorded under, and today is the
-  phone's current day. After travelling west a day can come twice, so it can still be
-  kept; a day skipped by travelling east is missed.
-- **Deleted count:** its daily rows stay, so the days already kept stay too, and Undo
-  brings the count back.
-- **Group:** the amounts are those of its members now, so adding or removing a count
-  changes past days too. Members deleted since still count (`dailyForGroupWithDeleted`).
-  `DeleteGroupUseCase` closes the group's vows, because their days can't be worked out
-  afterwards.
-- **Reset count:** resets aren't in the daily rows, so they change nothing.
+`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a finished
+vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow never changes
+again. It waits while a missed day can still be ticked (`isSettled`), and it doesn't run right
+after the last tick, so a slip of the finger can be undone.
+
+- **Time zones:** today is the phone's current day. After travelling west a day can come
+  twice, so it can still be kept; a day skipped by travelling east is missed, unless it is
+  ticked the next day.
+- **A page left open past midnight:** a tick counts for the day the page shows. The page then
+  moves on to the new day.
 
 ## Growing the lotus
 
@@ -146,6 +147,41 @@ monotonic clock, and `BreathRhythm.momentAt(elapsed)` works out the phase, its
 seconds and the circle's size from that. Late ticks and clock changes therefore
 don't matter. Leaving the page ends the session; nothing about it is saved.
 
+## A silence and its bell
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start (saved with its start time)
+    Running --> Ringing: Time is up
+    Running --> Form: End early
+    Ringing --> Form: Close, or after 1 minute
+    Form --> Setup: Save or Discard
+```
+
+The open session is a row in `silenceEntity`, and what is left comes from its start time and
+the phone's clock. So it survives the app being closed, and at most one is open.
+
+Two things can ring the bell, and the second one to try does nothing:
+
+- `SilenceKeeper` runs in `App`, on whatever page the user is. It rings at the end, stops the
+  bell when the session ends, and ends one that nobody closed.
+- `SilenceAlarm.schedule` is for when the app isn't open. If it is opened more than a minute after
+  the end, it goes straight to the form.
+
+**Android** sets one alarm: exact if the user allowed "Alarms & reminders", else inexact and
+possibly late. `SilenceAlarmReceiver` rings only if the session is still running. The sound is
+an insistent notification with ringtone usage, so silent mode mutes it. The app vibrates by
+itself with alarm usage, because silent mode would drop the notification's vibration. Without
+the notification permission the sound plays only while the app runs. A restart of the phone
+drops the alarm; the form is there when the app opens.
+
+**iOS** hands a notification over at the start, with up to 30 seconds of sound. With the app
+open iOS holds it back, and the app plays the bell and vibrates. Both follow the silent switch.
+
+`silencePoints` and `silenceStats` in `:core:domain` are pure functions over the saved sessions.
+A bar is a day in the 30-day view and a week in the others; an average is weighted by length.
+
 ## Write and error handling
 
 ```mermaid
@@ -182,7 +218,7 @@ flowchart TD
     G --> H{ReminderReceiver: still on, and its sankalpa not over?}
     H -- No --> L([Nothing more comes])
     H -- Yes --> M[Set its next alarm]
-    M --> N{Today's japa for its sankalpa done, past its hours, or not allowed?}
+    M --> N{Today's actions of its sankalpa all ticked, past its hours, or not allowed?}
     N -- No --> I([Show the notification])
     N -- Yes --> O([Leave this one out])
     J([Restart, app update, clock or zone change, app opened]) --> K[For each reminder that is on and not over]
@@ -199,7 +235,7 @@ its last alarm more than 10 minutes after the end of its hours.
 
 On iOS the notifications are handed over in advance. A reminder that comes once a day is a
 repeating request (or one per chosen weekday). Repeating ones share what is left of the 64 that iOS
-keeps; `IosReminderController` fills them up whenever the app opens.
+keeps, minus one for the bell of a silence; `IosReminderController` fills them up whenever the app opens.
 
 ## Importing a shared group
 

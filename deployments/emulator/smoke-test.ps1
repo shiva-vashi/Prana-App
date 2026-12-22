@@ -868,72 +868,51 @@ $breathe = @(
 
 $daysError = 'Enter a number from 1 to 365.'
 $intention = 'For peace'
+$vow = 'Morning practice'
 $sankalpa = @(
     $allow
     $start
-    @{ Name = 'Two counts'; Do = 'run'; Arg = { Invoke-Taps 'Japa'; New-Count $count; New-Count $count2 }; Expect = "=$count", "=$count2" }
-    @{ Name = 'A goal for the second'; Do = 'run'; Arg = {
-            Invoke-Action @{ Do = 'menuFor'; Arg = $count2, 'More options' }
-            Invoke-Taps 'Settings'
-            Invoke-Action @{ Do = 'type'; Arg = 'Goal (empty = none)', '500' }
-            Invoke-Taps 'Save'
-        }; Expect = '0 / 500 · Started' }
-    @{ Name = 'A group of both'; Do = 'run'; Arg = { New-Group $group $count, $count2 }; Expect = "=$group", '=0 / 1,000 japa' }
-    @{ Name = 'No sankalpa yet'; Do = 'run'; Arg = { Invoke-Path '<', 'Sankalpa' }; Expect = 'A sankalpa is a vow', '=New sankalpa'; Absent = '=End early', '=Past' }
+    @{ Name = 'No sankalpa yet'; Do = 'tap'; Arg = 'Sankalpa'; Expect = 'A sankalpa is a vow', '=New sankalpa'; Absent = '=End early', '=Past' }
 
-    # With a group
-    @{ Name = 'New sankalpa'; Do = 'tap'; Arg = 'New sankalpa'; Expect = "=$count", "=$group", 'Or a group', '=108'; Checked = '21 days'; Disabled = 'Begin today' }
-    @{ Name = 'Goal too close'; Do = 'tap'; Arg = $count2; Expect = 'This count locks at its goal, 500 japa from now'; Checked = $count2; Disabled = 'Begin today' }
-    @{ Name = 'Choose the group'; Do = 'tap'; Arg = $group; Checked = $group; Unchecked = $count, $count2; Enabled = 'Begin today'; Absent = 'locks at its goal' }
+    # Making one
+    @{ Name = 'New sankalpa'; Do = 'tap'; Arg = 'New sankalpa'; Expect = '=Name', '=Action 1', '=Add an action'; Checked = '21 days'; Disabled = 'Begin today'; Absent = '=Action 2' }
+    @{ Name = 'Name'; Do = 'fill'; Arg = 'Name', $vow; Expect = "=$vow"; Disabled = 'Begin today' }
+    @{ Name = 'First action'; Do = 'fill'; Arg = 'Action 1', 'Light the lamp'; Expect = '=Light the lamp'; Enabled = 'Begin today' }
+    @{ Name = 'Add an action'; Do = 'tap'; Arg = 'Add an action'; Expect = '=Action 2' }
+    @{ Name = 'Second action'; Do = 'fill'; Arg = 'Action 2', 'Read one shloka'; Expect = '=Read one shloka'; Enabled = 'Begin today' }
     @{ Name = 'Own length'; Do = 'fill'; Arg = 'Days', '33'; Expect = '=33'; Unchecked = '21 days', '40 days', '108 days'; Enabled = 'Begin today' }
     @{ Name = 'No days'; Do = 'fill'; Arg = 'Days', '0'; Expect = "=$daysError"; Disabled = 'Begin today' }
     @{ Name = 'Too many days'; Do = 'fill'; Arg = 'Days', '366'; Expect = "=$daysError"; Disabled = 'Begin today' }
     @{ Name = '40 days'; Do = 'tap'; Arg = '40 days'; Expect = '=40'; Checked = '40 days'; Enabled = 'Begin today'; Absent = $daysError }
-    @{ Name = 'Begin with the group'; Do = 'tap'; Arg = 'Begin today'; Expect = "=$group", 'A group: japa on any', '=Day 1 of 40', '=Today: 0 / 108', '=Kept: 0 · Missed: 0' }
-    @{ Name = 'Count now opens the group'; Do = 'tap'; Arg = 'Count now'; Expect = 'Active (2)', "=$count", "=$count2" }
-    @{ Name = 'Half on each count'; Do = 'run'; Arg = { Set-Japa $count 54; Set-Japa $count2 54 }; Expect = 'Active (2)' }
-    @{ Name = 'They add up'; Do = 'back'; Expect = '=Today: 108 / 108, kept ✓', '=Kept: 1 · Missed: 0' }
-    @{ Name = 'Delete group warns'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Invoke-Action @{ Do = 'menuFor'; Arg = $group, 'Group options' }; Invoke-Taps 'Delete' }; Expect = 'A sankalpa kept with this group ends.', '=Keep counts' }
-    @{ Name = 'Delete the group'; Do = 'tap'; Arg = 'Keep counts'; Expect = "=$count", "=$count2"; Absent = "=$group" }
-    @{ Name = 'Its sankalpa ended'; Do = 'run'; Arg = { Invoke-Path '<', 'Sankalpa' }; Expect = '=Past', "=$group", '=Ended', '=108 a day for 40 days', '=Kept: 1 · Missed: 0'; Absent = '=Count now' }
-    @{ Name = 'Remove it'; Do = 'run'; Arg = { Confirm-Tap 'Remove' 'Remove this sankalpa?' }; Expect = 'A sankalpa is a vow'; Absent = '=Past', '=Ended', '=Cancel' }
-
-    # With a count
-    @{ Name = 'New sankalpa for a count'; Do = 'run'; Arg = { Invoke-Taps 'New sankalpa', $count }; Checked = $count; Enabled = 'Begin today'; Absent = 'Or a group' }
-    @{ Name = 'Japa every day'; Do = 'fill'; Arg = 'Japa every day', '56'; Expect = '=56' }
     @{ Name = 'Intention'; Do = 'fill'; Arg = 'Intention', $intention; Expect = "=$intention"; Enabled = 'Begin today' }
-    @{ Name = "Today's japa counts already"; Do = 'tap'; Arg = 'Begin today'; Expect = "=$count", "=$intention", '=Day 1 of 21', '=Today: 54 / 56', '=Kept: 0 · Missed: 0' }
+    @{ Name = 'Begin'; Do = 'tap'; Arg = 'Begin today'; Expect = "=$vow", "=$intention", '=Day 1 of 40', '=Today', '=Kept: 0 · Missed: 0'; Unchecked = 'Light the lamp', 'Read one shloka'; Absent = '=Show yesterday' }
 
     # Its reminder
     @{ Name = 'Reminders, none yet'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Reminders' }; Expect = '=Add a reminder'; Absent = '=Remove' }
-    @{ Name = 'Add one'; Do = 'run'; Arg = { Invoke-Taps 'Add a reminder', 'OK', 'For: Any japa' }; Expect = '=Remind me of', "=$count, 56 a day" }
-    @{ Name = 'For the sankalpa'; Do = 'tap'; Arg = "$count, 56 a day"; Expect = "=For: $count, 56 a day"; Absent = '=Remind me of' }
+    @{ Name = 'Add one'; Do = 'run'; Arg = { Invoke-Taps 'Add a reminder', 'OK', 'For: Any japa' }; Expect = '=Remind me of', "=$vow" }
+    @{ Name = 'For the sankalpa'; Do = 'tap'; Arg = $vow; Expect = "=For: $vow"; Absent = '=Remind me of' }
     @{ Name = 'Its alarm shows it'; Do = 'run'; Arg = { Invoke-ReminderAlarm; Adb shell cmd statusbar expand-notifications }; Expect = '=Your sankalpa today' }
     @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Your sankalpa today'; Expect = '=Add a reminder' }
     @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
-    @{ Name = 'Count now opens the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa', 'Count now' }; Expect = '=54', '=Add one' }
-    @{ Name = 'Do the last two'; Do = 'run'; Arg = { Invoke-Taps 'Add one'; $null = Wait-Node '55'; Invoke-Taps 'Add one' }; Expect = '=56' }
-    @{ Name = 'Today is kept'; Do = 'back'; Expect = '=Today: 56 / 56, kept ✓', '=Kept: 1 · Missed: 0' }
+
+    # Keeping the day
+    @{ Name = 'One of two done'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa', 'Light the lamp' }; Expect = '=Today', '=Kept: 0 · Missed: 0'; Checked = 'Light the lamp'; Unchecked = 'Read one shloka' }
+    @{ Name = 'Both done'; Do = 'tap'; Arg = 'Read one shloka'; Expect = '=Today: kept ✓', '=Kept: 1 · Missed: 0'; Checked = 'Read one shloka' }
+    @{ Name = 'Untick one'; Do = 'tap'; Arg = 'Light the lamp'; Expect = '=Today', '=Kept: 0 · Missed: 0'; Unchecked = 'Light the lamp' }
+    @{ Name = 'Tick it again'; Do = 'tap'; Arg = 'Light the lamp'; Expect = '=Today: kept ✓', '=Kept: 1 · Missed: 0' }
     @{ Name = 'No reminder on a kept day'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
 
     # Backup, ending it, and restoring
-    @{ Name = 'Lotus before the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:pond = Get-PondJapa } }
     @{ Name = 'Back up'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Back up and restore'; Save-BackupFile }; Expect = '=Backup saved.' }
     @{ Name = 'End early asks'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa', 'End early' }; Expect = '=End this sankalpa?' }
-    @{ Name = 'Cancel keeps it'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Day 1 of 21'; Absent = '=End this sankalpa?', '=Past' }
-    @{ Name = 'End early'; Do = 'run'; Arg = { Confirm-Tap 'End early' 'End this sankalpa?' }; Expect = '=Past', '=Ended', '=Kept: 1 · Missed: 0'; Absent = '=Count now' }
+    @{ Name = 'Cancel keeps it'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Day 1 of 40'; Absent = '=End this sankalpa?', '=Past' }
+    @{ Name = 'End early'; Do = 'run'; Arg = { Confirm-Tap 'End early' 'End this sankalpa?' }; Expect = '=Past', '=Ended', '=Every day for 40 days:', '=Kept: 1 · Missed: 0' }
     @{ Name = 'Its reminder is over'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Reminders' }; Expect = '=For: a sankalpa that has ended', 'come any more' }
     @{ Name = 'And shows nothing'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
     @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
     @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
-    @{ Name = 'The lotus is the same'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus'; Test-PondJapa $script:pond } }
-    @{ Name = 'The sankalpa is active again'; Do = 'run'; Arg = { Invoke-Path '<', 'Sankalpa' }; Expect = "=$intention", '=Day 1 of 21', '=Today: 56 / 56, kept ✓', '=Count now'; Absent = '=Past' }
-
-    # Without its count
-    @{ Name = 'Delete the other count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $count2 }; Expect = "Deleted $lq$count2$rq" }
-    @{ Name = 'Delete its count'; Do = 'run'; Arg = { Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
-    @{ Name = 'The sankalpa says so'; Do = 'run'; Arg = { Invoke-Path '<', 'Sankalpa' }; Expect = "=$count", 'This count was deleted', '=End early'; Absent = '=Count now' }
+    @{ Name = 'The sankalpa is active again'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa' }; Expect = "=$intention", '=Day 1 of 40', '=Today: kept ✓'; Checked = 'Light the lamp', 'Read one shloka'; Absent = '=Past' }
     @{ Name = 'End it'; Do = 'run'; Arg = { Confirm-Tap 'End early' 'End this sankalpa?' }; Expect = '=Ended'; Absent = '=End early' }
     @{ Name = 'Clean up: remove it'; Do = 'run'; Arg = { Confirm-Tap 'Remove' 'Remove this sankalpa?' }; Expect = 'A sankalpa is a vow'; Absent = '=Past' }
 )

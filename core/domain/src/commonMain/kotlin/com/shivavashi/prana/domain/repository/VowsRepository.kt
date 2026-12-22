@@ -3,6 +3,7 @@ package com.shivavashi.prana.domain.repository
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 /** The user's sankalpas (vows). */
 interface VowsRepository {
@@ -11,6 +12,9 @@ interface VowsRepository {
 
     /** Stores [vow] as active under a new id, which is returned. */
     suspend fun create(vow: Vow): Outcome<Long>
+
+    /** Ticks or unticks the action at [position] on [day]; does nothing if the vow is closed. */
+    suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit>
 
     /** Stores the result of [vow] and its new status; does nothing if it is closed already. */
     suspend fun close(vow: Vow): Outcome<Unit>

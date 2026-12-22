@@ -1,0 +1,228 @@
+package com.shivavashi.prana.feature.silence
+
+import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
+import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
+import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceMetric
+import com.shivavashi.prana.domain.usecase.SilenceRange
+import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
+import com.shivavashi.prana.model.SilenceSession
+import com.shivavashi.prana.testing.FakeSilenceRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+/** The silence page and its insights, from choosing a length to editing a past sitting. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SilenceViewModelsTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val today = LocalDate(2026, 12, 22)
+    private val repository = FakeSilenceRepository()
+    private val alarm = FakeSilenceAlarm()
+
+    @BeforeTest
+    fun setMain() = Dispatchers.setMain(dispatcher)
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
+
+    private fun TestScope.viewModel(): SilenceViewModel {
+        val clock = testClock()
+        val vm = SilenceViewModel(
+            ObserveSilenceUseCase(repository),
+            StartSilenceUseCase(repository, { today }, clock),
+            EndSilenceUseCase(repository, clock),
+            SaveSilenceUseCase(repository),
+            DeleteSilenceUseCase(repository),
+            alarm,
+            clock,
+        )
+        backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        return vm
+    }
+
+    private fun TestScope.send(vm: SilenceViewModel, vararg intents: SilenceIntent) = intents.forEach {
+        vm.onIntent(it)
+        runCurrent()
+    }
+
+    @Test
+    fun setup_takesPartsOfAMinute() = runTest(dispatcher) {
+        val vm = viewModel()
+        listOf(
+            "0.1" to 6,
+            "0,1" to 6,
+            ".5" to 30,
+            "1.5" to 90,
+            "12.345" to 740,
+            "1.2.3" to 72,
+            "5." to 300,
+            "180" to 10_800,
+            "0.09" to null,
+            "180.02" to null,
+            "." to null,
+        ).forEach { (typed, seconds) ->
+            send(vm, SilenceIntent.ChangeMinutes(typed))
+            assertEquals(seconds, vm.state.value.seconds, "typed $typed")
+        }
+    }
+
+    @Test
+    fun setup_offersTheLastLengthToTheSecond() = runTest(dispatcher) {
+        val vm = viewModel()
+        mapOf(6 to "0.1", 90 to "1.5", 600 to "10", 63 to "1.05").forEach { (seconds, text) ->
+            repository.sessions.value = listOf(SilenceSession(1, T0, today, seconds, seconds, thoughts = 0))
+            runCurrent()
+            assertEquals(text, vm.state.value.typedMinutes)
+        }
+        (MIN_SILENCE_SECONDS..10_800).forEach { seconds ->
+            repository.sessions.value = listOf(SilenceSession(1, T0, today, seconds, seconds, thoughts = 0))
+            runCurrent()
+            assertEquals(seconds, vm.state.value.seconds)
+        }
+    }
+
+    @Test
+    fun aWholeSitting_countsDownRingsAndSavesItsForm() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertEquals("10", vm.state.value.typedMinutes)
+        send(vm, SilenceIntent.ChangeMinutes("5x"), SilenceIntent.Start)
+        assertEquals(SilenceStatus.RUNNING, vm.state.value.status)
+        advanceTimeBy(2.minutes)
+        runCurrent()
+        assertEquals(3.minutes, vm.state.value.remaining)
+        advanceTimeBy(3.minutes)
+        runCurrent()
+        assertEquals(SilenceStatus.RINGING, vm.state.value.status)
+        send(vm, SilenceIntent.End)
+        assertEquals(SilenceStatus.FORM, vm.state.value.status)
+        send(vm, SilenceIntent.ChangeForm(SilenceForm("9", "5", "windy")), SilenceIntent.Save)
+        assertEquals(SilenceStatus.SETUP, vm.state.value.status)
+        assertEquals(SilenceForm(), vm.state.value.form)
+        assertEquals("5", vm.state.value.typedMinutes)
+        with(repository.sessions.value.single()) {
+            assertEquals(listOf(300, 9, 5), listOf(actualSeconds, thoughts, attempts))
+            assertEquals("windy", note)
+        }
+    }
+
+    @Test
+    fun theLastLength_isOfferedAgain() = runTest(dispatcher) {
+        repository.start(T0, today, 25 * 60)
+        repository.end(1, 60)
+        repository.save(1, 0, 0, "")
+        assertEquals("25", viewModel().state.value.typedMinutes)
+    }
+
+    @Test
+    fun anImpossibleLength_cannotStart() = runTest(dispatcher) {
+        val vm = viewModel()
+        listOf("", "0", "181").forEach {
+            send(vm, SilenceIntent.ChangeMinutes(it), SilenceIntent.Start)
+            assertEquals(SilenceStatus.SETUP, vm.state.value.status, "\"$it\"")
+        }
+    }
+
+    @Test
+    fun endingEarly_asksForTheFormWithTheTimeSat() = runTest(dispatcher) {
+        val vm = viewModel()
+        send(vm, SilenceIntent.Start)
+        advanceTimeBy(90.seconds)
+        send(vm, SilenceIntent.End)
+        assertEquals(SilenceStatus.FORM, vm.state.value.status)
+        assertEquals(90, vm.state.value.session?.actualSeconds)
+        send(vm, SilenceIntent.Discard)
+        assertEquals(SilenceStatus.SETUP, vm.state.value.status)
+        assertEquals(emptyList(), repository.sessions.value)
+    }
+
+    @Test
+    fun aFormWithoutANumber_isNotSaved() = runTest(dispatcher) {
+        val vm = viewModel()
+        send(vm, SilenceIntent.Start, SilenceIntent.End)
+        send(vm, SilenceIntent.ChangeForm(SilenceForm(typedThoughts = "")), SilenceIntent.Save)
+        assertEquals(SilenceStatus.FORM, vm.state.value.status)
+    }
+
+    @Test
+    fun aFailedSave_keepsTheFormAndSaysSo() = runTest(dispatcher) {
+        val vm = viewModel()
+        val form = SilenceForm("3", "1", "calm")
+        send(vm, SilenceIntent.Start, SilenceIntent.End, SilenceIntent.ChangeForm(form))
+        repository.failWrites = true
+        send(vm, SilenceIntent.Save)
+        assertTrue(vm.state.value.hasError)
+        assertEquals(form, vm.state.value.form)
+        send(vm, SilenceIntent.DismissError)
+        assertFalse(vm.state.value.hasError)
+    }
+
+    @Test
+    fun permissions_areReadWheneverThePageIsShown() = runTest(dispatcher) {
+        val vm = viewModel()
+        alarm.allowed = false
+        alarm.exact = false
+        send(vm, SilenceIntent.Shown, SilenceIntent.OpenExactSettings)
+        assertFalse(vm.state.value.isAllowed || vm.state.value.isExact)
+        assertEquals(1, alarm.settingsOpened)
+    }
+
+    @Test
+    fun insights_followTheChoicesAndEdits() = runTest(dispatcher) {
+        repository.start(T0, today, 600)
+        repository.end(1, 600)
+        repository.save(1, 4, 2, "")
+        val vm = SilenceInsightsViewModel(
+            ObserveSilenceUseCase(repository),
+            SaveSilenceUseCase(repository),
+            DeleteSilenceUseCase(repository),
+        ) { today }
+        backgroundScope.launch { vm.state.collect {} }
+        fun send(intent: SilenceInsightsIntent) {
+            vm.onIntent(intent)
+            runCurrent()
+        }
+        runCurrent()
+        assertEquals(SilenceRange.YEAR, vm.state.value.range)
+        assertEquals(4.0, vm.state.value.points.last().value)
+
+        send(SilenceInsightsIntent.ChooseMetric(SilenceMetric.ATTEMPTS))
+        send(SilenceInsightsIntent.ChooseRange(SilenceRange.MONTH))
+        send(SilenceInsightsIntent.Edit(1, SilenceForm("0", "7", "edited")))
+        assertEquals(30, vm.state.value.points.size)
+        assertEquals(7.0, vm.state.value.points.last().value)
+        assertEquals(1, vm.state.value.stats.withoutThoughts)
+        send(SilenceInsightsIntent.Edit(1, SilenceForm("", "1")))
+        assertEquals(7, vm.state.value.sessions.single().attempts)
+
+        repository.failWrites = true
+        send(SilenceInsightsIntent.Delete(1))
+        assertTrue(vm.state.value.hasError)
+        repository.failWrites = false
+        send(SilenceInsightsIntent.DismissError)
+        send(SilenceInsightsIntent.Shown)
+        send(SilenceInsightsIntent.Delete(1))
+        assertEquals(emptyList(), vm.state.value.sessions)
+        assertFalse(vm.state.value.hasError)
+    }
+}

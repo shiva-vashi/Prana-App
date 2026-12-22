@@ -10,8 +10,11 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
-import com.shivavashi.prana.model.MAX_VOW_AMOUNT
+import com.shivavashi.prana.model.MAX_SILENCE_COUNT
+import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
+import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.MAX_VOW_DAYS
+import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -29,8 +32,12 @@ import kotlin.time.Instant
  */
 @Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    /** 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`. */
-    const val VERSION = 3
+    /**
+     * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
+     * 5 added `silence`.
+     */
+    const val VERSION = 5
+    private const val FIRST_WITH_ACTIONS = 4
     private const val MARKER = "prana-backup"
 
     private val strict = Json { encodeDefaults = true }
@@ -39,7 +46,7 @@ internal object BackupFormat {
     private val lenient = Json { ignoreUnknownKeys = true }
 
     fun encode(data: BackupData): ByteArray =
-        strict.encodeToString(BackupFile.serializer(), data.toFile()).encodeToByteArray()
+        strict.encodeToString(BackupFile.serializer(BackupVow.serializer()), data.toFile()).encodeToByteArray()
 
     /** Treats [bytes] as untrusted: anything unexpected is a rejection, never an exception. */
     fun decode(bytes: ByteArray): BackupReadResult {
@@ -51,7 +58,14 @@ internal object BackupFormat {
             when {
                 header.format != MARKER || header.version < 1 -> rejected(BackupRejection.INVALID)
                 header.version > VERSION -> rejected(BackupRejection.NEWER_VERSION)
-                else -> BackupReadResult.Ready(strict.decodeFromString(BackupFile.serializer(), text).toData())
+                header.version < FIRST_WITH_ACTIONS -> {
+                    val file = strict.decodeFromString(BackupFile.serializer(BackupJapaVow.serializer()), text)
+                    BackupReadResult.Ready(file.withActions().toData())
+                }
+                else -> {
+                    val file = strict.decodeFromString(BackupFile.serializer(BackupVow.serializer()), text)
+                    BackupReadResult.Ready(file.toData())
+                }
             }
         } catch (_: IllegalArgumentException) {
             rejected(BackupRejection.INVALID)
@@ -105,14 +119,26 @@ internal object BackupFormat {
         vows = vows.map { it.toFile() },
         lotusCarried = lotusCarried,
         lotusAdded = lotusAdded,
+        silence = silence.map { it.toFile() },
+    )
+
+    /** Only for saved sessions, which have every answer. */
+    private fun SilenceSession.toFile() = BackupSilence(
+        id = id,
+        startedAt = startedAt.toEpochMilliseconds(),
+        day = day.toString(),
+        plannedSeconds = plannedSeconds,
+        actualSeconds = checkNotNull(actualSeconds),
+        thoughts = checkNotNull(thoughts),
+        attempts = checkNotNull(attempts),
+        note = note,
     )
 
     private fun Vow.toFile() = BackupVow(
         id = id,
-        countId = countId,
-        countTitle = countTitle,
+        name = name,
         intention = intention,
-        dailyAmount = dailyAmount,
+        actions = actions,
         lengthDays = lengthDays,
         startDay = startDay.toString(),
         restartOnMiss = restartOnMiss,
@@ -120,10 +146,10 @@ internal object BackupFormat {
         closedDay = closedDay?.toString(),
         keptDays = keptDays,
         missedDays = missedDays,
-        groupId = groupId,
+        done = done.map { (day, positions) -> BackupVowDay(day.toString(), positions.toList()) },
     )
 
-    private fun BackupFile.toData(): BackupData {
+    private fun BackupFile<BackupVow>.toData(): BackupData {
         val countIds = counts.map { it.id }.requireUnique()
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
@@ -133,14 +159,9 @@ internal object BackupFormat {
         // What brings any recorded total to any the user may type in.
         require(lotusAdded in -2 * MAX_JAPA..2 * MAX_JAPA)
         vows.map { it.id }.requireUnique()
-        // An active vow needs its days, and its group's memberships, even after a count was deleted.
-        val activeVows = vows.filter { it.status == VowStatus.ACTIVE.name }
-        val vowGroupIds = activeVows.mapNotNull { it.groupId }.toSet()
-        val (vowMembers, plainMembers) = members.partition { it.groupId in vowGroupIds }
-        require(members.all { it.groupId in groupIds && it.countId in 1..MAX_ID })
-        require(plainMembers.all { it.countId in countIds })
-        val vowCountIds = (activeVows.map { it.countId } + vowMembers.map { it.countId }).toSet()
-        require(daily.all { it.countId in countIds || it.countId in vowCountIds })
+        silence.map { it.id }.requireUnique()
+        require(members.all { it.groupId in groupIds && it.countId in countIds })
+        require(daily.all { it.countId in countIds })
         return BackupData(
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
@@ -163,6 +184,7 @@ internal object BackupFormat {
             vows = vows.map { it.toDomain() },
             lotusCarried = lotusCarried,
             lotusAdded = lotusAdded,
+            silence = silence.map { it.toDomain() },
         )
     }
 
@@ -195,20 +217,18 @@ internal object BackupFormat {
     }
 
     private fun BackupVow.toDomain(): Vow {
-        // It follows a group or a count, not both.
-        require(id in 1..MAX_ID && (if (groupId == null) countId in 1..MAX_ID else countId == 0L))
-        require(groupId == null || groupId in 1..MAX_ID)
-        require(countTitle.length <= MAX_TEXT && intention.length <= MAX_TEXT)
-        require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in 1..MAX_VOW_DAYS)
-        require(keptDays in 0..lengthDays && missedDays >= 0)
+        require(id in 1..MAX_ID && name.length <= MAX_TEXT && intention.length <= MAX_TEXT)
+        require(actions.size in 1..MAX_VOW_ACTIONS && actions.all { it.isNotBlank() && it.length <= MAX_TEXT })
+        require(lengthDays in 1..MAX_VOW_DAYS && keptDays in 0..lengthDays && missedDays >= 0)
+        done.map { it.day }.requireUnique()
+        require(done.all { it.actions.isNotEmpty() && it.actions.requireUnique().all(actions.indices::contains) })
         val vowStatus = VowStatus.valueOf(status)
         require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))
         return Vow(
             id = id,
-            countId = countId,
-            countTitle = countTitle,
+            name = name,
             intention = intention,
-            dailyAmount = dailyAmount,
+            actions = actions,
             lengthDays = lengthDays,
             startDay = date(startDay),
             restartOnMiss = restartOnMiss,
@@ -216,7 +236,23 @@ internal object BackupFormat {
             closedDay = closedDay?.let(::date),
             keptDays = keptDays,
             missedDays = missedDays,
-            groupId = groupId,
+            done = done.associate { date(it.day) to it.actions.toSet() },
+        )
+    }
+
+    private fun BackupSilence.toDomain(): SilenceSession {
+        require(id in 1..MAX_ID && note.length <= MAX_TEXT)
+        require(plannedSeconds in 1..MAX_SILENCE_MINUTES * SECONDS_PER_MINUTE && actualSeconds in 1..plannedSeconds)
+        require(thoughts in 0..MAX_SILENCE_COUNT && attempts in 0..MAX_SILENCE_COUNT)
+        return SilenceSession(
+            id = id,
+            startedAt = instant(startedAt),
+            day = date(day),
+            plannedSeconds = plannedSeconds,
+            actualSeconds = actualSeconds,
+            thoughts = thoughts,
+            attempts = attempts,
+            note = note,
         )
     }
 
@@ -242,13 +278,14 @@ internal object BackupFormat {
     private const val MAX_MILLIS = 253_402_300_799_999L
     private const val MAX_TEXT = 10_000
     private const val DATE_LENGTH = 10
+    private const val SECONDS_PER_MINUTE = 60
 }
 
 @Serializable
 private data class BackupHeader(val format: String, val version: Int)
 
 @Serializable
-private data class BackupFile(
+internal data class BackupFile<V>(
     val format: String,
     val version: Int,
     val createdAt: Long,
@@ -258,13 +295,14 @@ private data class BackupFile(
     val daily: List<BackupDay>,
     val settings: BackupSettings,
     // Defaults, because older files don't have them.
-    val vows: List<BackupVow> = emptyList(),
+    val vows: List<V> = emptyList(),
     val lotusCarried: Long = 0,
     val lotusAdded: Long = 0,
+    val silence: List<BackupSilence> = emptyList(),
 )
 
 @Serializable
-private data class BackupCount(
+internal data class BackupCount(
     val id: Long,
     val title: String,
     val done: Int,
@@ -277,7 +315,7 @@ private data class BackupCount(
 )
 
 @Serializable
-private data class BackupGroup(
+internal data class BackupGroup(
     val id: Long,
     val name: String,
     val description: String?,
@@ -288,13 +326,13 @@ private data class BackupGroup(
 )
 
 @Serializable
-private data class BackupMember(val groupId: Long, val countId: Long, val baseline: Int)
+internal data class BackupMember(val groupId: Long, val countId: Long, val baseline: Int)
 
 @Serializable
-private data class BackupDay(val countId: Long, val day: String, val amount: Int)
+internal data class BackupDay(val countId: Long, val day: String, val amount: Int)
 
 @Serializable
-private data class BackupSettings(
+internal data class BackupSettings(
     val defaultView: String,
     val sound: Boolean,
     val haptics: Boolean,
@@ -307,12 +345,11 @@ private data class BackupSettings(
 )
 
 @Serializable
-private data class BackupVow(
+internal data class BackupVow(
     val id: Long,
-    val countId: Long,
-    val countTitle: String,
+    val name: String,
     val intention: String,
-    val dailyAmount: Int,
+    val actions: List<String>,
     val lengthDays: Int,
     val startDay: String,
     val restartOnMiss: Boolean,
@@ -320,5 +357,22 @@ private data class BackupVow(
     val closedDay: String?,
     val keptDays: Int,
     val missedDays: Int,
-    val groupId: Long?,
+    /** Only days with at least one ticked action. */
+    val done: List<BackupVowDay>,
+)
+
+/** The [actions] ticked on [day], as positions in the vow's list from 0. */
+@Serializable
+internal data class BackupVowDay(val day: String, val actions: List<Int>)
+
+@Serializable
+internal data class BackupSilence(
+    val id: Long,
+    val startedAt: Long,
+    val day: String,
+    val plannedSeconds: Int,
+    val actualSeconds: Int,
+    val thoughts: Int,
+    val attempts: Int,
+    val note: String,
 )

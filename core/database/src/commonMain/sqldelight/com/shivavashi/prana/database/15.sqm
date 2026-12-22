@@ -1,0 +1,15 @@
+-- Migration v15 -> v16: sittings in silence.
+CREATE TABLE silenceEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    -- Epoch milliseconds.
+    startedAt INTEGER NOT NULL,
+    -- Local day (yyyy-MM-dd) of the start, like dailyCountEntity.day.
+    day TEXT NOT NULL,
+    plannedSeconds INTEGER NOT NULL,
+    -- NULL while the countdown runs or its alarm rings.
+    actualSeconds INTEGER,
+    -- NULL until the form is saved.
+    thoughts INTEGER,
+    attempts INTEGER,
+    note TEXT NOT NULL DEFAULT ''
+);

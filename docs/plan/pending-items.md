@@ -32,11 +32,9 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** the technical debt list in
     [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
 - [ ] **The last smoke checks.** `deployments/emulator/smoke-test.ps1` covers the new
-  features, except for these, which need an emulator in a certain state:
-  - New sankalpa with no open count: "Make a count on the Japa page first…" (a unit test
-    covers it).
+  features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
-    Sankalpa and Lotus open.
+    Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
 
 ## 2. To check by hand
 
@@ -51,6 +49,7 @@ in the commit that finishes it, and delete this file when nothing is left.
     the pulse at 27, 54 and 81 differs from a tap, and its VoiceOver actions
   - Breathe: the pulse at each phase, the screen staying on, and Reduce Motion
   - Sankalpa: sharing a completed one
+  - Silence: the bell with the app open, with the phone locked and on silent, and reminders still coming
   - Lotus: how the pond and its summary look, pinching and dragging, a section clearing, and Reduce Motion
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
@@ -60,6 +59,7 @@ in the commit that finishes it, and delete this file when nothing is left.
   - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and
     the long pulse at 108, and its TalkBack actions.
   - Breathe: whether the pulses can be followed with eyes closed.
+  - Silence: how the bell sounds, whether it is on time with the phone locked, and only vibrates on silent.
 
 ## 3. To release
 

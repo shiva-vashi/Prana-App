@@ -76,6 +76,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.feature.counter)
     implementation(projects.feature.widget)
+    implementation(projects.feature.silence)
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.android)

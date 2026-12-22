@@ -16,12 +16,9 @@ import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.runBlocking
@@ -44,7 +41,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -63,7 +59,6 @@ class ReminderAlarmTest {
     private var zone = TimeZone.of("America/New_York")
     private val six = Reminder(id = 1, isOn = true, time = LocalTime(6, 0))
     private val repository = FakeReminderRepository(six)
-    private val counts = FakeCountsRepository()
     private val vows = FakeVowsRepository()
     private lateinit var controller: AndroidReminderController
 
@@ -72,10 +67,7 @@ class ReminderAlarmTest {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        val observe =
-            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
-                now.toLocalDateTime(zone).date
-            }
+        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
         controller = AndroidReminderController(context, observe, clock) { zone }
         startKoin { modules(module { single { controller } }) }
     }
@@ -191,14 +183,15 @@ class ReminderAlarmTest {
 
     @Test
     fun alarm_forASankalpa_isLeftOutOnceTodayIsDone() = runBlocking {
-        vows.create(Vow(0, 1, "Gayatri", "", 108, 21, LocalDate(2026, 12, 21), restartOnMiss = false))
+        val today = LocalDate(2026, 12, 21)
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), 21, today, restartOnMiss = false))
         repository.saved.value = listOf(six.copy(vowId = 1))
-        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(LocalDate(2026, 12, 21), 108)))
+        vows.setDone(1, today, position = 0, isDone = true)
         controller.onAlarm(1)
         assertTrue(shown.isEmpty())
         assertAlarmAt("2026-12-21T06:00:00-05:00")
 
-        counts.dailyTotals.value = emptyMap()
+        vows.setDone(1, today, position = 0, isDone = false)
         controller.onAlarm(1)
         assertEquals(
             context.getString(R.string.reminder_vow_title),
@@ -275,17 +268,22 @@ class ReminderAlarmTest {
     }
 
     @Test
-    fun manifest_receiversAreNotExportedAndNoExactAlarmPermission() {
+    fun manifest_receiversAreNotExportedAndTheExactAlarmPermissionIsTheUsersChoice() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_RECEIVERS or PackageManager.GET_PERMISSIONS,
         )
-        val ours = info.receivers.orEmpty().filter { it.name.startsWith("com.shivavashi.prana.reminder.") }
-        assertEquals(2, ours.size)
+        val ours = info.receivers.orEmpty().filter {
+            it.name.startsWith("com.shivavashi.prana.reminder.") || it.name.startsWith("com.shivavashi.prana.silence.")
+        }
+        assertEquals(3, ours.size)
         assertTrue(ours.none { it.exported })
         val permissions = info.requestedPermissions.orEmpty().toList()
         assertTrue("android.permission.POST_NOTIFICATIONS" in permissions)
         assertTrue("android.permission.RECEIVE_BOOT_COMPLETED" in permissions)
-        assertNull(permissions.firstOrNull { "EXACT_ALARM" in it })
+        // Only for the bell of a silence. USE_EXACT_ALARM would be given without asking, but Google Play
+        // keeps it for alarm clocks and calendars.
+        assertTrue("android.permission.SCHEDULE_EXACT_ALARM" in permissions)
+        assertFalse("android.permission.USE_EXACT_ALARM" in permissions)
     }
 }

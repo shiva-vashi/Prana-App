@@ -26,13 +26,6 @@ SELECT m.*
 FROM groupMemberEntity m
 JOIN japaCountEntity c ON c.id = m.countId;
 
--- For a backup. Memberships of a deleted count are left out, unless a vow is still being kept with them.
-selectMembersForBackup:
-SELECT *
-FROM groupMemberEntity
-WHERE countId IN (SELECT id FROM japaCountEntity)
-    OR groupId IN (SELECT groupId FROM sankalpaEntity WHERE status = 'ACTIVE' AND groupId IS NOT NULL);
-
 insertGroup:
 INSERT INTO japaGroupEntity(name, description, target, targetDate, createdAt)
 VALUES (:name, :description, :target, :targetDate, :createdAt);

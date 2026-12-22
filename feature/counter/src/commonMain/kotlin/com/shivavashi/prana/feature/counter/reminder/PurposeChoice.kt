@@ -24,16 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.domain.usecase.ReminderItem
-import com.shivavashi.prana.domain.usecase.VowDays
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_for
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_for_any
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_for_ended
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_for_title
-import com.shivavashi.prana.feature.counter.generated.resources.reminder_for_vow
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_vow_repeats
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_vow_skips
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +41,7 @@ internal fun PurposeChoice(item: ReminderItem, state: ReminderState, onIntent: (
     val vow = item.vow
     val purpose = when {
         item.isOver -> stringResource(Res.string.reminder_for_ended)
-        vow != null -> vowName(vow)
+        vow != null -> vow.name
         else -> stringResource(Res.string.reminder_for_any)
     }
     TextButton(
@@ -65,10 +62,6 @@ internal fun PurposeChoice(item: ReminderItem, state: ReminderState, onIntent: (
 }
 
 @Composable
-private fun vowName(vow: VowDays) =
-    stringResource(Res.string.reminder_for_vow, vow.title, formatCount(vow.vow.dailyAmount))
-
-@Composable
 private fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) -> Unit, onDismiss: () -> Unit) {
     val note = if (state.skipsKeptDays) Res.string.reminder_vow_skips else Res.string.reminder_vow_repeats
     AlertDialog(
@@ -79,7 +72,7 @@ private fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) 
                 Column(Modifier.selectableGroup()) {
                     PurposeRow(stringResource(Res.string.reminder_for_any), vowId == null) { onChoose(null) }
                     state.vows.forEach { vow ->
-                        PurposeRow(vowName(vow), vowId == vow.vow.id) { onChoose(vow.vow.id) }
+                        PurposeRow(vow.name, vowId == vow.id) { onChoose(vow.id) }
                     }
                 }
                 Text(stringResource(note), style = MaterialTheme.typography.bodySmall)

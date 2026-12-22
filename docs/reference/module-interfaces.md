@@ -85,6 +85,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | --- | --- | --- |
 | `observeVows()` | `Flow<List<Vow>>` | Newest first, closed ones included |
 | `create(vow)` | `Outcome<Long>` | New id; always active |
+| `setDone(id, day, position, isDone)` | `Outcome<Unit>` | Ticks or unticks one action of one day; does nothing if the vow is closed |
 | `close(vow)` | `Outcome<Unit>` | Stores status and result; does nothing if closed already |
 | `delete(id)` | `Outcome<Unit>` | |
 
@@ -117,14 +118,18 @@ Reminders: `ObserveRemindersUseCase` (each with its sankalpa, and whether that i
 kept today), `SaveReminderUseCase`, `DeleteReminderUseCase`, and the pure functions
 `nextReminder(now, reminder, zone)` and `isPastItsHours(reminder, now, zone)`.
 
-Vows: `ObserveVowsUseCase` (each vow with its count, or its group and members, and its days), `CreateVowUseCase`,
+Vows: `ObserveVowsUseCase`, `CreateVowUseCase` (trims, leaves out empty actions),
+`SetVowActionDoneUseCase` (only today and yesterday),
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
-pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
+pure function `vowProgress` is in `:core:model`.
 
 Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, what was added and the total last seen),
 `EditLotusTotalUseCase` (keeps the total within 0 to 1,000,000,000,000), `MarkLotusSeenUseCase`.
 
-`DeleteGroupUseCase` also closes the active vows of the group.
+Silence: `ObserveSilenceUseCase`, `StartSilenceUseCase`, `EndSilenceUseCase` (works out the time
+really sat), `SaveSilenceUseCase` (the form, first or edited), `DeleteSilenceUseCase`, over
+`SilenceRepository`. The pure functions `silencePoints(sessions, metric, range, today)` and
+`silenceStats(sessions, today)` are behind the insights.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -162,7 +167,7 @@ whenever it is shown.
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Lotus, Gita widget (only when a
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus, Gita widget (only when a
 `GitaWidgetController` is bound) and More. To add a section, add its route and
 one `HomeTile`.
 
@@ -191,7 +196,7 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + reminderModule`). iOS binds none, so Home hides the tile.
+(`appModules + gitaWidgetModule + reminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
 
@@ -206,16 +211,10 @@ Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass 
 ## Feature entry point (`:feature:sankalpa`)
 
 ```kotlin
-fun NavGraphBuilder.sankalpaSection(
-    onBack: () -> Unit,
-    onNewVow: () -> Unit,
-    onOpenCount: (Long) -> Unit,
-    onOpenGroup: (Long) -> Unit,
-)
+fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit)
 ```
 
-Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
-`onOpenCount` and `GroupRoute` for `onOpenGroup`, so the feature doesn't depend on `:feature:counter`.
+Routes: `SankalpaRoute` and `NewVowRoute`.
 
 ## Feature entry point (`:feature:lotus`)
 
@@ -226,6 +225,29 @@ fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Uni
 Routes: `LotusRoute` (the pond) and `LotusSummaryRoute`. A section tapped in the summary goes back to the
 pond through its `savedStateHandle`.
 
+## Feature entry point (`:feature:silence`)
+
+```kotlin
+fun NavGraphBuilder.silenceSection(navController: NavController, onBack: () -> Unit)
+```
+
+Routes: `SilenceRoute` and `SilenceInsightsRoute`. `App` runs `SilenceKeeper.run()`. Both need a
+platform `SilenceAlarm`:
+
+```kotlin
+interface SilenceAlarm {
+    suspend fun isAllowed(): Boolean
+    fun isExact(): Boolean
+    fun openExactSettings()
+    suspend fun schedule(at: Instant)
+    suspend fun ring()
+    suspend fun stop()
+}
+```
+
+Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAlarm`
+(`iosSilenceModule`).
+
 ## Phone controls for features (`:core:designsystem`, `device/`)
 
 | Function | Does |
@@ -233,6 +255,7 @@ pond through its `savedStateHandle`.
 | `rememberHaptics()` | `Haptics`: `tick`, `shortPulse`, `longPulse`, `celebrate`. The caller checks the user's Haptics setting |
 | `KeepScreenOn(enabled)` | Keeps the screen awake while it is on screen and enabled |
 | `rememberShareText()` | Opens the share sheet with a text |
+| `rememberNotificationPermission(onAnswered)` | Asks for the notification permission, or opens its settings |
 | `rememberReduceMotion()` | Whether the phone asks for less motion |
 
 ## User-facing errors

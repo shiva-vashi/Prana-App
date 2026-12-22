@@ -8,7 +8,13 @@
     <string name="reminder_title">Time for japa</string>
     <string name="reminder_text">A quiet moment for your practice today.</string>
     <string name="reminder_vow_title">Your sankalpa today</string>
-    <string name="reminder_vow_text">Your japa for today is waiting for you.</string>
+    <string name="reminder_vow_text">Your practice for today is waiting for you.</string>
+
+    <!-- Silence. iOS's copy is in feature/silence's strings.xml. -->
+    <string name="silence_channel_name">Silence bell</string>
+    <string name="silence_channel_description">Rings when a silence you started is over.</string>
+    <string name="silence_alarm_title">Your silence is complete</string>
+    <string name="silence_alarm_text">Open Prana to note how it went.</string>
 
     <!-- Bhagavad Gita home-screen widget -->
     <string name="gita_widget_label">Bhagavad Gita</string>

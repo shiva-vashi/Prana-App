@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.counter.reminder
+package com.shivavashi.prana.designsystem.device
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

@@ -20,6 +20,8 @@ import com.shivavashi.prana.feature.counter.reminder.ReminderController
 import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.sankalpa.SankalpaTags
+import com.shivavashi.prana.feature.silence.SilenceAlarm
+import com.shivavashi.prana.feature.silence.SilenceTags
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
@@ -42,6 +44,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 /** The real app — Koin graph, SQLite, navigation — driven end to end. */
 @OptIn(ExperimentalTestApi::class)
@@ -55,7 +58,12 @@ class AppNavigationTest {
         RuntimeEnvironment.getApplication().deleteDatabase("prana.db")
         startKoin {
             androidContext(RuntimeEnvironment.getApplication())
-            modules(appModules + module { single<ReminderController> { StubReminderController() } })
+            modules(
+                appModules + module {
+                    single<ReminderController> { StubReminderController() }
+                    single<SilenceAlarm> { StubSilenceAlarm() }
+                },
+            )
         }
     }
 
@@ -119,12 +127,32 @@ class AppNavigationTest {
         openTile("sankalpa")
         onNodeWithTag(SankalpaTags.LIST).assertExists()
         onNodeWithTag(SankalpaTags.NEW).performClick()
-        waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasText("Make a count on the Japa page first.", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        onNodeWithTag(SankalpaTags.NAME).assertExists()
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(SankalpaTags.LIST).assertExists()
+    }
+
+    @Test
+    fun home_silenceTile_sitsSavesTheFormAndShowsItInInsights() = runComposeUiTest {
+        setContent { App() }
+        openTile("silence")
+        fun click(tag: String) {
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag(tag).performClick()
+        }
+        click(SilenceTags.START)
+        click(SilenceTags.END)
+        click(SilenceTags.THOUGHTS + SilenceTags.MORE)
+        click(SilenceTags.SAVE)
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(SilenceTags.START)).fetchSemanticsNodes().isNotEmpty()
+        }
+        click(SilenceTags.INSIGHTS)
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(SilenceTags.CHART)).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithTag(SilenceTags.INSIGHTS_LIST).performScrollToNode(hasTestTag(SilenceTags.ROW_PREFIX + 1))
+        onNodeWithText("Thoughts: 1 · Attempts: 0").assertExists()
     }
 
     @Test
@@ -253,4 +281,13 @@ private class StubWidgetController : GitaWidgetController {
     override fun canAddToHomeScreen() = false
     override fun isOnHomeScreen() = false
     override fun requestAddToHomeScreen() = false
+}
+
+private class StubSilenceAlarm : SilenceAlarm {
+    override suspend fun isAllowed() = true
+    override fun isExact() = true
+    override fun openExactSettings() = Unit
+    override suspend fun schedule(at: Instant) = Unit
+    override suspend fun ring() = Unit
+    override suspend fun stop() = Unit
 }

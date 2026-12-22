@@ -58,11 +58,12 @@ added, which would need a privacy policy change first.
 ## Security and privacy
 
 - No internet permission; no accounts; data lives only in `prana.db`.
-- Android permissions: `VIBRATE`; `POST_NOTIFICATIONS`, asked for only when the daily
-  reminder is turned on; and `RECEIVE_BOOT_COMPLETED`, to set the reminders again after a
-  restart. No exact-alarm permission. The reminders' receivers are not exported and its
-  pending intents are immutable.
-- Reminders can show on the lock screen, so their text is generic.
+- Android permissions: `VIBRATE`; `POST_NOTIFICATIONS`, asked for only when a
+  reminder is turned on or a silence started; `RECEIVE_BOOT_COMPLETED`, to set the reminders
+  again after a restart; and `SCHEDULE_EXACT_ALARM`, only for the bell of a silence, which the
+  user can allow in settings. The receivers are not exported and their pending intents are
+  immutable.
+- Reminders and the bell can show on the lock screen, so their text is generic.
 - Release builds are minified and resource-shrunk with R8.
 - Signing material and personal config are gitignored; gitleaks scans every PR.
 
