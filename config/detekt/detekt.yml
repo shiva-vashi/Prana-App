@@ -1,9 +1,5 @@
 # Project Detekt ruleset. buildUponDefaultConfig = true, so this only overrides
 # the defaults. Tighten over time (Section 11 of the plan).
-build:
-  maxIssues: 0
-  excludeCorrectable: false
-
 style:
   MagicNumber:
     active: true
@@ -13,22 +9,50 @@ style:
   MaxLineLength:
     active: true
     maxLineLength: 120
+  StringShouldBeRawString:
+    # On by default since Detekt 2; short escaped JSON in tests reads fine.
+    active: false
 
+# UseOrEmpty, InjectDispatcher and NoNameShadowing need type information, so
+# they never ran before Detekt 2.
+standard-library:
+  UseOrEmpty:
+    active: false
+
+coroutines:
+  InjectDispatcher:
+    # Flags DispatcherProvider itself and the dispatchers tests inject.
+    active: false
+
+potential-bugs:
+  ImplicitDefaultLocale:
+    # False positive: Detekt can't see serialization's generated code and takes
+    # the `format` property for String.format.
+    excludes: ['**/BackupFormat.kt']
+
+# "allowed" limits are inclusive: 10 allowed means the 11th is reported.
 complexity:
   TooManyFunctions:
+    allowedFunctionsPerFile: 10
+    allowedFunctionsPerClass: 10
+    allowedFunctionsPerInterface: 10
+    allowedFunctionsPerObject: 10
+    allowedFunctionsPerEnum: 10
     # Detekt's default test-folder excludes, plus AGP 9's androidHostTest/androidDeviceTest.
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']
   LongMethod:
     active: true
-    threshold: 60
+    allowedLines: 59
     # Compose screen functions are declarative and legitimately long.
     ignoreAnnotated: ['Composable']
   LongParameterList:
     # ViewModels aggregate one use case per constructor param.
-    functionThreshold: 9
-    constructorThreshold: 9
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 8
 
 naming:
+  NoNameShadowing:
+    active: false
   FunctionNaming:
     # @Composable functions are PascalCase by convention.
     ignoreAnnotated: ['Composable']

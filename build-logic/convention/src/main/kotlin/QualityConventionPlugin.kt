@@ -1,4 +1,5 @@
-import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -14,7 +15,7 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 class QualityConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         with(pluginManager) {
-            apply("io.gitlab.arturbosch.detekt")
+            apply("dev.detekt")
             apply("org.jlleitschuh.gradle.ktlint")
             apply("org.jetbrains.kotlinx.kover")
         }
@@ -25,8 +26,8 @@ class QualityConventionPlugin : Plugin<Project> {
         }
 
         extensions.configure<DetektExtension> {
-            buildUponDefaultConfig = true
-            parallel = true
+            buildUponDefaultConfig.set(true)
+            parallel.set(true)
             config.setFrom(rootProject.files("config/detekt/detekt.yml"))
             // KMP source sets (detekt silently skips directories that don't exist).
             source.setFrom(
@@ -38,6 +39,23 @@ class QualityConventionPlugin : Plugin<Project> {
                 "src/main/kotlin",
                 "src/test/kotlin",
             )
+        }
+
+        tasks.withType<Detekt>().configureEach {
+            // Never analyse generated code (SQLDelight, Compose resources).
+            exclude { "/build/" in it.file.path.replace('\\', '/') }
+        }
+        // Detekt 2 runs many rules (unused private members, long parameter
+        // lists, ...) only in its type-aware tasks, so `detekt` runs those too:
+        // the first two names are the KMP modules', the last two :androidApp's.
+        val typeAwareTasks = setOf(
+            "detektMainAndroid",
+            "detektHostTestAndroid",
+            "detektDebug",
+            "detektDebugUnitTest",
+        )
+        tasks.named("detekt") {
+            dependsOn(tasks.withType<Detekt>().matching { it.name in typeAwareTasks })
         }
 
         extensions.configure<KtlintExtension> {
