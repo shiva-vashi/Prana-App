@@ -19,6 +19,8 @@ data class BackupData(
     val lotusCarried: Long = 0,
     /** What the user added to the lotus pond by editing its total; negative if they lowered it. */
     val lotusAdded: Long = 0,
+    /** Saved sittings only; one that is running or waits for its form is left out. */
+    val silence: List<SilenceSession> = emptyList(),
 )
 
 /** Why a picked file can't be restored. */

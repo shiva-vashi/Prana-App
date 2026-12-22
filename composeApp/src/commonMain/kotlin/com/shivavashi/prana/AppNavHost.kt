@@ -29,6 +29,8 @@ import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
+import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
+import com.shivavashi.prana.feature.silence.navigation.silenceSection
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
 import com.shivavashi.prana.feature.widget.navigation.widgetSection
@@ -43,6 +45,8 @@ import com.shivavashi.prana.generated.resources.home_more
 import com.shivavashi.prana.generated.resources.home_more_sub
 import com.shivavashi.prana.generated.resources.home_sankalpa
 import com.shivavashi.prana.generated.resources.home_sankalpa_sub
+import com.shivavashi.prana.generated.resources.home_silence
+import com.shivavashi.prana.generated.resources.home_silence_sub
 import com.shivavashi.prana.generated.resources.home_widget
 import com.shivavashi.prana.generated.resources.home_widget_sub
 import com.shivavashi.prana.home.HomeScreen
@@ -104,6 +108,7 @@ fun AppNavHost() {
         sankalpaSection(onBack = back, onNewVow = { navController.navigate(NewVowRoute) })
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
+        silenceSection(navController, onBack = back)
         if (hasWidget) widgetSection(onBack = back)
         moreSection(navController, hasWidget)
     }
@@ -124,6 +129,11 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(
         HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
             navController.navigate(BreathRoute)
+        },
+    )
+    add(
+        HomeTile("silence", "🤫", Res.string.home_silence, Res.string.home_silence_sub) {
+            navController.navigate(SilenceRoute)
         },
     )
     add(

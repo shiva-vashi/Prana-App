@@ -31,6 +31,7 @@ class BackupRepositoryImpl(
     private val vows = database.sankalpaQueries
     private val lotus = database.lotusQueries
     private val reminders = database.reminderQueries
+    private val silence = database.silenceQueries
 
     override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
         @Suppress("TooGenericExceptionCaught")
@@ -71,6 +72,7 @@ class BackupRepositoryImpl(
             // Whatever the days above don't cover, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
+            silence = silence.selectSessions().executeAsList().map { it.toDomain() }.filter { it.isSaved },
         )
     }
 
@@ -89,6 +91,7 @@ class BackupRepositoryImpl(
         vows.deleteAllVows()
         vows.deleteAllActions()
         vows.deleteAllTicks()
+        silence.deleteAllSessions()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.groups.forEach {
@@ -116,6 +119,7 @@ class BackupRepositoryImpl(
             if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
         }
         lotus.restoreLotus(data.lotusCarried, data.lotusAdded)
+        data.silence.forEach { silence.restoreSession(it.toEntity()) }
         with(data.settings) {
             settings.upsertSettings(
                 defaultView = defaultView.name,

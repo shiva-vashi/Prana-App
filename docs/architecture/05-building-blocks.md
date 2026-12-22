@@ -39,9 +39,13 @@ flowchart TD
     app --> breath[":feature:breath"]
     app --> sankalpa[":feature:sankalpa"]
     app --> lotus[":feature:lotus"]
+    app --> silence[":feature:silence"]
     android --> widget
+    android --> silence
     android --> domain
     widget --> designsystem
+    silence --> domain
+    silence --> designsystem
     lotus --> domain
     lotus --> designsystem
     sankalpa --> domain
@@ -74,6 +78,7 @@ module sees the implementations and wires them through Koin.
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
+| `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `Water` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondFrame` (what is where during the animation), `PondMap` (places and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
@@ -91,7 +96,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:widget`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:widget`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |

@@ -14,6 +14,7 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -121,6 +122,19 @@ class BackupRepositoryImplTest {
         ),
         lotusCarried = 5_000,
         lotusAdded = -300,
+        silence = listOf(
+            SilenceSession(
+                4,
+                clock.now(),
+                LocalDate(2026, 12, 21),
+                600,
+                510,
+                thoughts = 9,
+                attempts = 5,
+                note = "Windy",
+            ),
+            SilenceSession(2, Instant.fromEpochMilliseconds(6_000), LocalDate(2026, 12, 20), 300, 300, 0, 0),
+        ),
     )
 
     private fun newDatabase(): PranaDatabase {
@@ -247,13 +261,13 @@ class BackupRepositoryImplTest {
     /** The file with version [number], without `vows` and what follows it, and then [end]. */
     private suspend fun olderFile(number: Int, end: String): String {
         val good = json()
-        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":4", "\"version\":$number") + end + "}"
+        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":5", "\"version\":$number") + end + "}"
     }
 
     @Test
     fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
         val read = backups.read(olderFile(1, end = "").encodeToByteArray())
-        val expected = data.copy(vows = emptyList(), lotusCarried = 0, lotusAdded = 0)
+        val expected = data.copy(vows = emptyList(), lotusCarried = 0, lotusAdded = 0, silence = emptyList())
         assertEquals(BackupReadResult.Ready(expected), read)
     }
 
@@ -305,6 +319,7 @@ class BackupRepositoryImplTest {
             // The deleted count's days are gone, but the lotus keeps their japa.
             lotusCarried = 5_011,
             lotusAdded = 0,
+            silence = emptyList(),
         )
         assertEquals(BackupReadResult.Ready(expected), backups.read(file.encodeToByteArray()))
         assertIs<Outcome.Success<Unit>>(backups.restore(expected))
@@ -323,7 +338,7 @@ class BackupRepositoryImplTest {
         assertInvalid(japaVow(1, 3, status = "\"WON\",\"closedDay\":null"))
         // Each version takes only its own kind of vow.
         assertRejected(BackupRejection.INVALID, fileWithJapaVows(japaVow(1, 3), version = 4))
-        assertRejected(BackupRejection.INVALID, json().replace("\"version\":4", "\"version\":3"))
+        assertRejected(BackupRejection.INVALID, json().replace("\"version\":5", "\"version\":3"))
     }
 
     @Test
@@ -349,12 +364,41 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun aBackupLeavesOutASittingThatIsNotSaved() = runTest {
+        val database = newDatabase()
+        database.silenceQueries.startSession(1_000, "2026-12-21", 600)
+        assertEquals(emptyList(), exported(repository(database)).silence)
+    }
+
+    @Test
+    fun aVersionFourFileStillRestoresWithoutSilence() = runTest {
+        backups.restore(data)
+        val good = json()
+        val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":5", "\"version\":4") + "}"
+        assertEquals(
+            data.copy(silence = emptyList()),
+            assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data,
+        )
+    }
+
+    @Test
+    fun rejectsSittingsThatMakeNoSense() = runTest {
+        backups.restore(data)
+        assertInvalidWith("\"actualSeconds\":510", "\"actualSeconds\":601")
+        assertInvalidWith("\"actualSeconds\":510", "\"actualSeconds\":0")
+        assertInvalidWith("\"plannedSeconds\":600", "\"plannedSeconds\":10801")
+        assertInvalidWith("\"thoughts\":9", "\"thoughts\":-1")
+        assertInvalidWith("\"attempts\":5", "\"attempts\":10000")
+        assertInvalidWith("{\"id\":4,\"startedAt\"", "{\"id\":2,\"startedAt\"")
+    }
+
+    @Test
     fun rejectsFilesThatAreNotABackup() = runTest {
         val good = json()
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":4", "\"version\":0")
+        assertInvalidWith("\"version\":5", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -365,7 +409,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":4", "\"version\":5,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":5", "\"version\":6,\"panchang\":[[{}]]"),
         )
     }
 

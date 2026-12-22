@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.AppTapFeedback
+import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.model.ThemeMode
 import org.koin.compose.koinInject
 
@@ -28,6 +29,9 @@ fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
         ThemeMode.DARK -> true
     }
     LaunchedEffect(dark) { onDarkThemeChange(dark) }
+    // Here and not on the silence page, so the bell rings on whatever page the user is.
+    val silence = koinInject<SilenceKeeper>()
+    LaunchedEffect(silence) { silence.run() }
     // The global Click sound and Haptics settings decide tap feedback app-wide.
     AppTapFeedback(sound = settings?.sound ?: false, haptics = settings?.haptics ?: false) {
         PranaTheme(darkTheme = dark) {

@@ -147,6 +147,41 @@ monotonic clock, and `BreathRhythm.momentAt(elapsed)` works out the phase, its
 seconds and the circle's size from that. Late ticks and clock changes therefore
 don't matter. Leaving the page ends the session; nothing about it is saved.
 
+## A silence and its bell
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start (saved with its start time)
+    Running --> Ringing: Time is up
+    Running --> Form: End early
+    Ringing --> Form: Close, or after 1 minute
+    Form --> Setup: Save or Discard
+```
+
+The open session is a row in `silenceEntity`, and what is left comes from its start time and
+the phone's clock. So it survives the app being closed, and at most one is open.
+
+Two things can ring the bell, and the second one to try does nothing:
+
+- `SilenceKeeper` runs in `App`, on whatever page the user is. It rings at the end, stops the
+  bell when the session ends, and ends one that nobody closed.
+- `SilenceAlarm.schedule` is for when the app isn't open. If it is opened more than a minute after
+  the end, it goes straight to the form.
+
+**Android** sets one alarm: exact if the user allowed "Alarms & reminders", else inexact and
+possibly late. `SilenceAlarmReceiver` rings only if the session is still running. The sound is
+an insistent notification with ringtone usage, so silent mode mutes it. The app vibrates by
+itself with alarm usage, because silent mode would drop the notification's vibration. Without
+the notification permission the sound plays only while the app runs. A restart of the phone
+drops the alarm; the form is there when the app opens.
+
+**iOS** hands a notification over at the start, with up to 30 seconds of sound. With the app
+open iOS holds it back, and the app plays the bell and vibrates. Both follow the silent switch.
+
+`silencePoints` and `silenceStats` in `:core:domain` are pure functions over the saved sessions.
+A bar is a day in the 30-day view and a week in the others; an average is weighted by length.
+
 ## Write and error handling
 
 ```mermaid
@@ -200,7 +235,7 @@ its last alarm more than 10 minutes after the end of its hours.
 
 On iOS the notifications are handed over in advance. A reminder that comes once a day is a
 repeating request (or one per chosen weekday). Repeating ones share what is left of the 64 that iOS
-keeps; `IosReminderController` fills them up whenever the app opens.
+keeps, minus one for the bell of a silence; `IosReminderController` fills them up whenever the app opens.
 
 ## Importing a shared group
 

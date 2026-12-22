@@ -34,6 +34,7 @@ dependencies {
         ":feature:breath",
         ":feature:sankalpa",
         ":feature:lotus",
+        ":feature:silence",
     ).forEach { kover(project(it)) }
 }
 

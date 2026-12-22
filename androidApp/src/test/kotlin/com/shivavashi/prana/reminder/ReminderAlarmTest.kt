@@ -41,7 +41,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -269,17 +268,22 @@ class ReminderAlarmTest {
     }
 
     @Test
-    fun manifest_receiversAreNotExportedAndNoExactAlarmPermission() {
+    fun manifest_receiversAreNotExportedAndTheExactAlarmPermissionIsTheUsersChoice() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_RECEIVERS or PackageManager.GET_PERMISSIONS,
         )
-        val ours = info.receivers.orEmpty().filter { it.name.startsWith("com.shivavashi.prana.reminder.") }
-        assertEquals(2, ours.size)
+        val ours = info.receivers.orEmpty().filter {
+            it.name.startsWith("com.shivavashi.prana.reminder.") || it.name.startsWith("com.shivavashi.prana.silence.")
+        }
+        assertEquals(3, ours.size)
         assertTrue(ours.none { it.exported })
         val permissions = info.requestedPermissions.orEmpty().toList()
         assertTrue("android.permission.POST_NOTIFICATIONS" in permissions)
         assertTrue("android.permission.RECEIVE_BOOT_COMPLETED" in permissions)
-        assertNull(permissions.firstOrNull { "EXACT_ALARM" in it })
+        // Only for the bell of a silence. USE_EXACT_ALARM would be given without asking, but Google Play
+        // keeps it for alarm clocks and calendars.
+        assertTrue("android.permission.SCHEDULE_EXACT_ALARM" in permissions)
+        assertFalse("android.permission.USE_EXACT_ALARM" in permissions)
     }
 }

@@ -1,6 +1,5 @@
 package com.shivavashi.prana.feature.counter.reminder
 
-import androidx.compose.runtime.Composable
 import com.shivavashi.prana.model.Reminder
 
 /** Shows the reminders. Each platform binds its own: Android's lives in the app shell, iOS's here. */
@@ -19,16 +18,3 @@ interface ReminderController {
 
     suspend fun cancel(id: Long)
 }
-
-/** Asks the user to allow notifications. */
-interface NotificationPermission {
-    /** Shows the phone's question, or answers at once if it can no longer be asked. */
-    fun request()
-
-    /** Opens the phone's settings, where the user can allow notifications after refusing them. */
-    fun openSettings()
-}
-
-/** [onAnswered] is called after every [NotificationPermission.request]; read the answer from the controller. */
-@Composable
-expect fun rememberNotificationPermission(onAnswered: () -> Unit): NotificationPermission

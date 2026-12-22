@@ -42,6 +42,7 @@ MADE FOR PRACTICE
 • Sankalpa: choose what to do every day and tick it off, for 21, 40, 108 or your own number of days, and see the days you kept
 • A lotus pond that grows with you: a flower for every mala, in four colours up to 108 million japa
 • Breath and Om timer: follow a calm circle for 3, 5, 10 or your own number of minutes
+• Silence: sit until the bell, note your thoughts and see your calm over 30, 90 or 360 days
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
 • Optional reminders at the times and on the days you choose

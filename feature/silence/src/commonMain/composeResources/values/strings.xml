@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="silence_title">Silence</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="silence_error">That could not be saved. Please try again.</string>
+
+    <!-- Choosing -->
+    <string name="silence_intro">Sit quietly until the bell. You don’t need to touch the phone. Afterwards, note how it went.</string>
+    <string name="silence_length_header">Length</string>
+    <string name="silence_minutes">%1$s min</string>
+    <string name="silence_minutes_label">Minutes (0.5 is 30 seconds)</string>
+    <string name="silence_minutes_error">Enter a number from 0.1 to %1$s.</string>
+    <string name="silence_start">Start</string>
+    <string name="silence_note_silent">If your phone is on silent, it only vibrates.</string>
+    <string name="silence_note_notifications">Without notifications, the bell rings only while Prana is open.</string>
+    <string name="silence_note_exact">The bell can be late while the phone is locked. Allow “Alarms &amp; reminders” so it rings on time.</string>
+    <string name="silence_allow">Open settings</string>
+
+    <!-- The countdown and its alarm -->
+    <string name="silence_time_left">Time left</string>
+    <string name="silence_running_hint">You can lock the phone. The bell will still come.</string>
+    <string name="silence_end_early">End early</string>
+    <string name="silence_over">Your silence is complete</string>
+    <string name="silence_close">Close</string>
+
+    <!-- The form -->
+    <string name="silence_form_title">How was it?</string>
+    <!-- %1$s is a time such as 10:00. -->
+    <string name="silence_form_sat">You sat for %1$s.</string>
+    <string name="silence_thoughts">How many thoughts?</string>
+    <string name="silence_attempts">How many times did you try to regain calm?</string>
+    <string name="silence_count_error">Enter a number from 0 to %1$s.</string>
+    <string name="silence_note">Note (optional)</string>
+    <!-- %1$s is the question the button belongs to. -->
+    <string name="silence_less">One less: %1$s</string>
+    <string name="silence_more">One more: %1$s</string>
+    <string name="silence_discard">Discard session</string>
+    <string name="silence_discard_title">Discard this session?</string>
+    <string name="silence_discard_body">It won’t be in your insights. This can’t be undone.</string>
+    <string name="silence_discard_confirm">Discard</string>
+
+    <!-- Insights -->
+    <string name="silence_insights">Insights</string>
+    <string name="silence_empty">Your insights appear here after your first saved session.</string>
+    <string name="silence_metric_thoughts">Thoughts</string>
+    <string name="silence_metric_attempts">Attempts</string>
+    <string name="silence_metric_minutes">Minutes</string>
+    <string name="silence_chart_thoughts">Thoughts per 10 minutes</string>
+    <string name="silence_chart_attempts">Attempts to regain calm per 10 minutes</string>
+    <string name="silence_chart_minutes">Minutes of silence a day</string>
+    <string name="silence_range">%1$s days</string>
+    <string name="silence_weekly">Each bar is the average of a week.</string>
+    <!-- %1$s is a day or a span of days, %2$s a number. -->
+    <string name="silence_bar">%1$s: %2$s</string>
+    <string name="silence_bar_none">%1$s: no session</string>
+    <string name="silence_span">%1$s – %2$s</string>
+    <string name="silence_bar_hint">Tap a bar to see its value.</string>
+    <string name="silence_no_sessions_in_range">No sessions in this time.</string>
+    <string name="silence_stat_sessions">Sessions</string>
+    <string name="silence_stat_streak">Current streak</string>
+    <string name="silence_stat_longest">Longest streak</string>
+    <string name="silence_stat_quiet">Sessions without thoughts</string>
+    <string name="silence_stat_recent">Thoughts per 10 min, last 30 days</string>
+    <string name="silence_stat_earlier">The 30 days before</string>
+    <plurals name="silence_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="silence_history">Past sessions</string>
+    <!-- %1$s and %2$s are times such as 10:00: how long it was, and how long it was meant to be. -->
+    <string name="silence_row_time">%1$s of %2$s</string>
+    <string name="silence_row_counts">Thoughts: %1$s · Attempts: %2$s</string>
+    <string name="silence_edit_title">Edit session</string>
+    <string name="silence_delete_title">Delete this session?</string>
+    <string name="silence_delete_body">It also leaves your insights. This can’t be undone.</string>
+
+    <!-- iOS's notification. Android's copy is in androidApp's strings.xml. -->
+    <string name="silence_alarm_title">Your silence is complete</string>
+    <string name="silence_alarm_text">Open Prana to note how it went.</string>
+</resources>

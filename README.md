@@ -29,6 +29,11 @@
   <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond: red, yellow, blue and violet lotuses on open water, with lamps in the middle">
 </p>
 <p align="center">
+  <img src="docs/screenshots/silence_running.png" width="220" alt="A silence counting down on a near-black screen">
+  <img src="docs/screenshots/silence_form_light.png" width="220" alt="After the bell: how many thoughts came and how often you tried to regain calm">
+  <img src="docs/screenshots/silence_insights_light.png" width="220" alt="Silence insights: thoughts per 10 minutes over 360 days, with streaks">
+</p>
+<p align="center">
   <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
   <img src="docs/screenshots/widget_page_light.png" width="220" alt="Gita widget settings page">
   <img src="docs/screenshots/widget_home.png" width="220" alt="Bhagavad Gita widget on the Android home screen">
@@ -36,7 +41,7 @@
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Lotus, Gita widget and More
+- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Silence, Lotus, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
@@ -50,6 +55,8 @@
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
+- **Silence:** sit until the bell, note your thoughts, and see your calm over
+  30, 90 or 360 days
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
@@ -122,6 +129,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
+| `feature/silence/` | Timed silence with its form and insights |
 | `feature/sankalpa/` | Sankalpas: vows of daily actions |
 | `feature/lotus/` | The lotus pond that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |

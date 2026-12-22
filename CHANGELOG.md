@@ -9,6 +9,20 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
+  minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
+  thoughts came, how many times you tried to regain calm, and for a note if you like.
+  - The countdown goes on while the phone is locked or the app is closed. Ending it early asks
+    for the same form. A form that wasn't filled in waits for you.
+  - The bell rings for a minute, or until you close it. On silent the phone only vibrates.
+  - Insights show thoughts, attempts or minutes of silence over 30, 90 or 360 days. Thoughts
+    and attempts are per 10 minutes, so long and short sessions compare fairly. Below are your
+    streaks, the last 30 days against the 30 before, and every session, to edit or delete.
+  - New Android permission `SCHEDULE_EXACT_ALARM`, so the bell can be on time while the phone is
+    locked. On Android 14 and newer you allow it in the phone's settings; the page has a button
+    for it. Without it the bell can be late then. Reminders don't use it.
+  - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
+    version 5. Older backups still restore; an older app refuses the new files.
 - **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with four
   sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
   violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
@@ -44,7 +58,7 @@ workflow.
   - Sankalpas made in earlier builds, which followed japa of a count or group, become a
     single action such as "108 japa" and keep the days already kept.
   - Stored in `sankalpaEntity`, `sankalpaActionEntity` and `sankalpaTickEntity` (migrations
-    `10.sqm`, `12.sqm` and `14.sqm`, schema version 15) and in backup files, now version 4.
+    `10.sqm`, `12.sqm` and `14.sqm`) and in backup files, since version 4.
     Older backups still restore, converted the same way; an older app refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4

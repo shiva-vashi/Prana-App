@@ -83,6 +83,16 @@ erDiagram
         TEXT day PK "yyyy-MM-dd local"
         INTEGER position PK "the action that was ticked"
     }
+    silenceEntity {
+        INTEGER id PK
+        INTEGER startedAt "epoch ms"
+        TEXT day "yyyy-MM-dd local"
+        INTEGER plannedSeconds "6 to 10800"
+        INTEGER actualSeconds "null while it runs"
+        INTEGER thoughts "null until the form is saved"
+        INTEGER attempts "null until the form is saved"
+        TEXT note "can be empty"
+    }
     lotusEntity {
         INTEGER id PK "always 0"
         INTEGER carried "japa of deleted counts from a restored backup"
@@ -116,6 +126,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
 | A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
+| One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | One count's history | `dailyForCount` returns its rows in day order |
 
 Count insights work these out from the daily rows and store nothing. A day is
@@ -228,7 +239,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `4` |
+| `format`, `version` | `"prana-backup"`, `5` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
@@ -238,9 +249,11 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
+| `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note` |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
-nothing was added. Up to version 3 a vow was an amount of japa of a count or group
+nothing was added. `silence` came with version 5; without it there are no sessions. An open session
+is never in the file. Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
 days on which that was reached, like migration `14.sqm`. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
@@ -250,7 +263,7 @@ included either.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership
-or count's day, points at a missing count or group, or holds a vow with impossible terms, an unknown enum
+or count's day, points at a missing count or group, or holds a vow or a silence with impossible terms, an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
 characters. Restore then replaces every table except `reminderEntity` in one transaction.
 

@@ -1,0 +1,47 @@
+-- One sitting in silence. At most one is open: counting down, or waiting for its form.
+CREATE TABLE silenceEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    -- Epoch milliseconds.
+    startedAt INTEGER NOT NULL,
+    -- Local day (yyyy-MM-dd) of the start, like dailyCountEntity.day.
+    day TEXT NOT NULL,
+    plannedSeconds INTEGER NOT NULL,
+    -- NULL while the countdown runs or its alarm rings.
+    actualSeconds INTEGER,
+    -- NULL until the form is saved.
+    thoughts INTEGER,
+    attempts INTEGER,
+    note TEXT NOT NULL DEFAULT ''
+);
+
+selectSessions:
+SELECT *
+FROM silenceEntity
+ORDER BY startedAt DESC, id DESC;
+
+-- Does nothing while another sitting is open.
+startSession:
+INSERT INTO silenceEntity(startedAt, day, plannedSeconds)
+SELECT :startedAt, :day, :plannedSeconds
+WHERE NOT EXISTS (SELECT 1 FROM silenceEntity WHERE thoughts IS NULL);
+
+endSession:
+UPDATE silenceEntity
+SET actualSeconds = :actualSeconds
+WHERE id = :id AND actualSeconds IS NULL;
+
+saveForm:
+UPDATE silenceEntity
+SET thoughts = :thoughts, attempts = :attempts, note = :note
+WHERE id = :id AND actualSeconds IS NOT NULL;
+
+deleteSession:
+DELETE FROM silenceEntity
+WHERE id = :id;
+
+restoreSession:
+INSERT INTO silenceEntity
+VALUES ?;
+
+deleteAllSessions:
+DELETE FROM silenceEntity;

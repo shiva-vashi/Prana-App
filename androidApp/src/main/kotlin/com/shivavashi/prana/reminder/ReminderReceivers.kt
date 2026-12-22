@@ -3,9 +3,7 @@ package com.shivavashi.prana.reminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import com.shivavashi.prana.runAsync
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -40,17 +38,5 @@ class ReminderRescheduleReceiver :
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
         )
-    }
-}
-
-/** Keeps the broadcast alive while [work] reads the database. */
-private fun BroadcastReceiver.runAsync(work: suspend () -> Unit) {
-    val pending = goAsync()
-    CoroutineScope(Dispatchers.Main.immediate).launch {
-        try {
-            work()
-        } finally {
-            pending.finish()
-        }
     }
 }

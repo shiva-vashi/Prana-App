@@ -10,8 +10,11 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_SILENCE_COUNT
+import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.MAX_VOW_DAYS
+import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -29,8 +32,11 @@ import kotlin.time.Instant
  */
 @Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    /** 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]). */
-    const val VERSION = 4
+    /**
+     * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
+     * 5 added `silence`.
+     */
+    const val VERSION = 5
     private const val FIRST_WITH_ACTIONS = 4
     private const val MARKER = "prana-backup"
 
@@ -113,6 +119,19 @@ internal object BackupFormat {
         vows = vows.map { it.toFile() },
         lotusCarried = lotusCarried,
         lotusAdded = lotusAdded,
+        silence = silence.map { it.toFile() },
+    )
+
+    /** Only for saved sessions, which have every answer. */
+    private fun SilenceSession.toFile() = BackupSilence(
+        id = id,
+        startedAt = startedAt.toEpochMilliseconds(),
+        day = day.toString(),
+        plannedSeconds = plannedSeconds,
+        actualSeconds = checkNotNull(actualSeconds),
+        thoughts = checkNotNull(thoughts),
+        attempts = checkNotNull(attempts),
+        note = note,
     )
 
     private fun Vow.toFile() = BackupVow(
@@ -140,6 +159,7 @@ internal object BackupFormat {
         // What brings any recorded total to any the user may type in.
         require(lotusAdded in -2 * MAX_JAPA..2 * MAX_JAPA)
         vows.map { it.id }.requireUnique()
+        silence.map { it.id }.requireUnique()
         require(members.all { it.groupId in groupIds && it.countId in countIds })
         require(daily.all { it.countId in countIds })
         return BackupData(
@@ -164,6 +184,7 @@ internal object BackupFormat {
             vows = vows.map { it.toDomain() },
             lotusCarried = lotusCarried,
             lotusAdded = lotusAdded,
+            silence = silence.map { it.toDomain() },
         )
     }
 
@@ -219,6 +240,22 @@ internal object BackupFormat {
         )
     }
 
+    private fun BackupSilence.toDomain(): SilenceSession {
+        require(id in 1..MAX_ID && note.length <= MAX_TEXT)
+        require(plannedSeconds in 1..MAX_SILENCE_MINUTES * SECONDS_PER_MINUTE && actualSeconds in 1..plannedSeconds)
+        require(thoughts in 0..MAX_SILENCE_COUNT && attempts in 0..MAX_SILENCE_COUNT)
+        return SilenceSession(
+            id = id,
+            startedAt = instant(startedAt),
+            day = date(day),
+            plannedSeconds = plannedSeconds,
+            actualSeconds = actualSeconds,
+            thoughts = thoughts,
+            attempts = attempts,
+            note = note,
+        )
+    }
+
     private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
 
     private fun instant(millis: Long): Instant {
@@ -241,6 +278,7 @@ internal object BackupFormat {
     private const val MAX_MILLIS = 253_402_300_799_999L
     private const val MAX_TEXT = 10_000
     private const val DATE_LENGTH = 10
+    private const val SECONDS_PER_MINUTE = 60
 }
 
 @Serializable
@@ -260,6 +298,7 @@ internal data class BackupFile<V>(
     val vows: List<V> = emptyList(),
     val lotusCarried: Long = 0,
     val lotusAdded: Long = 0,
+    val silence: List<BackupSilence> = emptyList(),
 )
 
 @Serializable
@@ -325,3 +364,15 @@ internal data class BackupVow(
 /** The [actions] ticked on [day], as positions in the vow's list from 0. */
 @Serializable
 internal data class BackupVowDay(val day: String, val actions: List<Int>)
+
+@Serializable
+internal data class BackupSilence(
+    val id: Long,
+    val startedAt: Long,
+    val day: String,
+    val plannedSeconds: Int,
+    val actualSeconds: Int,
+    val thoughts: Int,
+    val attempts: Int,
+    val note: String,
+)
