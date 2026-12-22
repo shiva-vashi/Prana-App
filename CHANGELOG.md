@@ -9,6 +9,16 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Daily reminder** (More → Daily reminder, off by default): a gentle
+  notification at a time you choose, 6:00 AM at first. Turning it on asks for the
+  notification permission; if that is refused, or removed later, the page says how
+  to allow it. On Android it uses an inexact alarm, so it can arrive a little
+  late (at times by up to an hour), and it is set again after a restart, an app update, or a clock or time
+  zone change. New permissions: `POST_NOTIFICATIONS` and
+  `RECEIVE_BOOT_COMPLETED`.
+- The reminder is stored in its own table, `reminderEntity` (migration `9.sqm`,
+  schema version 10). It belongs to the phone: backup files leave it out and a
+  restore doesn't change it.
 - Insights for each count, from its ⋮ menu or the 📊 button on its counter:
   total and what's left of the goal, today's japa, current and longest streak,
   best day, average on active days and a japa-per-day chart. A day counts when

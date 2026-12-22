@@ -2,6 +2,12 @@
 <resources>
     <string name="app_name">Prana</string>
 
+    <!-- Daily reminder. iOS's copy is in feature/counter's strings.xml. Never name a count: it can show on the lock screen. -->
+    <string name="reminder_channel_name">Daily reminder</string>
+    <string name="reminder_channel_description">Once a day, at the time you choose in the app.</string>
+    <string name="reminder_title">Time for japa</string>
+    <string name="reminder_text">A quiet moment for your practice today.</string>
+
     <!-- Bhagavad Gita home-screen widget -->
     <string name="gita_widget_label">Bhagavad Gita</string>
     <string name="gita_widget_description">A Bhagavad Gita verse on your home screen. Choose its theme and how often it changes in the app.</string>

@@ -15,6 +15,8 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
+import com.shivavashi.prana.feature.counter.reminder.ReminderController
+import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
@@ -22,6 +24,7 @@ import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.LocalTime
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -49,7 +52,7 @@ class AppNavigationTest {
         RuntimeEnvironment.getApplication().deleteDatabase("prana.db")
         startKoin {
             androidContext(RuntimeEnvironment.getApplication())
-            modules(appModules)
+            modules(appModules + module { single<ReminderController> { StubReminderController() } })
         }
     }
 
@@ -111,15 +114,24 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.MORE).performClick()
         onNodeWithTag(MoreTags.LIST).assertExists()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.ABOUT))
         onNodeWithTag(MoreTags.ABOUT).performClick()
         onNodeWithText("A simple, private japa counter.").assertExists()
         onNodeWithTag(MoreTags.VERSION).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
+        onNodeWithTag(MoreTags.REMINDER).performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(ReminderTags.SWITCH)).fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithContentDescription("Back").performClick()
 
         onNodeWithTag(MoreTags.BACKUP).performClick()
         onNodeWithTag(TestTags.BACKUP_SAVE).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithText("Last updated ${AppInfo.PRIVACY_UPDATED}").assertExists()
         onNodeWithContentDescription("Back").performClick()
@@ -177,6 +189,13 @@ class AppNavigationTest {
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(TestTags.LIST).assertExists()
     }
+}
+
+/** A reminder that is allowed and schedules nothing. */
+private class StubReminderController : ReminderController {
+    override suspend fun isAllowed() = true
+    override suspend fun schedule(time: LocalTime) = Unit
+    override suspend fun cancel() = Unit
 }
 
 /** A widget controller with one verse, standing in for the Android one. */

@@ -62,6 +62,14 @@ and per-developer.
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
 
+The daily reminder (More → Daily reminder) is stored apart, in `reminderEntity`, because it
+belongs to the phone. It is not in backup files.
+
+| Setting | Default |
+| --- | --- |
+| Remind me every day | Off |
+| Time | 6:00 AM, in the phone's current time zone |
+
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
 counting buttons and volume keys instead.

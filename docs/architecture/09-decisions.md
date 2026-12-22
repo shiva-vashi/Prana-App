@@ -27,7 +27,7 @@ last_updated: 2026-12-21
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Schema is plain SQL in `core/database/src/commonMain/sqldelight`. Every schema change ships as a numbered migration (`1.sqm`–`8.sqm` so far).
+- **Consequences:** Schema is plain SQL in `core/database/src/commonMain/sqldelight`. Every schema change ships as a numbered migration (`1.sqm`–`9.sqm` so far).
 
 ## ADR-004: Layered modules with convention plugins
 

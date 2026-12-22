@@ -13,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.ObserveReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
@@ -21,6 +22,7 @@ import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
+import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
@@ -58,4 +60,6 @@ val domainModule = module {
     factoryOf(::CreateBackupUseCase)
     factoryOf(::ReadBackupUseCase)
     factoryOf(::RestoreBackupUseCase)
+    factoryOf(::ObserveReminderUseCase)
+    factoryOf(::SaveReminderUseCase)
 }

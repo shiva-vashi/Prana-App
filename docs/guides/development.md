@@ -78,7 +78,7 @@ the same names. Any string it leaves out falls back to English.
 
 SQLDelight generates code from `.sq` files on build. Users already have data, so
 every schema change needs two edits: the new shape in the `.sq` file, and the next
-numbered migration (`9.sqm` after `8.sqm`) in the same folder. Then add a case to
+numbered migration (`10.sqm` after `9.sqm`) in the same folder. Then add a case to
 `PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](../architecture/11-risks.md).
 
 ## Code review checklist

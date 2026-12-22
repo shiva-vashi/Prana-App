@@ -54,6 +54,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.more_licences
 import com.shivavashi.prana.feature.counter.generated.resources.more_no_email
 import com.shivavashi.prana.feature.counter.generated.resources.more_privacy
 import com.shivavashi.prana.feature.counter.generated.resources.more_privacy_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_reminder_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_share
 import com.shivavashi.prana.feature.counter.generated.resources.more_share_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_share_text
@@ -63,14 +64,15 @@ import com.shivavashi.prana.feature.counter.generated.resources.more_updates_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_version
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_read_online
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_updated
+import com.shivavashi.prana.feature.counter.generated.resources.reminder_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Backup, Privacy, About, Licenses }
+enum class MoreDestination { Reminder, Backup, Privacy, About, Licenses }
 
-/** The "More" page: feedback, rate, share, privacy, about, licences. */
+/** The "More" page: feedback, updates, share, reminder, backup, privacy, about, licences. */
 @Composable
 fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
     val actions = rememberPlatformActions()
@@ -122,6 +124,16 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                 }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+            item {
+                MoreRow(
+                    "⏰",
+                    stringResource(Res.string.reminder_title),
+                    stringResource(Res.string.more_reminder_sub),
+                    MoreTags.REMINDER,
+                ) {
+                    onOpen(MoreDestination.Reminder)
+                }
+            }
             item {
                 MoreRow(
                     "💾",
@@ -313,6 +325,7 @@ object MoreTags {
     const val FEEDBACK = "more_feedback"
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
+    const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"
     const val PRIVACY_TEXT = "privacy_text"
     const val VERSION = "about_version"

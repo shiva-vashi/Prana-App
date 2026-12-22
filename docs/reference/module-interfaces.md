@@ -71,6 +71,13 @@ renameCount(id, "Gayatri 108")
 `BackupScreen` (`:feature:counter`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
 
+## `ReminderRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<Reminder>` | Off at 6:00 AM if no row yet |
+| `save(reminder)` | `Outcome<Unit>` | Only stores it; the `ReminderController` schedules it |
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
@@ -88,6 +95,9 @@ first active day.
 
 Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
+Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
+`nextReminder(now, time, zone)`.
+
 ## Feature entry point (`:feature:counter`)
 
 ```kotlin
@@ -101,6 +111,23 @@ fun NavGraphBuilder.counterSection(
 Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow),
 `CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
 `CountInsightsRoute(countId)`.
+
+### Daily reminder
+
+`ReminderScreen` needs a platform `ReminderController`:
+
+```kotlin
+interface ReminderController {
+    suspend fun isAllowed(): Boolean
+    suspend fun schedule(time: LocalTime)
+    suspend fun cancel()
+}
+```
+
+Android binds `AndroidReminderController` in `PranaApplication` (`reminderModule`);
+iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
+`isAllowed()` can change at any time in the phone's settings, so the page checks it
+whenever it is shown.
 
 ## App start page (`:composeApp`)
 
@@ -134,7 +161,7 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule`). iOS binds none, so Home hides the tile.
+(`appModules + gitaWidgetModule + reminderModule`). iOS binds none, so Home hides the tile.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
 

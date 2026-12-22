@@ -37,6 +37,7 @@ flowchart TD
     app[":composeApp"] --> counter[":feature:counter"]
     app --> widget[":feature:widget"]
     android --> widget
+    android --> domain
     widget --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
@@ -58,9 +59,9 @@ module sees the implementations and wires them through Koin.
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`) |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`); the daily reminder's alarm, receivers and notification (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `reminderModule`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
-| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
+| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, daily reminder page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |

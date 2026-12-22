@@ -233,7 +233,9 @@ $steps = @(
     @{ Name = 'Close sort menu'; Do = 'back'; Expect = '=Japa'; Absent = '=Japa count' }
     @{ Name = 'Global settings'; Do = 'tap'; Arg = 'Settings'; Expect = "=Defaults for every count that doesn't set its own.", '=Theme', '=Phone setting', '=Light', '=Night'; Absent = "doesn\'t" }
     @{ Name = 'Back from settings'; Do = 'back'; Expect = '=Japa', '=Add' }
-    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Privacy policy', '=About', '=Open-source licences' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Daily reminder', '=Privacy policy', '=About', '=Open-source licences' }
+    @{ Name = 'Daily reminder'; Do = 'tap'; Arg = 'Daily reminder'; Expect = '=Remind me every day', '=Time', 'a little late' }
+    @{ Name = 'Back from daily reminder'; Do = 'back'; Expect = '=Privacy policy' }
     @{ Name = 'Privacy policy'; Do = 'tap'; Arg = 'Privacy policy'; Expect = 'Last updated', 'In short' }
     @{ Name = 'Back from privacy'; Do = 'back'; Expect = '=About' }
     @{ Name = 'About'; Do = 'tap'; Arg = 'About'; Expect = 'A simple, private japa counter.', 'Made by Shiva Vashi' }

@@ -13,6 +13,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_b
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_body
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_notifications_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_notifications_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_body
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sharing_body
@@ -53,6 +55,7 @@ val privacyPolicy: List<InfoSection> = listOf(
     InfoSection(Res.string.privacy_short_title, Res.string.privacy_short_body, AppInfo.NAME),
     InfoSection(Res.string.privacy_stores_title, Res.string.privacy_stores_body),
     InfoSection(Res.string.privacy_sends_title, Res.string.privacy_sends_body),
+    InfoSection(Res.string.privacy_notifications_title, Res.string.privacy_notifications_body),
     InfoSection(Res.string.privacy_sharing_title, Res.string.privacy_sharing_body),
     InfoSection(Res.string.privacy_feedback_title, Res.string.privacy_feedback_body),
     InfoSection(Res.string.privacy_delete_title, Res.string.privacy_delete_body),

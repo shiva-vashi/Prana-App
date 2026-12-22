@@ -73,6 +73,7 @@ android {
 
 dependencies {
     implementation(projects.composeApp)
+    implementation(projects.core.domain)
     implementation(projects.feature.counter)
     implementation(projects.feature.widget)
     implementation(libs.androidx.activity.compose)
@@ -81,6 +82,7 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
 
     testImplementation(kotlin("test-junit"))
+    testImplementation(projects.core.testing)
     testImplementation(libs.robolectric)
 
     androidTestImplementation(libs.androidx.test.runner)

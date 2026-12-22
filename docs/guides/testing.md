@@ -28,7 +28,7 @@ Reports land in each module's `build/reports/`.
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
-(privacy, about, licences) and a group with its Insights. After each step it
+(daily reminder, privacy, about, licences) and a group with its Insights. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
 ```powershell

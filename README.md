@@ -40,6 +40,7 @@
   and your best day
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
+- **Daily reminder** at a time you choose (off by default)
 - **Light and dark themes**
 - **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight

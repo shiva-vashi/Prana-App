@@ -59,7 +59,16 @@ erDiagram
         INTEGER keepScreenOn
         INTEGER volumeKeys
     }
+    reminderEntity {
+        INTEGER id PK "always 0"
+        INTEGER isOn
+        INTEGER minuteOfDay "0 to 1439, local time"
+    }
 ```
+
+`reminderEntity` belongs to the phone: `BackupRepositoryImpl` never reads or
+writes it. It has no row until the reminder is first changed; until then it is off
+at 6:00 AM.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
@@ -131,6 +140,10 @@ classDiagram
         Boolean keepScreenOn
         Boolean volumeKeys
     }
+    class Reminder {
+        Boolean isOn
+        LocalTime time
+    }
     GroupProgress --> CountGroup
     GroupProgress --> "*" Count
     Count ..> CounterSettings : null overrides fall back to
@@ -168,14 +181,14 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
-intact. Gita widget settings (Android only) are **not** included, and neither are
-memberships or daily rows of deleted counts.
+intact. Gita widget settings (Android only) and the daily reminder are **not** included, and
+neither are memberships or daily rows of deleted counts.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from those two), has a higher `version`, repeats an id, membership
 or count's day, points at a missing count or group, or holds an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
-characters. Restore then replaces every table in one transaction.
+characters. Restore then replaces every table except `reminderEntity` in one transaction.
 
 ## Group share links
 

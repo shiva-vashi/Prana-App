@@ -179,6 +179,7 @@
     <string name="more_share">Share %1$s</string>
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
     <string name="more_backup_sub">Keep your counts in a file</string>
     <string name="more_privacy">Privacy policy</string>
@@ -187,9 +188,24 @@
     <string name="more_version">Version %1$s</string>
     <string name="more_licences">Open-source licences</string>
     <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
+    <!-- Daily reminder page -->
+    <string name="reminder_title">Daily reminder</string>
+    <string name="reminder_intro">Get a gentle reminder at the same time every day. Tap it to open the app.</string>
+    <string name="reminder_switch">Remind me every day</string>
+    <string name="reminder_time">Time</string>
+    <string name="reminder_time_title">Reminder time</string>
+    <string name="time_am">%1$s AM</string>
+    <string name="time_pm">%1$s PM</string>
+    <string name="reminder_late">It may arrive a little late, at times by up to an hour: the phone picks the moment, to save battery.</string>
+    <string name="reminder_refused">The reminder is off, because Prana isn’t allowed to show notifications. To use it, allow notifications in the phone’s settings, then turn it on here.</string>
+    <string name="reminder_blocked">The reminder is on, but it can’t be shown, because Prana isn’t allowed to show notifications. Allow them in the phone’s settings.</string>
+    <string name="reminder_open_settings">Open settings</string>
+    <!-- iOS notification; Android's is in androidApp/src/main/res/values/strings.xml. Never name a count: it can show on the lock screen. -->
+    <string name="reminder_notification_title">Time for japa</string>
+    <string name="reminder_notification_text">A quiet moment for your practice today.</string>
     <!-- Backup page -->
     <string name="backup_title">Back up and restore</string>
-    <string name="backup_intro">A backup is a file with your counts, groups, daily totals and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings are not included.</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings and the daily reminder are not included.</string>
     <string name="backup_save">Back up to a file</string>
     <string name="backup_restore">Restore from a file</string>
     <string name="backup_confirm_title">Replace everything?</string>
@@ -226,9 +242,11 @@
     <string name="privacy_short_title">In short</string>
     <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
     <string name="privacy_stores_title">What the app stores</string>
-    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save.</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use the daily reminder, its time and whether it is on are saved on your device too, but not in backup files.</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
+    <string name="privacy_notifications_title">Notifications</string>
+    <string name="privacy_notifications_body">The app shows a notification only if you turn on the daily reminder, and only then asks for permission. The reminder is made on your phone, and its text never mentions your counts. You can turn it off in the app, or take the permission back in your phone's settings.</string>
     <string name="privacy_sharing_title">Sharing a group</string>
     <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking.</string>
     <string name="privacy_feedback_title">Feedback emails</string>

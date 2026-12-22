@@ -54,6 +54,30 @@ A count with a goal locks once `done >= goal` **and** the user returns to the li
 `CompleteReachedCountsUseCase`. Locked counts reject `adjust` and `setDone` at the
 SQL level (`WHERE completedAt IS NULL`).
 
+## Daily reminder (Android)
+
+```mermaid
+flowchart TD
+    A([Switch turned on]) --> B{Notifications allowed?}
+    B -- No --> C[Ask for the permission]
+    C --> D{Allowed now?}
+    D -- No --> E([Stays off; the page says how to allow it])
+    B -- Yes --> F[Save it, then schedule]
+    D -- Yes --> F
+    F --> G[One inexact alarm at nextReminder]
+    G --> H[ReminderReceiver: set the next alarm]
+    H --> I([Show the notification, if allowed])
+    J([Restart, app update, clock or zone change, app opened]) --> K{Saved as on?}
+    K -- Yes --> G
+    K -- No --> L([Cancel any alarm])
+```
+
+`nextReminder(now, time, zone)` is a pure function: the first moment after `now`
+at that local time. A time skipped when clocks go forward moves later by the gap;
+a time that comes twice when they go back counts only once. Android may delay the
+alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
+On iOS one repeating notification needs none of this.
+
 ## Importing a shared group
 
 ```mermaid
