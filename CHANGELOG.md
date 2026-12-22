@@ -296,6 +296,9 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- A database error no longer closes the app. A failed read is tried again until it works, a failed read of
+  the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
+  dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
 - A group link with a year above 9999 no longer makes every later backup impossible to restore, and
   backups already made that way now restore, without that date. A link's target can be 99,999,999 at
   most, as in the app; a larger one gave a negative daily pace.

@@ -1,11 +1,8 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -22,13 +19,6 @@ import kotlin.time.Instant
 /** Real SQLDelight queries for groups and memberships. */
 class GroupsRepositoryImplTest {
 
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
-
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var counts: CountsRepositoryImpl
     private lateinit var groups: GroupsRepositoryImpl
@@ -42,8 +32,8 @@ class GroupsRepositoryImplTest {
         val noon = object : Clock {
             override fun now() = Instant.parse("2026-12-21T12:00:00Z")
         }
-        counts = CountsRepositoryImpl(db, dispatchers, noon) { TimeZone.UTC }
-        groups = GroupsRepositoryImpl(db, dispatchers)
+        counts = CountsRepositoryImpl(db, testStorage(), noon) { TimeZone.UTC }
+        groups = GroupsRepositoryImpl(db, testStorage(), Clock.System)
     }
 
     @AfterTest

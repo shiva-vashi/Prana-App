@@ -1,7 +1,6 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.CounterSettings
@@ -10,8 +9,6 @@ import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -29,13 +26,6 @@ import kotlin.time.Instant
 /** Exercises the real SQLDelight queries against an in-memory database. */
 class CountsRepositoryImplTest {
 
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
-
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var repository: CountsRepositoryImpl
 
@@ -43,7 +33,7 @@ class CountsRepositoryImplTest {
     fun setUp() {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PranaDatabase.Schema.create(driver)
-        repository = CountsRepositoryImpl(PranaDatabase(driver), dispatchers)
+        repository = CountsRepositoryImpl(PranaDatabase(driver), testStorage(), Clock.System)
     }
 
     @AfterTest
@@ -100,9 +90,9 @@ class CountsRepositoryImplTest {
         }
         var zone: TimeZone = TimeZone.UTC
         val database = PranaDatabase(driver)
-        val travelling = CountsRepositoryImpl(database, dispatchers, nearMidnight) { zone }
+        val travelling = CountsRepositoryImpl(database, testStorage(), nearMidnight) { zone }
         val id = (travelling.create("Gayatri", null) as Outcome.Success).value
-        val groups = GroupsRepositoryImpl(database, dispatchers)
+        val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
         val group = (groups.create("G", null, 100, null, setOf(id)) as Outcome.Success).value
 
         travelling.adjust(id, 1)
@@ -120,7 +110,7 @@ class CountsRepositoryImplTest {
         var now = Instant.parse("2026-12-21T12:00:00Z")
         val dated = CountsRepositoryImpl(
             PranaDatabase(driver),
-            dispatchers,
+            testStorage(),
             clock = object : Clock {
                 override fun now() = now
             },

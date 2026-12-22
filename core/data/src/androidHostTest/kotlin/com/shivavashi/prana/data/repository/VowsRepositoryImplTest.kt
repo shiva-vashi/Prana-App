@@ -1,13 +1,10 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -19,14 +16,8 @@ import kotlin.test.assertIs
 /** Vows against the real queries. */
 class VowsRepositoryImplTest {
 
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { PranaDatabase.Schema.create(it) }
-    private val vows = VowsRepositoryImpl(PranaDatabase(driver), dispatchers)
+    private val vows = VowsRepositoryImpl(PranaDatabase(driver), testStorage())
     private val vow = Vow(
         0,
         "Morning",
@@ -114,5 +105,13 @@ class VowsRepositoryImplTest {
         val queries = PranaDatabase(driver).sankalpaQueries
         assertEquals(emptyList(), queries.selectActions().executeAsList())
         assertEquals(emptyList(), queries.selectTicks().executeAsList())
+    }
+
+    @Test
+    fun anUnknownStatus_countsAsActiveUntilTheVowIsClosed() = runTest {
+        repeat(2) { vows.create(vow) }
+        vows.close(vow.copy(id = 1, status = VowStatus.COMPLETED, closedDay = today))
+        driver.execute(null, "UPDATE sankalpaEntity SET status = 'PAUSED'", 0)
+        assertEquals(mapOf(1L to VowStatus.ENDED, 2L to VowStatus.ACTIVE), all().associate { it.id to it.status })
     }
 }

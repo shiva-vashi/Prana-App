@@ -14,6 +14,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
+import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.model.Reminder
@@ -69,7 +70,7 @@ class ReminderAlarmTest {
         }
         val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
         controller = AndroidReminderController(context, observe, clock) { zone }
-        startKoin { modules(module { single { controller } }) }
+        startKoin { modules(commonModule, module { single { controller } }) }
     }
 
     @After

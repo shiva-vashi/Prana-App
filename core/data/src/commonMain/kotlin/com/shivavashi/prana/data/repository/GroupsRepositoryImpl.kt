@@ -1,9 +1,5 @@
 package com.shivavashi.prana.data.repository
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
-import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.JapaGroupEntity
 import com.shivavashi.prana.database.PranaDatabase
@@ -12,36 +8,25 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupMember
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** SQLDelight-backed [GroupsRepository]. */
 @Suppress("TooManyFunctions") // one function per repository operation
-class GroupsRepositoryImpl(
-    database: PranaDatabase,
-    private val dispatchers: DispatcherProvider,
-    private val clock: Clock = Clock.System,
-) : GroupsRepository {
+class GroupsRepositoryImpl(database: PranaDatabase, private val storage: StorageAccess, private val clock: Clock) :
+    GroupsRepository {
 
     private val queries = database.japaGroupQueries
     private val countQueries = database.japaCountQueries
 
-    override fun observeGroups(): Flow<List<CountGroup>> = queries.selectGroups()
-        .asFlow()
-        .mapToList(dispatchers.io)
-        .map { rows -> rows.map { it.toDomain() } }
+    override fun observeGroups(): Flow<List<CountGroup>> = storage.observeList(queries.selectGroups()) { it.toDomain() }
 
-    override fun observeMembers(): Flow<List<GroupMember>> = queries.selectMembers(::toMember)
-        .asFlow()
-        .mapToList(dispatchers.io)
+    override fun observeMembers(): Flow<List<GroupMember>> =
+        storage.observeList(queries.selectMembers(::toMember)) { it }
 
-    override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> = countQueries.dailyForGroup(groupId)
-        .asFlow()
-        .mapToList(dispatchers.io)
-        .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.total.toInt()) } }
+    override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> =
+        storage.observeList(countQueries.dailyForGroup(groupId)) { DayTotal(LocalDate.parse(it.day), it.total.toInt()) }
 
     override suspend fun create(
         name: String,
@@ -49,7 +34,7 @@ class GroupsRepositoryImpl(
         target: Int,
         targetDate: LocalDate?,
         countIds: Set<Long>,
-    ): Outcome<Long> = storageCatching {
+    ): Outcome<Long> = storage.catching {
         queries.transactionWithResult {
             queries.insertGroup(
                 name,
@@ -71,7 +56,7 @@ class GroupsRepositoryImpl(
         target: Int,
         targetDate: LocalDate?,
         countIds: Set<Long>,
-    ) = storageCatching {
+    ) = storage.catching {
         queries.transaction {
             queries.updateGroup(name, description, target.toLong(), targetDate?.toString(), id)
             val current = queries.selectMembers(::toMember).executeAsList()
@@ -84,9 +69,9 @@ class GroupsRepositoryImpl(
     }
 
     override suspend fun setCollapsed(id: Long, collapsed: Boolean): Outcome<Unit> =
-        storageCatching { queries.setCollapsed(if (collapsed) 1L else 0L, id) }
+        storage.catching { queries.setCollapsed(if (collapsed) 1L else 0L, id) }
 
-    override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = storageCatching {
+    override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = storage.catching {
         queries.transaction {
             val current = queries.selectMembers(::toMember).executeAsList()
                 .filter { it.countId == countId }
@@ -97,30 +82,20 @@ class GroupsRepositoryImpl(
         }
     }
 
-    override suspend fun reset(id: Long) = storageCatching {
+    override suspend fun reset(id: Long) = storage.catching {
         queries.transaction {
             queries.resetCountsOfGroup(id)
             queries.resetBaselinesOfGroup(id)
         }
     }
 
-    override suspend fun delete(id: Long, deleteCounts: Boolean) = storageCatching {
+    override suspend fun delete(id: Long, deleteCounts: Boolean) = storage.catching {
         queries.transaction {
             if (deleteCounts) queries.deleteCountsOfGroup(id)
             queries.deleteMembersOfGroup(id)
             queries.deleteGroup(id)
         }
     }
-
-    private suspend inline fun <T> storageCatching(crossinline block: () -> T): Outcome<T> =
-        withContext(dispatchers.io) {
-            @Suppress("TooGenericExceptionCaught")
-            try {
-                Outcome.Success(block())
-            } catch (error: Exception) {
-                Outcome.Failure(AppError.Storage(error))
-            }
-        }
 }
 
 internal fun JapaGroupEntity.toDomain() = CountGroup(

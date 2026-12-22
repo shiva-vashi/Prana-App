@@ -1,7 +1,6 @@
 package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
-import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.data.backup.BackupFormat
 import com.shivavashi.prana.database.GroupMemberEntity
@@ -21,8 +20,9 @@ import kotlin.time.Clock
 /** [BackupRepository] over the SQLDelight database and the [BackupFormat] file. */
 class BackupRepositoryImpl(
     database: PranaDatabase,
+    private val storage: StorageAccess,
     private val dispatchers: DispatcherProvider,
-    private val clock: Clock = Clock.System,
+    private val clock: Clock,
 ) : BackupRepository {
 
     private val counts = database.japaCountQueries
@@ -33,30 +33,17 @@ class BackupRepositoryImpl(
     private val reminders = database.reminderQueries
     private val silence = database.silenceQueries
 
-    override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
-        @Suppress("TooGenericExceptionCaught")
-        try {
-            val bytes = BackupFormat.encode(snapshot())
-            // A file the app couldn't read back would be no backup.
-            check(bytes.size <= MAX_BACKUP_BYTES) { "Backup is ${bytes.size} bytes" }
-            Outcome.Success(bytes)
-        } catch (error: Exception) {
-            Outcome.Failure(AppError.Storage(error))
-        }
+    override suspend fun export(): Outcome<ByteArray> = storage.catching {
+        val bytes = BackupFormat.encode(snapshot())
+        // A file the app couldn't read back would be no backup.
+        check(bytes.size <= MAX_BACKUP_BYTES) { "Backup is ${bytes.size} bytes" }
+        bytes
     }
 
     override suspend fun read(bytes: ByteArray): BackupReadResult =
         withContext(dispatchers.default) { BackupFormat.decode(bytes) }
 
-    override suspend fun restore(data: BackupData): Outcome<Unit> = withContext(dispatchers.io) {
-        @Suppress("TooGenericExceptionCaught")
-        try {
-            replaceAll(data)
-            Outcome.Success(Unit)
-        } catch (error: Exception) {
-            Outcome.Failure(AppError.Storage(error))
-        }
-    }
+    override suspend fun restore(data: BackupData): Outcome<Unit> = storage.catching { replaceAll(data) }
 
     /** One transaction, so the tables are read at the same moment. */
     private fun snapshot(): BackupData = counts.transactionWithResult {

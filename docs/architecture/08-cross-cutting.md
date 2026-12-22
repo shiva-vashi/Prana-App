@@ -11,7 +11,13 @@ last_updated: 2026-12-22
 
 - `AppError` (`Storage`, `Network`, `Validation`, `Unknown`) is the only error type that crosses layers.
 - Repository writes return `Outcome<T>` (`Success` / `Failure`); they never throw across a boundary.
-- `storageCatching` runs each write on the IO dispatcher and maps any exception to `AppError.Storage`.
+- Every repository uses the database through `StorageAccess` in `:core:data`:
+  - `catching` runs each write on the IO dispatcher, logs an exception and maps it to `AppError.Storage`.
+  - `observeList` and `observeOne` turn a query into a flow. A read that fails is logged and tried again after 1, 2, 3…
+    and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
+    does the same for a flow made of several queries.
+- A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
+- `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." or "Something went wrong."
 
 ## Dependency injection
@@ -50,7 +56,8 @@ test dispatcher. SQLDelight flows map on `io`.
 
 ## Logging, analytics and crash reporting
 
-`AppLogger` is the logging interface. `AnalyticsTracker` and `CrashReporter` are
+`AppLogger` is the logging interface. `StorageAccess` and `runAsync` log their failures with it: the exception
+only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
 vendor-neutral and wired to no-op implementations, which keeps the app fully
 offline. `CrashReportingLogger` is ready to forward error logs if a vendor is ever
 added, which would need a privacy policy change first.

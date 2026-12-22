@@ -1,9 +1,5 @@
 package com.shivavashi.prana.data.repository
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
-import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.database.SankalpaActionEntity
@@ -14,23 +10,23 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
 /** [VowsRepository] over the SQLDelight database. */
-class VowsRepositoryImpl(private val database: PranaDatabase, private val dispatchers: DispatcherProvider) :
-    VowsRepository {
+class VowsRepositoryImpl(private val database: PranaDatabase, private val storage: StorageAccess) : VowsRepository {
 
     private val vows = database.sankalpaQueries
 
-    override fun observeVows(): Flow<List<Vow>> = combine(
-        vows.selectVows().asFlow().mapToList(dispatchers.io),
-        vows.selectActions().asFlow().mapToList(dispatchers.io),
-        vows.selectTicks().asFlow().mapToList(dispatchers.io),
-        ::toVows,
+    override fun observeVows(): Flow<List<Vow>> = storage.guarded(
+        combine(
+            storage.observeList(vows.selectVows()) { it },
+            storage.observeList(vows.selectActions()) { it },
+            storage.observeList(vows.selectTicks()) { it },
+            ::toVows,
+        ),
     )
 
-    override suspend fun create(vow: Vow): Outcome<Long> = storageCatching {
+    override suspend fun create(vow: Vow): Outcome<Long> = storage.catching {
         vows.transactionWithResult {
             vows.insertVow(
                 name = vow.name,
@@ -46,7 +42,7 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val dispat
     }
 
     override suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> =
-        storageCatching {
+        storage.catching {
             if (isDone) {
                 vows.tick(day = day.toString(), position = position.toLong(), vowId = id)
             } else {
@@ -54,7 +50,7 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val dispat
             }
         }
 
-    override suspend fun close(vow: Vow): Outcome<Unit> = storageCatching {
+    override suspend fun close(vow: Vow): Outcome<Unit> = storage.catching {
         vows.closeVow(
             status = vow.status.name,
             closedDay = vow.closedDay?.toString(),
@@ -64,23 +60,13 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val dispat
         )
     }
 
-    override suspend fun delete(id: Long): Outcome<Unit> = storageCatching {
+    override suspend fun delete(id: Long): Outcome<Unit> = storage.catching {
         vows.transaction {
             vows.deleteVow(id)
             vows.deleteActionsOfVow(id)
             vows.deleteTicksOfVow(id)
         }
     }
-
-    private suspend inline fun <T> storageCatching(crossinline block: () -> T): Outcome<T> =
-        withContext(dispatchers.io) {
-            @Suppress("TooGenericExceptionCaught")
-            try {
-                Outcome.Success(block())
-            } catch (error: Exception) {
-                Outcome.Failure(AppError.Storage(error))
-            }
-        }
 }
 
 /**
@@ -104,7 +90,7 @@ internal fun toVows(
             lengthDays = row.lengthDays.toInt(),
             startDay = LocalDate.parse(row.startDay),
             restartOnMiss = row.restartOnMiss != 0L,
-            status = VowStatus.valueOf(row.status),
+            status = enumOrNull<VowStatus>(row.status) ?: statusFrom(row.closedDay),
             closedDay = row.closedDay?.let(LocalDate::parse),
             keptDays = row.keptDays.toInt(),
             missedDays = row.missedDays.toInt(),
@@ -113,6 +99,9 @@ internal fun toVows(
         )
     }
 }
+
+/** For a status this version doesn't know. Only an active vow has no closed day, and a backup insists on that. */
+private fun statusFrom(closedDay: String?) = if (closedDay == null) VowStatus.ACTIVE else VowStatus.ENDED
 
 internal fun Vow.toEntity() = SankalpaEntity(
     id = id,

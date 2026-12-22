@@ -1,9 +1,5 @@
 package com.shivavashi.prana.data.repository
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOneOrNull
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.CounterSettingsEntity
@@ -18,8 +14,6 @@ import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -28,13 +22,13 @@ import kotlin.time.Instant
 
 /**
  * Local-first [CountsRepository]: the device DB is the source of truth, reads
- * are reactive SQLDelight flows, and storage failures become [AppError.Storage].
+ * are reactive SQLDelight flows, and storage failures become [AppError.Storage]; see [StorageAccess].
  */
 @Suppress("TooManyFunctions") // one function per repository operation
 class CountsRepositoryImpl(
     database: PranaDatabase,
-    private val dispatchers: DispatcherProvider,
-    private val clock: Clock = Clock.System,
+    private val storage: StorageAccess,
+    private val clock: Clock,
     // A provider, not a value: the zone can change while the process is alive.
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : CountsRepository {
@@ -42,41 +36,31 @@ class CountsRepositoryImpl(
     private val counts = database.japaCountQueries
     private val settings = database.counterSettingsQueries
 
-    override fun observeCounts(): Flow<List<Count>> = counts.selectAll()
-        .asFlow()
-        .mapToList(dispatchers.io)
-        .map { rows -> rows.map { it.toDomain() } }
+    override fun observeCounts(): Flow<List<Count>> = storage.observeList(counts.selectAll()) { it.toDomain() }
 
-    override fun observeCount(id: Long): Flow<Count?> = counts.selectById(id)
-        .asFlow()
-        .mapToOneOrNull(dispatchers.io)
-        .map { it?.toDomain() }
+    override fun observeCount(id: Long): Flow<Count?> = storage.observeOne(counts.selectById(id)) { it?.toDomain() }
 
-    override fun observeSettings(): Flow<CounterSettings> = settings.selectSettings()
-        .asFlow()
-        .mapToOneOrNull(dispatchers.io)
-        .map { it?.toDomain() ?: CounterSettings() }
+    override fun observeSettings(): Flow<CounterSettings> =
+        storage.observeOne(settings.selectSettings()) { it?.toDomain() ?: CounterSettings() }
 
-    override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = counts.dailyForCount(countId)
-        .asFlow()
-        .mapToList(dispatchers.io)
-        .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) } }
+    override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> =
+        storage.observeList(counts.dailyForCount(countId)) { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) }
 
-    override suspend fun create(title: String, goal: Int?): Outcome<Long> = storageCatching {
+    override suspend fun create(title: String, goal: Int?): Outcome<Long> = storage.catching {
         counts.transactionWithResult {
             counts.insertCount(title, goal?.toLong(), clock.now().toEpochMilliseconds())
             counts.lastInsertId().executeAsOne()
         }
     }
 
-    override suspend fun rename(id: Long, title: String): Outcome<Unit> = storageCatching { counts.rename(title, id) }
+    override suspend fun rename(id: Long, title: String): Outcome<Unit> = storage.catching { counts.rename(title, id) }
 
-    override suspend fun adjust(id: Long, delta: Int) = storageCatching {
+    override suspend fun adjust(id: Long, delta: Int) = storage.catching {
         recordingDaily(id, record = true) { counts.adjust(delta.toLong(), id) }
     }
 
     // A reset to 0 isn't japa done that day, so it doesn't touch the daily history.
-    override suspend fun setDone(id: Long, done: Int) = storageCatching {
+    override suspend fun setDone(id: Long, done: Int) = storage.catching {
         recordingDaily(id, record = done > 0) { counts.setDone(done.toLong(), id) }
     }
 
@@ -98,7 +82,7 @@ class CountsRepositoryImpl(
         view: CounterViewMode?,
         sound: Boolean?,
         haptics: Boolean?,
-    ): Outcome<Unit> = storageCatching {
+    ): Outcome<Unit> = storage.catching {
         counts.updateCountSettings(
             goal = goal?.toLong(),
             viewMode = view?.name,
@@ -108,16 +92,16 @@ class CountsRepositoryImpl(
         )
     }
 
-    override suspend fun completeReached(): Outcome<Unit> = storageCatching {
+    override suspend fun completeReached(): Outcome<Unit> = storage.catching {
         counts.completeReached(clock.now().toEpochMilliseconds())
     }
 
-    override suspend fun delete(id: Long): Outcome<Unit> = storageCatching { counts.deleteById(id) }
+    override suspend fun delete(id: Long): Outcome<Unit> = storage.catching { counts.deleteById(id) }
 
     override suspend fun restore(count: Count): Outcome<Unit> =
-        storageCatching { counts.restoreCount(count.toEntity()) }
+        storage.catching { counts.restoreCount(count.toEntity()) }
 
-    override suspend fun updateSettings(settings: CounterSettings): Outcome<Unit> = storageCatching {
+    override suspend fun updateSettings(settings: CounterSettings): Outcome<Unit> = storage.catching {
         this.settings.upsertSettings(
             defaultView = settings.defaultView.name,
             sound = settings.sound.toLong(),
@@ -129,21 +113,12 @@ class CountsRepositoryImpl(
             volumeKeys = settings.volumeKeys.toLong(),
         )
     }
-
-    private suspend inline fun <T> storageCatching(crossinline block: () -> T): Outcome<T> =
-        withContext(dispatchers.io) {
-            @Suppress("TooGenericExceptionCaught")
-            try {
-                Outcome.Success(block())
-            } catch (error: Exception) {
-                Outcome.Failure(AppError.Storage(error))
-            }
-        }
 }
 
 internal fun Boolean.toLong(): Long = if (this) 1L else 0L
 
-private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
+/** The entry called [name]; null for a name this version of the app doesn't know. */
+internal inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
     name?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
 
 internal fun JapaCountEntity.toDomain() = Count(

@@ -216,10 +216,10 @@ A bar is a day in the 30-day view and a week in the others; an average is weight
 flowchart TD
     A([User intent]) --> B[ViewModel runWrite]
     B --> C[Use case]
-    C --> D[Repository storageCatching on IO dispatcher]
+    C --> D[Repository StorageAccess.catching on IO dispatcher]
     D --> E{Exception?}
     E -- No --> F[Outcome.Success]
-    E -- Yes --> G[Outcome.Failure AppError.Storage]
+    E -- Yes --> G[Logged; Outcome.Failure AppError.Storage]
     F --> H([Flow re-emits; UI updates])
     G --> I[toUiError → state.error]
     I --> J([Snackbar: Couldn't save — please try again.])
