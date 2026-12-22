@@ -44,7 +44,7 @@ flowchart LR
 | ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` |
 | Compose UI | Robolectric | `CounterScreensTest.kt` |
 | Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |
-| End to end | Instrumented Compose tests on an emulator (API 36 in CI) | `androidApp/src/androidTest/.../AppEndToEndTest.kt` |
+| End to end | Instrumented Compose tests on an emulator (API 37.2 in CI) | `androidApp/src/androidTest/.../AppEndToEndTest.kt` |
 | DI graph | koin-test | `composeApp/.../AppModulesTest.kt` |
 | Coverage | Kover, merged at the root; build fails below 90% lines | `./gradlew :koverVerify` |
 

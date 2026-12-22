@@ -12,6 +12,11 @@
   crash log must be empty. The test creates one count ('Smoke Count') and one
   group ('Smoke Group') and deletes both, so the emulator keeps its data.
 
+  It also puts the Gita widget on the home screen (and leaves it there), and
+  turns the daily reminder on, fires its alarm and turns it off again. Only the
+  system may fire the alarm, so that step runs adb as root, which needs a
+  'google_apis' image, not a Play Store one.
+
 .EXAMPLE
   .\deployments\emulator\smoke-test.ps1              # build, install, test
   .\deployments\emulator\smoke-test.ps1 -SkipBuild   # reuse the last debug APK
@@ -83,6 +88,10 @@ Adb install -r $apk | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'adb install failed.' }
 Adb logcat -b crash -c
 Adb shell am force-stop $pkg
+# Take the notification permission back, so turning the reminder on asks for it.
+$notifications = 'android.permission.POST_NOTIFICATIONS'
+Adb shell pm revoke $pkg $notifications
+Adb shell pm clear-permission-flags $pkg $notifications user-set user-fixed
 Adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 *> $null
 
 # --- Screen reading -----------------------------------------------------------
@@ -95,7 +104,8 @@ function Get-Nodes {
     foreach ($n in $doc.SelectNodes('//node')) {
         if ($n.bounds -match '\[(\d+),(\d+)\]\[(\d+),(\d+)\]') {
             [pscustomobject]@{
-                Text = $n.text; Desc = $n.'content-desc'
+                Text = $n.text; Desc = $n.'content-desc'; Id = $n.'resource-id'
+                Checkable = $n.checkable -eq 'true'; Checked = $n.checked -eq 'true'
                 X1 = [int]$Matches[1]; Y1 = [int]$Matches[2]; X2 = [int]$Matches[3]; Y2 = [int]$Matches[4]
             }
         }
@@ -165,6 +175,87 @@ function Hide-KeyboardIfCovering([string]$field) {
     if (-not (Find-Node (Get-Nodes) $field)) { throw "Back closed the dialog along with the keyboard ('$field' is gone)" }
 }
 
+# Runs $test until it returns something, and returns that.
+function Wait-For([string]$what, [scriptblock]$test) {
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    do {
+        $result = & $test
+        if ($result) { return $result }
+        Start-Sleep -Milliseconds 400
+    } while ((Get-Date) -lt $deadline)
+    throw "timed out waiting for $what"
+}
+
+# --- Gita widget --------------------------------------------------------------
+function Add-Widget {
+    $already = 'The widget is already on your home screen.'
+    Invoke-Tap (Wait-Node 'Add to home screen')
+    # The launcher asks first, unless an earlier run left the widget there.
+    $answer = Wait-For 'the launcher to offer the widget' {
+        $nodes = @(Get-Nodes)
+        if (Find-Node $nodes $already) { 'already there' }
+        elseif (Find-Node $nodes 'Cancel') { Find-Node $nodes 'Add to home screen' }
+    }
+    if ($answer -ne 'already there') { Invoke-Tap $answer }
+    $null = Wait-For 'the widget to be placed' {
+        (Adb shell dumpsys appwidget | Out-String) -match "(?s)\nWidgets:.*?ComponentInfo\{$([regex]::Escape($pkg))/.*?\nHosts:"
+    }
+}
+
+function Get-WidgetNodes { @(Get-Nodes | Where-Object { $_.Id -like "${pkg}:id/gita_*" }) }
+
+# Taps a part of the widget, waiting for it: a widget being redrawn is briefly unreadable.
+function Invoke-WidgetTap([string]$id) {
+    Invoke-Tap (Wait-For "the widget's $id" { Get-WidgetNodes | Where-Object { $_.Id -like "*/$id" } | Select-Object -First 1 })
+}
+
+# Goes to the home screen page the widget is on.
+function Show-Widget {
+    Adb shell input keyevent 3
+    Start-Sleep -Milliseconds 800
+    Adb shell input keyevent 3   # from any page back to the first
+    for ($page = 1; $page -le 5; $page++) {
+        Start-Sleep -Milliseconds 800
+        if (@(Get-WidgetNodes).Count) { return }
+        Adb shell input swipe 900 1100 150 1100 150
+    }
+    throw 'the widget is not on the first 5 home screen pages'
+}
+
+function Get-WidgetVerse { (Get-WidgetNodes | Where-Object { $_.Text } | ForEach-Object { $_.Text }) -join "`n" }
+
+function Test-WidgetRefresh {
+    $before = Wait-For 'a verse on the widget' { Get-WidgetVerse }
+    Invoke-WidgetTap 'gita_next'
+    $null = Wait-For 'another verse on the widget' {
+        $now = Get-WidgetVerse
+        $now -and $now -cne $before
+    }
+}
+
+# --- Daily reminder -----------------------------------------------------------
+$receiver = "$pkg/com.shivavashi.prana.reminder.ReminderReceiver"
+
+# Only a pending alarm has its tag on a line of its own; removed ones stay in the report's history.
+function Test-ReminderAlarm { (Adb shell dumpsys alarm | Out-String) -match "(?m)^\s*tag=\*walarm\*:$([regex]::Escape($receiver))" }
+
+function Test-ReminderShown {
+    (Adb shell dumpsys notification | Out-String) -match "NotificationRecord\([^\n]*pkg=$([regex]::Escape($pkg)) "
+}
+
+# Fires the alarm's broadcast now, instead of waiting until the reminder's time.
+function Invoke-ReminderAlarm {
+    Adb root | Out-Null
+    try {
+        $null = Wait-For 'adb to run as root (needs a google_apis image)' { "$(Adb shell id -u 2>$null)".Trim() -eq '0' }
+        Adb shell am broadcast -n $receiver | Out-Null
+        $null = Wait-For 'the reminder notification' { Test-ReminderShown }
+    } finally {
+        Adb unroot | Out-Null
+        $null = Wait-For 'adb to come back' { "$(Adb shell id -u 2>$null)".Trim() -eq '2000' }
+    }
+}
+
 # --- Actions -----------------------------------------------------------------
 function Invoke-Action($step) {
     switch ($step.Do) {
@@ -200,6 +291,15 @@ function Invoke-Action($step) {
             } while ((Get-Date) -lt $deadline)
             throw "no '$($step.Arg[1])' button next to '$($step.Arg[0])'"
         }
+        'switch' {
+            # Arg = @(label, on): the switch beside the label, tapped only if it isn't already so.
+            $label, $on = $step.Arg
+            $row = Wait-Node $label
+            $switch = Get-Nodes | Where-Object { $_.Checkable -and $_.Y1 -le $row.Y2 -and $_.Y2 -ge $row.Y1 } | Select-Object -First 1
+            if (-not $switch) { throw "no switch next to '$label'" }
+            if ($switch.Checked -ne $on) { Invoke-Tap $switch }
+        }
+        'run' { & $step.Arg }
         'none' { }
         default { throw "unknown action '$($step.Do)'" }
     }
@@ -212,6 +312,10 @@ $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $steps = @(
     @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Gita widget', '=More' }
     @{ Name = 'Gita widget page'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now', 'Next verse', '=Theme' }
+    @{ Name = 'Add the widget'; Do = 'run'; Arg = { Add-Widget } }
+    @{ Name = 'Widget on the home screen'; Do = 'run'; Arg = { Show-Widget }; Expect = 'Bhagavad Gita', '=Show another verse' }
+    @{ Name = 'Widget shows another verse'; Do = 'run'; Arg = { Test-WidgetRefresh } }
+    @{ Name = 'Tap the widget opens the app'; Do = 'run'; Arg = { Invoke-WidgetTap 'gita_reference' }; Expect = '=On your widget now' }
     @{ Name = 'Back to home'; Do = 'back'; Expect = '=Japa', '=Gita widget' }
     @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add', '=Settings' }
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }
@@ -235,6 +339,16 @@ $steps = @(
     @{ Name = 'Back from settings'; Do = 'back'; Expect = '=Japa', '=Add' }
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Daily reminder', '=Privacy policy', '=About', '=Open-source licences' }
     @{ Name = 'Daily reminder'; Do = 'tap'; Arg = 'Daily reminder'; Expect = '=Remind me every day', '=Time', 'a little late' }
+    @{ Name = 'Reminder off to start with'; Do = 'switch'; Arg = 'Remind me every day', $false; Expect = '=Remind me every day' }
+    @{ Name = 'Turning it on asks permission'; Do = 'switch'; Arg = 'Remind me every day', $true; Expect = '=Allow' }
+    @{ Name = 'Allow notifications'; Do = 'tap'; Arg = 'Allow'; Expect = '=Remind me every day'; Absent = 'allowed to show notifications' }
+    @{ Name = 'Reminder alarm is set'; Do = 'run'; Arg = { $null = Wait-For 'the reminder alarm' { Test-ReminderAlarm } } }
+    @{ Name = 'Alarm shows the notification'; Do = 'run'; Arg = { Invoke-ReminderAlarm } }
+    @{ Name = 'Notification text'; Do = 'run'; Arg = { Adb shell cmd statusbar expand-notifications }; Expect = '=Time for japa', '=A quiet moment for your practice today.' }
+    @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Time for japa'; Expect = '=Remind me every day' }
+    @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
+    @{ Name = 'Turn the reminder off'; Do = 'switch'; Arg = 'Remind me every day', $false; Expect = '=Remind me every day' }
+    @{ Name = 'Reminder alarm is gone'; Do = 'run'; Arg = { $null = Wait-For 'the alarm to go' { -not (Test-ReminderAlarm) } } }
     @{ Name = 'Back from daily reminder'; Do = 'back'; Expect = '=Privacy policy' }
     @{ Name = 'Privacy policy'; Do = 'tap'; Arg = 'Privacy policy'; Expect = 'Last updated', 'In short' }
     @{ Name = 'Back from privacy'; Do = 'back'; Expect = '=About' }
@@ -273,7 +387,7 @@ foreach ($step in $steps) {
         do {
             Start-Sleep -Milliseconds 400
             $nodes = @(Get-Nodes)
-            $missing = @($step.Expect | Where-Object { -not (Test-Expect $nodes $_) })
+            $missing = @($step.Expect | Where-Object { $_ -and -not (Test-Expect $nodes $_) })
             $present = @($step.Absent | Where-Object { $_ -and (Test-Expect $nodes $_) })
         } while (($missing.Count -or $present.Count) -and (Get-Date) -lt $deadline)
     } catch { $err = $_.Exception.Message }
@@ -307,7 +421,8 @@ if ($crash) {
 
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
-    Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count" or "Smoke Group") by hand.'
+    Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count" or "Smoke Group") by hand,'
+    Write-Host 'and turn the daily reminder off if it is still on.'
     exit 1
 }
 Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green

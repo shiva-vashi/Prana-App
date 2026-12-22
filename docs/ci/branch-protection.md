@@ -46,7 +46,7 @@ if a broken iOS build should block merges.
 
 ## The end-to-end tests
 
-The `e2e` job in `pr.yml` runs the instrumented tests on an API 36 emulator.
+The `e2e` job in `pr.yml` runs the instrumented tests on an API 37.2 (Android 17) emulator.
 It isn't a required check. Add `e2e` to the list above if a failure should block merges;
 the cost is that an emulator that fails to start then blocks them too.
 

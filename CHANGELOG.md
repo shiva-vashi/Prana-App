@@ -9,7 +9,7 @@ workflow.
 ## [Unreleased]
 
 ### Added
-- CI runs the instrumented end-to-end tests on an Android 16
+- CI runs the instrumented end-to-end tests on an Android 17
   emulator on every pull request (the `e2e` job). They now also cover malas,
   count Insights and the reminder page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
@@ -83,6 +83,8 @@ workflow.
   It builds and installs the debug app on the `prana_pixel` emulator, walks
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
+  It also adds the Gita widget to the home screen and changes its verse, and
+  turns the daily reminder on, fires its alarm and opens its notification.
 - Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
   (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
   `prana_pixel` emulator. They cover the list, a new count, counter and global
@@ -96,8 +98,11 @@ workflow.
 - **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
   properly on Android 7, where `kotlinx-datetime` misses the `java.time` it needs.
   Android 8 to 11 are dropped by choice; phones on them get no more updates.
-- Android targetSdk is now 36 (Android 16), which Google Play requires for new
-  apps and updates since 2026-08-31. No app code needed changing.
+- **The app now targets Android 17** (targetSdk 37, was 35; compileSdk 37.2).
+  Google Play requires at least 36 for new apps and updates since 2026-08-31.
+  No app code needed changing. The `prana_pixel` emulator, the setup scripts
+  and CI's `e2e` job now use Android 17 (API 37.2) too, with 6 GB of emulator
+  storage, because the default 800 MB is too small to install the app.
 - README brought up to date: Home page and Gita widget in the features, iPhone
   install, macOS setup, the App Release / Code Release workflows, the
   `:feature:widget` module and the emulator smoke test.

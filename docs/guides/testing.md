@@ -62,8 +62,19 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   `dumpsys window`); then it presses Back to hide it. A Back
   sent while the keyboard is still opening closes the dialog too, so the step
   then checks the field is still on screen and fails if it isn't.
+- **Gita widget:** it adds the widget from the app, finds it on the home screen,
+  taps ↻ and checks that the verse changes, then taps the widget to open the app.
+  The widget stays on the home screen, and later runs use the one already there.
+- **Daily reminder:** it turns the reminder on, allows notifications, checks the
+  alarm is set, fires it, reads the notification and taps it to open the app,
+  then turns the reminder off and checks the alarm is gone. Each run first takes
+  the debug app's notification permission back, so that the app asks for it.
+  - Only the system may fire the alarm, so that step briefly runs adb as root.
+    This works on the `google_apis` image the setup scripts install, not on a
+    Play Store image.
+  - It doesn't check that Android fires the alarm at the chosen time.
 - To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
-  `menuFor`, `none`) and the texts expected afterwards (`=` for an exact
+  `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring).
 
 ## Instrumented end-to-end tests
@@ -97,7 +108,7 @@ $env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugA
 - Use `menuItem(...)` for dropdown items: it matches only text inside the open
   popup, not the same text elsewhere (for example the row's swipe "Delete").
 - CI runs them too: the `e2e` job in `.github/workflows/pr.yml` starts an
-  emulator on API 36 (the target). When it fails, its report and logs are
+  emulator on API 37.2 (Android 17, the target). When it fails, its report and logs are
   attached to the run as `e2e-reports`. API 31, the oldest supported version,
   isn't tested in CI.
 

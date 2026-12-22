@@ -127,7 +127,7 @@ $env:ANDROID_HOME = $sdk; $env:ANDROID_SDK_ROOT = $sdk
 ```powershell
 $sm = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
 ("y`n" * 100) | & $sm --licenses --sdk_root="$sdk"
-& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-35" "build-tools;34.0.0"
+& $sm --sdk_root="$sdk" "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
 ```
 
 Verify:
@@ -136,7 +136,7 @@ Verify:
 & $sm --sdk_root="$sdk" --list_installed
 ```
 
-You should see `platform-tools`, `platforms;android-35`, `build-tools;34.0.0`.
+You should see `platform-tools`, `platforms;android-37.2`, `build-tools;36.0.0`.
 (Build-tools is picked by AGP 9.5.3; nothing in the project sets
 `buildToolsVersion`.)
 
@@ -188,16 +188,19 @@ $sdk = "$env:ANDROID_HOME"
 $sm  = "$sdk\cmdline-tools\latest\bin\sdkmanager.bat"
 $am  = "$sdk\cmdline-tools\latest\bin\avdmanager.bat"
 $adb = "$sdk\platform-tools\adb.exe"
-$image = "system-images;android-35;google_apis;x86_64"
+$image = "system-images;android-37.2;google_apis;x86_64"
 
 # 1. Install the emulator + a system image (first run ~4 GB)
 ("y`n" * 100) | & $sm --sdk_root="$sdk" "emulator" $image
 
 # 2. Sanity-check the image downloaded fully (must contain system.img)
-Test-Path "$sdk\system-images\android-35\google_apis\x86_64\system.img"
+Test-Path "$sdk\system-images\android-37.2\google_apis\x86_64\system.img"
 
 # 3. Create the AVD (once)
 "no" | & $am create avd -n prana_pixel -k $image -d pixel_6 --force
+#    Its default 800 MB of storage is too small to install the app on Android 17: make it 6 GB
+$ini = "$HOME\.android\avd\prana_pixel.avd\config.ini"
+(Get-Content $ini) -replace '^disk\.dataPartition\.size=.*', 'disk.dataPartition.size=6442450944' | Set-Content $ini
 
 # 4. Boot it (opens a window; omit -no-window to watch)
 Start-Process "$sdk\emulator\emulator.exe" -ArgumentList "-avd","prana_pixel","-no-snapshot","-no-boot-anim","-gpu","auto"
@@ -240,8 +243,8 @@ reopen the app: the count is still there.
 | AGP | 9.5.3 |
 | Kotlin | 2.5.0 |
 | Compose Multiplatform | 1.13.0 |
-| compileSdk / minSdk / targetSdk | 37.1 / 31 / 36 |
-| Android system image | `android-35;google_apis;x86_64` |
+| compileSdk / minSdk / targetSdk | 37.2 / 31 / 37 |
+| Android system image | `android-37.2;google_apis;x86_64` |
 | cmdline-tools | `11076708` |
 
 All library/plugin versions are pinned in
@@ -276,8 +279,8 @@ Open a **new** terminal after setup, or set it in the current one:
 **System image "contains no system images" / AVD creation fails.**
 The download was truncated — `system.img` is absent. Delete and re-pull:
 ```powershell
-Remove-Item "$env:ANDROID_HOME\system-images\android-35" -Recurse -Force
-("y`n" * 100) | & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "system-images;android-35;google_apis;x86_64"
+Remove-Item "$env:ANDROID_HOME\system-images\android-37.2" -Recurse -Force
+("y`n" * 100) | & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "system-images;android-37.2;google_apis;x86_64"
 ```
 `setup.ps1 -WithEmulator` does this repair automatically.
 

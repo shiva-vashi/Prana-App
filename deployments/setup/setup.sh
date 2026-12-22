@@ -6,7 +6,7 @@
 #   1. Verify prerequisites (Homebrew, git, Gradle wrapper).
 #   2. Install JDK 17 (Homebrew openjdk@17) and set JAVA_HOME.
 #   3. Install the Android command-line tools.
-#   4. Install SDK packages (platform-tools, platform 35, build-tools) and
+#   4. Install SDK packages (platform-tools, platform 37.2, build-tools) and
 #      accept all licenses; set ANDROID_HOME.
 #   5. Write local.properties (gitignored, machine-specific).
 #   6. Check Xcode for iOS: selected, license accepted, iOS simulator runtime.
@@ -50,10 +50,10 @@ done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # ---- Pinned versions (keep in sync with gradle/libs.versions.toml) ----------
-PLATFORM="platforms;android-35"
-BUILD_TOOLS="build-tools;34.0.0"   # AGP 8.7.3's default; nothing sets buildToolsVersion
+PLATFORM="platforms;android-37.2"
+BUILD_TOOLS="build-tools;36.0.0"   # AGP 9.5's default; nothing sets buildToolsVersion
 if [[ "$(uname -m)" == "arm64" ]]; then ABI="arm64-v8a"; else ABI="x86_64"; fi
-SYSTEM_IMAGE="system-images;android-35;google_apis;$ABI"
+SYSTEM_IMAGE="system-images;android-37.2;google_apis;$ABI"
 AVD_NAME="prana_pixel"
 AVD_DEVICE="pixel_6"
 CMDLINE_URL="https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip"
@@ -148,10 +148,10 @@ ok "licenses accepted"
 
 step "Installing SDK packages ($PLATFORM, $BUILD_TOOLS, platform-tools)"
 sdk_yes "platform-tools" "$PLATFORM" "$BUILD_TOOLS"
-for p in "$SDK_ROOT/platform-tools/adb" "$SDK_ROOT/platforms/android-35" "$SDK_ROOT/build-tools/34.0.0"; do
+for p in "$SDK_ROOT/platform-tools/adb" "$SDK_ROOT/platforms/android-37.2" "$SDK_ROOT/build-tools/36.0.0"; do
     [[ -e "$p" ]] || fail "Expected SDK component missing: $p"
 done
-ok "platform-tools + platform 35 + build-tools 34 installed"
+ok "platform-tools + platform 37.2 + build-tools 36 installed"
 
 # ============================================================================
 # 5. local.properties + shell profile
@@ -255,7 +255,7 @@ fi
 if [[ $WITH_EMULATOR -eq 1 ]]; then
     step "Installing emulator + system image ($SYSTEM_IMAGE)"
     sdk_yes "emulator" "$SYSTEM_IMAGE"
-    img_dir="$SDK_ROOT/system-images/android-35/google_apis/$ABI"
+    img_dir="$SDK_ROOT/system-images/android-37.2/google_apis/$ABI"
     if [[ ! -f "$img_dir/system.img" ]]; then
         info "system.img missing (truncated download) — repairing..."
         rm -rf "$img_dir"
@@ -268,6 +268,10 @@ if [[ $WITH_EMULATOR -eq 1 ]]; then
     step "Creating AVD '$AVD_NAME'"
     if ! "$AVDMANAGER" list avd 2>/dev/null | grep -q "Name: *$AVD_NAME\$"; then
         echo "no" | "$AVDMANAGER" create avd -n "$AVD_NAME" -k "$SYSTEM_IMAGE" -d "$AVD_DEVICE" --force >/dev/null
+        # The default 800 MB of storage is too small to install the app on Android 17.
+        avd_config="$HOME/.android/avd/$AVD_NAME.avd/config.ini"
+        sed -i.bak 's/^disk\.dataPartition\.size=.*/disk.dataPartition.size=6442450944/' "$avd_config"
+        rm -f "$avd_config.bak"
     fi
     ok "AVD '$AVD_NAME' present"
 
