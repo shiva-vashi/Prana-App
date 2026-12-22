@@ -42,7 +42,7 @@ object AppInfo {
 
     /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see docs/README.md). */
     const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"
-    const val PRIVACY_UPDATED = "28 November 2026"
+    const val PRIVACY_UPDATED = "21 December 2026"
 }
 
 /** A titled block of text; [arg], if any, fills the body's %1$s placeholder. */

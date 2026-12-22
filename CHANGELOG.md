@@ -9,6 +9,12 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Back up and restore (More → Back up and restore): save all counts, groups,
+  daily totals and settings to a JSON file you choose, and restore it later or
+  on another phone. The file is checked completely first, you confirm before it
+  replaces everything, and a bad, damaged or newer file changes nothing. No
+  permission is needed. The file is not encrypted, and Gita widget settings are
+  not included.
 - Home page: the app now opens on a grid of tiles, one per section: Japa,
   Gita widget (Android only) and More. Each tile is a `HomeTile` in
   `AppNavHost`, so a new section needs one tile and one route

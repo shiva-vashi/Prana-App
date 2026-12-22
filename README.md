@@ -37,6 +37,7 @@
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Light and dark themes**
+- **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight
 
 Coming next: a scripture reader and a regional calendar (panchang).

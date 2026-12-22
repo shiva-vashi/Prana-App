@@ -45,6 +45,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.library_line
 import com.shivavashi.prana.feature.counter.generated.resources.licences_apache
 import com.shivavashi.prana.feature.counter.generated.resources.licences_intro
 import com.shivavashi.prana.feature.counter.generated.resources.more_about
+import com.shivavashi.prana.feature.counter.generated.resources.more_backup
+import com.shivavashi.prana.feature.counter.generated.resources.more_backup_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_feedback
 import com.shivavashi.prana.feature.counter.generated.resources.more_feedback_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_feedback_subject
@@ -66,7 +68,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Privacy, About, Licenses }
+enum class MoreDestination { Backup, Privacy, About, Licenses }
 
 /** The "More" page: feedback, rate, share, privacy, about, licences. */
 @Composable
@@ -120,6 +122,16 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                 }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+            item {
+                MoreRow(
+                    "💾",
+                    stringResource(Res.string.more_backup),
+                    stringResource(Res.string.more_backup_sub),
+                    MoreTags.BACKUP,
+                ) {
+                    onOpen(MoreDestination.Backup)
+                }
+            }
             item {
                 MoreRow(
                     "🔒",
@@ -248,7 +260,7 @@ fun LicensesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun PageScaffold(
+internal fun PageScaffold(
     title: String,
     onBack: () -> Unit,
     snackbar: SnackbarHostState? = null,
@@ -300,6 +312,7 @@ object MoreTags {
     const val LIST = "more_list"
     const val FEEDBACK = "more_feedback"
     const val PRIVACY = "more_privacy"
+    const val BACKUP = "more_backup"
     const val ABOUT = "more_about"
     const val PRIVACY_TEXT = "privacy_text"
     const val VERSION = "about_version"

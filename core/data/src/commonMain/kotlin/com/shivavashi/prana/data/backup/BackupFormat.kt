@@ -1,0 +1,228 @@
+package com.shivavashi.prana.data.backup
+
+import com.shivavashi.prana.model.BackupData
+import com.shivavashi.prana.model.BackupReadResult
+import com.shivavashi.prana.model.BackupRejection
+import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.GroupMember
+import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.SortField
+import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.model.ThemeMode
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.time.Instant
+
+/**
+ * The backup file: UTF-8 JSON, described in docs/reference/data-models.md. It has
+ * its own classes so a database change can't silently change the file. Raise
+ * [VERSION] when the file's shape changes, and keep reading the older versions.
+ */
+internal object BackupFormat {
+    const val VERSION = 1
+    private const val MARKER = "prana-backup"
+
+    private val strict = Json { encodeDefaults = true }
+
+    // Only for the header, so a newer file is recognised before its new fields are rejected.
+    private val lenient = Json { ignoreUnknownKeys = true }
+
+    fun encode(data: BackupData): ByteArray =
+        strict.encodeToString(BackupFile.serializer(), data.toFile()).encodeToByteArray()
+
+    /** Treats [bytes] as untrusted: anything unexpected is a rejection, never an exception. */
+    fun decode(bytes: ByteArray): BackupReadResult {
+        if (bytes.size > MAX_BACKUP_BYTES) return rejected(BackupRejection.TOO_LARGE)
+        // SerializationException is an IllegalArgumentException, as are bad dates, enums and UTF-8.
+        return try {
+            val text = bytes.decodeToString(throwOnInvalidSequence = true)
+            val header = lenient.decodeFromString(BackupHeader.serializer(), text)
+            when {
+                header.format != MARKER || header.version < 1 -> rejected(BackupRejection.INVALID)
+                header.version > VERSION -> rejected(BackupRejection.NEWER_VERSION)
+                else -> BackupReadResult.Ready(strict.decodeFromString(BackupFile.serializer(), text).toData())
+            }
+        } catch (_: IllegalArgumentException) {
+            rejected(BackupRejection.INVALID)
+        } catch (_: CharacterCodingException) {
+            rejected(BackupRejection.INVALID)
+        }
+    }
+
+    private fun rejected(reason: BackupRejection) = BackupReadResult.Rejected(reason)
+
+    private fun BackupData.toFile() = BackupFile(
+        format = MARKER,
+        version = VERSION,
+        createdAt = createdAt.toEpochMilliseconds(),
+        counts = counts.map {
+            BackupCount(
+                id = it.id,
+                title = it.title,
+                done = it.done,
+                goal = it.goal,
+                startedAt = it.startedAt.toEpochMilliseconds(),
+                view = it.view?.name,
+                sound = it.sound,
+                haptics = it.haptics,
+                completedAt = it.completedAt?.toEpochMilliseconds(),
+            )
+        },
+        groups = groups.map {
+            BackupGroup(
+                id = it.id,
+                name = it.name,
+                description = it.description,
+                target = it.target,
+                targetDate = it.targetDate?.toString(),
+                createdAt = it.createdAt.toEpochMilliseconds(),
+                collapsed = it.collapsed,
+            )
+        },
+        members = members.map { BackupMember(it.groupId, it.countId, it.baseline) },
+        daily = daily.map { BackupDay(it.countId, it.day.toString(), it.amount) },
+        settings = BackupSettings(
+            defaultView = settings.defaultView.name,
+            sound = settings.sound,
+            haptics = settings.haptics,
+            sortField = settings.sort.field.name,
+            sortDescending = settings.sort.descending,
+            theme = settings.theme.name,
+        ),
+    )
+
+    private fun BackupFile.toData(): BackupData {
+        val countIds = counts.map { it.id }.requireUnique()
+        val groupIds = groups.map { it.id }.requireUnique()
+        members.map { it.groupId to it.countId }.requireUnique()
+        daily.map { it.countId to it.day }.requireUnique()
+        require(members.all { it.groupId in groupIds && it.countId in countIds })
+        require(daily.all { it.countId in countIds })
+        return BackupData(
+            createdAt = instant(createdAt),
+            counts = counts.map { it.toDomain() },
+            groups = groups.map { it.toDomain() },
+            members = members.map {
+                require(it.baseline >= 0)
+                GroupMember(it.groupId, it.countId, it.baseline)
+            },
+            // A day's amount is a net change, so it can be negative.
+            daily = daily.map { DailyCount(it.countId, date(it.day), it.amount) },
+            settings = CounterSettings(
+                defaultView = CounterViewMode.valueOf(settings.defaultView),
+                sound = settings.sound,
+                haptics = settings.haptics,
+                sort = SortOption(SortField.valueOf(settings.sortField), settings.sortDescending),
+                theme = ThemeMode.valueOf(settings.theme),
+            ),
+        )
+    }
+
+    private fun BackupCount.toDomain(): Count {
+        require(id in 1..MAX_ID && title.length <= MAX_TEXT && done >= 0 && (goal == null || goal >= 0))
+        return Count(
+            id = id,
+            title = title,
+            done = done,
+            goal = goal,
+            startedAt = instant(startedAt),
+            view = view?.let(CounterViewMode::valueOf),
+            sound = sound,
+            haptics = haptics,
+            completedAt = completedAt?.let(::instant),
+        )
+    }
+
+    private fun BackupGroup.toDomain(): CountGroup {
+        require(id in 1..MAX_ID && name.length <= MAX_TEXT && (description?.length ?: 0) <= MAX_TEXT && target >= 0)
+        return CountGroup(
+            id = id,
+            name = name,
+            description = description,
+            target = target,
+            targetDate = targetDate?.let(::date),
+            createdAt = instant(createdAt),
+            collapsed = collapsed,
+        )
+    }
+
+    private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
+
+    private fun instant(millis: Long): Instant {
+        require(millis in 0..MAX_MILLIS)
+        return Instant.fromEpochMilliseconds(millis)
+    }
+
+    private fun date(text: String): LocalDate {
+        require(text.length == DATE_LENGTH)
+        return LocalDate.parse(text)
+    }
+
+    // Far above anything real, and leaves the database room to number new rows.
+    private const val MAX_ID = 1_000_000_000_000L
+
+    // 9999-12-31T23:59:59.999Z
+    private const val MAX_MILLIS = 253_402_300_799_999L
+    private const val MAX_TEXT = 10_000
+    private const val DATE_LENGTH = 10
+}
+
+@Serializable
+private data class BackupHeader(val format: String, val version: Int)
+
+@Serializable
+private data class BackupFile(
+    val format: String,
+    val version: Int,
+    val createdAt: Long,
+    val counts: List<BackupCount>,
+    val groups: List<BackupGroup>,
+    val members: List<BackupMember>,
+    val daily: List<BackupDay>,
+    val settings: BackupSettings,
+)
+
+@Serializable
+private data class BackupCount(
+    val id: Long,
+    val title: String,
+    val done: Int,
+    val goal: Int?,
+    val startedAt: Long,
+    val view: String?,
+    val sound: Boolean?,
+    val haptics: Boolean?,
+    val completedAt: Long?,
+)
+
+@Serializable
+private data class BackupGroup(
+    val id: Long,
+    val name: String,
+    val description: String?,
+    val target: Int,
+    val targetDate: String?,
+    val createdAt: Long,
+    val collapsed: Boolean,
+)
+
+@Serializable
+private data class BackupMember(val groupId: Long, val countId: Long, val baseline: Int)
+
+@Serializable
+private data class BackupDay(val countId: Long, val day: String, val amount: Int)
+
+@Serializable
+private data class BackupSettings(
+    val defaultView: String,
+    val sound: Boolean,
+    val haptics: Boolean,
+    val sortField: String,
+    val sortDescending: Boolean,
+    val theme: String,
+)

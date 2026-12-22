@@ -60,6 +60,10 @@ UPDATE japaCountEntity
 SET completedAt = :now
 WHERE completedAt IS NULL AND goal IS NOT NULL AND goal > 0 AND done >= goal;
 
+-- Backup restore clears everything before writing the file's rows.
+deleteAll:
+DELETE FROM japaCountEntity;
+
 -- Net japa per count per local day (yyyy-MM-dd). Rows outlive a deleted count so undo keeps them.
 CREATE TABLE dailyCountEntity (
     countId INTEGER NOT NULL,
@@ -90,3 +94,17 @@ JOIN japaCountEntity c ON c.id = d.countId
 WHERE m.groupId = :groupId
 GROUP BY d.day
 ORDER BY d.day;
+
+-- Rows of deleted counts are left out: a backup holds only what the app shows.
+selectDaily:
+SELECT d.*
+FROM dailyCountEntity d
+JOIN japaCountEntity c ON c.id = d.countId
+ORDER BY d.countId, d.day;
+
+insertDaily:
+INSERT INTO dailyCountEntity(countId, day, amount)
+VALUES (:countId, :day, :amount);
+
+deleteAllDaily:
+DELETE FROM dailyCountEntity;

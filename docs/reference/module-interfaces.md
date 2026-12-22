@@ -59,6 +59,17 @@ renameCount(id, "Gayatri 108")
 | `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
 | `delete(id, deleteCounts)` | `Outcome<Unit>` | Optionally deletes member counts |
 
+## `BackupRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `export()` | `Outcome<ByteArray>` | A backup of everything, read in one transaction |
+| `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
+| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
+
+`BackupScreen` (`:feature:counter`) picks files through `BackupFilePicker`:
+the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
@@ -68,6 +79,8 @@ renameCount(id, "Gayatri 108")
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ImportGroupUseCase` → `Imported`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
 ## Feature entry point (`:feature:counter`)
 

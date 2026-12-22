@@ -123,7 +123,7 @@ class GroupsRepositoryImpl(
         }
 }
 
-private fun JapaGroupEntity.toDomain() = CountGroup(
+internal fun JapaGroupEntity.toDomain() = CountGroup(
     id = id,
     name = name,
     description = description,
@@ -133,4 +133,4 @@ private fun JapaGroupEntity.toDomain() = CountGroup(
     collapsed = collapsed != 0L,
 )
 
-private fun toMember(groupId: Long, countId: Long, baseline: Long) = GroupMember(groupId, countId, baseline.toInt())
+internal fun toMember(groupId: Long, countId: Long, baseline: Long) = GroupMember(groupId, countId, baseline.toInt())

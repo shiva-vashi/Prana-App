@@ -161,12 +161,40 @@
     <string name="more_share">Share %1$s</string>
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="more_backup">Back up and restore</string>
+    <string name="more_backup_sub">Keep your counts in a file</string>
     <string name="more_privacy">Privacy policy</string>
     <string name="more_privacy_sub">Your data stays on your phone</string>
     <string name="more_about">About</string>
     <string name="more_version">Version %1$s</string>
     <string name="more_licences">Open-source licences</string>
     <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
+    <!-- Backup page -->
+    <string name="backup_title">Back up and restore</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings are not included.</string>
+    <string name="backup_save">Back up to a file</string>
+    <string name="backup_restore">Restore from a file</string>
+    <string name="backup_confirm_title">Replace everything?</string>
+    <string name="backup_confirm_body">This backup holds %1$s and %2$s. Restoring it replaces everything now in the app. This can’t be undone.</string>
+    <string name="backup_confirm_restore">Replace</string>
+    <plurals name="backup_counts">
+        <item quantity="one">%1$d count</item>
+        <item quantity="other">%1$d counts</item>
+    </plurals>
+    <plurals name="backup_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_save_failed">Couldn’t save the backup. Please try again.</string>
+    <string name="backup_restored">Backup restored.</string>
+    <string name="backup_restore_failed">Couldn’t restore. Nothing was changed.</string>
+    <string name="backup_read_failed">Couldn’t read that file. Nothing was changed.</string>
+    <string name="backup_too_large">That file is too big to be a Prana backup. Nothing was changed.</string>
+    <string name="backup_invalid">That isn’t a Prana backup, or it is damaged. Nothing was changed.</string>
+    <string name="backup_newer">That backup was made by a newer version of Prana. Update the app first. Nothing was changed.</string>
+    <string name="backup_no_picker">No file picker found on this phone.</string>
+
     <string name="privacy_updated">Last updated %1$s</string>
     <string name="privacy_read_online">Read online</string>
     <string name="about_tagline">A simple, private japa counter.</string>
@@ -180,7 +208,7 @@
     <string name="privacy_short_title">In short</string>
     <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
     <string name="privacy_stores_title">What the app stores</string>
-    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, theme). They are saved only in the app's private storage on your device.</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save.</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
     <string name="privacy_sharing_title">Sharing a group</string>
@@ -188,9 +216,9 @@
     <string name="privacy_feedback_title">Feedback emails</string>
     <string name="privacy_feedback_body">If you tap Send feedback, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_body">Delete counts and groups in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone.</string>
+    <string name="privacy_delete_body">Delete counts and groups in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.</string>
     <string name="privacy_backups_title">Backups</string>
-    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app.</string>
+    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, groups, daily totals and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
     <string name="privacy_children_title">Children</string>
     <string name="privacy_children_body">The app is suitable for everyone and collects no information from anyone, including children.</string>
     <string name="privacy_changes_title">Changes</string>

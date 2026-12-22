@@ -73,3 +73,18 @@ resetBaselinesOfGroup:
 UPDATE groupMemberEntity
 SET baseline = 0
 WHERE groupId = :groupId;
+
+-- Backup restore keeps ids, so memberships stay linked.
+restoreGroup:
+INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt, collapsed)
+VALUES ?;
+
+restoreMember:
+INSERT INTO groupMemberEntity(groupId, countId, baseline)
+VALUES ?;
+
+deleteAllGroups:
+DELETE FROM japaGroupEntity;
+
+deleteAllMembers:
+DELETE FROM groupMemberEntity;

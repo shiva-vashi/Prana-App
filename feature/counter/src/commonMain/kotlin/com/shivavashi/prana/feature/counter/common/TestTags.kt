@@ -44,4 +44,7 @@ object TestTags {
     const val ACTIVE_TOGGLE = "list_active_toggle"
     const val GROUP_NEW_COUNT = "group_new_count"
     const val OPEN_GROUPS = "count_open_groups"
+    const val BACKUP_SAVE = "backup_save"
+    const val BACKUP_RESTORE = "backup_restore"
+    const val BACKUP_BUSY = "backup_busy"
 }

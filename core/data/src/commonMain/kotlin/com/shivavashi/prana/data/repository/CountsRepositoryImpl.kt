@@ -132,12 +132,12 @@ class CountsRepositoryImpl(
         }
 }
 
-private fun Boolean.toLong(): Long = if (this) 1L else 0L
+internal fun Boolean.toLong(): Long = if (this) 1L else 0L
 
 private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
     name?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
 
-private fun JapaCountEntity.toDomain() = Count(
+internal fun JapaCountEntity.toDomain() = Count(
     id = id,
     title = title,
     done = done.toInt(),
@@ -149,7 +149,7 @@ private fun JapaCountEntity.toDomain() = Count(
     completedAt = completedAt?.let(Instant::fromEpochMilliseconds),
 )
 
-private fun Count.toEntity() = JapaCountEntity(
+internal fun Count.toEntity() = JapaCountEntity(
     id = id,
     title = title,
     done = done.toLong(),
@@ -161,7 +161,7 @@ private fun Count.toEntity() = JapaCountEntity(
     completedAt = completedAt?.toEpochMilliseconds(),
 )
 
-private fun CounterSettingsEntity.toDomain() = CounterSettings(
+internal fun CounterSettingsEntity.toDomain() = CounterSettings(
     defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
     sound = sound != 0L,
     haptics = haptics != 0L,

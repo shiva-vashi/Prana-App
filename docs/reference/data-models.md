@@ -136,6 +136,32 @@ classDiagram
 - `dailyPace` = `ceil(remaining / (daysLeft + 1))`; null if no date, complete or ended.
 - `isFinished` = complete or ended → shown in the Completed section.
 
+## Backup file
+
+**More → Back up and restore** writes one UTF-8 JSON file, at most 20 MB, named
+`prana-backup-yyyy-MM-dd.json`. `BackupFormat` (`:core:data`) has its own
+classes, so a database change doesn't change the file. It is not encrypted.
+
+| Key | Content |
+| --- | --- |
+| `format`, `version` | `"prana-backup"`, `1` |
+| `createdAt` | Epoch ms |
+| `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
+| `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
+| `members` | `groupId`, `countId`, `baseline` |
+| `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme` |
+
+Times are epoch ms; optional values are `null`. Ids are kept, so links stay
+intact. Gita widget settings (Android only) are **not** included, and neither are
+memberships or daily rows of deleted counts.
+
+A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
+JSON with exactly these keys, has a higher `version`, repeats an id, membership
+or count's day, points at a missing count or group, or holds an unknown enum
+name, a bad date, a negative number (except `amount`) or a text over 10,000
+characters. Restore then replaces every table in one transaction.
+
 ## Group share links
 
 `GroupShare` builds and parses links. Only the group's definition travels.

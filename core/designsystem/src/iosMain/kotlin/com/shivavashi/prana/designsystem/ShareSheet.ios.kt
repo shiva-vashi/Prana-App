@@ -10,6 +10,11 @@ import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 import platform.UIKit.popoverPresentationController
 
+/** Presents [controller] over whatever is on screen. */
+fun presentViewController(controller: UIViewController) {
+    topViewController()?.presentViewController(controller, animated = true, completion = null)
+}
+
 /** Opens the iOS share sheet with [text] over whatever is on screen. */
 @OptIn(ExperimentalForeignApi::class)
 fun presentShareSheet(text: String) {

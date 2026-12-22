@@ -113,7 +113,11 @@ fun CountListScreen(
                         modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = settingsLabel },
                     ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
                     IconButton(
-                        onClick = onOpenMore,
+                        // A restore there replaces everything, so a pending Undo must not outlive it.
+                        onClick = {
+                            onIntent(CountListIntent.ClearDeleted)
+                            onOpenMore()
+                        },
                         modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
                     ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
                 },

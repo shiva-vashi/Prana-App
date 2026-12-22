@@ -115,10 +115,15 @@ class AppNavigationTest {
         onNodeWithTag(MoreTags.VERSION).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.BACKUP).performClick()
+        onNodeWithTag(TestTags.BACKUP_SAVE).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithText("Last updated ${AppInfo.PRIVACY_UPDATED}").assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         onNodeWithText("Open-source licences").performClick()
         onNodeWithText("${AppInfo.NAME} is built with these open-source libraries. Thank you to their authors.")
             .assertExists()
