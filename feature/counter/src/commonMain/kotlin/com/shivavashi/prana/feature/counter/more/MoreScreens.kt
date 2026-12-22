@@ -88,7 +88,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
             Res.string.more_share_text,
             AppInfo.NAME,
             stringResource(Res.string.about_tagline),
-            AppInfo.RELEASES_URL,
+            actions.downloadUrl,
         )
     PageScaffold(title = stringResource(Res.string.more_title), onBack = onBack, snackbar = snackbar) {
         LazyColumn(Modifier.fillMaxSize().testTag(MoreTags.LIST)) {
@@ -113,7 +113,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
             }
             item {
                 MoreRow("⇩", stringResource(Res.string.more_updates), stringResource(Res.string.more_updates_sub)) {
-                    actions.openUrl(AppInfo.RELEASES_URL)
+                    actions.openStoreListing()
                 }
             }
             item {

@@ -1,6 +1,6 @@
 ---
 title: 9. Architecture decisions
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 9. Architecture decisions
@@ -53,9 +53,16 @@ last_updated: 2026-12-21
 
 ## ADR-007: Release on GitHub; Google Play on hold
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-008
 - **Context:** Play publishing needs extra setup and review.
 - **Decision:** Tag-driven releases publish `Prana.apk` on GitHub Releases. The AAB is built too, ready for Play.
 - **Consequences:** Users sideload and allow "Install unknown apps".
+
+## ADR-008: Release the Android app on Google Play only
+
+- **Status:** Accepted, not live yet
+- **Context:** Prana 1.0.0 went out as an APK on GitHub Releases. The app is moving to Google Play.
+- **Decision:** Once the Play listing is live, Google Play is the only place to get the Android app. GitHub gets source-code-only releases ([Code Release](../release/code-release.md)).
+- **Consequences:** Until then GitHub stays the download page. The app's links must change in the build uploaded to Play; the group share page, README and App Release workflow switch when the listing is live ([pending items](../plan/pending-items.md)). People with the GitHub app can update from Play only if Play signs with the same key.
 
 More background: [implementation plan](../plan/implementation-plan.md), [counter redesign](../plan/counter-redesign.md) (multiple named counts), [count groups](../plan/count-groups.md), [iOS plan](../plan/ios.md).

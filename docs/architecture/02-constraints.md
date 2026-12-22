@@ -22,7 +22,7 @@ last_updated: 2026-12-22
 ## Organizational
 
 - One maintainer; work goes to `main`, optionally through pull requests.
-- Releases are tag-driven (`v*`) and published on GitHub Releases. Google Play is on hold.
+- Releases are tag-driven (`v*`) and published on GitHub Releases until the Google Play listing is live. After that the Android app is on Google Play only.
 - Secrets (keystore, `secrets.json`, `Signing.local.xcconfig`) are gitignored.
 
 ## Conventions

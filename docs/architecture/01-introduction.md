@@ -54,4 +54,4 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | --- | --- |
 | Users (practitioners) | Simple, fast counting that never loses data |
 | Maintainer (developer) | Clear module boundaries, fast CI, one-command setup |
-| Shiva Vashi (publisher) | Signed releases on GitHub; Google Play later |
+| Shiva Vashi (publisher) | Signed releases on GitHub until the Google Play listing is live, then Google Play only |

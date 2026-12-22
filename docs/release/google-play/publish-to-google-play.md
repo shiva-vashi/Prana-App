@@ -1,6 +1,10 @@
 # Publish Prana to Google Play — First-Time Guide
 
-> **On hold.** Prana is released on GitHub for now ([release-on-github.md](../release-on-github.md)). Google Play needs a developer account and, for a personal account, a 14-day closed test with 12+ testers. This guide is kept for when that changes.
+> **Planned.** You need a developer account and, for a personal account, a 14-day closed test with 12+ testers.
+>
+> **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
+> - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one.
+> - In Step 7, **Use Google-generated key** signs the Play app differently from the GitHub app. People who have the GitHub app then can't update to the Play one: they must back up, uninstall and restore. To avoid that, give Play App Signing the existing key instead. This is hard to change after the first release.
 
 Everything from "I have the app on my phone" to "anyone can install it from the Play Store", in order. Plan on **an afternoon of work**, then **about 2–3 weeks of waiting** (Google requires a 14-day test for new personal accounts, see Step 7).
 

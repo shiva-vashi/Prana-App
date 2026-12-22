@@ -2,7 +2,7 @@ name: PR
 
 # Fast feedback on every pull request: style, static analysis, tests, coverage,
 # Android Lint, and a debug build. All of these are intended to be required
-# status checks under branch protection (see docs/ci/branch-protection.md).
+# status checks under branch protection.
 
 on:
   pull_request:

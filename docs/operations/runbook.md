@@ -1,6 +1,6 @@
 ---
 title: Runbook
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Runbook
@@ -25,7 +25,7 @@ the release pipeline, signing and user-reported problems.
 
 1. Open the failed step in Actions.
 2. **Quality gate** failed: reproduce locally with the same Gradle command and fix.
-3. **Check the signing secrets** failed: add the four secrets (see [deployment](deployment.md)).
+3. **Check the signing secrets** failed: add the four secrets (see [configuration](../reference/configuration.md#ci-secrets-github-repository-secrets)).
 4. Run **App Release** again. It creates the tag only when it publishes, so a
    failed run leaves no tag to clean up.
 

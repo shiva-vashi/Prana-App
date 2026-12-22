@@ -49,7 +49,6 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 
 | Doc | What |
 |---|---|
-| [operations/deployment.md](operations/deployment.md) | Release steps, verify, roll forward |
 | [operations/runbook.md](operations/runbook.md) | Routine tasks and playbooks |
 
 ## Setup
@@ -65,8 +64,8 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 
 | Doc | What |
 |---|---|
-| [release/release-on-github.md](release/release-on-github.md) | **How Prana is released:** signed `Prana.apk` on GitHub Releases. Starts with a first-time checklist (key, secrets, `v1.0.0`) |
-| [release/google-play/](release/google-play/) | Google Play: guide, checklist, store listing, icon. **On hold.** |
+| [release/code-release.md](release/code-release.md) | Publish a source-code-only release |
+| [release/google-play/](release/google-play/) | Google Play: guide, checklist, store listing, icon. **Planned.** |
 
 ## Plans and design notes
 
@@ -78,9 +77,3 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 | [plan/count-groups.md](plan/count-groups.md) | Groups with shared targets and dates |
 | [plan/japa-master-and-group-view.md](plan/japa-master-and-group-view.md) | Master page (groups + ungrouped counts) and group page (Active / Completed). **Design** |
 | [plan/ios.md](plan/ios.md) | Run Prana on your own iPhone (free Apple ID, built on the Mac). **Plan** |
-
-## CI
-
-| Doc | What |
-|---|---|
-| [ci/branch-protection.md](ci/branch-protection.md) | Required checks for `main` (if you use pull requests) |

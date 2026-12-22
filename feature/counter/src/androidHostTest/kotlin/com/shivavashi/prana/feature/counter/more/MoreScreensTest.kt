@@ -37,19 +37,19 @@ class MoreScreensTest {
     }
 
     @Test
-    fun more_checkForUpdatesOpensReleases() = runComposeUiTest {
+    fun more_checkForUpdatesOpensPlayStore() = runComposeUiTest {
         setContent { MoreScreen(onBack = {}, onOpen = {}) }
         onNodeWithText("Check for updates").performClick()
-        assertEquals(AppInfo.RELEASES_URL, nextIntent().dataString)
+        assertEquals("market://details?id=${AppInfo.PACKAGE}", nextIntent().dataString)
     }
 
     @Test
-    fun more_shareSendsDownloadLink() = runComposeUiTest {
+    fun more_shareSendsPlayLink() = runComposeUiTest {
         setContent { MoreScreen(onBack = {}, onOpen = {}) }
         onNodeWithText("Share ${AppInfo.NAME}").performClick()
         val send = nextIntent().getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
         assertEquals(
-            "${AppInfo.NAME} — A simple, private japa counter. Download it here: ${AppInfo.RELEASES_URL}",
+            "${AppInfo.NAME} — A simple, private japa counter. Download it here: ${AppInfo.PLAY_URL}",
             send.getStringExtra(Intent.EXTRA_TEXT),
         )
     }

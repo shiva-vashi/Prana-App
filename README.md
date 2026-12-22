@@ -117,7 +117,6 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | [docs/setup/install-on-phone.md](docs/setup/install-on-phone.md) | Install the app on your own Android phone (USB or Wi-Fi) |
 | [docs/setup/install-on-iphone.md](docs/setup/install-on-iphone.md) | Install the app on your own iPhone with a free Apple ID |
 | [docs/guides/testing.md](docs/guides/testing.md) | Running and writing tests |
-| [docs/release/release-on-github.md](docs/release/release-on-github.md) | Publish Prana.apk on GitHub Releases |
 | [CHANGELOG.md](CHANGELOG.md) | Release history (SemVer, Conventional Commits) |
 
 ## Project layout

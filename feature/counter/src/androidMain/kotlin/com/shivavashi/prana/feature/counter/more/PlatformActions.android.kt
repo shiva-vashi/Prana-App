@@ -26,6 +26,8 @@ private class AndroidPlatformActions(private val context: Context) : PlatformAct
     override val deviceInfo: String =
         "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
 
+    override val downloadUrl: String = AppInfo.PLAY_URL
+
     override fun sendEmail(to: String, subject: String, body: String): Boolean {
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(to))

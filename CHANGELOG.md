@@ -219,6 +219,8 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- On Android, **Check for updates** and **Share Prana** open Google Play instead of GitHub. The
+  iPhone app still opens GitHub.
 - **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
   properly on Android 7, where `kotlinx-datetime` misses the `java.time` it needs.
   Android 8 to 11 are dropped by choice; phones on them get no more updates.
@@ -285,6 +287,9 @@ workflow.
   links to them.
 - `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
+- The GitHub release, deployment and branch protection guides (`docs/release/release-on-github.md`,
+  `docs/operations/deployment.md` and `docs/ci/branch-protection.md`). The release workflows are unchanged, and
+  the Code Release steps are now in `docs/release/code-release.md`.
 
 ### Security
 - Tapping a group link asks before it adds the group. Before, any web page could add groups.
