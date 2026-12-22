@@ -73,7 +73,21 @@ reads the screen with `uiautomator dump` and checks the expected texts.
     This works on the `google_apis` image the setup scripts install, not on a
     Play Store image.
   - It doesn't check that Android fires the alarm at the chosen time.
-- To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
+- **Malas and Insights:** it sets the count to 107, adds one and checks that a
+  mala completes, then opens the count's Insights from the counter.
+- **Volume keys and screen:** it turns "Count with volume keys" on, presses the
+  real volume keys on the counter, and checks in `dumpsys window` that the app
+  keeps the screen on there and lets go after leaving. It leaves "Keep screen on
+  while counting" on and "Count with volume keys" off, their defaults.
+- **Back up and restore:** it saves a backup through Android's file picker, adds
+  one japa, restores the backup and checks that the old count is back. It then
+  damages the file and checks that it is refused. The restore replaces the debug
+  app's data with the backup taken moments before, so the emulator's own counts
+  come back. The run deletes the file it made and no other.
+  - The picker must be showing Downloads. It opens in the folder last used.
+- **Group reset:** it finishes a count in the group, checks that it is locked,
+  resets the group and checks that it can be counted again.
+- To add a check, add a row to `$steps`: an action (`tap`, `back`, `key`, `type`,
   `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring).
 

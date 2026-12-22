@@ -85,6 +85,9 @@ workflow.
   checks the texts on each with `uiautomator dump`, and fails on any crash.
   It also adds the Gita widget to the home screen and changes its verse, and
   turns the daily reminder on, fires its alarm and opens its notification.
+  It covers malas, count Insights, the volume keys, keeping the screen on,
+  backup and restore through the system file picker, and a group reset
+  unlocking a finished count.
 - Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
   (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
   `prana_pixel` emulator. They cover the list, a new count, counter and global
