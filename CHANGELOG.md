@@ -56,6 +56,8 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- Android targetSdk is now 36 (Android 16), which Google Play requires for new
+  apps and updates since 2026-08-31. No app code needed changing.
 - README brought up to date: Home page and Gita widget in the features, iPhone
   install, macOS setup, the App Release / Code Release workflows, the
   `:feature:widget` module and the emulator smoke test.

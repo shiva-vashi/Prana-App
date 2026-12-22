@@ -1,6 +1,6 @@
 ---
 title: Setup Guide (Windows)
-last_updated: 2026-12-11
+last_updated: 2026-12-21
 ---
 
 # Prana App — Setup Guide
@@ -240,7 +240,7 @@ reopen the app: the count is still there.
 | AGP | 9.5.3 |
 | Kotlin | 2.5.0 |
 | Compose Multiplatform | 1.13.0 |
-| compileSdk / minSdk / targetSdk | 37.1 / 24 / 35 |
+| compileSdk / minSdk / targetSdk | 37.1 / 24 / 36 |
 | Android system image | `android-35;google_apis;x86_64` |
 | cmdline-tools | `11076708` |
 
