@@ -185,9 +185,10 @@ workflow.
   install, macOS setup, the App Release / Code Release workflows, the
   `:feature:widget` module and the emulator smoke test.
 - README screenshots replaced with current ones taken on the `prana_pixel`
-  emulator (Home, Japa list, counter in dark theme, Gita widget page, and the
-  widget on the home screen), kept in `docs/screenshots/` and left out of
-  GitHub Pages. The old pictures showed the counter's first design.
+  emulator (Home, Japa list, counter in dark theme, eyes closed, Sankalpa,
+  Lotus pond, Breathe, Gita widget page, and the widget on the home screen),
+  kept in `docs/screenshots/` and left out of GitHub Pages. The old pictures
+  showed the counter's first design.
 - The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
   the launcher, so it can't be mistaken for the release app, **Prana**
   (`androidApp/src/debug/res/values/strings.xml`).

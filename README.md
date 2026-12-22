@@ -25,8 +25,8 @@
 </p>
 <p align="center">
   <img src="docs/screenshots/eyes_closed_dark.png" width="220" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
-  <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40">
-  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond with its four sections">
+  <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40, with its daily actions to tick">
+  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond: red, yellow, blue and violet lotuses on open water, with lamps in the middle">
 </p>
 <p align="center">
   <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
