@@ -75,7 +75,11 @@ import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION
+import com.shivavashi.prana.model.MAX_GROUP_NAME
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.SharedGroup
+import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -129,21 +133,21 @@ internal fun GroupDialog(
                 }
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(MAX_NAME) },
+                    onValueChange = { name = it.take(MAX_GROUP_NAME) },
                     singleLine = true,
                     label = { Text(stringResource(Res.string.group_field_name)) },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_NAME),
                 )
                 OutlinedTextField(
                     value = description,
-                    onValueChange = { description = it.take(MAX_DESCRIPTION) },
+                    onValueChange = { description = it.take(MAX_GROUP_DESCRIPTION) },
                     singleLine = true,
                     label = { Text(stringResource(Res.string.group_field_description)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = target,
-                    onValueChange = { input -> target = input.filter { it.isDigit() }.take(MAX_TARGET_DIGITS) },
+                    onValueChange = { target = typedDigits(it, MAX_TARGET_DIGITS) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text(stringResource(Res.string.group_field_target)) },
@@ -351,8 +355,7 @@ private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggl
     }
 }
 
-private const val MAX_NAME = 60
-private const val MAX_DESCRIPTION = 120
+/** Those of [MAX_GROUP_TARGET]. */
 private const val MAX_TARGET_DIGITS = 8
 
 /** Reads plain text from the clipboard, if any. */

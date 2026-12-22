@@ -2,8 +2,8 @@ package com.shivavashi.prana.feature.counter.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -75,7 +75,7 @@ fun NavGraphBuilder.counterSection(
     composable<GroupRoute> { entry ->
         val route = entry.toRoute<GroupRoute>()
         val viewModel: CountListViewModel = koinViewModel(key = "group-${route.groupId}")
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         GroupScreen(
             groupId = route.groupId,
             state = state,
@@ -117,9 +117,9 @@ private fun CountListHost(
     onBack: (() -> Unit)?,
     viewModel: CountListViewModel = koinViewModel(),
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     // A tapped group link (the app was opened with it) is answered here.
-    val link by IncomingGroupLinks.pending.collectAsState()
+    val link by IncomingGroupLinks.pending.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
         val text = link ?: return@LaunchedEffect
         IncomingGroupLinks.consume()
@@ -142,7 +142,7 @@ private fun GroupInsightsHost(
     onBack: () -> Unit,
     viewModel: GroupInsightsViewModel = koinViewModel(key = "insights-$groupId") { parametersOf(groupId) },
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
     GroupInsightsScreen(state = state, onBack = onBack)
 }
@@ -154,7 +154,7 @@ private fun CounterHost(
     onOpenInsights: () -> Unit,
     viewModel: CounterViewModel = koinViewModel(key = "counter-$countId") { parametersOf(countId) },
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     // Leave if the count disappears (e.g. deleted).
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
     CounterScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, onOpenInsights = onOpenInsights)
@@ -166,7 +166,7 @@ private fun CountInsightsHost(
     onBack: () -> Unit,
     viewModel: CountInsightsViewModel = koinViewModel(key = "count-insights-$countId") { parametersOf(countId) },
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
     CountInsightsScreen(state = state, onBack = onBack)
 }

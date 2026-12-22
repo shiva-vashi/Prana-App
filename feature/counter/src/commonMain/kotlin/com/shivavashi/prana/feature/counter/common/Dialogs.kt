@@ -44,6 +44,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.view_big_minus
 import com.shivavashi.prana.feature.counter.generated.resources.view_big_plus
 import com.shivavashi.prana.feature.counter.generated.resources.view_classic
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.typedDigits
 import org.jetbrains.compose.resources.stringResource
 
 internal val CounterViewMode.label: String
@@ -191,7 +192,7 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
 internal fun NumberField(value: String, onValueChange: (String) -> Unit, label: String, tag: String) {
     OutlinedTextField(
         value = value,
-        onValueChange = { input -> onValueChange(input.filter { it.isDigit() }.take(MAX_DIGITS)) },
+        onValueChange = { onValueChange(typedDigits(it, MAX_DIGITS)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         label = { Text(label) },

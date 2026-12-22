@@ -1,8 +1,10 @@
 package com.shivavashi.prana
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +13,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
@@ -44,6 +50,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** The real app — Koin graph, SQLite, navigation — driven end to end. */
@@ -74,6 +82,15 @@ class AppNavigationTest {
     private fun ComposeUiTest.openTile(key: String) {
         onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + key))
         onNodeWithTag(HomeTags.TILE_PREFIX + key).performClick()
+    }
+
+    private fun ComposeUiTest.exists(tag: String) = onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
+    /** The app on a phone that the test can leave and come back to. */
+    private fun ComposeUiTest.setAppContent(): TestLifecycle {
+        val phone = runOnUiThread { TestLifecycle() }
+        setContent { CompositionLocalProvider(LocalLifecycleOwner provides phone) { App() } }
+        return phone
     }
 
     private fun ComposeUiTest.openJapa() {
@@ -153,6 +170,48 @@ class AppNavigationTest {
         }
         onNodeWithTag(SilenceTags.INSIGHTS_LIST).performScrollToNode(hasTestTag(SilenceTags.ROW_PREFIX + 1))
         onNodeWithText("Thoughts: 1 · Attempts: 0").assertExists()
+    }
+
+    @Test
+    fun aHiddenSilence_isNotRedrawnButStillRings() = runComposeUiTest {
+        var now = Instant.parse("2026-12-22T06:00:00Z")
+        val alarm = StubSilenceAlarm()
+        loadKoinModules(
+            module {
+                single<Clock> {
+                    object : Clock {
+                        override fun now() = now
+                    }
+                }
+                single<SilenceAlarm> { alarm }
+            },
+        )
+        val phone = setAppContent()
+        openTile("silence")
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        onNodeWithTag(SilenceTags.START).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.TIME_LEFT) }
+
+        runOnIdle { phone.moveTo(Lifecycle.State.CREATED) }
+        now += 10.minutes
+        waitUntil(timeoutMillis = 5_000) { alarm.rings == 1 }
+        onNodeWithTag(SilenceTags.TIME_LEFT).assertTextEquals("10:00")
+
+        runOnIdle { phone.moveTo(Lifecycle.State.RESUMED) }
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.CLOSE) }
+    }
+
+    @Test
+    fun aBreathingSession_isPausedWhenTheAppIsLeft() = runComposeUiTest {
+        val phone = setAppContent()
+        openTile("breath")
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).assertExists()
+        runOnIdle { phone.moveTo(Lifecycle.State.CREATED) }
+        runOnIdle { phone.moveTo(Lifecycle.State.RESUMED) }
+        onNodeWithText("Paused").assertExists()
+        onNodeWithText("Resume").performClick()
+        onNodeWithText("Paused").assertDoesNotExist()
     }
 
     @Test
@@ -283,11 +342,27 @@ private class StubWidgetController : GitaWidgetController {
     override fun requestAddToHomeScreen() = false
 }
 
+/** The app's lifecycle, moved by the test: CREATED is an app in the background. */
+private class TestLifecycle : LifecycleOwner {
+    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+
+    fun moveTo(state: Lifecycle.State) {
+        lifecycle.currentState = state
+    }
+}
+
+/** Counts the bells it is asked to ring. */
 private class StubSilenceAlarm : SilenceAlarm {
+    var rings = 0
+        private set
+
     override suspend fun isAllowed() = true
     override fun isExact() = true
     override fun openExactSettings() = Unit
     override suspend fun schedule(at: Instant) = Unit
-    override suspend fun ring() = Unit
+    override suspend fun ring() {
+        rings++
+    }
+
     override suspend fun stop() = Unit
 }

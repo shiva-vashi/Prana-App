@@ -1,9 +1,9 @@
 package com.shivavashi.prana.feature.lotus.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -27,8 +27,8 @@ data object LotusSummaryRoute
 fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Unit) {
     composable<LotusRoute> { entry ->
         val viewModel = shownViewModel()
-        val state by viewModel.state.collectAsState()
-        val open by entry.savedStateHandle.getStateFlow<String?>(OPEN_SECTION, null).collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val open by entry.savedStateHandle.getStateFlow<String?>(OPEN_SECTION, null).collectAsStateWithLifecycle()
         PondScreen(
             state = state,
             onIntent = viewModel::onIntent,
@@ -40,7 +40,7 @@ fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Uni
     }
     composable<LotusSummaryRoute> {
         val viewModel = shownViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         SummaryScreen(
             state = state,
             onIntent = viewModel::onIntent,

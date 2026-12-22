@@ -9,11 +9,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsFields
 import com.shivavashi.prana.feature.counter.common.volumeKeysSupported
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -37,7 +37,7 @@ fun SettingsScreen(
     onOpen: (MoreDestination) -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.saveFailed) {
         if (state.saveFailed) {

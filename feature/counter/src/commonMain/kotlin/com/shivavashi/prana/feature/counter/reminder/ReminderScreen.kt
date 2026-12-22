@@ -21,7 +21,6 @@ import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.device.rememberNotificationPermission
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
@@ -57,7 +57,7 @@ import org.koin.compose.viewmodel.koinViewModel
 /** The Reminders page, reached from More. */
 @Composable
 fun ReminderScreen(onBack: () -> Unit, viewModel: ReminderViewModel = koinViewModel()) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val permission = rememberNotificationPermission { viewModel.onIntent(ReminderIntent.PermissionAnswered) }
     LifecycleResumeEffect(viewModel) {
         viewModel.onIntent(ReminderIntent.Resumed)

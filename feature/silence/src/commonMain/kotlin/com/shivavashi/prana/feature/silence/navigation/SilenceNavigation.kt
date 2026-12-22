@@ -1,8 +1,8 @@
 package com.shivavashi.prana.feature.silence.navigation
 
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -29,7 +29,7 @@ data object SilenceInsightsRoute
 fun NavGraphBuilder.silenceSection(navController: NavController, onBack: () -> Unit) {
     composable<SilenceRoute> {
         val viewModel: SilenceViewModel = koinViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         LifecycleResumeEffect(viewModel) {
             viewModel.onIntent(SilenceIntent.Shown)
             onPauseOrDispose {}
@@ -49,7 +49,7 @@ fun NavGraphBuilder.silenceSection(navController: NavController, onBack: () -> U
     }
     composable<SilenceInsightsRoute> {
         val viewModel: SilenceInsightsViewModel = koinViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         LifecycleResumeEffect(viewModel) {
             viewModel.onIntent(SilenceInsightsIntent.Shown)
             onPauseOrDispose {}

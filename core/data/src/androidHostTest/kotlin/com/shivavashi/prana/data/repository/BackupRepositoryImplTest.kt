@@ -448,6 +448,15 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun aGroupDescriptionLongerThanTheDialogTakes_isRestoredWhole() = runTest {
+        // Older versions took up to 200 characters from a group link.
+        val long = "x".repeat(200)
+        val file = json().replace("\"description\":\"Family\"", "\"description\":\"$long\"")
+        val read = assertIs<BackupReadResult.Ready>(backups.read(file.encodeToByteArray()))
+        assertEquals(long, read.data.groups.first().description)
+    }
+
+    @Test
     fun aTargetDateTheFileCannotHold_isLeftOutInsteadOfRefusingTheBackup() = runTest {
         // Older versions took such a date from a group link and wrote it into every backup.
         val file = json().replace("\"targetDate\":\"2026-12-31\"", "\"targetDate\":\"+12027-01-31\"")

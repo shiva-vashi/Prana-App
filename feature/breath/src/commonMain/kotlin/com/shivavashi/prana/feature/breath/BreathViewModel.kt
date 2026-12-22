@@ -6,6 +6,8 @@ import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.model.BreathChoices
+import com.shivavashi.prana.model.typedDecimal
+import com.shivavashi.prana.model.typedDigits
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,8 +132,10 @@ class BreathViewModel(
         val now = _state.value
         when (intent) {
             is BreathIntent.ChoosePattern -> choose { it.copy(pattern = intent.pattern) }
-            is BreathIntent.ChangeMinutes -> choose { it.copy(typedMinutes = decimal(intent.text)) }
-            is BreathIntent.ChangeBoxSeconds -> choose { it.copy(typedBoxSeconds = digits(intent.text)) }
+            is BreathIntent.ChangeMinutes -> choose { it.copy(typedMinutes = typedDecimal(intent.text, MAX_DIGITS)) }
+            is BreathIntent.ChangeBoxSeconds -> choose {
+                it.copy(typedBoxSeconds = typedDigits(intent.text, MAX_DIGITS))
+            }
             is BreathIntent.ChooseOmSeconds -> choose { it.copy(omSeconds = intent.seconds) }
             BreathIntent.Start -> if (now.canStart) run()
             BreathIntent.Pause -> if (now.status == BreathStatus.RUNNING) pause()
@@ -140,17 +144,6 @@ class BreathViewModel(
                 _state.update { it.copy(status = BreathStatus.SETUP, elapsed = Duration.ZERO) }
             }
         }
-    }
-
-    private fun digits(text: String) = text.withPlainDigits().filter(Char::isDigit).take(MAX_DIGITS)
-
-    /** Hindi and other keyboards type digits of their own, such as ५ for 5. */
-    private fun String.withPlainDigits() = map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("")
-
-    /** Some keyboards offer only a comma for the decimals. */
-    private fun decimal(text: String): String {
-        val number = text.withPlainDigits().replace(',', '.').filter { it.isDigit() || it == '.' }
-        return MINUTES_PATTERN.find(number)?.value.orEmpty()
     }
 
     private fun choose(change: (BreathState) -> BreathState) =
@@ -190,11 +183,8 @@ class BreathViewModel(
     }
 }
 
-/** Enough for the longest side of a box. */
+/** Enough for the longest side of a box, and for the whole minutes of [MAX_SESSION_MINUTES]. */
 private const val MAX_DIGITS = 2
-
-/** Up to 2 digits, as [MAX_SESSION_MINUTES] has, and 2 decimals. */
-private val MINUTES_PATTERN = Regex("""^\d{0,2}(\.\d{0,2})?""")
 
 /** Often enough for the seconds; the circle is smoothed between ticks. */
 internal const val TICK_MS = 100L

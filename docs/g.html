@@ -23,12 +23,14 @@
 <script>
   var query = location.search.slice(1);
   var params = new URLSearchParams(query);
-  var name = params.get('n');
+  // The same limits as in the app: MAX_GROUP_NAME and MAX_GROUP_DESCRIPTION.
+  var name = (params.get('n') || '').trim().slice(0, 60);
+  var description = (params.get('s') || '').trim().slice(0, 120);
   if (name) document.getElementById('name').textContent = name;
   var bits = [];
   if (params.get('t')) bits.push('Target ' + Number(params.get('t')).toLocaleString());
   if (params.get('d')) bits.push('by ' + params.get('d'));
-  if (params.get('s')) bits.push(params.get('s'));
+  if (description) bits.push(description);
   document.getElementById('details').textContent = bits.join(' · ');
   var appLink = 'prana://group?' + query;
   document.getElementById('open').href = appLink;

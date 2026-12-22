@@ -13,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
+import com.shivavashi.prana.model.typedDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -154,7 +155,7 @@ class SilenceViewModel(
                 local.update { it.copy(isAllowed = isAllowed, isExact = alarm.isExact()) }
             }
             is SilenceIntent.ChangeMinutes -> local.update {
-                it.copy(typedMinutes = cleanMinutes(intent.text))
+                it.copy(typedMinutes = typedDecimal(intent.text, MINUTES_DIGITS))
             }
             SilenceIntent.Start -> now.seconds?.takeIf { now.status == SilenceStatus.SETUP }?.let { seconds ->
                 write { start(seconds) }
@@ -198,14 +199,8 @@ internal const val SECONDS_PER_MINUTE = 60
 
 private const val HUNDRED = 100
 
-/** Up to 3 digits, as [MAX_SILENCE_MINUTES] has, and 2 decimals: enough for every whole second. */
-private val MINUTES_PATTERN = Regex("""^\d{0,3}(\.\d{0,2})?""")
-
-/** Some keyboards offer only a comma for the decimals. */
-private fun cleanMinutes(text: String): String {
-    val number = text.replace(',', '.').filter { it in '0'..'9' || it == '.' }
-    return MINUTES_PATTERN.find(number)?.value.orEmpty()
-}
+/** As many as [MAX_SILENCE_MINUTES] has. The 2 decimals after them are enough for every whole second. */
+private const val MINUTES_DIGITS = 3
 
 /** [seconds] as the user would type it: 600 is "10", 90 is "1.5" and 6 is "0.1". */
 private fun minutesText(seconds: Int): String {

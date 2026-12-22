@@ -28,6 +28,7 @@ import com.shivavashi.prana.feature.silence.generated.resources.silence_thoughts
 import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.MAX_SILENCE_NOTE
 import com.shivavashi.prana.model.SilenceSession
+import com.shivavashi.prana.model.typedDigits
 import org.jetbrains.compose.resources.stringResource
 
 /** What the user says about a sitting. The numbers are as typed: digits only, can be empty. */
@@ -74,7 +75,7 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
             }
             OutlinedTextField(
                 value = typed,
-                onValueChange = { text -> onChange(text.filter { it in '0'..'9' }.take(COUNT_DIGITS)) },
+                onValueChange = { text -> onChange(typedDigits(text, COUNT_DIGITS)) },
                 isError = value == null,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),

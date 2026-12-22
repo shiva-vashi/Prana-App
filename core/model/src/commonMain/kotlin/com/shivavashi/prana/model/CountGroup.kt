@@ -4,6 +4,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
 
+/** The longest name the group dialog and links take, in characters. */
+const val MAX_GROUP_NAME = 60
+
+/** The same for a description. Groups saved from older links can have more, up to 200. */
+const val MAX_GROUP_DESCRIPTION = 120
+
 /** The largest target a group can have: the 8 digits its dialog takes. */
 const val MAX_GROUP_TARGET = 99_999_999
 

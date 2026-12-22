@@ -311,7 +311,12 @@ workflow.
   - Swiping it away closes it for good. Before, opening the app within a minute rang it again.
   - Without the notification permission it stops after a minute, even if the app was closed.
   - It still rings after the phone restarts or the app is updated during the silence.
-- Breathe takes digits from Hindi and other keyboards. Before, they showed but Start stayed off.
+- Every number field takes digits from Hindi and other keyboards and shows them as 0 to 9. Before, Silence and
+  the pond's "Edit total" dropped them, and in Breathe they showed but Start stayed off.
+- Pages stop updating while the app is in the background, to save battery. The silence page no longer ticks four times
+  a second then; its bell still rings.
+- A group link's description is cut at 120 characters, as in the group dialog. Before, a link could bring 200, and
+  editing the group then cut it. Groups already saved keep their whole description.
 - Release builds number themselves above v1.0.0, so Android accepts them as updates.
 - The counter's title no longer gets cut short ("Om Namah Shiva…") by the
   Insights button: it is slightly smaller, can use two lines, and the bar grows

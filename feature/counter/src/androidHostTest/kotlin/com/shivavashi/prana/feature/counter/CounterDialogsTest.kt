@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.counter
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -61,7 +62,8 @@ class CounterDialogsTest {
         show(state(CounterDialog.EditCount))
         onNodeWithTag(TestTags.DONE_FIELD).performTextReplacement("")
         onNodeWithTag(TestTags.CONFIRM).assertIsNotEnabled()
-        onNodeWithTag(TestTags.DONE_FIELD).performTextReplacement("1008")
+        onNodeWithTag(TestTags.DONE_FIELD).performTextReplacement("१००8")
+        onNodeWithTag(TestTags.DONE_FIELD).assertTextContains("1008")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(CounterIntent.SaveDone(1008), intents.last())
     }
@@ -95,7 +97,8 @@ class CounterDialogsTest {
     fun newGroup_includesThisCount() = runComposeUiTest {
         show(state(CounterDialog.NewGroup))
         onNodeWithTag(TestTags.GROUP_NAME).performTextReplacement("Shravan")
-        onNodeWithTag(TestTags.GROUP_TARGET).performTextReplacement("5000")
+        onNodeWithTag(TestTags.GROUP_TARGET).performTextReplacement("५०००")
+        onNodeWithTag(TestTags.GROUP_TARGET).assertTextContains("5000")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(
             CounterIntent.CreateGroup(GroupInput("Shravan", "", 5000, null, setOf(gayatri.id))),

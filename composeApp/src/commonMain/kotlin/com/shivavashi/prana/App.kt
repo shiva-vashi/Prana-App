@@ -5,9 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.AppTapFeedback
@@ -22,7 +22,7 @@ import org.koin.compose.koinInject
 @Composable
 fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
     val observeSettings = koinInject<ObserveCounterSettingsUseCase>()
-    val settings by remember { observeSettings() }.collectAsState(initial = null)
+    val settings by remember { observeSettings() }.collectAsStateWithLifecycle(initialValue = null)
     val dark = when (settings?.theme ?: ThemeMode.SYSTEM) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false

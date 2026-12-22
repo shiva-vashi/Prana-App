@@ -2,9 +2,9 @@ package com.shivavashi.prana
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
@@ -92,7 +92,7 @@ fun AppNavHost() {
     val back: () -> Unit = { navController.popBackStackSafely() }
 
     // A tapped group link is imported by the Japa list, so take the user there.
-    val link by IncomingGroupLinks.pending.collectAsState()
+    val link by IncomingGroupLinks.pending.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
         if (link != null) navController.navigate(CountListRoute) { launchSingleTop = true }
     }

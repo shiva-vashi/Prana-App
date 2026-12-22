@@ -9,6 +9,7 @@ import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.typedDigits
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,7 +79,7 @@ class NewVowViewModel(private val create: CreateVowUseCase, private val today: T
         NewVowIntent.AddAction -> if (canAddAction) copy(actions = actions + "") else this
         is NewVowIntent.RemoveAction ->
             copy(actions = actions.filterIndexed { i, _ -> i != intent.index }.ifEmpty { listOf("") })
-        is NewVowIntent.ChangeLength -> copy(length = intent.text.filter(Char::isDigit).take(MAX_LENGTH_DIGITS))
+        is NewVowIntent.ChangeLength -> copy(length = typedDigits(intent.text, MAX_LENGTH_DIGITS))
         is NewVowIntent.ChangeIntention -> copy(intention = intent.text.take(MAX_INTENTION))
         is NewVowIntent.SetRestartOnMiss -> copy(restartOnMiss = intent.on)
         NewVowIntent.Begin -> this

@@ -4,6 +4,9 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION
+import com.shivavashi.prana.model.MAX_GROUP_NAME
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
@@ -62,6 +65,13 @@ class GroupUseCasesTest {
         assertEquals("Navaratri", insights.progress?.group?.name)
         assertEquals(days, insights.days)
         assertNull(ObserveGroupInsightsUseCase(progress, groups)(99).first().progress)
+    }
+
+    @Test
+    fun link_cutsTextsLongerThanTheDialogTakes() {
+        val link = GroupShare.webLink(SharedGroup("n".repeat(61), "s".repeat(200), 1008, null))
+        val expected = SharedGroup("n".repeat(MAX_GROUP_NAME), "s".repeat(MAX_GROUP_DESCRIPTION), 1008, null)
+        assertEquals(expected, GroupShare.parse(link))
     }
 
     @Test

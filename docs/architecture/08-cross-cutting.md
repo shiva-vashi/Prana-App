@@ -37,6 +37,13 @@ Each screen has a `*Contract.kt` with an immutable `State` and a sealed `Intent`
 The ViewModel exposes `StateFlow<State>` and one `onIntent(intent)` entry point. The
 composable is stateless and receives `state` and `onIntent`.
 
+State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. A state made
+with `stateIn(WhileSubscribed)` then also stops its work after 5 seconds, such as the ticking of the silence page. Work
+that must go on without a page, such as `SilenceKeeper` and its bell, runs in a `LaunchedEffect` of `App` instead.
+
+Number fields clean what is typed with `typedDigits` or `typedDecimal` from `:core:model`, each with its own limit. Digits
+of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal point.
+
 ## Concurrency
 
 `DispatcherProvider` supplies `main`, `io` and `default`. Tests replace it with a

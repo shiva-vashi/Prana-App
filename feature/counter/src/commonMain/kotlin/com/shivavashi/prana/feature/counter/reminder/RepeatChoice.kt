@@ -41,6 +41,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.reminder_until_e
 import com.shivavashi.prana.model.REPEAT_MINUTES
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
+import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,7 +87,7 @@ private fun EveryField(id: Long, everyMinutes: Int, onChange: (Int) -> Unit) {
         OutlinedTextField(
             value = text,
             onValueChange = { typed ->
-                text = typed.filter(Char::isDigit).take(MAX_EVERY_DIGITS)
+                text = typedDigits(typed, MAX_EVERY_DIGITS)
                 minutes()?.let(onChange)
             },
             label = { Text(stringResource(Res.string.reminder_every)) },

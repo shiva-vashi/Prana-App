@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -295,7 +296,8 @@ class ReminderTest {
         assertEquals(ReminderRepeat(60, LocalTime(21, 0)), savedRepeat())
         onNodeWithText("Times a day: 16, only from 6:00 AM to 9:00 PM").assertExists()
 
-        onNodeWithTag(ReminderTags.EVERY_PREFIX + 1).performTextReplacement("45")
+        onNodeWithTag(ReminderTags.EVERY_PREFIX + 1).performTextReplacement("४५")
+        onNodeWithTag(ReminderTags.EVERY_PREFIX + 1).assertTextContains("45")
         // 45 hours is too long, so nothing changes until the unit does.
         onNodeWithText("Choose from 10 minutes to 12 hours.").assertExists()
         assertEquals(60, savedRepeat()?.everyMinutes)
