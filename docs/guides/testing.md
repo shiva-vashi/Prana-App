@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Testing guide
@@ -74,8 +74,10 @@ drives the real debug app on a device with `createAndroidComposeRule` on
 results in comments and covers one flow: Home and the Gita widget page, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
-undo, the sort menu, global settings (the defaults hint, exactly, with no
-backslash), More with Privacy, About and Licences, and a group with target
+undo, malas (107 beads, then one tap for the first mala) with the count's
+Insights, the sort menu, global settings (the defaults hint, exactly, with no
+backslash), More with Privacy, About and Licences, the Daily reminder page
+(off on a new install), and a group with target
 1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
 delete with Keep counts).
 
@@ -94,7 +96,10 @@ $env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugA
 - The report lands in `androidApp/build/reports/androidTests/connected/`.
 - Use `menuItem(...)` for dropdown items: it matches only text inside the open
   popup, not the same text elsewhere (for example the row's swipe "Delete").
-- They are not part of CI.
+- CI runs them too: the `e2e` job in `.github/workflows/pr.yml` starts one
+  emulator on API 36 (the target) and one on API 24 (the oldest supported). When
+  one fails, its report and logs are attached to the run as
+  `e2e-reports-api-<level>`.
 
 ## Screenshot baselines
 

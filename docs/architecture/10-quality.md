@@ -1,6 +1,6 @@
 ---
 title: 10. Quality requirements
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # 10. Quality requirements
@@ -44,6 +44,7 @@ flowchart LR
 | ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` |
 | Compose UI | Robolectric | `CounterScreensTest.kt` |
 | Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |
+| End to end | Instrumented Compose tests on an emulator (API 36 and 24 in CI) | `androidApp/src/androidTest/.../AppEndToEndTest.kt` |
 | DI graph | koin-test | `composeApp/.../AppModulesTest.kt` |
 | Coverage | Kover, merged at the root; build fails below 90% lines | `./gradlew :koverVerify` |
 

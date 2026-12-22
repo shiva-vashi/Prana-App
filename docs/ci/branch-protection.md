@@ -44,6 +44,13 @@ scheme on a macOS runner, which compiles the shared Kotlin code and the Swift
 app. It runs no tests. It isn't a required check; add `ios` to the list above
 if a broken iOS build should block merges.
 
+## The end-to-end tests
+
+The `e2e` job in `pr.yml` runs the instrumented tests on two emulators and
+reports one check for each: `e2e (API 36)` and `e2e (API 24)`. Neither is a
+required check. Add both to the list above if a failure should block merges;
+the cost is that an emulator that fails to start then blocks them too.
+
 ## What the check enforces
 
 The `verify` job (`pr.yml`) fails — and therefore blocks merge — on any of:

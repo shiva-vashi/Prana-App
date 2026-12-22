@@ -9,6 +9,9 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- CI runs the instrumented end-to-end tests on Android 16 and Android 7
+  emulators on every pull request (the `e2e` job). They now also cover malas,
+  count Insights and the reminder page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
 - **Daily reminder** (More → Daily reminder, off by default): a gentle
   notification at a time you choose, 6:00 AM at first. Turning it on asks for the
