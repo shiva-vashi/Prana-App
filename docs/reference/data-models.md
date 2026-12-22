@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Data models
@@ -17,6 +17,7 @@ erDiagram
     japaCountEntity ||--o{ groupMemberEntity : "member of"
     japaGroupEntity ||--o{ groupMemberEntity : "has"
     japaCountEntity ||--o{ dailyCountEntity : "per day"
+    japaCountEntity ||--o{ sankalpaEntity : "vowed"
 
     japaCountEntity {
         INTEGER id PK
@@ -59,6 +60,20 @@ erDiagram
         INTEGER keepScreenOn
         INTEGER volumeKeys
     }
+    sankalpaEntity {
+        INTEGER id PK
+        INTEGER countId
+        TEXT countTitle "when it was made"
+        TEXT intention "can be empty"
+        INTEGER dailyAmount
+        INTEGER lengthDays "21, 40 or 108"
+        TEXT startDay "yyyy-MM-dd local"
+        INTEGER restartOnMiss
+        TEXT status "ACTIVE, COMPLETED, ENDED"
+        TEXT closedDay "null while active"
+        INTEGER keptDays "0 while active"
+        INTEGER missedDays "0 while active"
+    }
     reminderEntity {
         INTEGER id PK "always 0"
         INTEGER isOn
@@ -70,7 +85,7 @@ erDiagram
 writes it. It has no row until the reminder is first changed; until then it is off
 at 6:00 AM.
 
-There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
+There are no SQL foreign keys. Memberships, vows and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
 
 ### Rules enforced in SQL
@@ -82,6 +97,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
+| A closed vow never changes | `closeVow` has `WHERE status = 'ACTIVE'` |
 | One count's history | `dailyForCount` returns its rows in day order |
 
 Count insights work these out from the daily rows and store nothing. A day is
@@ -144,6 +160,21 @@ classDiagram
         Boolean isOn
         LocalTime time
     }
+    class Vow {
+        Long id
+        Long countId
+        String countTitle
+        String intention
+        Int dailyAmount
+        Int lengthDays
+        LocalDate startDay
+        Boolean restartOnMiss
+        VowStatus status
+        LocalDate? closedDay
+        Int keptDays
+        Int missedDays
+    }
+    Vow --> Count : countId
     GroupProgress --> CountGroup
     GroupProgress --> "*" Count
     Count ..> CounterSettings : null overrides fall back to
@@ -154,6 +185,7 @@ classDiagram
 | `CounterViewMode` | `BIG_PLUS`, `BIG_MINUS`, `CLASSIC` |
 | `SortField` | `COUNT`, `STARTED`, `TITLE` (ties: newest first) |
 | `ThemeMode` | `SYSTEM`, `LIGHT`, `DARK` |
+| `VowStatus` | `ACTIVE`, `COMPLETED` (at least one day kept), `ENDED` |
 
 ### Derived values
 
@@ -171,22 +203,24 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `1` |
+| `format`, `version` | `"prana-backup"`, `2` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
 | `members` | `groupId`, `countId`, `baseline` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
+| `vows` | `id`, `countId`, `countTitle`, `intention`, `dailyAmount`, `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays` |
 
-`keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
+`vows` came with version 2; without it there are none. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Gita widget settings (Android only) and the daily reminder are **not** included, and
-neither are memberships or daily rows of deleted counts.
+neither are memberships or daily rows of deleted counts, except the daily rows an active
+vow still needs. After a restore, new counts never get the id of a count a vow points at.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
-JSON with exactly these keys (apart from those two), has a higher `version`, repeats an id, membership
-or count's day, points at a missing count or group, or holds an unknown enum
+JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership
+or count's day, points at a missing count or group, or holds a vow with impossible terms, an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
 characters. Restore then replaces every table except `reminderEntity` in one transaction.
 

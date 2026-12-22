@@ -32,6 +32,7 @@ dependencies {
         ":feature:counter",
         ":feature:widget",
         ":feature:breath",
+        ":feature:sankalpa",
     ).forEach { kover(project(it)) }
 }
 

@@ -1,0 +1,45 @@
+-- A vow (sankalpa): a daily amount of one count for a number of days.
+-- While it is ACTIVE its progress is worked out from dailyCountEntity; the result is stored when it closes.
+CREATE TABLE sankalpaEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    countId INTEGER NOT NULL,
+    -- Kept for when the count is deleted.
+    countTitle TEXT NOT NULL,
+    intention TEXT NOT NULL,
+    dailyAmount INTEGER NOT NULL,
+    lengthDays INTEGER NOT NULL,
+    -- Local day (yyyy-MM-dd), like dailyCountEntity.day.
+    startDay TEXT NOT NULL,
+    restartOnMiss INTEGER NOT NULL,
+    -- ACTIVE, COMPLETED or ENDED. The three columns below are set once it isn't ACTIVE.
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    closedDay TEXT,
+    keptDays INTEGER NOT NULL DEFAULT 0,
+    missedDays INTEGER NOT NULL DEFAULT 0
+);
+
+selectVows:
+SELECT *
+FROM sankalpaEntity
+ORDER BY id DESC;
+
+insertVow:
+INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, restartOnMiss)
+VALUES (:countId, :countTitle, :intention, :dailyAmount, :lengthDays, :startDay, :restartOnMiss);
+
+-- A closed vow never changes again.
+closeVow:
+UPDATE sankalpaEntity
+SET status = :status, closedDay = :closedDay, keptDays = :keptDays, missedDays = :missedDays
+WHERE id = :id AND status = 'ACTIVE';
+
+deleteVow:
+DELETE FROM sankalpaEntity
+WHERE id = :id;
+
+restoreVow:
+INSERT INTO sankalpaEntity
+VALUES ?;
+
+deleteAllVows:
+DELETE FROM sankalpaEntity;

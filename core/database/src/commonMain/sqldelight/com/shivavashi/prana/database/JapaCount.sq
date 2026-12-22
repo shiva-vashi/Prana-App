@@ -101,12 +101,13 @@ FROM dailyCountEntity
 WHERE countId = :countId
 ORDER BY day;
 
--- Rows of deleted counts are left out: a backup holds only what the app shows.
+-- For a backup. Rows of a deleted count are left out, unless a vow is still being kept with them.
 selectDaily:
-SELECT d.*
-FROM dailyCountEntity d
-JOIN japaCountEntity c ON c.id = d.countId
-ORDER BY d.countId, d.day;
+SELECT *
+FROM dailyCountEntity
+WHERE countId IN (SELECT id FROM japaCountEntity)
+    OR countId IN (SELECT countId FROM sankalpaEntity WHERE status = 'ACTIVE')
+ORDER BY countId, day;
 
 insertDaily:
 INSERT INTO dailyCountEntity(countId, day, amount)

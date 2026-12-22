@@ -20,9 +20,13 @@ import com.shivavashi.prana.feature.counter.more.MoreDestination
 import com.shivavashi.prana.feature.counter.more.MoreScreen
 import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
+import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.reminder.ReminderScreen
+import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
+import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
+import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
 import com.shivavashi.prana.feature.widget.navigation.widgetSection
@@ -33,6 +37,8 @@ import com.shivavashi.prana.generated.resources.home_japa
 import com.shivavashi.prana.generated.resources.home_japa_sub
 import com.shivavashi.prana.generated.resources.home_more
 import com.shivavashi.prana.generated.resources.home_more_sub
+import com.shivavashi.prana.generated.resources.home_sankalpa
+import com.shivavashi.prana.generated.resources.home_sankalpa_sub
 import com.shivavashi.prana.generated.resources.home_widget
 import com.shivavashi.prana.generated.resources.home_widget_sub
 import com.shivavashi.prana.home.HomeScreen
@@ -88,6 +94,11 @@ fun AppNavHost() {
             HomeScreen(tiles = homeTiles(navController, hasWidget))
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
+        sankalpaSection(
+            onBack = back,
+            onNewVow = { navController.navigate(NewVowRoute) },
+            onOpenCount = { navController.navigate(CounterRoute(it)) },
+        )
         breathSection(onBack = back)
         if (hasWidget) widgetSection(onBack = back)
         moreSection(navController)
@@ -99,6 +110,11 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(
         HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub) {
             navController.navigate(CountListRoute)
+        },
+    )
+    add(
+        HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub) {
+            navController.navigate(SankalpaRoute)
         },
     )
     add(

@@ -39,6 +39,7 @@ GOALS AND GROUPS
 MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
 • Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
+• Sankalpa: vow a daily amount for 21, 40 or 108 days, and see the days you kept
 • Breath and Om timer: follow a calm circle for 3, 5 or 10 minutes
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme

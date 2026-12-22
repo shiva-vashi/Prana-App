@@ -46,8 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
-import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal

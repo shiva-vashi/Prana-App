@@ -10,6 +10,7 @@ import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
@@ -27,6 +28,7 @@ class BackupRepositoryImpl(
     private val counts = database.japaCountQueries
     private val groups = database.japaGroupQueries
     private val settings = database.counterSettingsQueries
+    private val vows = database.sankalpaQueries
 
     override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
         @Suppress("TooGenericExceptionCaught")
@@ -64,6 +66,7 @@ class BackupRepositoryImpl(
             daily = counts.selectDaily().executeAsList()
                 .map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
+            vows = vows.selectVows().executeAsList().map { it.toDomain() },
         )
     }
 
@@ -72,6 +75,7 @@ class BackupRepositoryImpl(
         counts.deleteAllDaily()
         groups.deleteAllGroups()
         groups.deleteAllMembers()
+        vows.deleteAllVows()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.groups.forEach {
@@ -91,6 +95,8 @@ class BackupRepositoryImpl(
             groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
         }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
+        data.vows.forEach { vows.restoreVow(it.toEntity()) }
+        skipIdsOfDeletedCounts(data)
         with(data.settings) {
             settings.upsertSettings(
                 defaultView = defaultView.name,
@@ -102,6 +108,16 @@ class BackupRepositoryImpl(
                 keepScreenOn = keepScreenOn.toLong(),
                 volumeKeys = volumeKeys.toLong(),
             )
+        }
+    }
+
+    /** A vow can point at a deleted count. A new count must not get that id, or it would get the vow too. */
+    private fun skipIdsOfDeletedCounts(data: BackupData) {
+        val highest = data.vows.maxOfOrNull { it.countId } ?: return
+        if (highest > (data.counts.maxOfOrNull { it.id } ?: 0)) {
+            // Rows that come and go still move AUTOINCREMENT on.
+            counts.restoreCount(Count(highest, title = "", done = 0, goal = null, startedAt = clock.now()).toEntity())
+            counts.deleteById(highest)
         }
     }
 }

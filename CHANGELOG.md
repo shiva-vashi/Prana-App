@@ -9,6 +9,21 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
+  amount of one count for 21, 40 or 108 days, with your intention. Its card shows
+  "Day 12 of 40", today's progress, and the days kept and missed; a completed one
+  can be shared as text, without the intention.
+  - A missed day is marked and the vow goes on. When making a vow you can choose the
+    traditional rule instead: a missed day starts it again from day 1.
+  - Today is never missed until it is over. Days follow the phone's time zone.
+  - A finished vow is saved with its result, so later changes don't undo it. You can
+    end a vow early, and remove a past one, after confirming.
+  - If the count is deleted or locked, the vow says so. Resetting the count doesn't
+    change the days already kept. A count whose goal is too close for the vow can't
+    be chosen.
+  - Stored in the new table `sankalpaEntity` (migration `10.sqm`, schema version 11)
+    and in backup files, now version 2. Older backups still restore; an older app
+    refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
   and Om (in for 4, a long chant for 10). Sessions of 3, 5 or 10 minutes end with a

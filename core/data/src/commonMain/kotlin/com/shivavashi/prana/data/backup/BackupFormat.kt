@@ -10,9 +10,13 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_VOW_AMOUNT
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
+import com.shivavashi.prana.model.VOW_LENGTHS
+import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowStatus
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -23,8 +27,10 @@ import kotlin.time.Instant
  * its own classes so a database change can't silently change the file. Raise
  * [VERSION] when the file's shape changes, and keep reading the older versions.
  */
+@Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    const val VERSION = 1
+    /** 2 added `vows`. */
+    const val VERSION = 2
     private const val MARKER = "prana-backup"
 
     private val strict = Json { encodeDefaults = true }
@@ -96,6 +102,22 @@ internal object BackupFormat {
             keepScreenOn = settings.keepScreenOn,
             volumeKeys = settings.volumeKeys,
         ),
+        vows = vows.map { it.toFile() },
+    )
+
+    private fun Vow.toFile() = BackupVow(
+        id = id,
+        countId = countId,
+        countTitle = countTitle,
+        intention = intention,
+        dailyAmount = dailyAmount,
+        lengthDays = lengthDays,
+        startDay = startDay.toString(),
+        restartOnMiss = restartOnMiss,
+        status = status.name,
+        closedDay = closedDay?.toString(),
+        keptDays = keptDays,
+        missedDays = missedDays,
     )
 
     private fun BackupFile.toData(): BackupData {
@@ -104,7 +126,10 @@ internal object BackupFormat {
         members.map { it.groupId to it.countId }.requireUnique()
         daily.map { it.countId to it.day }.requireUnique()
         require(members.all { it.groupId in groupIds && it.countId in countIds })
-        require(daily.all { it.countId in countIds })
+        vows.map { it.id }.requireUnique()
+        // An active vow needs its days even after its count was deleted.
+        val vowCountIds = vows.filter { it.status == VowStatus.ACTIVE.name }.map { it.countId }.toSet()
+        require(daily.all { it.countId in countIds || it.countId in vowCountIds })
         return BackupData(
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
@@ -124,6 +149,7 @@ internal object BackupFormat {
                 keepScreenOn = settings.keepScreenOn,
                 volumeKeys = settings.volumeKeys,
             ),
+            vows = vows.map { it.toDomain() },
         )
     }
 
@@ -152,6 +178,29 @@ internal object BackupFormat {
             targetDate = targetDate?.let(::date),
             createdAt = instant(createdAt),
             collapsed = collapsed,
+        )
+    }
+
+    private fun BackupVow.toDomain(): Vow {
+        require(id in 1..MAX_ID && countId in 1..MAX_ID)
+        require(countTitle.length <= MAX_TEXT && intention.length <= MAX_TEXT)
+        require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in VOW_LENGTHS)
+        require(keptDays in 0..lengthDays && missedDays >= 0)
+        val vowStatus = VowStatus.valueOf(status)
+        require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))
+        return Vow(
+            id = id,
+            countId = countId,
+            countTitle = countTitle,
+            intention = intention,
+            dailyAmount = dailyAmount,
+            lengthDays = lengthDays,
+            startDay = date(startDay),
+            restartOnMiss = restartOnMiss,
+            status = vowStatus,
+            closedDay = closedDay?.let(::date),
+            keptDays = keptDays,
+            missedDays = missedDays,
         )
     }
 
@@ -189,6 +238,8 @@ private data class BackupFile(
     val members: List<BackupMember>,
     val daily: List<BackupDay>,
     val settings: BackupSettings,
+    // A default, because version 1 files don't have it.
+    val vows: List<BackupVow> = emptyList(),
 )
 
 @Serializable
@@ -232,4 +283,20 @@ private data class BackupSettings(
     // Defaults, because files saved before these settings existed don't have them.
     val keepScreenOn: Boolean = true,
     val volumeKeys: Boolean = false,
+)
+
+@Serializable
+private data class BackupVow(
+    val id: Long,
+    val countId: Long,
+    val countTitle: String,
+    val intention: String,
+    val dailyAmount: Int,
+    val lengthDays: Int,
+    val startDay: String,
+    val restartOnMiss: Boolean,
+    val status: String,
+    val closedDay: String?,
+    val keptDays: Int,
+    val missedDays: Int,
 )

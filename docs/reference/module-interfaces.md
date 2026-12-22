@@ -78,6 +78,15 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `observe()` | `Flow<Reminder>` | Off at 6:00 AM if no row yet |
 | `save(reminder)` | `Outcome<Unit>` | Only stores it; the `ReminderController` schedules it |
 
+## `VowsRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observeVows()` | `Flow<List<Vow>>` | Newest first, closed ones included |
+| `create(vow)` | `Outcome<Long>` | New id; always active |
+| `close(vow)` | `Outcome<Unit>` | Stores status and result; does nothing if closed already |
+| `delete(id)` | `Outcome<Unit>` | |
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
@@ -97,6 +106,10 @@ Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
 Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
 `nextReminder(now, time, zone)`.
+
+Vows: `ObserveVowsUseCase` (each vow with its count and days), `CreateVowUseCase`,
+`SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
+pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -132,7 +145,7 @@ whenever it is shown.
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Breathe, Gita widget (only when a
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Gita widget (only when a
 `GitaWidgetController` is bound) and More. To add a section, add its route and
 one `HomeTile`.
 
@@ -172,6 +185,15 @@ fun NavGraphBuilder.breathSection(onBack: () -> Unit)
 ```
 
 Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
+
+## Feature entry point (`:feature:sankalpa`)
+
+```kotlin
+fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, onOpenCount: (Long) -> Unit)
+```
+
+Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
+`onOpenCount`, so the feature doesn't depend on `:feature:counter`.
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

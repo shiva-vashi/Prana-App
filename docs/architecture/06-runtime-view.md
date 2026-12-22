@@ -66,6 +66,36 @@ One gesture per touch, decided when the finger lifts:
 Screen readers handle touches themselves, so the same three are also semantics
 actions, on a node that says the total.
 
+## Keeping a sankalpa
+
+A vow stores its terms, not its progress. `vowProgress(vow, amounts, today)` works
+it out from the count's rows in `dailyCountEntity`:
+
+```mermaid
+flowchart TD
+    A([Each day from the first]) --> B{Amount reached?}
+    B -- Yes --> K[Kept]
+    B -- No --> C{Day over?}
+    C -- No --> P([Today: still open])
+    C -- Yes --> D{Restart rule?}
+    D -- No --> M[Missed, goes on]
+    D -- Yes --> R[Back to day 1 on the next day]
+    K --> E{All days settled?}
+    M --> E
+    E -- Yes --> F([Finished])
+```
+
+`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a
+finished vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow
+never changes again. Until then, undoing today's japa can reopen today.
+
+- **Time zones:** the days are those the japa was recorded under, and today is the
+  phone's current day. After travelling west a day can come twice, so it can still be
+  kept; a day skipped by travelling east is missed.
+- **Deleted count:** its daily rows stay, so the days already kept stay too, and Undo
+  brings the count back.
+- **Reset count:** resets aren't in the daily rows, so they change nothing.
+
 ## Breath session
 
 ```mermaid

@@ -18,6 +18,7 @@ import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
 import com.shivavashi.prana.feature.counter.reminder.ReminderController
 import com.shivavashi.prana.feature.counter.reminder.ReminderTags
+import com.shivavashi.prana.feature.sankalpa.SankalpaTags
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
@@ -109,6 +110,20 @@ class AppNavigationTest {
         onNodeWithTag(BreathTags.PHASE).assertExists()
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_sankalpaTileOpensTheVowsAndANewOne() = runComposeUiTest {
+        setContent { App() }
+        openTile("sankalpa")
+        onNodeWithTag(SankalpaTags.LIST).assertExists()
+        onNodeWithTag(SankalpaTags.NEW).performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText("Make a count on the Japa page first.", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(SankalpaTags.LIST).assertExists()
     }
 
     @Test

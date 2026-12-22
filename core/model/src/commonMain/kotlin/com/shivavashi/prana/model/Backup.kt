@@ -14,6 +14,7 @@ data class BackupData(
     val members: List<GroupMember>,
     val daily: List<DailyCount>,
     val settings: CounterSettings,
+    val vows: List<Vow> = emptyList(),
 )
 
 /** Why a picked file can't be restored. */
