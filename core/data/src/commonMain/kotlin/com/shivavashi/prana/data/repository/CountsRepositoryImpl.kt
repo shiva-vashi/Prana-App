@@ -33,7 +33,8 @@ class CountsRepositoryImpl(
     database: PranaDatabase,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock = Clock.System,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    // A provider, not a value: the zone can change while the process is alive.
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : CountsRepository {
 
     private val counts = database.japaCountQueries
@@ -78,7 +79,7 @@ class CountsRepositoryImpl(
         write()
         val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
         if (record && change != 0L) {
-            val day = clock.now().toLocalDateTime(timeZone).date.toString()
+            val day = clock.now().toLocalDateTime(timeZone()).date.toString()
             counts.ensureDaily(id, day)
             counts.addDaily(change, id, day)
         }

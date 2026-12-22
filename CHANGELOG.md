@@ -115,6 +115,9 @@ workflow.
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
 ### Fixed
+- After the phone's time zone changes, japa is recorded on the new local day
+  right away. Before, the daily history kept using the old time zone until the
+  app restarted.
 - "Reset all to 0" on a group now unlocks finished counts, so they can be counted
   again. Before, they showed 0 but stayed locked.
 - Emulator smoke test: typing into a dialog field no longer closes the dialog.

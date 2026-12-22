@@ -13,11 +13,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.asTimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Exercises the real SQLDelight queries against an in-memory database. */
 class CountsRepositoryImplTest {
@@ -84,6 +89,26 @@ class CountsRepositoryImplTest {
         assertNull(repository.observeCount(id).first())
         repository.restore(before)
         assertEquals(before, repository.observeCount(id).first())
+    }
+
+    @Test
+    fun dailyHistoryUsesTheTimeZoneCurrentAtEachWrite() = runTest {
+        val nearMidnight = object : Clock {
+            override fun now() = Instant.parse("2026-12-21T23:30:00Z")
+        }
+        var zone: TimeZone = TimeZone.UTC
+        val database = PranaDatabase(driver)
+        val travelling = CountsRepositoryImpl(database, dispatchers, nearMidnight) { zone }
+        val id = (travelling.create("Gayatri", null) as Outcome.Success).value
+        val groups = GroupsRepositoryImpl(database, dispatchers)
+        val group = (groups.create("G", null, 100, null, setOf(id)) as Outcome.Success).value
+
+        travelling.adjust(id, 1)
+        zone = UtcOffset(hours = 5, minutes = 30).asTimeZone()
+        travelling.adjust(id, 1)
+
+        val days = groups.observeDailyTotals(group).first()
+        assertEquals(listOf("2026-12-21" to 1, "2026-12-22" to 1), days.map { it.day.toString() to it.amount })
     }
 
     @Test
