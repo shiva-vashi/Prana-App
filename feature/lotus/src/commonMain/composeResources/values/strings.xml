@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lotus_title">Lotus</string>
+    <string name="action_back">Back</string>
+
+    <!-- The flower -->
+    <string name="lotus_petals">Petals: %1$s of %2$s</string>
+    <!-- Japa done of the 108 for the next petal. -->
+    <string name="lotus_next">Next petal: %1$s / %2$s japa</string>
+    <string name="lotus_explanation">Every mala of 108, on any count, opens a petal. 108 petals complete a flower. A day without japa takes nothing away.</string>
+    <string name="lotus_flower_description">A lotus flower with %1$s of its 108 petals open</string>
+
+    <!-- The pond -->
+    <string name="lotus_pond">Your pond</string>
+    <string name="lotus_pond_empty">Finished flowers will float here, and a golden one for every completed sankalpa.</string>
+    <string name="lotus_pond_counts">Flowers: %1$s · Golden: %2$s</string>
+    <string name="lotus_pond_more">and %1$s more</string>
+    <string name="lotus_pond_description">A pond. Finished flowers: %1$s. Golden flowers: %2$s.</string>
+</resources>

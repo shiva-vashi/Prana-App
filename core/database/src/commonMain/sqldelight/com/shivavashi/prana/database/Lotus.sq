@@ -1,0 +1,20 @@
+-- The lotus grows with all japa ever recorded in dailyCountEntity, deleted counts included.
+-- A backup leaves the days of deleted counts out, so their sum travels as one number, kept here: carried.
+CREATE TABLE lotusEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    carried INTEGER NOT NULL DEFAULT 0
+);
+
+totalJapa:
+SELECT CAST(
+    coalesce((SELECT sum(amount) FROM dailyCountEntity), 0) +
+    coalesce((SELECT carried FROM lotusEntity WHERE id = 0), 0)
+AS INTEGER);
+
+selectLotus:
+SELECT *
+FROM lotusEntity;
+
+setCarried:
+INSERT OR REPLACE INTO lotusEntity(id, carried)
+VALUES (0, :carried);

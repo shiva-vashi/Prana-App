@@ -30,7 +30,7 @@
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Gita widget and More
+- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Lotus, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
@@ -41,6 +41,7 @@
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
 - **Sankalpa:** keep a daily vow of japa for 21, 40 or 108 days
+- **Growing lotus:** every mala opens a petal, and finished flowers fill a pond
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5 or 10 minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
@@ -116,6 +117,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
 | `feature/sankalpa/` | Sankalpas: vows of daily japa |
+| `feature/lotus/` | The lotus that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |

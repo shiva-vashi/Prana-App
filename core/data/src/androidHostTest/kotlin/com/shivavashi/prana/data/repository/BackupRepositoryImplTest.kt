@@ -113,6 +113,7 @@ class BackupRepositoryImplTest {
                 missedDays = 2,
             ),
         ),
+        lotusCarried = 5_000,
     )
 
     private fun newDatabase(): PranaDatabase {
@@ -237,7 +238,7 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun aVersionOneFileStillRestoresWithoutVows() = runTest {
+    fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
         val good = json()
         val vows = good.substring(good.indexOf(",\"vows\":"), good.length - 1)
         val old = good.replace(vows, "")
@@ -246,7 +247,7 @@ class BackupRepositoryImplTest {
 
         val read = backups.read(old.encodeToByteArray())
 
-        val expected = data.copy(vows = emptyList(), daily = data.daily.filter { it.countId == 3L })
+        val expected = data.copy(vows = emptyList(), lotusCarried = 0, daily = data.daily.filter { it.countId == 3L })
         assertEquals(BackupReadResult.Ready(expected), read)
     }
 
@@ -262,6 +263,7 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"status\":\"ACTIVE\",\"closedDay\":null", "\"status\":\"ENDED\",\"closedDay\":null")
         assertInvalidWith("\"closedDay\":null", "\"closedDay\":\"2026-12-20\"")
         assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":2,\"countId\":12")
+        assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
         // Days without a count are allowed only for the vow that needs them.
         assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":5,\"countId\":3")
     }

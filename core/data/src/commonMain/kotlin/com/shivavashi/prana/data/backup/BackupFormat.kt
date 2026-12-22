@@ -29,7 +29,7 @@ import kotlin.time.Instant
  */
 @Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    /** 2 added `vows`. */
+    /** 2 added `vows` and `lotusCarried`. */
     const val VERSION = 2
     private const val MARKER = "prana-backup"
 
@@ -103,6 +103,7 @@ internal object BackupFormat {
             volumeKeys = settings.volumeKeys,
         ),
         vows = vows.map { it.toFile() },
+        lotusCarried = lotusCarried,
     )
 
     private fun Vow.toFile() = BackupVow(
@@ -125,6 +126,8 @@ internal object BackupFormat {
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
         daily.map { it.countId to it.day }.requireUnique()
+        // A sum of net changes, so it can be negative.
+        require(lotusCarried in -MAX_JAPA..MAX_JAPA)
         require(members.all { it.groupId in groupIds && it.countId in countIds })
         vows.map { it.id }.requireUnique()
         // An active vow needs its days even after its count was deleted.
@@ -150,6 +153,7 @@ internal object BackupFormat {
                 volumeKeys = settings.volumeKeys,
             ),
             vows = vows.map { it.toDomain() },
+            lotusCarried = lotusCarried,
         )
     }
 
@@ -219,6 +223,9 @@ internal object BackupFormat {
     // Far above anything real, and leaves the database room to number new rows.
     private const val MAX_ID = 1_000_000_000_000L
 
+    // More than anyone can chant.
+    private const val MAX_JAPA = 1_000_000_000_000L
+
     // 9999-12-31T23:59:59.999Z
     private const val MAX_MILLIS = 253_402_300_799_999L
     private const val MAX_TEXT = 10_000
@@ -238,8 +245,9 @@ private data class BackupFile(
     val members: List<BackupMember>,
     val daily: List<BackupDay>,
     val settings: BackupSettings,
-    // A default, because version 1 files don't have it.
+    // Defaults, because version 1 files don't have them.
     val vows: List<BackupVow> = emptyList(),
+    val lotusCarried: Long = 0,
 )
 
 @Serializable

@@ -18,6 +18,7 @@ import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
 import com.shivavashi.prana.feature.counter.reminder.ReminderController
 import com.shivavashi.prana.feature.counter.reminder.ReminderTags
+import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.sankalpa.SankalpaTags
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
@@ -124,6 +125,17 @@ class AppNavigationTest {
         }
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(SankalpaTags.LIST).assertExists()
+    }
+
+    @Test
+    fun home_lotusTileOpensTheFlower() = runComposeUiTest {
+        setContent { App() }
+        openTile("lotus")
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(LotusTags.FLOWER)).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
     }
 
     @Test

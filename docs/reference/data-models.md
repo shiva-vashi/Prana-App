@@ -74,6 +74,10 @@ erDiagram
         INTEGER keptDays "0 while active"
         INTEGER missedDays "0 while active"
     }
+    lotusEntity {
+        INTEGER id PK "always 0"
+        INTEGER carried "japa of deleted counts from a restored backup"
+    }
     reminderEntity {
         INTEGER id PK "always 0"
         INTEGER isOn
@@ -106,6 +110,9 @@ current one still stands while today has nothing but yesterday did. Days after
 today, possible after travelling west, count like any other. Days before daily
 recording began are only in `done`.
 | One settings row | `upsertSettings` writes `id = 0` |
+
+`lotusEntity` has no row until a backup is restored; `carried` is then 0 or what the
+file brought. See [Growing the lotus](../architecture/06-runtime-view.md#growing-the-lotus).
 
 ## Domain models (`:core:model`)
 
@@ -189,6 +196,7 @@ classDiagram
 
 ### Derived values
 
+- `LotusGrowth`: petals opened = total japa / 108; `flowers` = petals / 108; `openPetals` = petals % 108.
 - `Count.malas` = `done / 108`; `Count.beads` = `done % 108`, the beads in the current mala.
 - `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
 - `daysLeft` = days from today to `targetDate`; negative once passed.
@@ -211,8 +219,9 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
 | `vows` | `id`, `countId`, `countTitle`, `intention`, `dailyAmount`, `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays` |
+| `lotusCarried` | Japa of deleted counts, for the lotus (can be negative) |
 
-`vows` came with version 2; without it there are none. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
+`vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Gita widget settings (Android only) and the daily reminder are **not** included, and
 neither are memberships or daily rows of deleted counts, except the daily rows an active

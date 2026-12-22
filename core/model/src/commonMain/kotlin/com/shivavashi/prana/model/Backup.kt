@@ -15,6 +15,8 @@ data class BackupData(
     val daily: List<DailyCount>,
     val settings: CounterSettings,
     val vows: List<Vow> = emptyList(),
+    /** Japa that made the lotus grow but isn't in [daily], because its count was deleted. */
+    val lotusCarried: Long = 0,
 )
 
 /** Why a picked file can't be restored. */

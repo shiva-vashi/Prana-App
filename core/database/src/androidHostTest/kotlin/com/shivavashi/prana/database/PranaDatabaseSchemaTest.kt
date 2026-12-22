@@ -216,7 +216,7 @@ class PranaDatabaseSchemaTest {
     }
 
     @Test
-    fun migrationFromV10KeepsCountsAndAddsVows() {
+    fun migrationFromV10KeepsCountsAndAddsVowsAndTheLotus() {
         exec(V3_COUNT_TABLE)
         exec("ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;")
         exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
@@ -229,6 +229,8 @@ class PranaDatabaseSchemaTest {
             SankalpaEntity(1, 1, "Gayatri", "", 108, 40, "2026-12-22", 0, "ACTIVE", null, 0, 0),
             db.sankalpaQueries.selectVows().executeAsOne(),
         )
+        db.lotusQueries.setCarried(7)
+        assertEquals(LotusEntity(0, 7), db.lotusQueries.selectLotus().executeAsOne())
     }
 
     @Test
@@ -236,12 +238,13 @@ class PranaDatabaseSchemaTest {
         PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
         val migrated = tables()
         exec("DROP TABLE sankalpaEntity;")
+        exec("DROP TABLE lotusEntity;")
         PranaDatabase.Schema.create(driver)
-        assertEquals(migrated.getValue("sankalpaEntity"), tables().getValue("sankalpaEntity"))
+        assertEquals(migrated, tables())
     }
 
     /** Each table's columns, as SQLite describes them. */
-    private fun tables(): Map<String, List<String>> = listOf("sankalpaEntity").associateWith { table ->
+    private fun tables(): Map<String, List<String>> = listOf("sankalpaEntity", "lotusEntity").associateWith { table ->
         driver.executeQuery(null, "PRAGMA table_info($table)", { cursor ->
             val columns = mutableListOf<String>()
             while (cursor.next().value) columns += (1..5).joinToString { cursor.getString(it).toString() }

@@ -24,6 +24,8 @@ import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.reminder.ReminderScreen
+import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
+import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
@@ -35,6 +37,8 @@ import com.shivavashi.prana.generated.resources.home_breath
 import com.shivavashi.prana.generated.resources.home_breath_sub
 import com.shivavashi.prana.generated.resources.home_japa
 import com.shivavashi.prana.generated.resources.home_japa_sub
+import com.shivavashi.prana.generated.resources.home_lotus
+import com.shivavashi.prana.generated.resources.home_lotus_sub
 import com.shivavashi.prana.generated.resources.home_more
 import com.shivavashi.prana.generated.resources.home_more_sub
 import com.shivavashi.prana.generated.resources.home_sankalpa
@@ -100,6 +104,7 @@ fun AppNavHost() {
             onOpenCount = { navController.navigate(CounterRoute(it)) },
         )
         breathSection(onBack = back)
+        lotusSection(onBack = back)
         if (hasWidget) widgetSection(onBack = back)
         moreSection(navController)
     }
@@ -120,6 +125,11 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(
         HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
             navController.navigate(BreathRoute)
+        },
+    )
+    add(
+        HomeTile("lotus", "🌸", Res.string.home_lotus, Res.string.home_lotus_sub) {
+            navController.navigate(LotusRoute)
         },
     )
     if (hasWidget) {

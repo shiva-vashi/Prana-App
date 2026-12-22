@@ -66,6 +66,7 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_last_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_locked_count
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_body
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_completed_body
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_title
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_restart_rule
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_restarts
@@ -168,7 +169,13 @@ fun SankalpaScreen(
     removing?.let { item ->
         ConfirmDialog(
             title = stringResource(Res.string.vow_remove_title),
-            body = stringResource(Res.string.vow_remove_body),
+            body = stringResource(
+                if (item.vow.status == VowStatus.COMPLETED) {
+                    Res.string.vow_remove_completed_body
+                } else {
+                    Res.string.vow_remove_body
+                },
+            ),
             action = stringResource(Res.string.vow_remove),
             onConfirm = { onIntent(SankalpaIntent.Remove(item.vow.id)) },
             onDismiss = { removing = null },

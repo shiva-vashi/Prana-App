@@ -1,4 +1,4 @@
--- Migration v10 -> v11: sankalpas (vows).
+-- Migration v10 -> v11: sankalpas (vows) and the lotus.
 CREATE TABLE sankalpaEntity (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     countId INTEGER NOT NULL,
@@ -15,4 +15,9 @@ CREATE TABLE sankalpaEntity (
     closedDay TEXT,
     keptDays INTEGER NOT NULL DEFAULT 0,
     missedDays INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE lotusEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    carried INTEGER NOT NULL DEFAULT 0
 );

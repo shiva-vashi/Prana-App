@@ -29,6 +29,7 @@ class BackupRepositoryImpl(
     private val groups = database.japaGroupQueries
     private val settings = database.counterSettingsQueries
     private val vows = database.sankalpaQueries
+    private val lotus = database.lotusQueries
 
     override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
         @Suppress("TooGenericExceptionCaught")
@@ -57,16 +58,18 @@ class BackupRepositoryImpl(
 
     /** One transaction, so the tables are read at the same moment. */
     private fun snapshot(): BackupData = counts.transactionWithResult {
+        val daily = counts.selectDaily().executeAsList()
         BackupData(
             createdAt = clock.now(),
             counts = counts.selectAll().executeAsList().map { it.toDomain() },
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
             // Memberships of a deleted count stay in the database for Undo, not in a backup.
             members = groups.selectMembers(::toMember).executeAsList(),
-            daily = counts.selectDaily().executeAsList()
-                .map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
+            daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
             vows = vows.selectVows().executeAsList().map { it.toDomain() },
+            // Whatever the days above don't cover, so the lotus is the same after a restore.
+            lotusCarried = lotus.totalJapa().executeAsOne() - daily.sumOf { it.amount },
         )
     }
 
@@ -96,6 +99,7 @@ class BackupRepositoryImpl(
         }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
         data.vows.forEach { vows.restoreVow(it.toEntity()) }
+        lotus.setCarried(data.lotusCarried)
         skipIdsOfDeletedCounts(data)
         with(data.settings) {
             settings.upsertSettings(

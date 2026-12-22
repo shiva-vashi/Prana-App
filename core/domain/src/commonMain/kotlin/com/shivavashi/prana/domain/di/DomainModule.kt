@@ -16,6 +16,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.ObserveReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -72,4 +73,5 @@ val domainModule = module {
     factoryOf(::SettleVowsUseCase)
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)
+    factoryOf(::ObserveLotusUseCase)
 }

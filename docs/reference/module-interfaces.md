@@ -87,6 +87,12 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `close(vow)` | `Outcome<Unit>` | Stores status and result; does nothing if closed already |
 | `delete(id)` | `Outcome<Unit>` | |
 
+## `LotusRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observeTotalJapa()` | `Flow<Long>` | All japa ever recorded, deleted counts included; can be negative |
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
@@ -110,6 +116,8 @@ Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
 Vows: `ObserveVowsUseCase` (each vow with its count and days), `CreateVowUseCase`,
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
 pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
+
+Lotus: `ObserveLotusUseCase` (a `LotusGrowth`).
 
 ## Feature entry point (`:feature:counter`)
 
@@ -145,7 +153,7 @@ whenever it is shown.
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Gita widget (only when a
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Lotus, Gita widget (only when a
 `GitaWidgetController` is bound) and More. To add a section, add its route and
 one `HomeTile`.
 
@@ -194,6 +202,14 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, on
 
 Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
 `onOpenCount`, so the feature doesn't depend on `:feature:counter`.
+
+## Feature entry point (`:feature:lotus`)
+
+```kotlin
+fun NavGraphBuilder.lotusSection(onBack: () -> Unit)
+```
+
+Route: `LotusRoute`.
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

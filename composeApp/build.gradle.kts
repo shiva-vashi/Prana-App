@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.feature.widget)
             implementation(projects.feature.breath)
             implementation(projects.feature.sankalpa)
+            implementation(projects.feature.lotus)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
             implementation(libs.kotlinx.serialization.json)

@@ -9,6 +9,15 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Lotus** (a new Home tile, new `:feature:lotus` module): a flower that opens a
+  petal for every mala of 108, on any count. 108 petals complete it, and it moves to
+  your pond. A completed sankalpa adds a golden flower.
+  - It grows from every day recorded so far, deleted counts included. Days without
+    japa and resets take nothing away; undoing japa can.
+  - The picture is still and is described in words. The pond draws 30 flowers at most
+    and says how many more there are.
+  - Backup files carry the japa of deleted counts as one total (`lotusCarried`), so
+    the lotus is the same after a restore. It is kept in the new table `lotusEntity`.
 - **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
   amount of one count for 21, 40 or 108 days, with your intention. Its card shows
   "Day 12 of 40", today's progress, and the days kept and missed; a completed one

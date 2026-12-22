@@ -96,6 +96,18 @@ never changes again. Until then, undoing today's japa can reopen today.
   brings the count back.
 - **Reset count:** resets aren't in the daily rows, so they change nothing.
 
+## Growing the lotus
+
+`totalJapa` adds up every row of `dailyCountEntity`, whether or not its count still
+exists, and the `carried` total. `LotusGrowth` turns that into petals (one per 108
+japa), flowers (one per 108 petals) and beads towards the next petal. Golden flowers
+are the vows with status `COMPLETED`; the Lotus page settles finished vows too, so a
+golden flower doesn't wait for a visit to the Sankalpa page.
+
+A backup leaves out the days of deleted counts, so it also holds
+`lotusCarried` = total − the days in the file. A restore replaces both the days and
+`carried`, so the total is the same after it, however often it is repeated.
+
 ## Breath session
 
 ```mermaid
