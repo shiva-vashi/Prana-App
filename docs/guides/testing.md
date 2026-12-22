@@ -97,7 +97,7 @@ $env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugA
 - Use `menuItem(...)` for dropdown items: it matches only text inside the open
   popup, not the same text elsewhere (for example the row's swipe "Delete").
 - CI runs them too: the `e2e` job in `.github/workflows/pr.yml` starts one
-  emulator on API 36 (the target) and one on API 24 (the oldest supported). When
+  emulator on API 36 (the target) and one on API 31 (the oldest supported). When
   one fails, its report and logs are attached to the run as
   `e2e-reports-api-<level>`.
 

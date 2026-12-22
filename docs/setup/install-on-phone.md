@@ -8,7 +8,7 @@ A first-time, step-by-step guide to putting the app on your own phone straight f
 
 ## What you need
 
-- ✅ An Android phone running **Android 7.0 or newer**. To check, open **Settings → About phone → Android version**.
+- ✅ An Android phone running **Android 12 or newer**. To check, open **Settings → About phone → Android version**.
 - ✅ A **USB cable that carries data**. Some cheap cables only charge. If the phone isn't detected later, try a different cable first.
 - ✅ This project on your PC, already building. If you've run the emulator before, you're set. If not, see [setup.md](setup.md) first.
 

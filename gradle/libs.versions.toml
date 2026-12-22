@@ -5,7 +5,7 @@ kotlin = "2.5.0"
 composeMultiplatform = "1.13.0"
 androidCompileSdk = "37"
 androidCompileSdkMinor = "1"
-androidMinSdk = "24"
+androidMinSdk = "31"
 androidTargetSdk = "36"
 # App version — the single source of truth (Section 16).
 appVersionName = "1.0.0"

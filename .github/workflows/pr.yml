@@ -96,8 +96,8 @@ jobs:
         include:
           - api-level: 36
             target: google_apis
-          - api-level: 24
-            target: default
+          - api-level: 31
+            target: google_apis
     steps:
       - name: Checkout
         uses: actions/checkout@v7

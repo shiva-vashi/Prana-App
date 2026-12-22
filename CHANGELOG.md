@@ -9,7 +9,7 @@ workflow.
 ## [Unreleased]
 
 ### Added
-- CI runs the instrumented end-to-end tests on Android 16 and Android 7
+- CI runs the instrumented end-to-end tests on Android 16 and Android 12
   emulators on every pull request (the `e2e` job). They now also cover malas,
   count Insights and the reminder page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
@@ -54,8 +54,8 @@ workflow.
   home-screen widget:
   - A preview of the verse on the widget now, and **Next verse**, which also
     changes the widget.
-  - **Add to home screen**, which asks the launcher to place the widget
-    (Android 8+). If the launcher can't, the page explains how to add it by hand.
+  - **Add to home screen**, which asks the launcher to place the widget.
+    If the launcher can't, the page explains how to add it by hand.
     If the widget is already on the home screen, it doesn't add another; the
     page says it's already there.
   - **Theme**: System, Light or Dark.
@@ -93,6 +93,9 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
+  properly on Android 7, where `kotlinx-datetime` misses the `java.time` it needs.
+  Android 8 to 11 are dropped by choice; phones on them get no more updates.
 - Android targetSdk is now 36 (Android 16), which Google Play requires for new
   apps and updates since 2026-08-31. No app code needed changing.
 - README brought up to date: Home page and Gita widget in the features, iPhone
