@@ -69,6 +69,7 @@ private class PickerDelegate(private val onDone: (NSURL?) -> Unit) :
 /** The copy iOS made of the picked file, inside the app's sandbox. */
 private class ImportedDocument(private val url: NSURL) : BackupDocument {
 
+    @OptIn(ExperimentalForeignApi::class)
     override suspend fun read(maxBytes: Int): ByteArray {
         val size = url.path?.let { NSFileManager.defaultManager.attributesOfItemAtPath(it, null) }
             ?.get(NSFileSize) as? NSNumber
