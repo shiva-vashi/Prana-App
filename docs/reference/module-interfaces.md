@@ -92,9 +92,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observeSource()` | `Flow<JapaSource>` | What the user chose: `All`, `OfCount` or `OfGroup`; may have been deleted since |
-| `choose(source)` | `Outcome<Unit>` | |
-| `observeTotalJapa(source)` | `Flow<Long>` | All japa ever recorded for it, deleted counts included; can be negative |
+| `observeJapa()` | `Flow<PondJapa>` | `recorded` (all japa, deleted counts included; can be negative), `added` (the user's edit), `seen` (the total last shown, or null) and their `total` |
+| `setTotal(total)` | `Outcome<Unit>` | Changes only `added`; null goes back to the recorded japa |
+| `markSeen(total)` | `Outcome<Unit>` | The pond has shown its growth up to `total` |
 
 ## Use cases (`:core:domain`)
 
@@ -121,8 +121,8 @@ Vows: `ObserveVowsUseCase` (each vow with its count, or its group and members, a
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
 pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
 
-Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, source and what else could be chosen),
-`ChooseLotusSourceUseCase`.
+Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, what was added and the total last seen),
+`EditLotusTotalUseCase` (keeps the total within 0 to 1,000,000,000,000), `MarkLotusSeenUseCase`.
 
 `DeleteGroupUseCase` also closes the active vows of the group.
 
@@ -220,10 +220,11 @@ Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` f
 ## Feature entry point (`:feature:lotus`)
 
 ```kotlin
-fun NavGraphBuilder.lotusSection(onBack: () -> Unit)
+fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Unit)
 ```
 
-Route: `LotusRoute`.
+Routes: `LotusRoute` (the pond) and `LotusSummaryRoute`. A section tapped in the summary goes back to the
+pond through its `savedStateHandle`.
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

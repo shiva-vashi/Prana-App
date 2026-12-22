@@ -46,7 +46,7 @@
     <string name="vow_end_body">It moves to Past with the days kept so far, and can't be continued. Your japa stays.</string>
     <string name="vow_remove_title">Remove this sankalpa?</string>
     <string name="vow_remove_body">This can't be undone. Your japa stays.</string>
-    <string name="vow_remove_completed_body">Its golden flower leaves your lotus pond too. This can't be undone. Your japa stays.</string>
+    <string name="vow_remove_completed_body">Its lamp leaves your lotus pond too. This can't be undone. Your japa stays.</string>
 
     <!-- Making one -->
     <string name="new_count_header">Count</string>

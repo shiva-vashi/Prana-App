@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionEleven() {
-        assertEquals(13L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionFourteen() {
+        assertEquals(14L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -237,7 +237,7 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
         PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
         // v12 changed only the reminders.
-        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
 
         val db = PranaDatabase(driver)
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
@@ -246,8 +246,8 @@ class PranaDatabaseSchemaTest {
             SankalpaEntity(1, 1, "Gayatri", "", 108, 40, "2026-12-22", 0, "ACTIVE", null, 0, 0, groupId = 5),
             db.sankalpaQueries.selectVows().executeAsOne(),
         )
-        db.lotusQueries.setCarried(7)
-        assertEquals(LotusEntity(0, 7, countId = null, groupId = null), db.lotusQueries.selectLotus().executeAsOne())
+        db.lotusQueries.restoreLotus(carried = 7, added = 5)
+        assertEquals(LotusEntity(0, carried = 7, added = 5, seen = null), db.lotusQueries.selectLotus().executeAsOne())
     }
 
     @Test
@@ -258,18 +258,18 @@ class PranaDatabaseSchemaTest {
                 "restartOnMiss) VALUES (1, 'Gayatri', '', 108, 40, '2026-12-22', 0);",
         )
         exec("INSERT INTO lotusEntity VALUES (0, 7);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
 
         val db = PranaDatabase(driver)
         assertEquals(null, db.sankalpaQueries.selectVows().executeAsOne().groupId)
-        assertEquals(LotusEntity(0, 7, null, null), db.lotusQueries.selectLotus().executeAsOne())
+        assertEquals(LotusEntity(0, carried = 7, added = 0, seen = null), db.lotusQueries.selectLotus().executeAsOne())
     }
 
     @Test
     fun migratedTablesMatchTheFreshOnes() {
         PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
         // v12 changed only the reminders.
-        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 14)
         val migrated = tables("sankalpaEntity", "lotusEntity")
         exec("DROP TABLE sankalpaEntity;")
         exec("DROP TABLE lotusEntity;")

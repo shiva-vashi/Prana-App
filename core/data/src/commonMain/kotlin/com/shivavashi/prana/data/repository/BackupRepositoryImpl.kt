@@ -70,7 +70,8 @@ class BackupRepositoryImpl(
             settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
             vows = vows.selectVows().executeAsList().map { it.toDomain() },
             // Whatever the days above don't cover, so the lotus is the same after a restore.
-            lotusCarried = lotus.totalJapa().executeAsOne() - daily.sumOf { it.amount },
+            lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
+            lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
         )
     }
 
@@ -105,7 +106,7 @@ class BackupRepositoryImpl(
             // The same id can be another vow here; its reminder then stays as a general one.
             if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
         }
-        lotus.setCarried(data.lotusCarried)
+        lotus.restoreLotus(data.lotusCarried, data.lotusAdded)
         skipIdsOfDeletedCounts(data)
         skipIdsOfDeletedGroups(data)
         with(data.settings) {

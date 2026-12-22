@@ -26,7 +26,7 @@
 <p align="center">
   <img src="docs/screenshots/eyes_closed_dark.png" width="220" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
   <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40">
-  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus with 62 of its 108 petals open">
+  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond with its four sections">
 </p>
 <p align="center">
   <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
@@ -47,7 +47,7 @@
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
 - **Sankalpa:** keep a daily vow of japa, on one count or a whole group, for 21, 40, 108 or any number of days up to a year
-- **Growing lotus:** every mala opens a petal, and finished flowers fill a pond; it can follow all japa, one count or a group
+- **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
@@ -123,7 +123,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
 | `feature/sankalpa/` | Sankalpas: vows of daily japa |
-| `feature/lotus/` | The lotus that grows with japa |
+| `feature/lotus/` | The lotus pond that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |

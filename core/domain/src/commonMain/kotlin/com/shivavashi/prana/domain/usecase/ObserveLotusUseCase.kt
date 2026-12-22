@@ -1,59 +1,33 @@
 package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.repository.CountsRepository
-import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.LotusRepository
 import com.shivavashi.prana.domain.repository.VowsRepository
-import com.shivavashi.prana.model.Count
-import com.shivavashi.prana.model.CountGroup
-import com.shivavashi.prana.model.JapaSource
 import com.shivavashi.prana.model.LotusGrowth
+import com.shivavashi.prana.model.MAX_POND_JAPA
 import com.shivavashi.prana.model.VowStatus
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 
-/** The lotus, the japa it grows from, and what else it could grow from, by name. */
-data class Lotus(
-    val growth: LotusGrowth,
-    val source: JapaSource = JapaSource.All,
-    val counts: List<Count> = emptyList(),
-    val groups: List<CountGroup> = emptyList(),
-)
+/** The pond, what the user [added] to its japa, and the total it last showed (null before the first look). */
+data class Lotus(val growth: LotusGrowth, val added: Long = 0, val seen: Long? = null)
 
-class ObserveLotusUseCase(
-    private val lotus: LotusRepository,
-    private val vows: VowsRepository,
-    private val counts: CountsRepository,
-    private val groups: GroupsRepository,
-) {
-    /** Golden flowers are the completed vows with the same source, or all of them. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(): Flow<Lotus> =
-        combine(lotus.observeSource(), counts.observeCounts(), groups.observeGroups()) { chosen, counts, groups ->
-            val exists = when (chosen) {
-                JapaSource.All -> true
-                is JapaSource.OfCount -> counts.any { it.id == chosen.countId }
-                is JapaSource.OfGroup -> groups.any { it.id == chosen.groupId }
-            }
-            Lotus(
-                growth = LotusGrowth(japa = 0, goldenFlowers = 0),
-                source = if (exists) chosen else JapaSource.All,
-                counts = counts.sortedBy { it.title.lowercase() },
-                groups = groups.sortedBy { it.name.lowercase() },
-            )
-        }.flatMapLatest { page ->
-            combine(lotus.observeTotalJapa(page.source), vows.observeVows()) { japa, vows ->
-                val golden = vows.count {
-                    it.status == VowStatus.COMPLETED && (page.source == JapaSource.All || it.source == page.source)
-                }
-                page.copy(growth = LotusGrowth(japa, golden))
-            }
-        }
+class ObserveLotusUseCase(private val lotus: LotusRepository, private val vows: VowsRepository) {
+    operator fun invoke(): Flow<Lotus> = combine(lotus.observeJapa(), vows.observeVows()) { japa, vows ->
+        Lotus(
+            growth = LotusGrowth(japa.total, diyas = vows.count { it.status == VowStatus.COMPLETED }),
+            added = japa.added,
+            seen = japa.seen,
+        )
+    }
 }
 
-class ChooseLotusSourceUseCase(private val lotus: LotusRepository) {
-    suspend operator fun invoke(source: JapaSource): Outcome<Unit> = lotus.choose(source)
+/** Changes only the pond's total, never a count. Null goes back to the recorded japa. */
+class EditLotusTotalUseCase(private val lotus: LotusRepository) {
+    suspend operator fun invoke(total: Long?): Outcome<Unit> = lotus.setTotal(total?.coerceIn(0, MAX_POND_JAPA))
+}
+
+/** Call when the pond has shown [total], so its growth up to there isn't animated again. */
+class MarkLotusSeenUseCase(private val lotus: LotusRepository) {
+    suspend operator fun invoke(total: Long): Outcome<Unit> = lotus.markSeen(total)
 }

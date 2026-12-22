@@ -110,12 +110,12 @@ reads the screen and checks the expected texts.
 - **Sankalpa:** one with a group, ended by deleting the group, then one with a count: a
   reminder for it, a day kept, a backup, ending it, restoring it, and deleting its count.
   It needs a debug app without sankalpas and reminders.
-- **Lotus:** 108 japa open one petal, the count or group it grows with is remembered, and
-  deleting that goes back to all japa. It compares with the petals there were before,
-  and leaves the lotus on "All japa".
+- **Lotus:** it looks at a section up close, and 108 japa grow the pond. It edits the total to
+  10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
+  Then it goes back to the recorded japa, which stays when the count is deleted.
 - **Reminder choices:** it turns off the day the alarm is due and checks in `dumpsys alarm`
   that it moves to the next one, then tries its own interval and hours.
-- **Not covered:** a completed sankalpa, a missed day and a golden flower need days to
+- **Not covered:** a completed sankalpa, a missed day and a lamp in the pond need days to
   pass, so only unit tests cover them.
 - **Group reset:** it finishes a count in the group, checks that it is locked,
   resets the group and checks that it can be counted again.
@@ -197,7 +197,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreenTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`) |
 | Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`) |

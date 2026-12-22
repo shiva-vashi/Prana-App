@@ -1,0 +1,14 @@
+-- Migration v13 -> v14: the lotus pond grows with all japa, its total can be edited, and it knows what was seen.
+ALTER TABLE lotusEntity RENAME TO chosenLotusEntity;
+
+CREATE TABLE lotusEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    carried INTEGER NOT NULL DEFAULT 0,
+    added INTEGER NOT NULL DEFAULT 0,
+    seen INTEGER
+);
+
+INSERT INTO lotusEntity(id, carried)
+SELECT id, carried FROM chosenLotusEntity;
+
+DROP TABLE chosenLotusEntity;

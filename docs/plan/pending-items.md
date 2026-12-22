@@ -51,7 +51,7 @@ in the commit that finishes it, and delete this file when nothing is left.
     the pulse at 27, 54 and 81 differs from a tap, and its VoiceOver actions
   - Breathe: the pulse at each phase, the screen staying on, and Reduce Motion
   - Sankalpa: sharing a completed one
-  - Lotus: how the flower and the pond look
+  - Lotus: how the pond and its summary look, pinching and dragging, a section clearing, and Reduce Motion
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
   there, then try the volume keys, vibration and reminders overnight,

@@ -24,7 +24,8 @@
   deletes it. The restore replaces the app's data with the backup taken moments
   before, so the emulator's own counts come back. It leaves 'Keep screen on
   while counting' on and 'Count with volume keys' off, their defaults, and also
-  puts 'Click sound' on, the theme on 'Phone setting' and the lotus on 'All japa'.
+  puts 'Click sound' on, the theme on 'Phone setting' and the lotus pond on
+  the recorded japa, without an edited total.
 
   The debug app must have no reminders and no sankalpas of its own.
 
@@ -589,15 +590,24 @@ function Test-BreathStandsStill {
     if ($after -cne $before) { throw "the time went on while paused: $before, then $after" }
 }
 
-function Get-Petals {
-    $text = (Wait-Node '^Petals: ').Text
-    if ($text -notmatch '^Petals: (\d+) of 108$') { throw "can't read '$text'" }
-    [int]$Matches[1]
+function Get-PondJapa {
+    $node = Wait-For "the pond's total" {
+        Get-Nodes | Where-Object { $_.Text -match '^[\d,]+ japa$' } | Select-Object -First 1
+    }
+    [long]($node.Text -replace '\D')
 }
 
-# The emulator's own japa grows the lotus too, so compare with what there was before.
-function Test-Petals([int]$expected) {
-    $null = Wait-For "$expected petals" { (Get-Petals) -eq $expected }
+# The emulator's own japa grows the pond too, so compare with what there was before.
+function Test-PondJapa([long]$expected) {
+    $null = Wait-For "$expected japa in the pond" { (Get-PondJapa) -eq $expected }
+}
+
+# From the summary and back to it.
+function Set-PondJapa([long]$total) {
+    Invoke-Taps 'Edit total'
+    Invoke-Action @{ Do = 'type'; Arg = 'Japa in the pond', "$total" }
+    Invoke-Taps 'Save'
+    Test-PondJapa $total
 }
 
 # --- Actions -----------------------------------------------------------------
@@ -907,7 +917,7 @@ $sankalpa = @(
     @{ Name = 'No reminder on a kept day'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
 
     # Backup, ending it, and restoring
-    @{ Name = 'Lotus before the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:petals = Get-Petals } }
+    @{ Name = 'Lotus before the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:pond = Get-PondJapa } }
     @{ Name = 'Back up'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Back up and restore'; Save-BackupFile }; Expect = '=Backup saved.' }
     @{ Name = 'End early asks'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa', 'End early' }; Expect = '=End this sankalpa?' }
     @{ Name = 'Cancel keeps it'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Day 1 of 21'; Absent = '=End this sankalpa?', '=Past' }
@@ -917,7 +927,7 @@ $sankalpa = @(
     @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
     @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
-    @{ Name = 'The lotus is the same'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus'; Test-Petals $script:petals } }
+    @{ Name = 'The lotus is the same'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus'; Test-PondJapa $script:pond } }
     @{ Name = 'The sankalpa is active again'; Do = 'run'; Arg = { Invoke-Path '<', 'Sankalpa' }; Expect = "=$intention", '=Day 1 of 21', '=Today: 56 / 56, kept ✓', '=Count now'; Absent = '=Past' }
 
     # Without its count
@@ -931,23 +941,24 @@ $sankalpa = @(
 $lotus = @(
     $start
     @{ Name = 'A count'; Do = 'run'; Arg = { Invoke-Taps 'Japa'; New-Count $count }; Expect = "=$count" }
-    @{ Name = 'A group with it'; Do = 'run'; Arg = { New-Group $group $count }; Expect = "=$group" }
-    @{ Name = 'Lotus'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus' }; Expect = 'Grows with: ', 'Petals: ', 'Next petal: ', '=Your pond', 'A lotus flower with ' }
-    @{ Name = 'What it can grow with'; Do = 'tap'; Arg = '^Grows with: '; Expect = '=All japa', "=$count", "=$group (group)" }
-    @{ Name = 'All japa'; Do = 'tap'; Arg = 'All japa'; Expect = '=Grows with: All japa', 'on any count' }
-    @{ Name = 'A whole mala'; Do = 'run'; Arg = { $script:petals = Get-Petals; Invoke-Path '<', 'Japa', $group; Set-Japa $count 108 }; Expect = '108 · Started' }
-    @{ Name = 'Back to list'; Do = 'back'; Expect = '=108 / 1,000 japa' }
-    @{ Name = 'Opens one petal'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:petals = ($script:petals + 1) % 108; Test-Petals $script:petals } }
-    @{ Name = 'Only the count'; Do = 'run'; Arg = { Invoke-Taps '^Grows with: ', $count }; Expect = "=Grows with: $count", '=Petals: 1 of 108', '=Next petal: 0 / 108 japa', 'chosen here' }
-    @{ Name = 'The choice is remembered'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus' }; Expect = "=Grows with: $count", '=Petals: 1 of 108' }
-    @{ Name = 'Only the group'; Do = 'run'; Arg = { Invoke-Taps '^Grows with: ', "$group (group)" }; Expect = "=Grows with: $group (group)", '=Petals: 1 of 108' }
-    @{ Name = 'Delete the group'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Invoke-Action @{ Do = 'menuFor'; Arg = $group, 'Group options' }; Invoke-Taps 'Delete', 'Keep counts' }; Expect = "=$count"; Absent = "=$group" }
-    @{ Name = 'Back to all japa'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-Petals $script:petals }; Expect = '=Grows with: All japa' }
-    @{ Name = 'Sources again'; Do = 'tap'; Arg = '^Grows with: '; Expect = "=$count"; Absent = '(group)' }
-    @{ Name = 'The count once more'; Do = 'tap'; Arg = $count; Expect = "=Grows with: $count" }
-    @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
-    # Without any count left there is nothing to choose, so only the petals tell.
-    @{ Name = 'Its petal stays'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-Petals $script:petals }; Expect = 'on any count'; Absent = "Grows with: $count" }
+    @{ Name = 'Lotus pond'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; $script:pond = Get-PondJapa }; Expect = '=Lotus pond', 'A pond with four sections', 'Next flower: ', '=Tap a section to look closer.' }
+    @{ Name = 'A section up close'; Do = 'tap'; Arg = '^Red section'; Expect = '=Red · Muladhara (root)', '=Grounding and stability', ' of 108 japa'; Absent = 'Next flower: ' }
+    @{ Name = 'The whole pond again'; Do = 'tap'; Arg = 'Whole pond'; Expect = 'Next flower: ' }
+    @{ Name = 'Zoom in and out'; Do = 'run'; Arg = { Invoke-Taps 'Zoom in', 'Zoom in', 'Zoom out' }; Expect = 'Next flower: ' }
+    @{ Name = 'A whole mala'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Set-Japa $count 108 }; Expect = '108 · Started' }
+    @{ Name = 'Grows the pond'; Do = 'run'; Arg = { $script:pond += 108; Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
+
+    # The summary and its editable total
+    @{ Name = 'Summary'; Do = 'tap'; Arg = 'Summary'; Expect = '=Edit total', '=Violet · Sahasrara (crown)', '=Blue · Vishuddha (throat)', '=Yellow · Manipura (solar plexus)'; Absent = 'by you' }
+    @{ Name = '99 red flowers'; Do = 'run'; Arg = { Set-PondJapa 10692 }; Expect = '=10,692 japa', 'by you' }
+    @{ Name = 'In the pond'; Do = 'back'; Expect = '=Red section, flowers in bloom: 99', '=Yellow section, flowers in bloom: 0', '=Next flower: 108 japa to go' }
+    @{ Name = 'The hundredth'; Do = 'run'; Arg = { Invoke-Taps 'Summary'; Set-PondJapa 10800 }; Expect = '=In bloom: 1 · 10,800 japa' }
+    @{ Name = 'Clears the section'; Do = 'back'; Expect = '=Red cleared: its 100 flowers became a new one in Yellow.', '=Red section, flowers in bloom: 0', '=Yellow section, flowers in bloom: 1' }
+    @{ Name = 'Told only once'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus' }; Expect = '=10,800 japa'; Absent = 'Red cleared' }
+    @{ Name = 'From the summary to a section'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Yellow · Manipura (solar plexus)' }; Expect = '=Lotus pond', '=Power and will', '=Growing: 0 of 10,800 japa' }
+    @{ Name = 'Back to the recorded japa'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Edit total', 'Use my recorded japa'; Test-PondJapa $script:pond }; Absent = 'by you' }
+    @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', '<', 'Japa'; Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
+    @{ Name = 'Its japa stays'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
 )
 
 $everyError = 'Choose from 10 minutes to 12 hours.'

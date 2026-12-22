@@ -110,7 +110,7 @@ fun AppNavHost() {
             onOpenGroup = { navController.navigate(GroupRoute(it)) },
         )
         breathSection(onBack = back)
-        lotusSection(onBack = back)
+        lotusSection(navController, onBack = back)
         if (hasWidget) widgetSection(onBack = back)
         moreSection(navController, hasWidget)
     }
