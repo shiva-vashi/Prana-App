@@ -9,13 +9,31 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
+import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsState
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
+import com.shivavashi.prana.feature.counter.insights.MAX_DAYS
+import com.shivavashi.prana.feature.counter.insights.dayRange
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.asTimeZone
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -23,9 +41,10 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** Group insights: the summary, daily chart and share by count, plus the day range. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
@@ -75,8 +94,27 @@ class GroupInsightsTest {
     }
 
     @Test
+    fun viewModel_startsOnTheDayTheGroupWasMadeWhereThePhoneIs() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            val counts = FakeCountsRepository()
+            val groups = FakeGroupsRepository(counts, now = Instant.parse("2026-11-24T22:00:00Z"))
+            groups.create(GroupInput("Navaratri", null, 1_000, null, emptySet()))
+            val day = TodayProvider { today }
+            val observe = ObserveGroupInsightsUseCase(ObserveGroupProgressUseCase(counts, groups, day), groups)
+            suspend fun firstDay(zone: TimeZone) =
+                GroupInsightsViewModel(1, observe, day) { zone }.state.first { !it.isLoading }.days.first().day
+
+            assertEquals(LocalDate(2026, 11, 24), firstDay(TimeZone.UTC))
+            assertEquals(LocalDate(2026, 11, 25), firstDay(UtcOffset(hours = 5, minutes = 30).asTimeZone()))
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun dayRange_fillsGapsFromStartToTargetDate() {
-        val range = GroupInsightsViewModel.dayRange(
+        val range = dayRange(
             recorded = listOf(DayTotal(LocalDate(2026, 11, 26), 50), DayTotal(today, -5)),
             today = today,
             start = LocalDate(2026, 11, 25),
@@ -89,14 +127,14 @@ class GroupInsightsTest {
 
     @Test
     fun dayRange_capsLongRangesAroundToday() {
-        val range = GroupInsightsViewModel.dayRange(
+        val range = dayRange(
             recorded = emptyList(),
             today = today,
             start = LocalDate(2026, 1, 1),
             end = null,
         )
         // Older days drop off: the range keeps the half-window before today and ends today.
-        assertEquals(GroupInsightsViewModel.MAX_DAYS / 2 + 1, range.size)
+        assertEquals(MAX_DAYS / 2 + 1, range.size)
         assertEquals(LocalDate(2026, 10, 28), range.first().day)
         assertEquals(today, range.last().day)
     }

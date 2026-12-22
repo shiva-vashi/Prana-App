@@ -1,0 +1,31 @@
+package com.shivavashi.prana.feature.counter.insights
+
+import com.shivavashi.prana.model.DayTotal
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+
+/** Longest range drawn; older days drop off the start. */
+internal const val MAX_DAYS = 60
+
+/**
+ * Days from [start] (or the first recorded day, if earlier) to [end] — or today when there's no
+ * target date or it has passed. At most [MAX_DAYS], keeping the days around today. Net totals
+ * never go below zero.
+ */
+internal fun dayRange(recorded: List<DayTotal>, today: LocalDate, start: LocalDate, end: LocalDate?): List<DayTotal> {
+    val byDay = recorded.associate { it.day to it.amount }
+    val first = minOf(start, recorded.minOfOrNull { it.day } ?: start, today)
+    val last = maxOf(end ?: today, today)
+    var from = first
+    if (from.daysUntil(last) >= MAX_DAYS) {
+        from = maxOf(first, today.minus(DatePeriod(days = MAX_DAYS / 2)))
+    }
+    val to = minOf(last, from.plus(DatePeriod(days = MAX_DAYS - 1)))
+    return (0..from.daysUntil(to)).map { offset ->
+        val day = from.plus(DatePeriod(days = offset))
+        DayTotal(day, (byDay[day] ?: 0).coerceAtLeast(0))
+    }
+}

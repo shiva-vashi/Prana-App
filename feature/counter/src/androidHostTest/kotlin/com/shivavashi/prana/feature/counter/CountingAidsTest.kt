@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,6 +19,7 @@ import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.started
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsDialog
+import com.shivavashi.prana.feature.counter.common.LocalVolumeKeys
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.VolumeKeys
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
@@ -44,6 +46,7 @@ class CountingAidsTest {
 
     private val up = KeyEvent.KEYCODE_VOLUME_UP
     private val down = KeyEvent.KEYCODE_VOLUME_DOWN
+    private val volumeKeys = VolumeKeys()
     private val intents = mutableListOf<CounterIntent>()
     private val counting = CounterState(
         count = gayatri,
@@ -59,15 +62,17 @@ class CountingAidsTest {
         state = initial
         setContent {
             view = LocalView.current
-            PranaTheme { if (isOpen) CounterScreen(state, { intents += it }, onBack = {}) }
+            CompositionLocalProvider(LocalVolumeKeys provides volumeKeys) {
+                PranaTheme { if (isOpen) CounterScreen(state, { intents += it }, onBack = {}) }
+            }
         }
         waitForIdle()
     }
 
     private fun press(key: Int, repeat: Int = 0) =
-        VolumeKeys.onKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, key, repeat))
+        volumeKeys.onKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, key, repeat))
 
-    private fun release(key: Int) = VolumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+    private fun release(key: Int) = volumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
 
     /** Whether a whole press and release was used by the counter; both halves must agree. */
     private fun tap(key: Int): Boolean {

@@ -1,12 +1,12 @@
 package com.shivavashi.prana.feature.counter.list
 
 import com.shivavashi.prana.domain.usecase.CountListOverview
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
-import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortOption
@@ -18,17 +18,20 @@ sealed interface ListDialog {
     data class ConfirmReset(val count: Count) : ListDialog
     data class ConfirmDelete(val count: Count) : ListDialog
     data class CountSettings(val count: Count) : ListDialog
-    data class CountGroups(val count: Count) : ListDialog
+    data class CountGroups(val count: Count) : GroupListDialog
 
     /** New group, optionally pre-enrolling counts (e.g. from a count's Groups dialog). */
-    data class NewGroup(val countIds: Set<Long> = emptySet()) : ListDialog
-    data class EditGroup(val progress: GroupProgress) : ListDialog
-    data class ResetGroup(val group: CountGroup) : ListDialog
-    data class DeleteGroup(val group: CountGroup) : ListDialog
+    data class NewGroup(val countIds: Set<Long> = emptySet()) : GroupListDialog
+    data class EditGroup(val progress: GroupProgress) : GroupListDialog
+    data class ResetGroup(val group: CountGroup) : GroupListDialog
+    data class DeleteGroup(val group: CountGroup) : GroupListDialog
 
     /** Asks whether to add the group of a tapped link. */
-    data class AddSharedGroup(val group: SharedGroup) : ListDialog
+    data class AddSharedGroup(val group: SharedGroup) : GroupListDialog
 }
+
+/** The dialogs about groups. */
+sealed interface GroupListDialog : ListDialog
 
 data class CountListState(
     val overview: CountListOverview = CountListOverview(emptyList(), emptyList(), emptyList(), emptyList()),
@@ -81,15 +84,9 @@ sealed interface CountListIntent {
     /** The user agreed to add the group of a link. */
     data class AddSharedGroup(val group: SharedGroup) : CountListIntent
     data object NoticeShown : CountListIntent
-    data class Rename(val id: Long, val title: String) : CountListIntent
-    data class ConfirmReset(val id: Long) : CountListIntent
-    data class SaveCountSettings(
-        val id: Long,
-        val goal: Int?,
-        val view: CounterViewMode?,
-        val sound: Boolean?,
-        val haptics: Boolean?,
-    ) : CountListIntent
+    data class Rename(val id: Long, val title: String) : CountChange
+    data class ConfirmReset(val id: Long) : CountChange
+    data class SaveCountSettings(val id: Long, val settings: CountSettings) : CountChange
 
     /** Saves everything in [settings] except the sort, which the list changes itself. */
     data class SaveGlobalSettings(val settings: CounterSettings) : CountListIntent
@@ -100,12 +97,18 @@ sealed interface CountListIntent {
     data object DismissError : CountListIntent
 
     /** Create when [id] is null, otherwise edit. */
-    data class SaveGroup(val id: Long?, val input: GroupInput) : CountListIntent
-    data class SetGroupCollapsed(val id: Long, val collapsed: Boolean) : CountListIntent
-    data class ConfirmResetGroup(val id: Long) : CountListIntent
-    data class DeleteGroup(val id: Long, val deleteCounts: Boolean) : CountListIntent
-    data class SaveCountGroups(val countId: Long, val groupIds: Set<Long>) : CountListIntent
+    data class SaveGroup(val id: Long?, val input: GroupInput) : GroupChange
+    data class SetGroupCollapsed(val id: Long, val collapsed: Boolean) : GroupChange
+    data class ConfirmResetGroup(val id: Long) : GroupChange
+    data class DeleteGroup(val id: Long, val deleteCounts: Boolean) : GroupChange
+    data class SaveCountGroups(val countId: Long, val groupIds: Set<Long>) : GroupChange
 }
+
+/** A dialog's answer that changes one count and nothing else on the page; [CountActions] carries it out. */
+sealed interface CountChange : CountListIntent
+
+/** The same for groups and what is in them; [GroupActions] carries it out. */
+sealed interface GroupChange : CountListIntent
 
 /** One-off snackbar messages; the screen turns them into text. */
 sealed interface ListNotice {

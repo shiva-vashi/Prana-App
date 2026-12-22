@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.shivavashi.prana.R
+import com.shivavashi.prana.common.dispatcher.DefaultDispatcherProvider
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import com.shivavashi.prana.feature.widget.RefreshInterval
 import com.shivavashi.prana.feature.widget.WidgetTheme
@@ -245,7 +246,7 @@ class GitaWidgetTest {
     @Test
     fun controller_updateSettings_publishesAndSaves() = runBlocking {
         placeWidget()
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
         val dark = GitaWidgetSettings(theme = WidgetTheme.DARK, interval = RefreshInterval.DAILY)
 
         controller.updateSettings { dark }
@@ -256,7 +257,7 @@ class GitaWidgetTest {
 
     @Test
     fun controller_quickChanges_areAllSavedInOrder() = runBlocking {
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
         // Often enough that saves on several threads would overtake each other.
         repeat(100) { round ->
             val isOn = round % 2 == 0
@@ -279,7 +280,7 @@ class GitaWidgetTest {
     @Test
     fun controller_nextVerse_becomesTheCurrentVerse() = runBlocking {
         placeWidget()
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
         val current = assertNotNull(controller.currentVerse())
 
         val next = assertNotNull(controller.nextVerse())
@@ -291,7 +292,7 @@ class GitaWidgetTest {
     @Test
     fun controller_launcherWithoutPinning_cannotAdd() {
         shadowOf(AppWidgetManager.getInstance(context)).setRequestPinAppWidgetSupported(false)
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
 
         val added = controller.requestAddToHomeScreen()
 
@@ -302,7 +303,7 @@ class GitaWidgetTest {
     @Test
     fun controller_launcherWithPinning_asksToAdd() {
         shadowOf(AppWidgetManager.getInstance(context)).setRequestPinAppWidgetSupported(true)
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
 
         val added = controller.requestAddToHomeScreen()
 
@@ -314,7 +315,7 @@ class GitaWidgetTest {
     fun controller_widgetAlreadyPlaced_doesNotPinAnother() {
         val shadow = shadowOf(AppWidgetManager.getInstance(context))
         shadow.setRequestPinAppWidgetSupported(true)
-        val controller = AndroidGitaWidgetController(context)
+        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
         assertFalse(controller.isOnHomeScreen())
 
         placeWidget()

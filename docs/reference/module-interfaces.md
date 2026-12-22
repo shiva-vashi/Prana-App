@@ -37,11 +37,11 @@ renameCount(id, "Gayatri 108")
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
-| `create(title, goal)` | `Outcome<Long>` | New id; starts at 0 |
+| `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
 | `setDone(id, done)` | `Outcome<Unit>` | Clamped at 0 |
-| `updateCountSettings(id, goal, view, sound, haptics)` | `Outcome<Unit>` | Null = use default |
+| `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
 | `updateSettings(change)` | `Outcome<Unit>` | Global defaults; applies `change` to the stored ones, in the order of the calls |
@@ -53,8 +53,8 @@ renameCount(id, "Gayatri 108")
 | `observeGroups()` | `Flow<List<CountGroup>>` | |
 | `observeMembers()` | `Flow<List<GroupMember>>` | Only existing counts |
 | `observeDailyTotals(groupId)` | `Flow<List<DayTotal>>` | Oldest first |
-| `create(name, description, target, targetDate, countIds)` | `Outcome<Long>` | |
-| `update(id, …, countIds)` | `Outcome<Unit>` | Syncs membership |
+| `create(input: GroupInput)` | `Outcome<Long>` | Name, description, target, target date and the ids of its counts |
+| `update(id, input: GroupInput)` | `Outcome<Unit>` | Syncs membership |
 | `setCollapsed(id, collapsed)` | `Outcome<Unit>` | |
 | `setGroupsForCount(countId, groupIds)` | `Outcome<Unit>` | |
 | `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
@@ -113,6 +113,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+Time comes from three injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
+zone now, which can change while the app runs) and `TodayProvider`.
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`
@@ -207,7 +210,8 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + reminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile.
+(`appModules + gitaWidgetModule + reminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
+`GitaWidgetSupport.isAvailable`, which `AppNavHost` injects, tells whether there is one.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
 

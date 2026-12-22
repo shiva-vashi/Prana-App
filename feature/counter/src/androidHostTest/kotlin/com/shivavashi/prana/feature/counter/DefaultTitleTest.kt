@@ -1,7 +1,8 @@
 package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.feature.counter.common.defaultCountTitle
-import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
+import com.shivavashi.prana.feature.counter.insights.MAX_DAYS
+import com.shivavashi.prana.feature.counter.insights.dayRange
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -26,7 +27,7 @@ class InsightsDaysTest {
 
     @Test
     fun rangeRunsFromGroupStartToTargetDate() {
-        val days = GroupInsightsViewModel.dayRange(
+        val days = dayRange(
             recorded = listOf(DayTotal(LocalDate(2026, 11, 27), -3), DayTotal(today, 108)),
             today = today,
             start = LocalDate(2026, 11, 25),
@@ -40,8 +41,8 @@ class InsightsDaysTest {
 
     @Test
     fun longRangesAreCappedAroundToday() {
-        val days = GroupInsightsViewModel.dayRange(emptyList(), today, LocalDate(2026, 1, 1), LocalDate(2027, 12, 31))
-        assertEquals(GroupInsightsViewModel.MAX_DAYS, days.size)
+        val days = dayRange(emptyList(), today, LocalDate(2026, 1, 1), LocalDate(2027, 12, 31))
+        assertEquals(MAX_DAYS, days.size)
         assertEquals(true, today in days.map { it.day })
     }
 }

@@ -4,8 +4,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Group share links the app was opened with, waiting for the list screen to import them. */
-object IncomingGroupLinks {
+/**
+ * Group share links the app was opened with, waiting for the list screen to import them.
+ * One instance for the app: the platform's entry point offers, the screens read.
+ */
+class IncomingGroupLinks {
     private val _pending = MutableStateFlow<String?>(null)
     val pending: StateFlow<String?> = _pending.asStateFlow()
 

@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.formatCount
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -73,6 +72,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_target_dat
 import com.shivavashi.prana.feature.counter.generated.resources.group_target_date_value
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION

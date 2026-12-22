@@ -42,7 +42,7 @@ import kotlin.time.Instant
 
 /** Binds the iOS reminders; the iOS entry point adds it to the graph. */
 val iosReminderModule = module {
-    single { IosReminderController(get()) } bind ReminderController::class
+    single { IosReminderController(get(), get()) } bind ReminderController::class
 }
 
 /**
@@ -51,7 +51,8 @@ val iosReminderModule = module {
  * week. Those that repeat within the day share what is left: their next times, filled up again whenever
  * the app opens. iOS moves all of them with the phone's time zone.
  */
-class IosReminderController(private val observe: ObserveRemindersUseCase) : ReminderController {
+class IosReminderController(private val observe: ObserveRemindersUseCase, private val clock: Clock) :
+    ReminderController {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private val syncs = Mutex()
@@ -127,7 +128,7 @@ class IosReminderController(private val observe: ObserveRemindersUseCase) : Remi
 
     private fun Reminder.nextTimes(): List<Instant> {
         val zone = TimeZone.currentSystemDefault()
-        return generateSequence(nextReminder(Clock.System.now(), this, zone)) { nextReminder(it, this, zone) }
+        return generateSequence(nextReminder(clock.now(), this, zone)) { nextReminder(it, this, zone) }
             .take(MAX_PENDING)
             .toList()
     }

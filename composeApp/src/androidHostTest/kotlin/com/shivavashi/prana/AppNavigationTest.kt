@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
 import com.shivavashi.prana.feature.counter.reminder.ReminderController
@@ -40,6 +41,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -50,6 +52,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -275,6 +278,27 @@ class AppNavigationTest {
 
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(TestTags.NEW_COUNT).assertExists()
+    }
+
+    @Test
+    fun aGroupLink_opensTheListAndAsksOnce_whetherTheAppWasClosedOrOpen() = runComposeUiTest {
+        val links = GlobalContext.get().get<IncomingGroupLinks>()
+        fun waitFor(text: String) =
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        links.offer("prana://group?n=Navaratri&t=1000")
+        setContent { App() }
+        waitFor("Add group “Navaratri”?")
+        onNodeWithText("Add").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.ACTIVE_TOGGLE) }
+        assertNull(links.pending.value)
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+
+        runOnIdle { links.offer("prana://group?n=Ekadashi&t=108") }
+        waitFor("Add group “Ekadashi”?")
+        onNodeWithText("Cancel").performClick()
+        onNodeWithTag(TestTags.LIST).assertExists()
+        onNodeWithText("Ekadashi").assertDoesNotExist()
     }
 
     @Test

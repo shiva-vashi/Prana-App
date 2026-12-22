@@ -4,15 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.designsystem.presentViewController
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.usePinned
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
@@ -38,12 +39,13 @@ actual fun rememberBackupFilePicker(
 ): BackupFilePicker {
     val create by rememberUpdatedState(onCreate)
     val open by rememberUpdatedState(onOpen)
-    return remember {
+    val dispatchers = koinInject<DispatcherProvider>()
+    return remember(dispatchers) {
         object : BackupFilePicker {
             // The picker holds its delegate weakly.
             private var delegate: PickerDelegate? = null
 
-            override fun create(suggestedName: String) = create(ExportDocument(suggestedName))
+            override fun create(suggestedName: String) = create(ExportDocument(suggestedName, dispatchers))
 
             override fun open() {
                 val picked = PickerDelegate { url -> url?.let { open(ImportedDocument(it)) } }
@@ -82,7 +84,7 @@ private class ImportedDocument(private val url: NSURL) : BackupDocument {
     override suspend fun write(bytes: ByteArray): Boolean = error("Opened for reading")
 }
 
-private class ExportDocument(private val name: String) : BackupDocument {
+private class ExportDocument(private val name: String, private val dispatchers: DispatcherProvider) : BackupDocument {
 
     // The picker holds its delegate weakly.
     private var delegate: PickerDelegate? = null
@@ -93,7 +95,7 @@ private class ExportDocument(private val name: String) : BackupDocument {
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + name)
         check(bytes.toNSData().writeToURL(url, atomically = true)) { "Can't write the file" }
         return try {
-            withContext(Dispatchers.Main) {
+            withContext(dispatchers.main) {
                 suspendCancellableCoroutine { continuation ->
                     val done = PickerDelegate { picked -> continuation.resume(picked != null) }
                     delegate = done

@@ -21,6 +21,7 @@ import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.OpenInsights
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -116,13 +117,14 @@ private fun CountListHost(
     onOpenGroup: (Long) -> Unit,
     onBack: (() -> Unit)?,
     viewModel: CountListViewModel = koinViewModel(),
+    links: IncomingGroupLinks = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // A tapped group link (the app was opened with it) is answered here.
-    val link by IncomingGroupLinks.pending.collectAsStateWithLifecycle()
+    val link by links.pending.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
         val text = link ?: return@LaunchedEffect
-        IncomingGroupLinks.consume()
+        links.consume()
         viewModel.onIntent(CountListIntent.OpenGroupLink(text))
     }
     CountListScreen(

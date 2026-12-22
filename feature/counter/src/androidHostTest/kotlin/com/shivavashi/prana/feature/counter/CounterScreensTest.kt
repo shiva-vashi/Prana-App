@@ -19,7 +19,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountListOverview
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
@@ -37,6 +36,7 @@ import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith

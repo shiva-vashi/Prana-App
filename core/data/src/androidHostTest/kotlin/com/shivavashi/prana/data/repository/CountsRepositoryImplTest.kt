@@ -4,9 +4,11 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -74,7 +76,10 @@ class CountsRepositoryImplTest {
     @Test
     fun overridesRoundTripAndClear() = runTest {
         val id = newCount()
-        repository.updateCountSettings(id, goal = null, view = CounterViewMode.BIG_MINUS, sound = false, haptics = null)
+        repository.updateCountSettings(
+            id,
+            CountSettings(null, CounterViewMode.BIG_MINUS, sound = false, haptics = null),
+        )
         val count = repository.observeCount(id).first()!!
         assertNull(count.goal)
         assertEquals(CounterViewMode.BIG_MINUS, count.view)
@@ -103,7 +108,7 @@ class CountsRepositoryImplTest {
         val travelling = CountsRepositoryImpl(database, testStorage(), nearMidnight) { zone }
         val id = (travelling.create("Gayatri", null) as Outcome.Success).value
         val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
-        val group = (groups.create("G", null, 100, null, setOf(id)) as Outcome.Success).value
+        val group = (groups.create(GroupInput("G", null, 100, null, setOf(id))) as Outcome.Success).value
 
         travelling.adjust(id, 1)
         zone = UtcOffset(hours = 5, minutes = 30).asTimeZone()

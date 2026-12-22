@@ -5,6 +5,7 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
@@ -23,6 +24,15 @@ fun interface TodayProvider {
 
     companion object {
         val System = TodayProvider { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    }
+}
+
+/** The phone's time zone. Ask each time: it can change while the app runs. */
+fun interface TimeZoneProvider {
+    fun current(): TimeZone
+
+    companion object {
+        val System = TimeZoneProvider { TimeZone.currentSystemDefault() }
     }
 }
 
@@ -86,25 +96,18 @@ class ObserveGroupProgressUseCase(
     }
 }
 
-/** Fields shared by create and edit. */
-data class GroupInput(
-    val name: String,
-    val description: String?,
-    val target: Int,
-    val targetDate: LocalDate?,
-    val countIds: Set<Long>,
-)
-
 class SaveGroupUseCase(private val repository: GroupsRepository) {
     /** Creates when [id] is null, otherwise updates. Returns the group id. */
     suspend operator fun invoke(id: Long?, input: GroupInput): Outcome<Long> {
-        val name = input.name.trim()
-        val description = input.description?.trim()?.takeIf { it.isNotEmpty() }
-        val target = input.target.coerceAtLeast(1)
+        val cleaned = input.copy(
+            name = input.name.trim(),
+            description = input.description?.trim()?.takeIf { it.isNotEmpty() },
+            target = input.target.coerceAtLeast(1),
+        )
         return if (id == null) {
-            repository.create(name, description, target, input.targetDate, input.countIds)
+            repository.create(cleaned)
         } else {
-            when (val outcome = repository.update(id, name, description, target, input.targetDate, input.countIds)) {
+            when (val outcome = repository.update(id, cleaned)) {
                 is Outcome.Success -> Outcome.Success(id)
                 is Outcome.Failure -> outcome
             }

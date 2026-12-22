@@ -296,6 +296,13 @@ flowchart TD
 ```
 
 Any web page can open a `prana://group` link, so nothing is added before the user agrees.
+`IncomingGroupLinks` is one instance in the Koin graph. On iOS a link can come before the view exists, so whichever
+of `openGroupLink` and `MainViewController` runs first starts Koin.
+
+## Creating a count inside a group
+
+`CountsRepository.create` writes the count and its membership in one transaction. If either fails, neither is
+saved, and the page says that it couldn't save.
 
 ## Group progress
 

@@ -38,7 +38,7 @@ class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase
                 count = insights.count,
                 stats = stats,
                 days = stats.since?.let { since ->
-                    GroupInsightsViewModel.dayRange(
+                    dayRange(
                         recorded = insights.days.filter { it.day >= since },
                         today = date,
                         start = since,

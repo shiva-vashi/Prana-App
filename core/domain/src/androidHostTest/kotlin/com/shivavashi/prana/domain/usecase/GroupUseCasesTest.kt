@@ -3,6 +3,7 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION

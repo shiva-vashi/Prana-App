@@ -7,7 +7,6 @@ import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
@@ -28,12 +27,16 @@ import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
+import com.shivavashi.prana.feature.counter.list.CountActions
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
+import com.shivavashi.prana.feature.counter.list.GroupActions
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -47,6 +50,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.asTimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -55,6 +60,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelsTest {
@@ -69,24 +76,33 @@ class CounterViewModelsTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private val nearMidnight = object : Clock {
+        override fun now() = Instant.parse("2026-11-27T22:05:00Z")
+    }
+
     private fun listVm(settings: CountsRepository = repository) = CountListViewModel(
         ObserveCountListUseCase(repository, groups, today),
         ObserveCounterSettingsUseCase(repository),
-        CreateCountUseCase(repository),
-        RenameCountUseCase(repository),
-        ResetCountUseCase(repository),
-        UpdateCountSettingsUseCase(repository),
         UpdateCounterSettingsUseCase(settings),
-        DeleteCountUseCase(repository),
-        RestoreCountUseCase(repository),
-        SaveGroupUseCase(groups),
-        SetGroupCollapsedUseCase(groups),
-        ResetGroupUseCase(groups),
-        DeleteGroupUseCase(groups),
-        SetGroupsForCountUseCase(groups),
-        CompleteReachedCountsUseCase(repository),
-        ReadGroupLinkUseCase(groups),
-    )
+        CountActions(
+            CreateCountUseCase(repository),
+            RenameCountUseCase(repository),
+            ResetCountUseCase(repository),
+            UpdateCountSettingsUseCase(repository),
+            DeleteCountUseCase(repository),
+            RestoreCountUseCase(repository),
+            CompleteReachedCountsUseCase(repository),
+        ),
+        GroupActions(
+            SaveGroupUseCase(groups),
+            SetGroupCollapsedUseCase(groups),
+            ResetGroupUseCase(groups),
+            DeleteGroupUseCase(groups),
+            SetGroupsForCountUseCase(groups),
+            ReadGroupLinkUseCase(groups),
+        ),
+        nearMidnight,
+    ) { UtcOffset(hours = 5, minutes = 30).asTimeZone() }
 
     private fun counterVm(id: Long) = CounterViewModel(
         id,
@@ -208,8 +224,9 @@ class CounterViewModelsTest {
         val (plain, inGroup) = repository.counts
         assertNull(plain.goal)
         assertEquals(10, inGroup.goal) // 100 over the 10 days to Dec 6, counting today
-        assertTrue(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(_[0-9]+)?").matches(plain.title))
-        assertTrue(inGroup.title != plain.title)
+        // The phone's own date and time, which is already the next day where it is.
+        assertEquals("2026-11-28T03:35", plain.title)
+        assertEquals("2026-11-28T03:35_1", inGroup.title)
         assertEquals(inGroup.id, list.state.value.openCountId)
         list.onIntent(CountListIntent.CountOpened)
         assertNull(list.state.value.openCountId)
@@ -217,6 +234,17 @@ class CounterViewModelsTest {
         list.onIntent(CountListIntent.NewCount(groupId = 1, open = false))
         assertEquals(3, repository.counts.size)
         assertNull(list.state.value.openCountId)
+    }
+
+    @Test
+    fun newCountThatCannotBeSaved_isReportedAndNotOpened() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 100)))
+        repository.failWrites = true
+        list.onIntent(CountListIntent.NewCount(groupId = 1))
+        assertEquals(UiError.Storage, list.state.value.error)
+        assertNull(list.state.value.openCountId)
+        assertTrue(list.state.value.counts.isEmpty())
     }
 
     @Test
@@ -313,10 +341,7 @@ class CounterViewModelsTest {
         // A per-count override wins over the default.
         counter.onIntent(
             CounterIntent.SaveSettings(
-                goal = 108,
-                view = CounterViewMode.BIG_MINUS,
-                sound = true,
-                haptics = null,
+                CountSettings(goal = 108, view = CounterViewMode.BIG_MINUS, sound = true, haptics = null),
             ),
         )
         assertEquals(CounterViewMode.BIG_MINUS, counter.state.value.view)
@@ -408,7 +433,7 @@ class CounterViewModelsTest {
         repository.create("Other", null)
         repository.setDone(1, 107)
         repository.setDone(2, 12)
-        groups.create("Navaratri", null, 120, null, setOf(1, 2))
+        groups.create(GroupInput("Navaratri", null, 120, null, setOf(1, 2)))
         val vm = counterVm(1)
         vm.onIntent(CounterIntent.Increment)
         assertEquals(108, vm.state.value.count!!.done)
@@ -449,7 +474,7 @@ class CounterViewModelsTest {
         repository.create("Grouped", null)
         repository.setDone(1, 26)
         repository.setDone(2, 53)
-        groups.create("Navaratri", null, 54, null, setOf(2))
+        groups.create(GroupInput("Navaratri", null, 54, null, setOf(2)))
         listOf(1L, 2L).forEach { id ->
             val vm = counterVm(id)
             vm.onIntent(CounterIntent.Increment)
@@ -483,7 +508,7 @@ class CounterViewModelsTest {
         assertFalse(vm.state.value.isEyesClosed)
 
         // Unlocking the count later doesn't bring the dark screen back by itself.
-        groups.create("G", null, 10, null, setOf(1))
+        groups.create(GroupInput("G", null, 10, null, setOf(1)))
         groups.reset(1)
         assertFalse(vm.state.value.count!!.isCompleted)
         assertFalse(vm.state.value.isEyesClosed)
@@ -503,10 +528,14 @@ class CounterViewModelsTest {
     fun eyesClosed_isNotAvailableForBigMinusWithoutAGoal() = runTest {
         repository.create("Gayatri", null)
         val vm = counterVm(1)
-        vm.onIntent(CounterIntent.SaveSettings(null, CounterViewMode.BIG_MINUS, sound = null, haptics = null))
+        vm.onIntent(
+            CounterIntent.SaveSettings(CountSettings(null, CounterViewMode.BIG_MINUS, sound = null, haptics = null)),
+        )
         vm.onIntent(CounterIntent.OpenEyesClosed)
         assertFalse(vm.state.value.isEyesClosed)
-        vm.onIntent(CounterIntent.SaveSettings(108, CounterViewMode.BIG_MINUS, sound = null, haptics = null))
+        vm.onIntent(
+            CounterIntent.SaveSettings(CountSettings(108, CounterViewMode.BIG_MINUS, sound = null, haptics = null)),
+        )
         vm.onIntent(CounterIntent.OpenEyesClosed)
         assertTrue(vm.state.value.isEyesClosed)
     }
@@ -536,10 +565,7 @@ class CounterViewModelsTest {
         val vm = counterVm(1)
         vm.onIntent(
             CounterIntent.SaveSettings(
-                goal = null,
-                view = CounterViewMode.BIG_MINUS,
-                sound = null,
-                haptics = null,
+                CountSettings(goal = null, view = CounterViewMode.BIG_MINUS, sound = null, haptics = null),
             ),
         )
         assertTrue(vm.state.value.needsGoal)

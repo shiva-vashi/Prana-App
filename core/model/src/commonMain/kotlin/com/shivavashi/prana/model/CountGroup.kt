@@ -27,6 +27,15 @@ data class CountGroup(
     val collapsed: Boolean = false,
 )
 
+/** What the user fills in to create or edit a group. */
+data class GroupInput(
+    val name: String,
+    val description: String?,
+    val target: Int,
+    val targetDate: LocalDate?,
+    val countIds: Set<Long>,
+)
+
 /** Japa done on one day. */
 data class DayTotal(val day: LocalDate, val amount: Int)
 

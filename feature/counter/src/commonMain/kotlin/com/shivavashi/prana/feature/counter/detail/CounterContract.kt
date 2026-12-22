@@ -1,10 +1,11 @@
 package com.shivavashi.prana.feature.counter.detail
 
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 
 enum class CounterDialog { EditCount, Settings, ConfirmReset, Groups, NewGroup }
@@ -57,8 +58,7 @@ sealed interface CounterIntent {
     data class OpenDialog(val dialog: CounterDialog) : CounterIntent
     data object DismissDialog : CounterIntent
     data class SaveDone(val done: Int) : CounterIntent
-    data class SaveSettings(val goal: Int?, val view: CounterViewMode?, val sound: Boolean?, val haptics: Boolean?) :
-        CounterIntent
+    data class SaveSettings(val settings: CountSettings) : CounterIntent
     data object ConfirmReset : CounterIntent
     data class SaveGroups(val groupIds: Set<Long>) : CounterIntent
     data class CreateGroup(val input: GroupInput) : CounterIntent

@@ -7,6 +7,7 @@ import com.shivavashi.prana.database.JapaCountEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
@@ -38,6 +39,7 @@ class CountsRepositoryImpl(
 ) : CountsRepository {
 
     private val counts = database.japaCountQueries
+    private val groups = database.japaGroupQueries
     private val settings = database.counterSettingsQueries
 
     /** Gives waiting changes their turn in the order they were made, which IO threads alone wouldn't. */
@@ -53,10 +55,12 @@ class CountsRepositoryImpl(
     override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> =
         storage.observeList(counts.dailyForCount(countId)) { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) }
 
-    override suspend fun create(title: String, goal: Int?): Outcome<Long> = storage.catching {
+    override suspend fun create(title: String, goal: Int?, groupId: Long?): Outcome<Long> = storage.catching {
         counts.transactionWithResult {
             counts.insertCount(title, goal?.toLong(), clock.now().toEpochMilliseconds())
-            counts.lastInsertId().executeAsOne()
+            val id = counts.lastInsertId().executeAsOne()
+            if (groupId != null) groups.enroll(groupId, id)
+            id
         }
     }
 
@@ -83,18 +87,12 @@ class CountsRepositoryImpl(
         }
     }
 
-    override suspend fun updateCountSettings(
-        id: Long,
-        goal: Int?,
-        view: CounterViewMode?,
-        sound: Boolean?,
-        haptics: Boolean?,
-    ): Outcome<Unit> = storage.catching {
+    override suspend fun updateCountSettings(id: Long, settings: CountSettings): Outcome<Unit> = storage.catching {
         counts.updateCountSettings(
-            goal = goal?.toLong(),
-            viewMode = view?.name,
-            sound = sound?.toLong(),
-            haptics = haptics?.toLong(),
+            goal = settings.goal?.toLong(),
+            viewMode = settings.view?.name,
+            sound = settings.sound?.toLong(),
+            haptics = settings.haptics?.toLong(),
             id = id,
         )
     }

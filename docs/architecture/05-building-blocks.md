@@ -75,12 +75,12 @@ module sees the implementations and wires them through Koin.
 | `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`); the reminders' alarms, receivers and notifications (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `reminderModule`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, Reminders page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
-| `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
+| `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `GitaWidgetSupport` (whether it did), `widgetSection` and `widgetModule` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `OmGuide` (the A-U-M bar and the ॐ), `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it, and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures and the moss), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
-| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
+| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
@@ -113,10 +113,10 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 
 | Package | Contents |
 | --- | --- |
-| `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel`, `CountListContract` |
+| `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel` (what is on screen, for both pages) with `CountActions` and `GroupActions` (what it saves), `CountListContract` |
 | `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
-| `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel` |
+| `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel`, `dayRange` (the days both draw) |
 | `more` | More, About, Privacy, Licences screens; `AppInfo`; `PlatformActions` (`expect`/`actual`) |
 | `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `UiError`, `TestTags` |
 | `navigation` | `CounterNavigation`: routes and `counterSection` |
@@ -131,9 +131,10 @@ C4Component
     Container_Boundary(f, ":feature:counter") {
         Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights, CountInsights")
         Component(listVm, "CountListViewModel", "ViewModel", "List and group page state; dialogs; undo")
+        Component(actions, "CountActions, GroupActions", "class", "What the list and group page save")
         Component(counterVm, "CounterViewModel", "ViewModel", "One count; tap, edit, settings")
         Component(insVm, "Insights ViewModels", "ViewModel", "Daily totals chart, count streaks")
-        Component(links, "IncomingGroupLinks", "object", "Holds a link the app was opened with")
+        Component(links, "IncomingGroupLinks", "Koin single", "Holds a link the app was opened with")
     }
     Component(uc, "Use cases", ":core:domain")
 
@@ -141,7 +142,9 @@ C4Component
     Rel(nav, counterVm, "koinViewModel()")
     Rel(nav, insVm, "koinViewModel(groupId)")
     Rel(links, listVm, "OpenGroupLink intent")
-    Rel(listVm, uc, "Calls")
+    Rel(listVm, actions, "CountChange, GroupChange")
+    Rel(listVm, uc, "Observes")
+    Rel(actions, uc, "Calls")
     Rel(counterVm, uc, "Calls")
     Rel(insVm, uc, "Calls")
 ```

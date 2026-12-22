@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
@@ -27,8 +26,10 @@ import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterState
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -73,7 +74,10 @@ class CounterDialogsTest {
         show(state(CounterDialog.Settings))
         onNode(hasText("Classic") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         onNodeWithTag(TestTags.CONFIRM).performClick()
-        assertEquals(CounterIntent.SaveSettings(null, CounterViewMode.CLASSIC, null, null), intents.last())
+        assertEquals(
+            CounterIntent.SaveSettings(CountSettings(null, CounterViewMode.CLASSIC, null, null)),
+            intents.last(),
+        )
     }
 
     @Test

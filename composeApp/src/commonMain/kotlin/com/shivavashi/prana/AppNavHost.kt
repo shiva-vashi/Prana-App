@@ -3,7 +3,6 @@ package com.shivavashi.prana
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -31,7 +30,7 @@ import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
 import com.shivavashi.prana.feature.silence.navigation.silenceSection
-import com.shivavashi.prana.feature.widget.GitaWidgetController
+import com.shivavashi.prana.feature.widget.GitaWidgetSupport
 import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
 import com.shivavashi.prana.feature.widget.navigation.widgetSection
 import com.shivavashi.prana.generated.resources.Res
@@ -52,7 +51,7 @@ import com.shivavashi.prana.generated.resources.home_widget_sub
 import com.shivavashi.prana.home.HomeScreen
 import com.shivavashi.prana.home.HomeTile
 import kotlinx.serialization.Serializable
-import org.koin.mp.KoinPlatform
+import org.koin.compose.koinInject
 
 /** The master page: a tile per section of the app. */
 @Serializable
@@ -87,12 +86,11 @@ data object LicensesRoute
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    // Only platforms with a home-screen widget bind a controller (Android today).
-    val hasWidget = remember { KoinPlatform.getKoin().getOrNull<GitaWidgetController>() != null }
+    val hasWidget = koinInject<GitaWidgetSupport>().isAvailable
     val back: () -> Unit = { navController.popBackStackSafely() }
 
     // A tapped group link is imported by the Japa list, so take the user there.
-    val link by IncomingGroupLinks.pending.collectAsStateWithLifecycle()
+    val link by koinInject<IncomingGroupLinks>().pending.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
         if (link != null) navController.navigate(CountListRoute) { launchSingleTop = true }
     }

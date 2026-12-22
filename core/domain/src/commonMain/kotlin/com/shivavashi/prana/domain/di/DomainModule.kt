@@ -44,6 +44,7 @@ import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
@@ -67,6 +68,7 @@ val domainModule = module {
     factoryOf(::UpdateCounterSettingsUseCase)
     single { TodayProvider.System }
     single<Clock> { Clock.System }
+    single { TimeZoneProvider.System }
     factoryOf(::ObserveCountListUseCase)
     factoryOf(::ObserveGroupProgressUseCase)
     factoryOf(::SaveGroupUseCase)

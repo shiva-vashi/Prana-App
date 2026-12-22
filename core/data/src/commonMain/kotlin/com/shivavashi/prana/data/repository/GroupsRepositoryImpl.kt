@@ -6,6 +6,7 @@ import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupMember
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -28,43 +29,36 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
     override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> =
         storage.observeList(countQueries.dailyForGroup(groupId)) { DayTotal(LocalDate.parse(it.day), it.total.toInt()) }
 
-    override suspend fun create(
-        name: String,
-        description: String?,
-        target: Int,
-        targetDate: LocalDate?,
-        countIds: Set<Long>,
-    ): Outcome<Long> = storage.catching {
+    override suspend fun create(input: GroupInput): Outcome<Long> = storage.catching {
         queries.transactionWithResult {
             queries.insertGroup(
-                name,
-                description,
-                target.toLong(),
-                targetDate?.toString(),
+                input.name,
+                input.description,
+                input.target.toLong(),
+                input.targetDate?.toString(),
                 clock.now().toEpochMilliseconds(),
             )
             val id = queries.lastInsertId().executeAsOne()
-            countIds.forEach { queries.enroll(id, it) }
+            input.countIds.forEach { queries.enroll(id, it) }
             id
         }
     }
 
-    override suspend fun update(
-        id: Long,
-        name: String,
-        description: String?,
-        target: Int,
-        targetDate: LocalDate?,
-        countIds: Set<Long>,
-    ) = storage.catching {
+    override suspend fun update(id: Long, input: GroupInput) = storage.catching {
         queries.transaction {
-            queries.updateGroup(name, description, target.toLong(), targetDate?.toString(), id)
+            queries.updateGroup(
+                input.name,
+                input.description,
+                input.target.toLong(),
+                input.targetDate?.toString(),
+                id,
+            )
             val current = queries.selectMembers(::toMember).executeAsList()
                 .filter { it.groupId == id }
                 .map { it.countId }
                 .toSet()
-            (current - countIds).forEach { queries.unenroll(id, it) }
-            (countIds - current).forEach { queries.enroll(id, it) }
+            (current - input.countIds).forEach { queries.unenroll(id, it) }
+            (input.countIds - current).forEach { queries.enroll(id, it) }
         }
     }
 

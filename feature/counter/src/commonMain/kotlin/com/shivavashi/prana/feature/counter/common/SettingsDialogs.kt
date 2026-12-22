@@ -48,6 +48,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.theme_dark
 import com.shivavashi.prana.feature.counter.generated.resources.theme_light
 import com.shivavashi.prana.feature.counter.generated.resources.theme_system
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.ThemeMode
@@ -136,7 +137,7 @@ internal fun GlobalSettingsFields(
 internal fun CountSettingsDialog(
     count: Count,
     globals: CounterSettings,
-    onSave: (goal: Int?, view: CounterViewMode?, sound: Boolean?, haptics: Boolean?) -> Unit,
+    onSave: (CountSettings) -> Unit,
     onDismiss: () -> Unit,
     onOpenGroups: (() -> Unit)? = null,
 ) {
@@ -209,7 +210,7 @@ internal fun CountSettingsDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(goalValue, view, sound, haptics) },
+                onClick = { onSave(CountSettings(goalValue, view, sound, haptics)) },
                 enabled = !missingGoal,
                 modifier = Modifier.testTag(TestTags.CONFIRM),
             ) { Text(stringResource(Res.string.action_save)) }

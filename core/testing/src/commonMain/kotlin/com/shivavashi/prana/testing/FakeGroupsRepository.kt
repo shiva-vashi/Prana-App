@@ -5,12 +5,12 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupMember
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** In-memory [GroupsRepository]; groups count each member's full total, like the real one. */
@@ -25,6 +25,10 @@ class FakeGroupsRepository(
     private val groupsState = MutableStateFlow(emptyList<CountGroup>())
     private val membersState = MutableStateFlow(emptyList<GroupMember>())
     private var nextId = 1L
+
+    init {
+        counts.enroll = ::enroll
+    }
 
     val groups: List<CountGroup> get() = groupsState.value
     val members: List<GroupMember> get() = membersState.value
@@ -42,43 +46,30 @@ class FakeGroupsRepository(
 
     override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[groupId].orEmpty() }
 
-    override suspend fun create(
-        name: String,
-        description: String?,
-        target: Int,
-        targetDate: LocalDate?,
-        countIds: Set<Long>,
-    ): Outcome<Long> {
+    override suspend fun create(input: GroupInput): Outcome<Long> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         val id = nextId++
-        groupsState.value += CountGroup(id, name, description, target, targetDate, now)
-        countIds.forEach { enroll(id, it) }
+        groupsState.value += CountGroup(id, input.name, input.description, input.target, input.targetDate, now)
+        input.countIds.forEach { enroll(id, it) }
         return Outcome.Success(id)
     }
 
-    override suspend fun update(
-        id: Long,
-        name: String,
-        description: String?,
-        target: Int,
-        targetDate: LocalDate?,
-        countIds: Set<Long>,
-    ) = write {
+    override suspend fun update(id: Long, input: GroupInput) = write {
         groupsState.value = groupsState.value.map {
             if (it.id == id) {
                 it.copy(
-                    name = name,
-                    description = description,
-                    target = target,
-                    targetDate = targetDate,
+                    name = input.name,
+                    description = input.description,
+                    target = input.target,
+                    targetDate = input.targetDate,
                 )
             } else {
                 it
             }
         }
         val current = membersState.value.filter { it.groupId == id }.map { it.countId }.toSet()
-        (current - countIds).forEach { unenroll(id, it) }
-        (countIds - current).forEach { enroll(id, it) }
+        (current - input.countIds).forEach { unenroll(id, it) }
+        (input.countIds - current).forEach { enroll(id, it) }
     }
 
     override suspend fun setCollapsed(id: Long, collapsed: Boolean) = write {

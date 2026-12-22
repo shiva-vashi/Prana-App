@@ -84,7 +84,7 @@ class CounterViewModel(
             }
             is CounterIntent.SaveSettings -> {
                 closeDialog()
-                runWrite { updateCountSettings(countId, intent.goal, intent.view, intent.sound, intent.haptics) }
+                runWrite { updateCountSettings(countId, intent.settings) }
             }
             CounterIntent.ConfirmReset -> {
                 closeDialog()

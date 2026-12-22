@@ -2,8 +2,8 @@ package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
-import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 
@@ -24,8 +24,8 @@ interface CountsRepository {
     /** The count's net japa for each day recorded, oldest first. */
     fun observeDailyTotals(countId: Long): Flow<List<DayTotal>>
 
-    /** Creates a count starting at 0; returns its id. */
-    suspend fun create(title: String, goal: Int?): Outcome<Long>
+    /** Creates a count starting at 0, in the group [groupId] if given: both or neither. Returns its id. */
+    suspend fun create(title: String, goal: Int?, groupId: Long? = null): Outcome<Long>
 
     suspend fun rename(id: Long, title: String): Outcome<Unit>
 
@@ -35,14 +35,8 @@ interface CountsRepository {
     /** Sets done directly (clamped at zero). */
     suspend fun setDone(id: Long, done: Int): Outcome<Unit>
 
-    /** Goal and per-count overrides; null means none / use default. */
-    suspend fun updateCountSettings(
-        id: Long,
-        goal: Int?,
-        view: CounterViewMode?,
-        sound: Boolean?,
-        haptics: Boolean?,
-    ): Outcome<Unit>
+    /** Replaces the count's goal and overrides. */
+    suspend fun updateCountSettings(id: Long, settings: CountSettings): Outcome<Unit>
 
     /** Locks every count whose goal is reached and that isn't locked yet. */
     suspend fun completeReached(): Outcome<Unit>

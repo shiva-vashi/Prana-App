@@ -31,11 +31,20 @@ Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
 `domainModule`, `counterModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
 
+What only some platforms have is asked for with `getOrNull` in the feature's own module and wrapped in a small type, as
+`GitaWidgetSupport` does. Screens never look into Koin themselves.
+
+`VolumeKeys` isn't in Koin: only an activity gets key presses, so each `MainActivity` has its own and hands it to the
+screens as `LocalVolumeKeys`.
+
 ## Presentation pattern
 
 Each screen has a `*Contract.kt` with an immutable `State` and a sealed `Intent`.
 The ViewModel exposes `StateFlow<State>` and one `onIntent(intent)` entry point. The
 composable is stateless and receives `state` and `onIntent`.
+A `when` over intents, dialogs or menu actions has no `else`, so the compiler points out a new one that nothing handles.
+Where there are many, related intents share a sealed sub-interface that a collaborator handles, as `CountChange` and
+`GroupChange` do for `CountListViewModel`.
 
 State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. A state made
 with `stateIn(WhileSubscribed)` then also stops its work after 5 seconds, such as the ticking of the silence page. Work
@@ -48,6 +57,8 @@ of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal poin
 
 `DispatcherProvider` supplies `main`, `io` and `default`. Tests replace it with a
 test dispatcher. SQLDelight flows map on `io`.
+
+`Clock` and `TimeZoneProvider` are injected too, so tests choose the moment and the place.
 
 ## Platform-specific code
 

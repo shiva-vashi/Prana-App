@@ -1,5 +1,7 @@
 package com.shivavashi.prana.domain.usecase
 
+import com.shivavashi.prana.model.CountSettings
+import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -52,5 +54,16 @@ class CountsUseCasesTest {
         val count = repository.counts.single()
         assertEquals("Japa", count.title)
         assertEquals(null, count.goal)
+    }
+
+    @Test
+    fun countSettingsDropANonPositiveGoalAndKeepTheRest() = runTest {
+        CreateCountUseCase(repository).invoke("Japa", 108)
+        UpdateCountSettingsUseCase(repository).invoke(1, CountSettings(0, CounterViewMode.CLASSIC, true, false))
+        val count = repository.counts.single()
+        assertEquals(
+            CountSettings(null, CounterViewMode.CLASSIC, true, false),
+            CountSettings(count.goal, count.view, count.sound, count.haptics),
+        )
     }
 }

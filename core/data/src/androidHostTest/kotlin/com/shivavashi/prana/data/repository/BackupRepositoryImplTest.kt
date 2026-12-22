@@ -11,6 +11,7 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.SilenceSession
@@ -205,7 +206,7 @@ class BackupRepositoryImplTest {
         val groups = GroupsRepositoryImpl(database, testStorage(), clock)
         val old = (counts.create("Old", null) as Outcome.Success).value
         counts.adjust(old, 5)
-        groups.create("Old group", null, 10, null, setOf(old))
+        groups.create(GroupInput("Old group", null, 10, null, setOf(old)))
         backups = repository(database)
 
         backups.restore(data)
@@ -222,7 +223,7 @@ class BackupRepositoryImplTest {
         val counts = CountsRepositoryImpl(database, testStorage(), clock)
         val id = (counts.create("A", null) as Outcome.Success).value
         counts.adjust(id, 1)
-        GroupsRepositoryImpl(database, testStorage(), clock).create("G", null, 10, null, setOf(id))
+        GroupsRepositoryImpl(database, testStorage(), clock).create(GroupInput("G", null, 10, null, setOf(id)))
         counts.delete(id)
 
         val saved = exported(repository(database))

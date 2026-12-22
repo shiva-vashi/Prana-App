@@ -226,9 +226,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
         CounterDialog.Settings -> CountSettingsDialog(
             count = count,
             globals = state.settings,
-            onSave = { goal, view, sound, haptics ->
-                onIntent(CounterIntent.SaveSettings(goal, view, sound, haptics))
-            },
+            onSave = { onIntent(CounterIntent.SaveSettings(it)) },
             onDismiss = dismiss,
             onOpenGroups = { onIntent(CounterIntent.OpenDialog(CounterDialog.Groups)) },
         )

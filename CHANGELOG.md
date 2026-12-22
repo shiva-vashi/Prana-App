@@ -311,6 +311,8 @@ workflow.
   - Swiping it away closes it for good. Before, opening the app within a minute rang it again.
   - Without the notification permission it stops after a minute, even if the app was closed.
   - It still rings after the phone restarts or the app is updated during the silence.
+- A new count made inside a group is saved together with its place in the group. Before, a storage failure between the
+  two could leave the count outside the group.
 - Every number field takes digits from Hindi and other keyboards and shows them as 0 to 9. Before, Silence and
   the pond's "Edit total" dropped them, and in Breathe they showed but Start stayed off.
 - Pages stop updating while the app is in the background, to save battery. The silence page no longer ticks four times
