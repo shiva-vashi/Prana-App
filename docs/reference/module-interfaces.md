@@ -92,7 +92,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observeTotalJapa()` | `Flow<Long>` | All japa ever recorded, deleted counts included; can be negative |
+| `observeSource()` | `Flow<JapaSource>` | What the user chose: `All`, `OfCount` or `OfGroup`; may have been deleted since |
+| `choose(source)` | `Outcome<Unit>` | |
+| `observeTotalJapa(source)` | `Flow<Long>` | All japa ever recorded for it, deleted counts included; can be negative |
 
 ## Use cases (`:core:domain`)
 
@@ -115,11 +117,14 @@ Reminders: `ObserveRemindersUseCase` (each with its sankalpa, and whether that i
 kept today), `SaveReminderUseCase`, `DeleteReminderUseCase`, and the pure functions
 `nextReminder(now, reminder, zone)` and `isPastItsHours(reminder, now, zone)`.
 
-Vows: `ObserveVowsUseCase` (each vow with its count and days), `CreateVowUseCase`,
+Vows: `ObserveVowsUseCase` (each vow with its count, or its group and members, and its days), `CreateVowUseCase`,
 `SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
 pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
 
-Lotus: `ObserveLotusUseCase` (a `LotusGrowth`).
+Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, source and what else could be chosen),
+`ChooseLotusSourceUseCase`.
+
+`DeleteGroupUseCase` also closes the active vows of the group.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -201,11 +206,16 @@ Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass 
 ## Feature entry point (`:feature:sankalpa`)
 
 ```kotlin
-fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, onOpenCount: (Long) -> Unit)
+fun NavGraphBuilder.sankalpaSection(
+    onBack: () -> Unit,
+    onNewVow: () -> Unit,
+    onOpenCount: (Long) -> Unit,
+    onOpenGroup: (Long) -> Unit,
+)
 ```
 
 Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
-`onOpenCount`, so the feature doesn't depend on `:feature:counter`.
+`onOpenCount` and `GroupRoute` for `onOpenGroup`, so the feature doesn't depend on `:feature:counter`.
 
 ## Feature entry point (`:feature:lotus`)
 

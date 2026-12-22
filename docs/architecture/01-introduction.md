@@ -33,8 +33,8 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Reminders | Up to 8 gentle notifications, each at a local time on chosen days, once or repeating within set hours, for japa or a sankalpa. None by default. |
 | Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
 | Eyes-closed counting | A near-black full screen: tap adds one, swipe left undoes one, hold leaves. A pulse marks each quarter of a mala. |
-| Sankalpa | A vow of a daily amount for 1 to 365 days, with 21, 40 and 108 as quick choices. Missed days are marked, or start it again. |
-| Lotus | Every mala opens a petal, 108 petals finish a flower, and finished flowers fill a pond. |
+| Sankalpa | A vow of a daily amount, on one count or a group's counts together, for 1 to 365 days, with 21, 40 and 108 as quick choices. Missed days are marked, or start it again. |
+| Lotus | Every mala opens a petal, 108 petals finish a flower, and finished flowers fill a pond. It grows with all japa, one count or one group. |
 | Breath and Om timer | Even, box or Om breathing for 1 to 60 minutes, with 3, 5 and 10 as quick choices, a guiding circle and a pulse at each phase. |
 
 ## Quality goals

@@ -74,8 +74,8 @@ module sees the implementations and wires them through Koin.
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
-| `:feature:lotus` | `prana.kmp.feature` | The growing lotus: `LotusScreen`, its Canvas drawing in `LotusDrawing`, `LotusViewModel`, `lotusSection` and `lotusModule` |
-| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` |
+| `:feature:lotus` | `prana.kmp.feature` | The growing lotus: `LotusScreen`, its Canvas drawing in `LotusDrawing`, `SourceMenu`, `LotusViewModel`, `lotusSection` and `lotusModule` |
+| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `JapaSource`, `LotusGrowth` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |

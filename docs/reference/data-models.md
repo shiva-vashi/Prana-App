@@ -62,8 +62,8 @@ erDiagram
     }
     sankalpaEntity {
         INTEGER id PK
-        INTEGER countId
-        TEXT countTitle "when it was made"
+        INTEGER countId "0 for a group's vow"
+        TEXT countTitle "or the group's name, when it was made"
         TEXT intention "can be empty"
         INTEGER dailyAmount
         INTEGER lengthDays "1 to 365"
@@ -73,10 +73,13 @@ erDiagram
         TEXT closedDay "null while active"
         INTEGER keptDays "0 while active"
         INTEGER missedDays "0 while active"
+        INTEGER groupId "null for a count's vow"
     }
     lotusEntity {
         INTEGER id PK "always 0"
         INTEGER carried "japa of deleted counts from a restored backup"
+        INTEGER countId "chosen count, or null"
+        INTEGER groupId "chosen group, or null"
     }
     reminderEntity {
         INTEGER id PK
@@ -114,8 +117,8 @@ today, possible after travelling west, count like any other. Days before daily
 recording began are only in `done`.
 | One settings row | `upsertSettings` writes `id = 0` |
 
-`lotusEntity` has no row until a backup is restored; `carried` is then 0 or what the
-file brought. See [Growing the lotus](../architecture/06-runtime-view.md#growing-the-lotus).
+`lotusEntity` has no row until a backup is restored or a count or group is chosen;
+`carried` is 0 or what the file brought. See [Growing the lotus](../architecture/06-runtime-view.md#growing-the-lotus).
 
 ## Domain models (`:core:model`)
 
@@ -187,8 +190,10 @@ classDiagram
         LocalDate? closedDay
         Int keptDays
         Int missedDays
+        Long? groupId
     }
-    Vow --> Count : countId
+    Vow --> Count : countId, or
+    Vow --> CountGroup : groupId
     GroupProgress --> CountGroup
     GroupProgress --> "*" Count
     Count ..> CounterSettings : null overrides fall back to
@@ -225,14 +230,15 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `members` | `groupId`, `countId`, `baseline` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
-| `vows` | `id`, `countId`, `countTitle`, `intention`, `dailyAmount`, `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays` |
+| `vows` | `id`, `countId`, `countTitle`, `intention`, `dailyAmount`, `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `groupId` (then `countId` is 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus (can be negative) |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Gita widget settings (Android only) and reminders are **not** included, and
-neither are memberships or daily rows of deleted counts, except the daily rows an active
-vow still needs. After a restore, new counts never get the id of a count a vow points at.
+neither are memberships or daily rows of deleted counts, except those an active
+vow still needs. What the lotus grows with isn't included either. After a restore, new counts
+and groups never get the id of one a vow points at.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership

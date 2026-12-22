@@ -18,8 +18,11 @@ workflow.
     and says how many more there are.
   - Backup files carry the japa of deleted counts as one total (`lotusCarried`), so
     the lotus is the same after a restore. It is kept in the new table `lotusEntity`.
+  - "Grows with" chooses all japa, one count or one group. The choice is remembered on
+    the phone and goes back to all japa after a restore, or if what was chosen is deleted.
+    With a count or group chosen, only its own completed sankalpas are golden flowers.
 - **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
-  amount of one count for as many days as you choose (1 to 365; 21, 40 and 108 are
+  amount of one count, or of a group's counts together, for as many days as you choose (1 to 365; 21, 40 and 108 are
   one tap away), with your intention. Its card shows
   "Day 12 of 40", today's progress, and the days kept and missed; a completed one
   can be shared as text, without the intention.
@@ -28,10 +31,13 @@ workflow.
   - Today is never missed until it is over. Days follow the phone's time zone.
   - A finished vow is saved with its result, so later changes don't undo it. You can
     end a vow early, and remove a past one, after confirming.
+  - With a group, japa on any of its counts adds up, and the vow follows the group: a
+    count added to it brings its japa, one removed takes it away, and a deleted one
+    leaves its days. Deleting the group ends the vow with the days kept so far.
   - If the count is deleted or locked, the vow says so. Resetting the count doesn't
     change the days already kept. A count whose goal is too close for the vow can't
     be chosen.
-  - Stored in the new table `sankalpaEntity` (migration `10.sqm`, schema version 11)
+  - Stored in the new table `sankalpaEntity` (migrations `10.sqm` and `12.sqm`, schema version 13)
     and in backup files, now version 2. Older backups still restore; an older app
     refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
@@ -78,7 +84,7 @@ workflow.
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
 - Reminders are stored in their own table, `reminderEntity` (migrations `9.sqm` and
-  `11.sqm`, schema version 12). They belong to the phone: backup files leave them out.
+  `11.sqm`, schema version 13). They belong to the phone: backup files leave them out.
   A restore only unlinks a reminder from a sankalpa that isn't the same any more.
 - Insights for each count, from its ⋮ menu or the 📊 button on its counter:
   total and what's left of the goal, today's japa, current and longest streak,

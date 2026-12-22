@@ -40,8 +40,8 @@
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
-- **Sankalpa:** keep a daily vow of japa for 21, 40, 108 or any number of days up to a year
-- **Growing lotus:** every mala opens a petal, and finished flowers fill a pond
+- **Sankalpa:** keep a daily vow of japa, on one count or a whole group, for 21, 40, 108 or any number of days up to a year
+- **Growing lotus:** every mala opens a petal, and finished flowers fill a pond; it can follow all japa, one count or a group
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes

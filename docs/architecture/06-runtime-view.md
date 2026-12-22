@@ -69,7 +69,7 @@ actions, on a node that says the total.
 ## Keeping a sankalpa
 
 A vow stores its terms, not its progress. `vowProgress(vow, amounts, today)` works
-it out from the count's rows in `dailyCountEntity`:
+it out from the rows of its count, or of its group's members, in `dailyCountEntity`:
 
 ```mermaid
 flowchart TD
@@ -94,6 +94,10 @@ never changes again. Until then, undoing today's japa can reopen today.
   kept; a day skipped by travelling east is missed.
 - **Deleted count:** its daily rows stay, so the days already kept stay too, and Undo
   brings the count back.
+- **Group:** the amounts are those of its members now, so adding or removing a count
+  changes past days too. Members deleted since still count (`dailyForGroupWithDeleted`).
+  `DeleteGroupUseCase` closes the group's vows, because their days can't be worked out
+  afterwards.
 - **Reset count:** resets aren't in the daily rows, so they change nothing.
 
 ## Growing the lotus
@@ -107,6 +111,10 @@ golden flower doesn't wait for a visit to the Sankalpa page.
 A backup leaves out the days of deleted counts, so it also holds
 `lotusCarried` = total − the days in the file. A restore replaces both the days and
 `carried`, so the total is the same after it, however often it is repeated.
+
+With one count or group chosen, `totalForCount` or `totalForGroup` replaces `totalJapa`,
+and only vows with the same `JapaSource` are golden. The choice is in `lotusEntity`; a
+restore clears it. If what was chosen is gone, all japa is used.
 
 ## Breath session
 

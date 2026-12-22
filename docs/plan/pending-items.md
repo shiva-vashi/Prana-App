@@ -56,6 +56,11 @@ in the commit that finishes it, and delete this file when nothing is left.
   | Sankalpa, deleted count | Delete the count, open Sankalpa | "This count was deleted…", no `Count now` |
   | Sankalpa, ending | `End early`, `Cancel`; again, confirm | Asks first; then under `Past`: `Ended` |
   | Sankalpa, removing | `Remove`, confirm | The vow is gone |
+  | Sankalpa, group | `New sankalpa`, choose a group under "Or a group…", `Begin today`, then `Count now` | "A group: japa on any of its counts adds up."; the group's page opens |
+  | Sankalpa, group adds up | Add part of the amount on each of two of its counts | `Today: 108 / 108, kept ✓` |
+  | Sankalpa, group deleted | Delete the group, keeping its counts | The dialog says its sankalpa ends; under `Past`: `Ended`, with the days kept |
+  | Lotus, source | `Grows with: All japa`, choose a count, then a group; leave and come back | The petals are those of the choice, and it is remembered |
+  | Lotus, source deleted | Delete the chosen count or group | `Grows with: All japa` |
   | Lotus, growing | Tap `Lotus`; add 108 to a count and look again | `Petals: n of 108` goes up by one, "Next petal…", `Your pond` |
   | Lotus, deleted count | Delete that count | The petals stay |
   | Reminders, days | Tap Saturday and Sunday off | The alarm in `dumpsys alarm` skips the weekend |
