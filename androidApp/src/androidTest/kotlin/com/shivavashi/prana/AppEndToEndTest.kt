@@ -156,7 +156,8 @@ class AppEndToEndTest {
         waitForTag(TestTags.NEW_COUNT)
         rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
         text("New count").performClick()
-        waitForTag(TestTags.SETTINGS)
+        // Not SETTINGS: the list has that tag too, and can still be on screen here.
+        waitForTag(TestTags.BIG_BUTTON)
         rule.onNodeWithTag(TestTags.SETTINGS).performClick()
         // Expected: the per-count dialog with goal, view, sound and haptics choices.
         waitForTag(TestTags.OPEN_GROUPS)
