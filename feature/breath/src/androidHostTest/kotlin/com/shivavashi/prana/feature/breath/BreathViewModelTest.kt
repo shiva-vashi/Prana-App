@@ -4,7 +4,6 @@ import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.model.BreathChoices
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.testing.FakeBreathRepository
 import com.shivavashi.prana.testing.FakeCountsRepository
 import kotlinx.coroutines.Dispatchers
@@ -293,7 +292,7 @@ class BreathViewModelTest {
     fun haptics_followTheAppSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings(CounterSettings(haptics = false))
+        counts.updateSettings { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }

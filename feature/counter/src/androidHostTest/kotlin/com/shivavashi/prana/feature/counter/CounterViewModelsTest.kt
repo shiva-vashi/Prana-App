@@ -1,5 +1,7 @@
 package com.shivavashi.prana.feature.counter
 
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
@@ -39,6 +41,7 @@ import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -66,14 +69,14 @@ class CounterViewModelsTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun listVm() = CountListViewModel(
+    private fun listVm(settings: CountsRepository = repository) = CountListViewModel(
         ObserveCountListUseCase(repository, groups, today),
         ObserveCounterSettingsUseCase(repository),
         CreateCountUseCase(repository),
         RenameCountUseCase(repository),
         ResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
-        UpdateCounterSettingsUseCase(repository),
+        UpdateCounterSettingsUseCase(settings),
         DeleteCountUseCase(repository),
         RestoreCountUseCase(repository),
         SaveGroupUseCase(groups),
@@ -332,6 +335,29 @@ class CounterViewModelsTest {
 
         assertEquals(
             CounterSettings(sort = sort, keepScreenOn = false, volumeKeys = true),
+            list.state.value.settings,
+        )
+    }
+
+    @Test
+    fun sortAndSettings_changeOnlyTheirOwnFieldsOfWhatIsStored() = runTest {
+        val gate = Channel<Unit>()
+        val slow = object : CountsRepository by repository {
+            override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> {
+                gate.receive()
+                return repository.updateSettings(change)
+            }
+        }
+        val list = listVm(slow)
+        val sort = SortOption(SortField.TITLE, descending = false)
+        // Both are made before either is saved, so both start from the same settings on screen.
+        list.onIntent(CountListIntent.SetSort(sort))
+        list.onIntent(CountListIntent.SaveGlobalSettings(CounterSettings(sound = false)))
+        list.onIntent(CountListIntent.SetSort(sort.copy(descending = true)))
+        repeat(3) { gate.send(Unit) }
+
+        assertEquals(
+            CounterSettings(sound = false, sort = sort.copy(descending = true)),
             list.state.value.settings,
         )
     }

@@ -12,8 +12,8 @@ interface GitaWidgetController {
     /** The saved settings, updated whenever they change. */
     val settings: StateFlow<GitaWidgetSettings>
 
-    /** Saves [settings] and redraws every placed widget with them. */
-    suspend fun updateSettings(settings: GitaWidgetSettings)
+    /** Applies [change] to the newest [settings], saves them and redraws every placed widget. */
+    suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings)
 
     /** The verse the widget shows now, picking one if none has been shown yet. */
     suspend fun currentVerse(): GitaVerse?

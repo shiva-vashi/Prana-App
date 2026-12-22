@@ -80,8 +80,8 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
         countsState.value = countsState.value.filterNot { it.id == count.id } + count
     }
 
-    override suspend fun updateSettings(settings: CounterSettings): Outcome<Unit> = write {
-        settingsState.value = settings
+    override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> = write {
+        settingsState.value = change(settingsState.value)
     }
 
     private fun update(id: Long, transform: (Count) -> Count): Outcome<Unit> = write {

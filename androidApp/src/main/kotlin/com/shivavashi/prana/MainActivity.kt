@@ -8,28 +8,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.lifecycleScope
 import com.shivavashi.prana.feature.counter.common.VolumeKeys
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
-import com.shivavashi.prana.reminder.AndroidReminderController
-import kotlinx.coroutines.launch
-import org.koin.android.ext.android.inject
 
 /**
  * Single-activity host. All UI lives in the shared [App] composable
  * (commonMain) so iOS/desktop can reuse it later without a rewrite.
  */
 class MainActivity : ComponentActivity() {
-    private val reminder: AndroidReminderController by inject()
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) {
-            offerGroupLink(intent)
-            // Android drops the alarms without telling the app when the user force-stops it.
-            lifecycleScope.launch { reminder.reschedule() }
-        }
+        if (savedInstanceState == null) offerGroupLink(intent)
         setContent {
             // Match status/navigation bar icons to the app's theme, not just the phone's.
             App(onDarkThemeChange = { dark ->

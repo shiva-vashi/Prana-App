@@ -1,6 +1,5 @@
 package com.shivavashi.prana.domain.usecase
 
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -25,7 +24,7 @@ class CountsUseCasesTest {
     }
 
     private suspend fun titles(sort: SortOption): List<String> {
-        repository.updateSettings(CounterSettings(sort = sort))
+        repository.updateSettings { it.copy(sort = sort) }
         return observe().first().map { it.title }
     }
 

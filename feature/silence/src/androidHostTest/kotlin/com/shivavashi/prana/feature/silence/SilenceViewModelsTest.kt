@@ -9,7 +9,6 @@ import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -165,7 +164,7 @@ class SilenceViewModelsTest {
     fun haptics_followTheSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings(CounterSettings(haptics = false))
+        counts.updateSettings { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }

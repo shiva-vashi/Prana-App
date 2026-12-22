@@ -21,8 +21,8 @@ class FakeGitaWidgetController(
 
     override val settings: StateFlow<GitaWidgetSettings> = state
 
-    override suspend fun updateSettings(settings: GitaWidgetSettings) {
-        state.value = settings
+    override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) {
+        state.value = change(state.value)
     }
 
     override suspend fun currentVerse(): GitaVerse? = verses.getOrNull(index)

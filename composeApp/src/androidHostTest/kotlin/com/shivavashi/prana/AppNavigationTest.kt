@@ -275,7 +275,7 @@ private class StubReminderController : ReminderController {
 /** A widget controller with one verse, standing in for the Android one. */
 private class StubWidgetController : GitaWidgetController {
     override val settings: StateFlow<GitaWidgetSettings> = MutableStateFlow(GitaWidgetSettings())
-    override suspend fun updateSettings(settings: GitaWidgetSettings) = Unit
+    override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) = Unit
     override suspend fun currentVerse() = GitaVerse(2, 47, "You have a right to your actions.")
     override suspend fun nextVerse() = currentVerse()
     override fun canAddToHomeScreen() = false

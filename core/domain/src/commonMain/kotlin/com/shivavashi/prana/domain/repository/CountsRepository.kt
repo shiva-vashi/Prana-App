@@ -52,5 +52,9 @@ interface CountsRepository {
     /** Re-inserts a deleted count as it was (undo). */
     suspend fun restore(count: Count): Outcome<Unit>
 
-    suspend fun updateSettings(settings: CounterSettings): Outcome<Unit>
+    /**
+     * Applies [change] to the settings as they are stored now. Calls take effect in the order they are made,
+     * so change only the fields you mean to: the rest may have changed since you read them.
+     */
+    suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit>
 }

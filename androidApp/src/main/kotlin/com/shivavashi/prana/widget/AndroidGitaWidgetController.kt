@@ -7,9 +7,13 @@ import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -26,13 +30,19 @@ class AndroidGitaWidgetController(context: Context) : GitaWidgetController {
     private val prefs = GitaWidgetPrefs(this.context)
     private val state = MutableStateFlow(prefs.load())
 
+    /** One save at a time, or an older one could finish last. */
+    private val saves = Mutex()
+
     override val settings: StateFlow<GitaWidgetSettings> = state.asStateFlow()
 
-    override suspend fun updateSettings(settings: GitaWidgetSettings) {
-        state.value = settings
-        withContext(Dispatchers.IO) {
-            prefs.save(settings)
-            GitaWidgetProvider.renderAll(context)
+    override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) {
+        state.update(change)
+        // Not cancellable: leaving the page must not drop a change that is waiting for the one before it.
+        withContext(Dispatchers.IO + NonCancellable) {
+            saves.withLock {
+                prefs.save(state.value) // the newest, which may hold later changes too
+                GitaWidgetProvider.renderAll(context)
+            }
         }
     }
 

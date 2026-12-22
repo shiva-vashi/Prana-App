@@ -91,13 +91,9 @@ class CountListViewModel(
             }
             is CountListIntent.SaveGlobalSettings -> {
                 closeDialog()
-                val current = _state.value.settings
-                runWrite { updateSettings(intent.settings.copy(sort = current.sort)) }
+                runWrite { updateSettings { saved -> intent.settings.copy(sort = saved.sort) } }
             }
-            is CountListIntent.SetSort -> {
-                val current = _state.value.settings
-                runWrite { updateSettings(current.copy(sort = intent.sort)) }
-            }
+            is CountListIntent.SetSort -> runWrite { updateSettings { it.copy(sort = intent.sort) } }
             is CountListIntent.Delete -> {
                 _state.update { it.copy(lastDeleted = intent.count, dialog = null) }
                 runWrite { delete(intent.count.id) }

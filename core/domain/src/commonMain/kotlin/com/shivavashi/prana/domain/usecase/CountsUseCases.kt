@@ -74,5 +74,6 @@ class RestoreCountUseCase(private val repository: CountsRepository) {
 }
 
 class UpdateCounterSettingsUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(settings: CounterSettings): Outcome<Unit> = repository.updateSettings(settings)
+    suspend operator fun invoke(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
+        repository.updateSettings(change)
 }

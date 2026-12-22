@@ -70,7 +70,7 @@ internal fun GlobalSettingsDialog(
         title = { Text(stringResource(Res.string.settings_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                GlobalSettingsFields(edited, showVolumeKeys) { edited = it }
+                GlobalSettingsFields(edited, showVolumeKeys) { change -> edited = change(edited) }
             }
         },
         confirmButton = {
@@ -82,12 +82,12 @@ internal fun GlobalSettingsDialog(
     )
 }
 
-/** Every global setting except the list's sort order. [onChange] gets [settings] with one change. */
+/** Every global setting except the list's sort order. [onChange] gets a function that sets the one changed. */
 @Composable
 internal fun GlobalSettingsFields(
     settings: CounterSettings,
     showVolumeKeys: Boolean,
-    onChange: (CounterSettings) -> Unit,
+    onChange: ((CounterSettings) -> CounterSettings) -> Unit,
 ) {
     Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
     Spacer(Modifier.height(12.dp))
@@ -95,25 +95,25 @@ internal fun GlobalSettingsFields(
         label = stringResource(Res.string.settings_view),
         options = CounterViewMode.entries.map { it to it.label },
         selected = settings.defaultView,
-        onSelect = { onChange(settings.copy(defaultView = it)) },
+        onSelect = { view -> onChange { it.copy(defaultView = view) } },
     )
-    SwitchRow(stringResource(Res.string.settings_click_sound), settings.sound, TestTags.SOUND_SWITCH) {
-        onChange(settings.copy(sound = it))
+    SwitchRow(stringResource(Res.string.settings_click_sound), settings.sound, TestTags.SOUND_SWITCH) { on ->
+        onChange { it.copy(sound = on) }
     }
-    SwitchRow(stringResource(Res.string.settings_haptics), settings.haptics, TestTags.HAPTICS_SWITCH) {
-        onChange(settings.copy(haptics = it))
+    SwitchRow(stringResource(Res.string.settings_haptics), settings.haptics, TestTags.HAPTICS_SWITCH) { on ->
+        onChange { it.copy(haptics = on) }
     }
     SwitchRow(
         stringResource(Res.string.settings_keep_screen_on),
         settings.keepScreenOn,
         TestTags.KEEP_SCREEN_ON_SWITCH,
-    ) { onChange(settings.copy(keepScreenOn = it)) }
+    ) { on -> onChange { it.copy(keepScreenOn = on) } }
     if (showVolumeKeys) {
         SwitchRow(
             stringResource(Res.string.settings_volume_keys),
             settings.volumeKeys,
             TestTags.VOLUME_KEYS_SWITCH,
-        ) { onChange(settings.copy(volumeKeys = it)) }
+        ) { on -> onChange { it.copy(volumeKeys = on) } }
     }
     Spacer(Modifier.height(8.dp))
     ChoiceRow(
@@ -124,7 +124,7 @@ internal fun GlobalSettingsFields(
             ThemeMode.DARK to stringResource(Res.string.theme_dark),
         ),
         selected = settings.theme,
-        onSelect = { onChange(settings.copy(theme = it)) },
+        onSelect = { theme -> onChange { it.copy(theme = theme) } },
     )
 }
 

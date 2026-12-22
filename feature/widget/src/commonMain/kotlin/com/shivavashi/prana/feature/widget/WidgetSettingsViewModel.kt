@@ -79,9 +79,8 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
 
     private fun save(change: (GitaWidgetSettings) -> GitaWidgetSettings) {
         val current = controller.settings.value
-        val next = change(current)
-        if (next == current) return
-        viewModelScope.launch { controller.updateSettings(next) }
+        if (change(current) == current) return
+        viewModelScope.launch { controller.updateSettings(change) }
     }
 
     /** Checked on every tap, since the widget can be added or removed outside the app. */

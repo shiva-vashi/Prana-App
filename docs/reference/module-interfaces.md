@@ -44,7 +44,7 @@ renameCount(id, "Gayatri 108")
 | `updateCountSettings(id, goal, view, sound, haptics)` | `Outcome<Unit>` | Null = use default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
-| `updateSettings(settings)` | `Outcome<Unit>` | Global defaults |
+| `updateSettings(change)` | `Outcome<Unit>` | Global defaults; applies `change` to the stored ones, in the order of the calls |
 
 ## `GroupsRepository` (`:core:domain`)
 
@@ -171,6 +171,7 @@ interface ReminderController {
 
 Android binds `AndroidReminderController` in `PranaApplication` (`reminderModule`);
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
+Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app runs.
 `isAllowed()` can change at any time in the phone's settings, so the page checks it
 whenever it is shown.
 
@@ -192,7 +193,7 @@ Route: `WidgetSettingsRoute`. The page needs a platform `GitaWidgetController`:
 ```kotlin
 interface GitaWidgetController {
     val settings: StateFlow<GitaWidgetSettings>
-    suspend fun updateSettings(settings: GitaWidgetSettings)
+    suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings)
     suspend fun currentVerse(): GitaVerse?
     suspend fun nextVerse(): GitaVerse?
     fun canAddToHomeScreen(): Boolean

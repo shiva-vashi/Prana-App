@@ -12,6 +12,8 @@ import com.shivavashi.prana.R
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import com.shivavashi.prana.feature.widget.RefreshInterval
 import com.shivavashi.prana.feature.widget.WidgetTheme
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -246,10 +248,32 @@ class GitaWidgetTest {
         val controller = AndroidGitaWidgetController(context)
         val dark = GitaWidgetSettings(theme = WidgetTheme.DARK, interval = RefreshInterval.DAILY)
 
-        controller.updateSettings(dark)
+        controller.updateSettings { dark }
 
         assertEquals(dark, controller.settings.value)
         assertEquals(dark, GitaWidgetPrefs(context).load())
+    }
+
+    @Test
+    fun controller_quickChanges_areAllSavedInOrder() = runBlocking {
+        val controller = AndroidGitaWidgetController(context)
+        // Often enough that saves on several threads would overtake each other.
+        repeat(100) { round ->
+            val isOn = round % 2 == 0
+            coroutineScope {
+                launch { controller.updateSettings { it.copy(showReference = !isOn) } }
+                launch { controller.updateSettings { it.copy(theme = WidgetTheme.entries[round % 3]) } }
+                launch { controller.updateSettings { it.copy(showExplanation = isOn) } }
+                launch { controller.updateSettings { it.copy(showReference = isOn) } }
+            }
+            val expected = GitaWidgetSettings(
+                theme = WidgetTheme.entries[round % 3],
+                showReference = isOn,
+                showExplanation = isOn,
+            )
+            assertEquals(expected, controller.settings.value)
+            assertEquals(expected, GitaWidgetPrefs(context).load())
+        }
     }
 
     @Test

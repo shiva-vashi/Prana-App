@@ -299,6 +299,11 @@ workflow.
 - A database error no longer closes the app. A failed read is tried again until it works, a failed read of
   the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
   dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
+- Settings changed quickly one after another are all saved. Before, one could be lost, or a switch could jump
+  back for a moment. This covers the Settings page, the Japa page's ⚙ and sort order, and the Gita widget page.
+- Android reminders no longer go quiet when a sankalpa comes back, for example after a backup is restored or an
+  action is unticked: the alarm is set again at once. A reminder that can't be read when it is due is tried
+  again 15 minutes later.
 - A group link with a year above 9999 no longer makes every later backup impossible to restore, and
   backups already made that way now restore, without that date. A link's target can be 99,999,999 at
   most, as in the app; a larger one gave a negative daily pace.

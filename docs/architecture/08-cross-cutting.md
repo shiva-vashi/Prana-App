@@ -16,8 +16,12 @@ last_updated: 2026-12-22
   - `observeList` and `observeOne` turn a query into a flow. A read that fails is logged and tried again after 1, 2, 3…
     and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
     does the same for a flow made of several queries.
+- Settings are changed with a function, not a whole new value: `updateSettings { it.copy(sound = false) }`. It is applied
+  to what is stored at that moment, one call at a time, so quick changes can't undo each other. This holds for
+  `CountsRepository` and `GitaWidgetController`.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
+- `PranaApplication` keeps the reminders' alarms in step while the process lives, and logs a failure of that.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." or "Something went wrong."
 
 ## Dependency injection
@@ -56,7 +60,7 @@ test dispatcher. SQLDelight flows map on `io`.
 
 ## Logging, analytics and crash reporting
 
-`AppLogger` is the logging interface. `StorageAccess` and `runAsync` log their failures with it: the exception
+`AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `PranaApplication` log failures with it: the exception
 only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
 vendor-neutral and wired to no-op implementations, which keeps the app fully
 offline. `CrashReportingLogger` is ready to forward error logs if a vendor is ever

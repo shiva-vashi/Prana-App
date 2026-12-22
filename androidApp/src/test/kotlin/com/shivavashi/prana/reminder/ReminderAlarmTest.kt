@@ -7,14 +7,17 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.Looper
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.common.di.commonModule
+import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.model.Reminder
@@ -22,7 +25,13 @@ import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -40,10 +49,12 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /** The reminders' Android side: their alarms, the receivers and the notification. */
@@ -65,12 +76,19 @@ class ReminderAlarmTest {
 
     @Before
     fun setUp() {
+        controller = controller()
+        startKoin { modules(commonModule, module { single { controller } }) }
+    }
+
+    private fun controller(
+        context: Context = this.context,
+        from: ReminderRepository = repository,
+    ): AndroidReminderController {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
-        controller = AndroidReminderController(context, observe, clock) { zone }
-        startKoin { modules(commonModule, module { single { controller } }) }
+        val observe = ObserveRemindersUseCase(from, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
+        return AndroidReminderController(context, observe, clock) { zone }
     }
 
     @After
@@ -230,6 +248,80 @@ class ReminderAlarmTest {
             ).setName("Reminders").build(),
         )
         assertFalse(controller.isAllowed())
+    }
+
+    @Test
+    fun alarm_whenTheReminderCannotBeRead_comesAgainALittleLater() = runBlocking {
+        val broken = object : ReminderRepository by repository {
+            override fun observe(): Flow<List<Reminder>> = flow { awaitCancellation() }
+        }
+        now = Instant.parse("2026-12-21T06:04:00-05:00")
+        withTimeoutOrNull(50.milliseconds) { controller(from = broken).onAlarm(1) }
+        assertAlarmAt("2026-12-21T06:19:00-05:00")
+
+        // That one works as usual.
+        now = Instant.parse("2026-12-21T06:19:00-05:00")
+        controller.onAlarm(1)
+        assertEquals(1, shown.size)
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    @Test
+    fun alarm_whenShowingItFails_hasSetTheNextOne() = runBlocking {
+        val broken = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = this
+            override fun getResources(): Resources = error("no resources")
+        }
+        now = Instant.parse("2026-12-21T06:04:00-05:00")
+        assertFailsWith<IllegalStateException> { controller(broken).onAlarm(1) }
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    /** Runs [test] while the controller follows the reminders, as in the running app. */
+    private fun whileInStep(test: suspend () -> Unit) = runBlocking {
+        val following = launch(Dispatchers.Unconfined) { controller.keepInStep() }
+        test()
+        following.cancel()
+    }
+
+    @Test
+    fun inStep_setsAndRemovesAlarmsAsTheRemindersChange() = whileInStep {
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+        repository.save(six.copy(time = LocalTime(7, 30)))
+        assertAlarmAt("2026-12-21T07:30:00-05:00")
+        repository.save(six.copy(isOn = false))
+        assertAlarmAt(null)
+        repository.save(six)
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+        repository.delete(1)
+        assertAlarmAt(null)
+    }
+
+    @Test
+    fun inStep_aSankalpaThatComesBack_getsItsAlarmBack() = whileInStep {
+        repository.saved.value = listOf(six.copy(vowId = 1))
+        controller.onAlarm(1)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt(null)
+        // As when a backup is restored.
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), 1, LocalDate(2026, 12, 21), restartOnMiss = false))
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+        // Its only day is done, so it is over until that is unticked.
+        vows.setDone(1, LocalDate(2026, 12, 21), position = 0, isDone = true)
+        assertAlarmAt(null)
+        vows.setDone(1, LocalDate(2026, 12, 21), position = 0, isDone = false)
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+    }
+
+    @Test
+    fun inStep_anAlarmThatIsDueButLate_isNotSkippedByAnotherChange() = whileInStep {
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+        repository.save(Reminder(id = 0, isOn = true, time = LocalTime(18, 0)))
+        assertEquals(
+            setOf("2026-12-21T06:00:00-05:00", "2026-12-21T18:00:00-05:00")
+                .map { Instant.parse(it).toEpochMilliseconds() }.toSet(),
+            alarms.scheduledAlarms.map { it.triggerAtMs }.toSet(),
+        )
     }
 
     @Test
