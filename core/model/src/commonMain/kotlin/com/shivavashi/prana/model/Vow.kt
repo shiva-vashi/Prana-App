@@ -45,9 +45,7 @@ data class Vow(
     val missedDays: Int = 0,
     /** The group whose counts add up to the daily amount; null when the vow follows one count. */
     val groupId: Long? = null,
-) {
-    val source: JapaSource get() = groupId?.let(JapaSource::OfGroup) ?: JapaSource.OfCount(countId)
-}
+)
 
 /** How far an active vow has come. */
 data class VowProgress(

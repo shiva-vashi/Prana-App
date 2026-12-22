@@ -1,7 +1,6 @@
 package com.shivavashi.prana.domain.di
 
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
-import com.shivavashi.prana.domain.usecase.ChooseLotusSourceUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
@@ -10,8 +9,10 @@ import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
+import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
+import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
@@ -77,5 +78,6 @@ val domainModule = module {
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)
     factoryOf(::ObserveLotusUseCase)
-    factoryOf(::ChooseLotusSourceUseCase)
+    factoryOf(::EditLotusTotalUseCase)
+    factoryOf(::MarkLotusSeenUseCase)
 }

@@ -9,18 +9,23 @@ workflow.
 ## [Unreleased]
 
 ### Added
-- **Lotus** (a new Home tile, new `:feature:lotus` module): a flower that opens a
-  petal for every mala of 108, on any count. 108 petals complete it, and it moves to
-  your pond. A completed sankalpa adds a golden flower.
-  - It grows from every day recorded so far, deleted counts included. Days without
-    japa and resets take nothing away; undoing japa can.
-  - The picture is still and is described in words. The pond draws 30 flowers at most
-    and says how many more there are.
-  - Backup files carry the japa of deleted counts as one total (`lotusCarried`), so
-    the lotus is the same after a restore. It is kept in the new table `lotusEntity`.
-  - "Grows with" chooses all japa, one count or one group. The choice is remembered on
-    the phone and goes back to all japa after a restore, or if what was chosen is deleted.
-    With a count or group chosen, only its own completed sankalpas are golden flowers.
+- **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with four
+  sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
+  violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
+  from there. When a section has 100 flowers it clears, and they become one flower in
+  the next. Every completed sankalpa lights a lamp where the paths cross.
+  - Pinch, drag or use the buttons to look closer; tap a section to fill the screen with
+    it. The petals follow the four chakras the colours stand for.
+  - What grew since the last look is shown once. A tap skips it, and with "Remove
+    animations" (Reduce Motion on iOS) the pond just shows the result.
+  - A summary counts every japa once: the flowers in bloom, and the growing one only for red.
+  - It grows from every day recorded so far, on any count, deleted counts included. Days
+    without japa and resets take nothing away; undoing japa can.
+  - "Edit total" on the summary changes the pond's total, for japa done before the app. No
+    count changes, new japa is added on top, and "Use my recorded japa" takes it back.
+  - Backup files carry the japa of deleted counts (`lotusCarried`) and the edit
+    (`lotusAdded`), so the pond is the same after a restore. Both are in the new table
+    `lotusEntity`. Backups now have version 3; versions 1 and 2 can still be restored.
 - **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
   amount of one count, or of a group's counts together, for as many days as you choose (1 to 365; 21, 40 and 108 are
   one tap away), with your intention. Its card shows

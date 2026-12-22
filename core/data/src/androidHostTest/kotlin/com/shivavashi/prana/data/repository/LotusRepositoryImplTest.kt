@@ -4,8 +4,8 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.repository.PondJapa
 import com.shivavashi.prana.model.BackupReadResult
-import com.shivavashi.prana.model.JapaSource
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +40,8 @@ class LotusRepositoryImplTest {
         val lotus = LotusRepositoryImpl(database, dispatchers)
         private val backups = BackupRepositoryImpl(database, dispatchers)
 
-        suspend fun total(source: JapaSource = JapaSource.All) = lotus.observeTotalJapa(source).first()
+        suspend fun japa() = lotus.observeJapa().first()
+        suspend fun total() = japa().total
 
         suspend fun countWith(japa: Int): Long =
             (counts.create("A", null) as Outcome.Success).value.also { counts.adjust(it, japa) }
@@ -109,29 +110,32 @@ class LotusRepositoryImplTest {
     }
 
     @Test
-    fun totals_ofACountAndAGroupKeepDeletedCounts() = runTest {
+    fun anEditedTotal_growsOnAndLeavesTheCountsAlone() = runTest {
         val phone = Phone()
-        val first = phone.countWith(100)
-        val second = phone.countWith(30)
-        phone.countWith(7)
-        val group = (phone.groups.create("G", null, 1_000, null, setOf(first, second)) as Outcome.Success).value
-        phone.counts.delete(second)
-        assertEquals(100L, phone.total(JapaSource.OfCount(first)))
-        assertEquals(130L, phone.total(JapaSource.OfGroup(group)))
-        assertEquals(137L, phone.total())
-        assertEquals(0L, phone.total(JapaSource.OfGroup(99)))
+        val id = phone.countWith(100)
+        assertEquals(Outcome.Success(Unit), phone.lotus.setTotal(10_800))
+        phone.counts.adjust(id, 8)
+        assertEquals(PondJapa(recorded = 108, added = 10_700), phone.japa())
+        assertEquals(108, phone.counts.observeCounts().first().single().done)
+
+        phone.lotus.setTotal(0)
+        assertEquals(PondJapa(recorded = 108, added = -108), phone.japa())
+        phone.lotus.setTotal(null)
+        assertEquals(PondJapa(recorded = 108), phone.japa())
     }
 
     @Test
-    fun choice_isKeptUntilARestore() = runTest {
-        val phone = Phone()
-        assertEquals(JapaSource.All, phone.lotus.observeSource().first())
-        listOf(JapaSource.OfCount(3), JapaSource.OfGroup(4), JapaSource.All, JapaSource.OfCount(3)).forEach {
-            assertEquals(Outcome.Success(Unit), phone.lotus.choose(it))
-            assertEquals(it, phone.lotus.observeSource().first())
-        }
-        phone.restore(phone.backup())
-        assertEquals(JapaSource.All, phone.lotus.observeSource().first())
+    fun aBackup_keepsTheEditButForgetsWhatWasSeen() = runTest {
+        val old = Phone()
+        old.counts.delete(old.countWith(100))
+        old.lotus.setTotal(500)
+        old.lotus.markSeen(500)
+        assertEquals(PondJapa(recorded = 100, added = 400, seen = 500), old.japa())
+
+        val new = Phone()
+        new.lotus.markSeen(9)
+        repeat(2) { new.restore(old.backup()) }
+        assertEquals(PondJapa(recorded = 100, added = 400, seen = null), new.japa())
     }
 
     @Test

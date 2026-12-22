@@ -1,11 +1,11 @@
 package com.shivavashi.prana.domain.usecase
 
-import com.shivavashi.prana.model.JapaSource
+import com.shivavashi.prana.domain.repository.PondJapa
 import com.shivavashi.prana.model.LotusGrowth
+import com.shivavashi.prana.model.MAX_POND_JAPA
+import com.shivavashi.prana.model.PondSection
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import com.shivavashi.prana.testing.FakeCountsRepository
-import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeLotusRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.flow.first
@@ -13,65 +13,73 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ObserveLotusUseCaseTest {
 
-    private fun LotusGrowth.parts() = listOf(flowers, openPetals.toLong(), beads.toLong())
+    private fun flowers(japa: Long) = PondSection.entries.map { LotusGrowth(japa).flowers(it) }
 
     @Test
-    fun growth_turnsMalasIntoPetalsAndFlowers() {
-        assertEquals(listOf(0L, 0L, 0L), LotusGrowth(0, 0).parts())
-        assertEquals(listOf(0L, 0L, 107L), LotusGrowth(107, 0).parts())
-        assertEquals(listOf(0L, 1L, 0L), LotusGrowth(108, 0).parts())
-        assertEquals(listOf(0L, 107L, 107L), LotusGrowth(108L * 108 - 1, 0).parts())
-        assertEquals(listOf(1L, 0L, 0L), LotusGrowth(108L * 108, 0).parts())
+    fun aSection_clearsIntoOneFlowerOfTheNext() {
+        assertEquals(listOf(0L, 0L, 0L, 0L), flowers(107))
+        assertEquals(listOf(1L, 0L, 0L, 0L), flowers(108))
+        assertEquals(listOf(99L, 0L, 0L, 0L), flowers(10_799))
+        assertEquals(listOf(0L, 1L, 0L, 0L), flowers(10_800))
+        assertEquals(listOf(0L, 0L, 1L, 0L), flowers(1_080_000))
+        assertEquals(listOf(99L, 99L, 99L, 0L), flowers(107_999_999))
+        assertEquals(listOf(0L, 0L, 0L, 1L), flowers(108_000_000))
     }
 
     @Test
-    fun growth_isNeverNegativeAndHoldsHugeTotals() {
-        assertEquals(listOf(0L, 0L, 0L), LotusGrowth(-50, 0).parts())
-        assertEquals(1_000_000_000_000 / 11_664, LotusGrowth(1_000_000_000_000, 0).flowers)
-    }
-
-    private val counts = FakeCountsRepository()
-    private val groups = FakeGroupsRepository(counts)
-    private val vows = FakeVowsRepository()
-    private val lotus = FakeLotusRepository(
-        JapaSource.All to 540,
-        JapaSource.OfCount(1) to 216,
-        JapaSource.OfGroup(1) to 324,
-    )
-    private val observe = ObserveLotusUseCase(lotus, vows, counts, groups)
-    private val vow = Vow(1, 1, "A", "", 108, 21, LocalDate(2026, 12, 1), false)
-
-    @Test
-    fun observe_countsOnlyCompletedVowsAsGolden() = runTest {
-        vows.vows.value = VowStatus.entries.mapIndexed { i, status -> vow.copy(id = i + 1L, status = status) }
-        assertEquals(LotusGrowth(540, goldenFlowers = 1), observe().first().growth)
+    fun violet_neverClears() {
+        assertEquals(listOf(0L, 0L, 0L, 250L), flowers(27_000_000_000))
+        assertEquals(listOf(0L, 0L, 0L, 0L), flowers(-50))
     }
 
     @Test
-    fun observe_followsTheChosenCountOrGroup() = runTest {
-        counts.create("Shiva", null)
-        counts.create("Gayatri", null)
-        groups.create("Family", null, 1_000, null, setOf(1, 2))
-        val done = vow.copy(status = VowStatus.COMPLETED)
-        vows.vows.value = listOf(done, done.copy(id = 2), done.copy(id = 3, countId = 0, groupId = 1))
-
-        assertEquals(LotusGrowth(540, goldenFlowers = 3), observe().first().growth)
-        assertEquals(listOf("Gayatri", "Shiva"), observe().first().counts.map { it.title })
-        ChooseLotusSourceUseCase(lotus)(JapaSource.OfCount(1))
-        assertEquals(LotusGrowth(216, goldenFlowers = 2), observe().first().growth)
-        ChooseLotusSourceUseCase(lotus)(JapaSource.OfGroup(1))
-        assertEquals(LotusGrowth(324, goldenFlowers = 1), observe().first().growth)
+    fun everyFlowerGrowsAtOnceButIsNeverFinishedEarly() {
+        val growth = LotusGrowth(5_400)
+        assertEquals(0.5f, growth.progress(PondSection.YELLOW))
+        assertEquals(0.005f, growth.progress(PondSection.BLUE))
+        assertEquals(0f, growth.progress(PondSection.RED))
+        assertTrue(PondSection.entries.all { LotusGrowth(107_999_999).progress(it) < 1f })
     }
 
     @Test
-    fun observe_aDeletedChoiceFallsBackToAllJapa() = runTest {
-        listOf(JapaSource.OfCount(1), JapaSource.OfGroup(1)).forEach {
-            lotus.source.value = it
-            assertEquals(JapaSource.All, observe().first().source)
-            assertEquals(540, observe().first().growth.japa)
+    fun flowersAndTheGrowingRedOne_addUpToTheTotal() {
+        listOf(0L, 107, 10_800, 1_234_567, 107_999_999, 27_000_000_123).forEach { japa ->
+            val growth = LotusGrowth(japa)
+            val sum = PondSection.entries.sumOf(growth::japaInFlowers) + growth.japaTowardsNext(PondSection.RED)
+            assertEquals(japa, sum)
         }
+    }
+
+    private val lotus = FakeLotusRepository(recorded = 540)
+    private val vows = FakeVowsRepository()
+    private val observe = ObserveLotusUseCase(lotus, vows)
+    private val edit = EditLotusTotalUseCase(lotus)
+
+    @Test
+    fun observe_lightsADiyaOnlyForCompletedVows() = runTest {
+        val vow = Vow(1, 1, "A", "", 108, 21, LocalDate(2026, 12, 1), false)
+        vows.vows.value = VowStatus.entries.mapIndexed { i, status -> vow.copy(id = i + 1L, status = status) }
+        assertEquals(Lotus(LotusGrowth(540, diyas = 1)), observe().first())
+    }
+
+    @Test
+    fun edit_isAddedToWhatIsRecordedAndCanBeTakenBack() = runTest {
+        edit(10_800)
+        MarkLotusSeenUseCase(lotus)(10_800)
+        assertEquals(Lotus(LotusGrowth(10_800), added = 10_260, seen = 10_800), observe().first())
+        edit(null)
+        assertEquals(LotusGrowth(540), observe().first().growth)
+    }
+
+    @Test
+    fun edit_staysWithinItsLimits() = runTest {
+        edit(-5)
+        assertEquals(0, observe().first().growth.japa)
+        edit(Long.MAX_VALUE)
+        assertEquals(PondJapa(540, MAX_POND_JAPA - 540), lotus.japa.value)
     }
 }

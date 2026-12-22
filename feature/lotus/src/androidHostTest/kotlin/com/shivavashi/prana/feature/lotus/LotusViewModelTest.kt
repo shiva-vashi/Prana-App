@@ -1,11 +1,12 @@
 package com.shivavashi.prana.feature.lotus
 
-import com.shivavashi.prana.domain.usecase.ChooseLotusSourceUseCase
+import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
+import com.shivavashi.prana.domain.usecase.Lotus
+import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.model.DayTotal
-import com.shivavashi.prana.model.JapaSource
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -31,6 +32,10 @@ import kotlin.test.assertTrue
 class LotusViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
+    private val start = LocalDate(2026, 12, 1)
+    private val counts = FakeCountsRepository()
+    private val vows = FakeVowsRepository()
+    private val lotus = FakeLotusRepository(recorded = 108)
 
     @BeforeTest
     fun setMain() = Dispatchers.setMain(dispatcher)
@@ -38,32 +43,48 @@ class LotusViewModelTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
+    private fun viewModel() = LotusViewModel(
+        ObserveLotusUseCase(lotus, vows),
+        EditLotusTotalUseCase(lotus),
+        MarkLotusSeenUseCase(lotus),
+        SettleVowsUseCase(ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts)), vows) {
+            LocalDate(2027, 1, 1)
+        },
+    )
+
     @Test
-    fun page_settlesFinishedVowsAndFollowsTheChoice() = runTest(dispatcher) {
-        val start = LocalDate(2026, 12, 1)
-        val counts = FakeCountsRepository().apply {
-            dailyTotals.value = mapOf(1L to listOf(DayTotal(start, 108)))
-        }
-        val vows = FakeVowsRepository().apply {
-            create(Vow(0, 1, "A", "", 108, 21, start, restartOnMiss = false))
-        }
-        val lotus = FakeLotusRepository(JapaSource.All to 108, JapaSource.OfCount(1) to 7)
-        val groups = FakeGroupsRepository(counts)
-        val settle = SettleVowsUseCase(ObserveVowsUseCase(vows, counts, groups), vows) { LocalDate(2027, 1, 1) }
-        val vm =
-            LotusViewModel(ObserveLotusUseCase(lotus, vows, counts, groups), ChooseLotusSourceUseCase(lotus), settle)
+    fun showingThePage_settlesFinishedVows() = runTest(dispatcher) {
+        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(start, 108)))
+        vows.create(Vow(0, 1, "A", "", 108, 21, start, restartOnMiss = false))
+        val vm = viewModel()
         vm.state.launchIn(backgroundScope)
 
-        assertEquals(LotusGrowth(108, goldenFlowers = 0), vm.state.value.lotus?.growth)
+        assertEquals(LotusGrowth(108), vm.state.value.lotus?.growth)
         vm.onIntent(LotusIntent.Shown)
-        assertEquals(LotusGrowth(108, goldenFlowers = 1), vm.state.value.lotus?.growth)
+        assertEquals(LotusGrowth(108, diyas = 1), vm.state.value.lotus?.growth)
+    }
 
-        counts.create("A", null)
-        vm.onIntent(LotusIntent.Choose(JapaSource.OfCount(1)))
-        assertEquals(LotusGrowth(7, goldenFlowers = 1), vm.state.value.lotus?.growth)
+    @Test
+    fun theTotal_canBeEditedAndTakenBack() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.state.launchIn(backgroundScope)
+
+        vm.onIntent(LotusIntent.SetTotal(10_800))
+        vm.onIntent(LotusIntent.Seen(10_800))
+        assertEquals(Lotus(LotusGrowth(10_800), added = 10_692, seen = 10_800), vm.state.value.lotus)
+        vm.onIntent(LotusIntent.SetTotal(null))
+        assertEquals(LotusGrowth(108), vm.state.value.lotus?.growth)
+    }
+
+    @Test
+    fun onlyAFailedEdit_isAnError() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.state.launchIn(backgroundScope)
         lotus.failWrites = true
-        vm.onIntent(LotusIntent.Choose(JapaSource.All))
-        assertEquals(JapaSource.OfCount(1), vm.state.value.lotus?.source)
+
+        vm.onIntent(LotusIntent.Seen(108))
+        assertFalse(vm.state.value.hasError)
+        vm.onIntent(LotusIntent.SetTotal(5))
         assertTrue(vm.state.value.hasError)
         vm.onIntent(LotusIntent.DismissError)
         assertFalse(vm.state.value.hasError)

@@ -3,11 +3,11 @@ package com.shivavashi.prana.feature.lotus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.usecase.ChooseLotusSourceUseCase
+import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.Lotus
+import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
-import com.shivavashi.prana.model.JapaSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,13 +24,20 @@ data class LotusState(
 sealed interface LotusIntent {
     /** The page came to the front. */
     data object Shown : LotusIntent
-    data class Choose(val source: JapaSource) : LotusIntent
+
+    /** The pond has shown its growth up to this total. */
+    data class Seen(val total: Long) : LotusIntent
+
+    /** Makes the pond's total [total]; null goes back to the recorded japa. */
+    data class SetTotal(val total: Long?) : LotusIntent
     data object DismissError : LotusIntent
 }
 
+/** For the pond and for its summary; each page has its own. */
 class LotusViewModel(
     observe: ObserveLotusUseCase,
-    private val choose: ChooseLotusSourceUseCase,
+    private val edit: EditLotusTotalUseCase,
+    private val markSeen: MarkLotusSeenUseCase,
     private val settleVows: SettleVowsUseCase,
 ) : ViewModel() {
 
@@ -41,10 +48,12 @@ class LotusViewModel(
 
     fun onIntent(intent: LotusIntent) {
         when (intent) {
-            // A vow may have finished since the Sankalpa page was last open; its golden flower belongs here.
+            // A vow may have finished since the Sankalpa page was last open; its lamp belongs here.
             LotusIntent.Shown -> viewModelScope.launch { settleVows() }
-            is LotusIntent.Choose ->
-                viewModelScope.launch { if (choose(intent.source) is Outcome.Failure) hasError.value = true }
+            // If this can't be saved, the growth is shown once more: nothing to tell the user.
+            is LotusIntent.Seen -> viewModelScope.launch { markSeen(intent.total) }
+            is LotusIntent.SetTotal ->
+                viewModelScope.launch { if (edit(intent.total) is Outcome.Failure) hasError.value = true }
             LotusIntent.DismissError -> hasError.value = false
         }
     }

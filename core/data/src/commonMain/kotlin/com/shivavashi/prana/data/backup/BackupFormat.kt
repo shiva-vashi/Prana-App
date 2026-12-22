@@ -29,8 +29,8 @@ import kotlin.time.Instant
  */
 @Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    /** 2 added `vows` and `lotusCarried`. */
-    const val VERSION = 2
+    /** 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`. */
+    const val VERSION = 3
     private const val MARKER = "prana-backup"
 
     private val strict = Json { encodeDefaults = true }
@@ -104,6 +104,7 @@ internal object BackupFormat {
         ),
         vows = vows.map { it.toFile() },
         lotusCarried = lotusCarried,
+        lotusAdded = lotusAdded,
     )
 
     private fun Vow.toFile() = BackupVow(
@@ -129,6 +130,8 @@ internal object BackupFormat {
         daily.map { it.countId to it.day }.requireUnique()
         // A sum of net changes, so it can be negative.
         require(lotusCarried in -MAX_JAPA..MAX_JAPA)
+        // What brings any recorded total to any the user may type in.
+        require(lotusAdded in -2 * MAX_JAPA..2 * MAX_JAPA)
         vows.map { it.id }.requireUnique()
         // An active vow needs its days, and its group's memberships, even after a count was deleted.
         val activeVows = vows.filter { it.status == VowStatus.ACTIVE.name }
@@ -159,6 +162,7 @@ internal object BackupFormat {
             ),
             vows = vows.map { it.toDomain() },
             lotusCarried = lotusCarried,
+            lotusAdded = lotusAdded,
         )
     }
 
@@ -253,9 +257,10 @@ private data class BackupFile(
     val members: List<BackupMember>,
     val daily: List<BackupDay>,
     val settings: BackupSettings,
-    // Defaults, because version 1 files don't have them.
+    // Defaults, because older files don't have them.
     val vows: List<BackupVow> = emptyList(),
     val lotusCarried: Long = 0,
+    val lotusAdded: Long = 0,
 )
 
 @Serializable

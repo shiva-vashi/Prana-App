@@ -78,8 +78,8 @@ erDiagram
     lotusEntity {
         INTEGER id PK "always 0"
         INTEGER carried "japa of deleted counts from a restored backup"
-        INTEGER countId "chosen count, or null"
-        INTEGER groupId "chosen group, or null"
+        INTEGER added "the user's edit of the total, can be negative"
+        INTEGER seen "total the pond last showed, null before"
     }
     reminderEntity {
         INTEGER id PK
@@ -117,7 +117,7 @@ today, possible after travelling west, count like any other. Days before daily
 recording began are only in `done`.
 | One settings row | `upsertSettings` writes `id = 0` |
 
-`lotusEntity` has no row until a backup is restored or a count or group is chosen;
+`lotusEntity` has no row until the pond is shown, its total is edited or a backup is restored;
 `carried` is 0 or what the file brought. See [Growing the lotus](../architecture/06-runtime-view.md#growing-the-lotus).
 
 ## Domain models (`:core:model`)
@@ -208,7 +208,7 @@ classDiagram
 
 ### Derived values
 
-- `LotusGrowth`: petals opened = total japa / 108; `flowers` = petals / 108; `openPetals` = petals % 108.
+- `LotusGrowth`: for each `PondSection`, `flowersEver` = total japa / `japaPerFlower`; `flowers` = that % 100 (violet: all of them); `japaTowardsNext` = total % `japaPerFlower`; `progress` is its share, never quite 1.
 - `Count.malas` = `done / 108`; `Count.beads` = `done % 108`, the beads in the current mala.
 - `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
 - `daysLeft` = days from today to `targetDate`; negative once passed.
@@ -223,7 +223,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `2` |
+| `format`, `version` | `"prana-backup"`, `3` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
@@ -231,13 +231,15 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
 | `vows` | `id`, `countId`, `countTitle`, `intention`, `dailyAmount`, `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `groupId` (then `countId` is 0) |
-| `lotusCarried` | Japa of deleted counts, for the lotus (can be negative) |
+| `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
+| `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 
-`vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
+`vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
+nothing was added. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Gita widget settings (Android only) and reminders are **not** included, and
 neither are memberships or daily rows of deleted counts, except those an active
-vow still needs. What the lotus grows with isn't included either. After a restore, new counts
+vow still needs. What the pond last showed isn't included either. After a restore, new counts
 and groups never get the id of one a vow points at.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8

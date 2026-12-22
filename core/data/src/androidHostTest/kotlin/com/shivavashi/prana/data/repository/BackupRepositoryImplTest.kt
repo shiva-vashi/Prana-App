@@ -114,6 +114,7 @@ class BackupRepositoryImplTest {
             ),
         ),
         lotusCarried = 5_000,
+        lotusAdded = -300,
     )
 
     private fun newDatabase(): PranaDatabase {
@@ -242,13 +243,31 @@ class BackupRepositoryImplTest {
         val good = json()
         val vows = good.substring(good.indexOf(",\"vows\":"), good.length - 1)
         val old = good.replace(vows, "")
-            .replace("\"version\":2", "\"version\":1")
+            .replace("\"version\":3", "\"version\":1")
             .replace(",{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}", "")
 
         val read = backups.read(old.encodeToByteArray())
 
-        val expected = data.copy(vows = emptyList(), lotusCarried = 0, daily = data.daily.filter { it.countId == 3L })
+        val expected = data.copy(
+            vows = emptyList(),
+            lotusCarried = 0,
+            lotusAdded = 0,
+            daily = data.daily.filter { it.countId == 3L },
+        )
         assertEquals(BackupReadResult.Ready(expected), read)
+    }
+
+    @Test
+    fun aVersionTwoFileStillRestoresWithNothingAddedToTheLotus() = runTest {
+        val added = ",\"lotusAdded\":-300"
+        val good = json()
+        assertTrue(added in good, good)
+
+        val read = backups.read(
+            good.replace(added, "").replace("\"version\":3", "\"version\":2").encodeToByteArray(),
+        )
+
+        assertEquals(BackupReadResult.Ready(data.copy(lotusAdded = 0)), read)
     }
 
     @Test
@@ -264,6 +283,7 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"closedDay\":null", "\"closedDay\":\"2026-12-20\"")
         assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":2,\"countId\":12")
         assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
+        assertInvalidWith("\"lotusAdded\":-300", "\"lotusAdded\":-9000000000000")
         // A vow follows a count or a group, not both or neither.
         assertInvalidWith("\"missedDays\":2,\"groupId\":null", "\"missedDays\":2,\"groupId\":5")
         assertInvalidWith("\"id\":2,\"countId\":3", "\"id\":2,\"countId\":0")
@@ -277,7 +297,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":2", "\"version\":0")
+        assertInvalidWith("\"version\":3", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -288,7 +308,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":2", "\"version\":3,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":3", "\"version\":4,\"panchang\":[[{}]]"),
         )
     }
 

@@ -40,7 +40,7 @@ MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
 • Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
 • Sankalpa: vow a daily amount, on one count or a group, for 21, 40, 108 or your own number of days, and see the days you kept
-• A lotus that grows with you: every mala opens a petal
+• A lotus pond that grows with you: a flower for every mala, in four colours up to 108 million japa
 • Breath and Om timer: follow a calm circle for 3, 5, 10 or your own number of minutes
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme

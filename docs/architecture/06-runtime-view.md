@@ -102,19 +102,27 @@ never changes again. Until then, undoing today's japa can reopen today.
 
 ## Growing the lotus
 
-`totalJapa` adds up every row of `dailyCountEntity`, whether or not its count still
-exists, and the `carried` total. `LotusGrowth` turns that into petals (one per 108
-japa), flowers (one per 108 petals) and beads towards the next petal. Golden flowers
-are the vows with status `COMPLETED`; the Lotus page settles finished vows too, so a
-golden flower doesn't wait for a visit to the Sankalpa page.
+`recordedJapa` adds up every row of `dailyCountEntity`, whether or not its count still
+exists, and the `carried` total. With `added`, the user's edit, that is the pond's total.
+`LotusGrowth` turns it into flowers for each `PondSection`: one per 108, 10,800, 1,080,000
+and 108,000,000 japa. A section shows its flowers modulo 100, so it clears when the next one
+gets a flower; violet, the last, never clears. The rest of the division is the growing bud.
+
+Lamps are the vows with status `COMPLETED`; the pond settles finished vows too, so a
+lamp doesn't wait for a visit to the Sankalpa page.
+
+`seen` is the total the pond showed last. If there is more japa now, `pondFrame` gives
+what each section shows at every moment on the way from `seen` to the total: buds grow and new
+flowers find their places, or, if a section filled, its flowers drift to the next one.
+Only the highest section that filled is shown clearing. `seen` is saved when the animation
+is over or skipped, so leaving half-way shows it again. Less japa is never animated.
+
+"Edit total" saves `added` = the typed total − `recordedJapa`, so japa done later still counts.
 
 A backup leaves out the days of deleted counts, so it also holds
-`lotusCarried` = total − the days in the file. A restore replaces both the days and
-`carried`, so the total is the same after it, however often it is repeated.
-
-With one count or group chosen, `totalForCount` or `totalForGroup` replaces `totalJapa`,
-and only vows with the same `JapaSource` are golden. The choice is in `lotusEntity`; a
-restore clears it. If what was chosen is gone, all japa is used.
+`lotusCarried` = `recordedJapa` − the days in the file, and `lotusAdded`. A restore replaces the
+days and both numbers, so the total is the same after it, however often it is repeated. It
+forgets `seen`: the pond then shows its total without an animation.
 
 ## Breath session
 

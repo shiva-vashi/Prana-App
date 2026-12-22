@@ -338,7 +338,7 @@ class AppEndToEndTest {
 
         // Expected: the lotus is drawn, and a breathing session starts and stops.
         openTile("lotus")
-        waitForTag(LotusTags.FLOWER)
+        waitForTag(LotusTags.POND)
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(HomeTags.GRID)
         openTile("breath")

@@ -128,11 +128,11 @@ class AppNavigationTest {
     }
 
     @Test
-    fun home_lotusTileOpensTheFlower() = runComposeUiTest {
+    fun home_lotusTileOpensThePond() = runComposeUiTest {
         setContent { App() }
         openTile("lotus")
         waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasTestTag(LotusTags.FLOWER)).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasTestTag(LotusTags.POND)).fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
