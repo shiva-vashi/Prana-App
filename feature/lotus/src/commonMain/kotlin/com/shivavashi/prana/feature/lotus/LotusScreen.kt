@@ -16,9 +16,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
 import com.shivavashi.prana.feature.lotus.generated.resources.action_back
+import com.shivavashi.prana.feature.lotus.generated.resources.error_storage
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_explanation
+import com.shivavashi.prana.feature.lotus.generated.resources.lotus_explanation_chosen
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_flower_description
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_next
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_petals
@@ -42,6 +48,7 @@ import com.shivavashi.prana.feature.lotus.generated.resources.lotus_pond_descrip
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_pond_empty
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_pond_more
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_title
+import com.shivavashi.prana.model.JapaSource
 import com.shivavashi.prana.model.LOTUS_PETALS
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.MALA_BEADS
@@ -49,13 +56,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Stable tags for UI tests. */
 object LotusTags {
+    const val SOURCE = "lotus_source"
     const val FLOWER = "lotus_flower"
     const val POND = "lotus_pond"
 }
 
 /** The growing flower, and below it the pond with the finished ones. Nothing moves. */
 @Composable
-fun LotusScreen(growth: LotusGrowth?, onBack: () -> Unit) {
+fun LotusScreen(state: LotusState, onIntent: (LotusIntent) -> Unit, onBack: () -> Unit) {
+    val snackbars = remember { SnackbarHostState() }
+    val errorText = stringResource(Res.string.error_storage)
+    LaunchedEffect(state.hasError) {
+        if (state.hasError) {
+            snackbars.showSnackbar(errorText)
+            onIntent(LotusIntent.DismissError)
+        }
+    }
     val backLabel = stringResource(Res.string.action_back)
     Scaffold(
         topBar = {
@@ -68,6 +84,7 @@ fun LotusScreen(growth: LotusGrowth?, onBack: () -> Unit) {
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -78,16 +95,17 @@ fun LotusScreen(growth: LotusGrowth?, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            if (growth != null) {
-                Flower(growth)
-                PondSection(growth)
+            state.lotus?.let { lotus ->
+                SourceMenu(lotus) { onIntent(LotusIntent.Choose(it)) }
+                Flower(lotus.growth, isForAll = lotus.source == JapaSource.All)
+                PondSection(lotus.growth)
             }
         }
     }
 }
 
 @Composable
-private fun Flower(growth: LotusGrowth) {
+private fun Flower(growth: LotusGrowth, isForAll: Boolean) {
     val description = stringResource(Res.string.lotus_flower_description, growth.openPetals.toString())
     val outline = MaterialTheme.colorScheme.outlineVariant
     Canvas(
@@ -108,7 +126,7 @@ private fun Flower(growth: LotusGrowth) {
     )
     Text(stringResource(Res.string.lotus_next, growth.beads.toString(), MALA_BEADS.toString()))
     Text(
-        stringResource(Res.string.lotus_explanation),
+        stringResource(if (isForAll) Res.string.lotus_explanation else Res.string.lotus_explanation_chosen),
         style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

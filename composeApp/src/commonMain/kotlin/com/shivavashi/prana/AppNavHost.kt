@@ -22,6 +22,7 @@ import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.more.SettingsScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
+import com.shivavashi.prana.feature.counter.navigation.GroupRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.reminder.ReminderScreen
@@ -106,6 +107,7 @@ fun AppNavHost() {
             onBack = back,
             onNewVow = { navController.navigate(NewVowRoute) },
             onOpenCount = { navController.navigate(CounterRoute(it)) },
+            onOpenGroup = { navController.navigate(GroupRoute(it)) },
         )
         breathSection(onBack = back)
         lotusSection(onBack = back)

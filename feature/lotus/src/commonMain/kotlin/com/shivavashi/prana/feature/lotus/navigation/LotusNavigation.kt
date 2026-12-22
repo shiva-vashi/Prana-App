@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.shivavashi.prana.feature.lotus.LotusIntent
 import com.shivavashi.prana.feature.lotus.LotusScreen
 import com.shivavashi.prana.feature.lotus.LotusViewModel
 import kotlinx.serialization.Serializable
@@ -18,11 +19,11 @@ data object LotusRoute
 fun NavGraphBuilder.lotusSection(onBack: () -> Unit) {
     composable<LotusRoute> {
         val viewModel: LotusViewModel = koinViewModel()
-        val growth by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsState()
         LifecycleResumeEffect(viewModel) {
-            viewModel.onShown()
+            viewModel.onIntent(LotusIntent.Shown)
             onPauseOrDispose {}
         }
-        LotusScreen(growth, onBack)
+        LotusScreen(state, viewModel::onIntent, onBack)
     }
 }

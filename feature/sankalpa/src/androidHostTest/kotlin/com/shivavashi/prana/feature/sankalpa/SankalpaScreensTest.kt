@@ -23,6 +23,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.domain.usecase.VowDays
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.datetime.DateTimeUnit
@@ -73,7 +75,7 @@ class SankalpaScreensTest {
         VowDays(vow, count, amounts).let { ActiveVow(it, it.progress(today)) }
 
     private fun ComposeUiTest.show(state: SankalpaState) = setContent {
-        SankalpaScreen(state, sent::add, { sent += "new" }, { sent += it }, { sent += "back" })
+        SankalpaScreen(state, sent::add, { sent += "new" }, { sent += it }, { sent += "group $it" }) { sent += "back" }
     }
 
     private fun list(vararg active: ActiveVow, closed: List<VowDays> = emptyList()) =
@@ -124,7 +126,7 @@ class SankalpaScreensTest {
     @Test
     fun deletedOrLockedCount_explainsAndCannotBeOpened() = runComposeUiTest {
         var count by mutableStateOf<Count?>(null)
-        setContent { SankalpaScreen(list(active(count = count)), {}, {}, {}, {}) }
+        setContent { SankalpaScreen(list(active(count = count)), {}, {}, {}, {}, {}) }
         assertListShows("Gayatri")
         onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasText("This count was deleted", substring = true))
         onNodeWithTag(SankalpaTags.COUNT_PREFIX + 1).assertDoesNotExist()
@@ -182,6 +184,34 @@ class SankalpaScreensTest {
     fun failedWrite_showsAMessage() = runComposeUiTest {
         show(list().copy(hasError = true))
         onNodeWithText("Couldn't save — please try again.").assertExists()
+    }
+
+    private val family = CountGroup(9, "Family", null, 1_000, null, Instant.fromEpochMilliseconds(0))
+
+    private fun ofGroup(vararg members: Count) =
+        VowDays(vow.copy(countId = 0, groupId = 9), null, amounts, family, members.toList())
+            .let { ActiveVow(it, it.progress(today)) }
+
+    @Test
+    fun aGroupsVow_opensTheGroup() = runComposeUiTest {
+        show(list(ofGroup(count.copy(completedAt = Instant.fromEpochMilliseconds(1)), count.copy(id = 2))))
+        assertListShows("Family")
+        assertListShows("A group: japa on any of its counts adds up.")
+        scrollTo(SankalpaTags.COUNT_PREFIX + 1)
+        onNodeWithTag(SankalpaTags.COUNT_PREFIX + 1).performClick()
+        assertEquals(listOf<Any>("group 9"), sent)
+    }
+
+    @Test
+    fun aGroupsVowThatCannotBeCounted_saysWhy() = runComposeUiTest {
+        var active by mutableStateOf(ofGroup())
+        setContent { SankalpaScreen(list(active), {}, {}, {}, {}, {}) }
+        onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasText("This group has no counts", substring = true))
+        onNodeWithTag(SankalpaTags.COUNT_PREFIX + 1).assertDoesNotExist()
+        active = ofGroup(count.copy(completedAt = Instant.fromEpochMilliseconds(1)))
+        waitForIdle()
+        onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasText("Every count in this group", substring = true))
+        onNodeWithTag(SankalpaTags.COUNT_PREFIX + 1).assertDoesNotExist()
     }
 
     // --- The new sankalpa page ---
@@ -250,5 +280,17 @@ class SankalpaScreensTest {
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
         state = form.copy(countId = 1, hasError = true)
         onNodeWithText("Couldn't save — please try again.").assertExists()
+    }
+
+    @Test
+    fun form_offersGroupsAndExplainsTheirGoals() = runComposeUiTest {
+        val withGoal = count.copy(goal = 1_500)
+        val groups = listOf(GroupProgress(family, listOf(withGoal, withGoal.copy(id = 2)), done = 0, daysLeft = null))
+        showForm(form.copy(groups = groups, groupId = 9))
+        onNodeWithText("Or a group, where all its counts add up").performScrollTo().assertExists()
+        onNodeWithTag(SankalpaTags.GROUP_CHOICE_PREFIX + 9).performScrollTo().assertIsSelected().performClick()
+        onNodeWithText("The counts in this group lock at their goals, 1,000 japa from now", substring = true)
+            .assertExists()
+        assertEquals(listOf<Any>(NewVowIntent.ChooseGroup(9)), sent)
     }
 }

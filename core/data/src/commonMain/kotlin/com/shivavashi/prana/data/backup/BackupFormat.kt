@@ -119,6 +119,7 @@ internal object BackupFormat {
         closedDay = closedDay?.toString(),
         keptDays = keptDays,
         missedDays = missedDays,
+        groupId = groupId,
     )
 
     private fun BackupFile.toData(): BackupData {
@@ -128,10 +129,14 @@ internal object BackupFormat {
         daily.map { it.countId to it.day }.requireUnique()
         // A sum of net changes, so it can be negative.
         require(lotusCarried in -MAX_JAPA..MAX_JAPA)
-        require(members.all { it.groupId in groupIds && it.countId in countIds })
         vows.map { it.id }.requireUnique()
-        // An active vow needs its days even after its count was deleted.
-        val vowCountIds = vows.filter { it.status == VowStatus.ACTIVE.name }.map { it.countId }.toSet()
+        // An active vow needs its days, and its group's memberships, even after a count was deleted.
+        val activeVows = vows.filter { it.status == VowStatus.ACTIVE.name }
+        val vowGroupIds = activeVows.mapNotNull { it.groupId }.toSet()
+        val (vowMembers, plainMembers) = members.partition { it.groupId in vowGroupIds }
+        require(members.all { it.groupId in groupIds && it.countId in 1..MAX_ID })
+        require(plainMembers.all { it.countId in countIds })
+        val vowCountIds = (activeVows.map { it.countId } + vowMembers.map { it.countId }).toSet()
         require(daily.all { it.countId in countIds || it.countId in vowCountIds })
         return BackupData(
             createdAt = instant(createdAt),
@@ -186,7 +191,9 @@ internal object BackupFormat {
     }
 
     private fun BackupVow.toDomain(): Vow {
-        require(id in 1..MAX_ID && countId in 1..MAX_ID)
+        // It follows a group or a count, not both.
+        require(id in 1..MAX_ID && (if (groupId == null) countId in 1..MAX_ID else countId == 0L))
+        require(groupId == null || groupId in 1..MAX_ID)
         require(countTitle.length <= MAX_TEXT && intention.length <= MAX_TEXT)
         require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in 1..MAX_VOW_DAYS)
         require(keptDays in 0..lengthDays && missedDays >= 0)
@@ -205,6 +212,7 @@ internal object BackupFormat {
             closedDay = closedDay?.let(::date),
             keptDays = keptDays,
             missedDays = missedDays,
+            groupId = groupId,
         )
     }
 
@@ -307,4 +315,5 @@ private data class BackupVow(
     val closedDay: String?,
     val keptDays: Int,
     val missedDays: Int,
+    val groupId: Long?,
 )

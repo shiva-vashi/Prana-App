@@ -116,9 +116,13 @@ class VowProgressTest {
     @Test
     fun goal_mustHoldTheWholeVow() {
         val count = Count(1, "A", done = 100, goal = 100 + 108 * 21, startedAt = Instant.fromEpochMilliseconds(0))
-        assertFalse(locksBeforeVowEnds(count, 108, 21))
-        assertTrue(locksBeforeVowEnds(count, 109, 21))
-        assertTrue(locksBeforeVowEnds(count, MAX_VOW_AMOUNT, 108)) // no overflow
-        assertFalse(locksBeforeVowEnds(count.copy(goal = null), 108, 108))
+        assertFalse(locksBeforeVowEnds(listOf(count), 108, 21))
+        assertTrue(locksBeforeVowEnds(listOf(count), 109, 21))
+        assertTrue(locksBeforeVowEnds(listOf(count), MAX_VOW_AMOUNT, 108)) // no overflow
+        assertFalse(locksBeforeVowEnds(listOf(count.copy(goal = null)), 108, 108))
+        // A group's counts add up, and one without a goal never runs out.
+        assertFalse(locksBeforeVowEnds(listOf(count, count), 216, 21))
+        assertTrue(locksBeforeVowEnds(listOf(count, count), 217, 21))
+        assertFalse(locksBeforeVowEnds(listOf(count, count.copy(goal = null)), 1_000, 21))
     }
 }

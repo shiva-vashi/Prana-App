@@ -21,6 +21,7 @@ import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.runBlocking
@@ -71,9 +72,10 @@ class ReminderAlarmTest {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts)) {
-            now.toLocalDateTime(zone).date
-        }
+        val observe =
+            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
+                now.toLocalDateTime(zone).date
+            }
         controller = AndroidReminderController(context, observe, clock) { zone }
         startKoin { modules(module { single { controller } }) }
     }

@@ -22,8 +22,13 @@ data object SankalpaRoute
 @Serializable
 data object NewVowRoute
 
-/** The feature's navigation entry point. [onOpenCount] shows a count's counter. */
-fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, onOpenCount: (Long) -> Unit) {
+/** The feature's navigation entry point. [onOpenCount] shows a count's counter, [onOpenGroup] a group's page. */
+fun NavGraphBuilder.sankalpaSection(
+    onBack: () -> Unit,
+    onNewVow: () -> Unit,
+    onOpenCount: (Long) -> Unit,
+    onOpenGroup: (Long) -> Unit,
+) {
     composable<SankalpaRoute> {
         val viewModel: SankalpaViewModel = koinViewModel()
         val state by viewModel.state.collectAsState()
@@ -31,7 +36,7 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, on
             viewModel.onIntent(SankalpaIntent.Shown)
             onPauseOrDispose {}
         }
-        SankalpaScreen(state, viewModel::onIntent, onNewVow = onNewVow, onOpenCount = onOpenCount, onBack = onBack)
+        SankalpaScreen(state, viewModel::onIntent, onNewVow, onOpenCount, onOpenGroup, onBack)
     }
     composable<NewVowRoute> {
         val viewModel: NewVowViewModel = koinViewModel()

@@ -36,6 +36,7 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val dispat
                 lengthDays = vow.lengthDays.toLong(),
                 startDay = vow.startDay.toString(),
                 restartOnMiss = vow.restartOnMiss.toLong(),
+                groupId = vow.groupId,
             )
             database.japaCountQueries.lastInsertId().executeAsOne()
         }
@@ -77,6 +78,7 @@ internal fun SankalpaEntity.toDomain() = Vow(
     closedDay = closedDay?.let(LocalDate::parse),
     keptDays = keptDays.toInt(),
     missedDays = missedDays.toInt(),
+    groupId = groupId,
 )
 
 internal fun Vow.toEntity() = SankalpaEntity(
@@ -92,4 +94,5 @@ internal fun Vow.toEntity() = SankalpaEntity(
     closedDay = closedDay?.toString(),
     keptDays = keptDays.toLong(),
     missedDays = missedDays.toLong(),
+    groupId = groupId,
 )

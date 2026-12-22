@@ -43,6 +43,8 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.new_begin
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_count_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_days
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_goal_too_small
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_group_goals_too_small
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_group_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention_hint
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length
@@ -52,13 +54,12 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.new_number_erro
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
-import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.MAX_VOW_AMOUNT
 import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import org.jetbrains.compose.resources.stringResource
 
-/** Making a vow: which count, how much, how long and why. */
+/** Making a vow: which count or group, how much, how long and why. */
 @Composable
 fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit) {
     Scaffold(
@@ -80,7 +81,7 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).testTag(SankalpaTags.FORM),
                 ) {
-                    CountChoice(state, onIntent)
+                    SourceChoice(state, onIntent)
                     AmountField(state, onIntent)
                     LengthChoice(state, onIntent)
                     IntentionField(state, onIntent)
@@ -106,17 +107,25 @@ private fun Header(text: String) = Text(
 )
 
 @Composable
-private fun CountChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    Header(stringResource(Res.string.new_count_header))
+private fun SourceChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     Column(Modifier.selectableGroup()) {
+        Header(stringResource(Res.string.new_count_header))
         state.counts.forEach { count ->
-            CountRow(count, selected = count.id == state.countId) { onIntent(NewVowIntent.ChooseCount(count.id)) }
+            SourceRow(count.title, count.id == state.countId, SankalpaTags.CHOICE_PREFIX + count.id) {
+                onIntent(NewVowIntent.ChooseCount(count.id))
+            }
+        }
+        if (state.groups.isNotEmpty()) Header(stringResource(Res.string.new_group_header))
+        state.groups.forEach { (group) ->
+            SourceRow(group.name, group.id == state.groupId, SankalpaTags.GROUP_CHOICE_PREFIX + group.id) {
+                onIntent(NewVowIntent.ChooseGroup(group.id))
+            }
         }
     }
 }
 
 @Composable
-private fun CountRow(count: Count, selected: Boolean, onSelect: () -> Unit) {
+private fun SourceRow(name: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -124,10 +133,10 @@ private fun CountRow(count: Count, selected: Boolean, onSelect: () -> Unit) {
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(vertical = 12.dp)
-            .testTag(SankalpaTags.CHOICE_PREFIX + count.id),
+            .testTag(tag),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(count.title, style = MaterialTheme.typography.bodyLarge)
+        Text(name, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -224,8 +233,10 @@ private fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) 
 @Composable
 private fun Problem(state: NewVowState) {
     val text = when {
-        state.isGoalTooSmall ->
-            stringResource(Res.string.new_goal_too_small, formatCount(state.count?.remaining?.coerceAtLeast(0) ?: 0))
+        state.isGoalTooSmall -> stringResource(
+            if (state.group == null) Res.string.new_goal_too_small else Res.string.new_group_goals_too_small,
+            formatCount(state.japaLeft ?: 0),
+        )
         state.hasError -> stringResource(Res.string.error_storage)
         else -> return
     }

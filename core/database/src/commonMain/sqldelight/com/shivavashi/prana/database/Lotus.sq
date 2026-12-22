@@ -1,8 +1,12 @@
--- The lotus grows with all japa ever recorded in dailyCountEntity, deleted counts included.
+-- The lotus grows with all japa ever recorded in dailyCountEntity, deleted counts included, or with that of
+-- the count or group the user chose.
 -- A backup leaves the days of deleted counts out, so their sum travels as one number, kept here: carried.
 CREATE TABLE lotusEntity (
     id INTEGER NOT NULL PRIMARY KEY,
-    carried INTEGER NOT NULL DEFAULT 0
+    carried INTEGER NOT NULL DEFAULT 0,
+    -- What it grows from; both NULL for all japa.
+    countId INTEGER,
+    groupId INTEGER
 );
 
 totalJapa:
@@ -11,10 +15,31 @@ SELECT CAST(
     coalesce((SELECT carried FROM lotusEntity WHERE id = 0), 0)
 AS INTEGER);
 
+totalForCount:
+SELECT CAST(coalesce(sum(amount), 0) AS INTEGER)
+FROM dailyCountEntity
+WHERE countId = :countId;
+
+-- A deleted count stays a member, so its japa stays too.
+totalForGroup:
+SELECT CAST(coalesce(sum(amount), 0) AS INTEGER)
+FROM dailyCountEntity
+WHERE countId IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
+
+ensureLotus:
+INSERT OR IGNORE INTO lotusEntity(id)
+VALUES (0);
+
+setSource:
+UPDATE lotusEntity
+SET countId = :countId, groupId = :groupId
+WHERE id = 0;
+
 selectLotus:
 SELECT *
 FROM lotusEntity;
 
+-- For a restore. The chosen count or group may not be there any more, so it goes back to all japa.
 setCarried:
 INSERT OR REPLACE INTO lotusEntity(id, carried)
 VALUES (0, :carried);

@@ -65,8 +65,7 @@ class BackupRepositoryImpl(
             createdAt = clock.now(),
             counts = counts.selectAll().executeAsList().map { it.toDomain() },
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
-            // Memberships of a deleted count stay in the database for Undo, not in a backup.
-            members = groups.selectMembers(::toMember).executeAsList(),
+            members = groups.selectMembersForBackup(::toMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
             vows = vows.selectVows().executeAsList().map { it.toDomain() },
@@ -108,6 +107,7 @@ class BackupRepositoryImpl(
         }
         lotus.setCarried(data.lotusCarried)
         skipIdsOfDeletedCounts(data)
+        skipIdsOfDeletedGroups(data)
         with(data.settings) {
             settings.upsertSettings(
                 defaultView = defaultView.name,
@@ -123,15 +123,31 @@ class BackupRepositoryImpl(
     }
 
     private fun SankalpaEntity.isSameVowAs(other: SankalpaEntity) =
-        countId == other.countId && startDay == other.startDay && lengthDays == other.lengthDays
+        listOf(countId, groupId) == listOf(other.countId, other.groupId) &&
+            startDay == other.startDay &&
+            lengthDays == other.lengthDays
 
-    /** A vow can point at a deleted count. A new count must not get that id, or it would get the vow too. */
+    /**
+     * A vow, or a membership kept for one, can point at a deleted count. A new count must not get that id, or
+     * it would get the vow too.
+     */
     private fun skipIdsOfDeletedCounts(data: BackupData) {
-        val highest = data.vows.maxOfOrNull { it.countId } ?: return
+        val highest = (data.vows.map { it.countId } + data.members.map { it.countId }).maxOrNull() ?: return
         if (highest > (data.counts.maxOfOrNull { it.id } ?: 0)) {
             // Rows that come and go still move AUTOINCREMENT on.
             counts.restoreCount(Count(highest, title = "", done = 0, goal = null, startedAt = clock.now()).toEntity())
             counts.deleteById(highest)
+        }
+    }
+
+    /** The same for a deleted group. */
+    private fun skipIdsOfDeletedGroups(data: BackupData) {
+        val highest = data.vows.mapNotNull { it.groupId }.maxOrNull() ?: return
+        if (highest > (data.groups.maxOfOrNull { it.id } ?: 0)) {
+            groups.restoreGroup(
+                JapaGroupEntity(highest, name = "", null, target = 1, null, createdAt = 0, collapsed = 0),
+            )
+            groups.deleteGroup(highest)
         }
     }
 }

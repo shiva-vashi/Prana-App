@@ -23,11 +23,12 @@ enum class VowStatus {
     ENDED,
 }
 
-/** A sankalpa: at least [dailyAmount] japa of one count every day, for [lengthDays] days. */
+/** A sankalpa: at least [dailyAmount] japa of one count or group every day, for [lengthDays] days. */
 data class Vow(
     val id: Long,
+    /** 0 when the vow follows a group. */
     val countId: Long,
-    /** The count's title when the vow was made, for when the count is deleted. */
+    /** The count's title, or the group's name, when the vow was made, for when it is deleted. */
     val countTitle: String,
     /** The user's own words; can be empty. */
     val intention: String,
@@ -42,7 +43,11 @@ data class Vow(
     /** The result of a vow that isn't active any more; see [VowProgress]. */
     val keptDays: Int = 0,
     val missedDays: Int = 0,
-)
+    /** The group whose counts add up to the daily amount; null when the vow follows one count. */
+    val groupId: Long? = null,
+) {
+    val source: JapaSource get() = groupId?.let(JapaSource::OfGroup) ?: JapaSource.OfCount(countId)
+}
 
 /** How far an active vow has come. */
 data class VowProgress(
@@ -104,8 +109,12 @@ fun vowProgress(vow: Vow, amounts: Map<LocalDate, Int>, today: LocalDate): VowPr
     )
 }
 
-/** Whether [count] would lock at its goal before a vow could be kept on every day. */
-fun locksBeforeVowEnds(count: Count, dailyAmount: Int, lengthDays: Int): Boolean {
-    val remaining = count.remaining ?: return false
-    return remaining < dailyAmount.toLong() * lengthDays
+/** Japa that can still be added to [counts] before all of them lock; null if one has no goal. */
+fun japaLeft(counts: List<Count>): Long? =
+    if (counts.any { it.remaining == null }) null else counts.sumOf { it.remaining?.toLong() ?: 0 }
+
+/** Whether [counts] would lock at their goals before a vow with them could be kept on every day. */
+fun locksBeforeVowEnds(counts: List<Count>, dailyAmount: Int, lengthDays: Int): Boolean {
+    val left = japaLeft(counts) ?: return false
+    return left < dailyAmount.toLong() * lengthDays
 }

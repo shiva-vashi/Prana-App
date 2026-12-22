@@ -1,6 +1,7 @@
 package com.shivavashi.prana.domain.di
 
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
+import com.shivavashi.prana.domain.usecase.ChooseLotusSourceUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
@@ -76,4 +77,5 @@ val domainModule = module {
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)
     factoryOf(::ObserveLotusUseCase)
+    factoryOf(::ChooseLotusSourceUseCase)
 }

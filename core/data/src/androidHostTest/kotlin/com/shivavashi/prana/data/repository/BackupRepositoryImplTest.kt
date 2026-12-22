@@ -264,6 +264,9 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"closedDay\":null", "\"closedDay\":\"2026-12-20\"")
         assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":2,\"countId\":12")
         assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
+        // A vow follows a count or a group, not both or neither.
+        assertInvalidWith("\"missedDays\":2,\"groupId\":null", "\"missedDays\":2,\"groupId\":5")
+        assertInvalidWith("\"id\":2,\"countId\":3", "\"id\":2,\"countId\":0")
         // Days without a count are allowed only for the vow that needs them.
         assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":5,\"countId\":3")
     }

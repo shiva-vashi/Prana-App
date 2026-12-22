@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.sankalpa
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
@@ -12,6 +13,7 @@ import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +39,7 @@ class SankalpaViewModelsTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val counts = FakeCountsRepository()
+    private val groups = FakeGroupsRepository(counts)
     private val vows = FakeVowsRepository()
     private val start = LocalDate(2026, 12, 1)
     private var now = start
@@ -50,13 +53,18 @@ class SankalpaViewModelsTest {
     fun resetMain() = Dispatchers.resetMain()
 
     private fun CoroutineScope.listViewModel(): SankalpaViewModel {
-        val observe = ObserveVowsUseCase(vows, counts)
+        val observe = ObserveVowsUseCase(vows, counts, groups)
         val settle = SettleVowsUseCase(observe, vows, today)
         return SankalpaViewModel(observe, settle, EndVowUseCase(vows, today), DeleteVowUseCase(vows), today)
             .also { it.state.launchIn(this) }
     }
 
-    private fun newVowViewModel() = NewVowViewModel(ObserveSortedCountsUseCase(counts), CreateVowUseCase(vows), today)
+    private fun newVowViewModel() = NewVowViewModel(
+        ObserveSortedCountsUseCase(counts),
+        ObserveGroupProgressUseCase(counts, groups, today),
+        CreateVowUseCase(vows),
+        today,
+    )
 
     @Test
     fun list_showsActiveVowsWithTodaysProgress() = runTest(dispatcher) {
@@ -215,5 +223,51 @@ class SankalpaViewModelsTest {
         val vm = newVowViewModel()
         vm.onIntent(NewVowIntent.ChangeIntention("x".repeat(300)))
         assertEquals(200, vm.state.value.intention.length)
+    }
+
+    @Test
+    fun form_offersGroupsThatCanBeCounted() = runTest(dispatcher) {
+        counts.create("A", 1)
+        counts.create("B", null)
+        groups.create("Shiva", null, 100, null, setOf(1, 2))
+        groups.create("Family", null, 100, null, setOf(2))
+        groups.create("Finished", null, 100, null, setOf(1))
+        groups.create("Empty", null, 100, null, emptySet())
+        counts.setDone(1, 1)
+        counts.completeReached()
+        assertEquals(listOf("Family", "Shiva"), newVowViewModel().state.value.groups.map { it.group.name })
+    }
+
+    @Test
+    fun form_aGroupReplacesTheCountAndIsSaved() = runTest(dispatcher) {
+        counts.create("A", null)
+        groups.create("Family", null, 100, null, setOf(1))
+        val vm = newVowViewModel()
+        assertEquals(1L, vm.state.value.countId)
+        vm.onIntent(NewVowIntent.ChooseGroup(1))
+        // A change to the only count doesn't choose it again.
+        counts.rename(1, "B")
+        assertNull(vm.state.value.countId)
+        vm.onIntent(NewVowIntent.ChooseCount(1))
+        assertNull(vm.state.value.groupId)
+        vm.onIntent(NewVowIntent.ChooseGroup(1))
+        vm.onIntent(NewVowIntent.Begin)
+        assertEquals(
+            listOf(Vow(1, 0, "Family", "", 108, 21, start, restartOnMiss = false, groupId = 1)),
+            vows.vows.value,
+        )
+    }
+
+    @Test
+    fun form_addsUpTheGoalsOfAGroup() = runTest(dispatcher) {
+        counts.create("A", 108 * 20)
+        counts.create("B", 108)
+        groups.create("Family", null, 100, null, setOf(1, 2))
+        val vm = newVowViewModel()
+        vm.onIntent(NewVowIntent.ChooseGroup(1))
+        assertTrue(vm.state.value.canBegin)
+        vm.onIntent(NewVowIntent.ChangeLength("22"))
+        assertTrue(vm.state.value.isGoalTooSmall)
+        assertEquals(2_268L, vm.state.value.japaLeft)
     }
 }

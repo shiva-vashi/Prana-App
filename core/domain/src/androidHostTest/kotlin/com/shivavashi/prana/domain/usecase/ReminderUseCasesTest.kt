@@ -7,6 +7,7 @@ import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.flow.first
@@ -150,7 +151,10 @@ class ReminderUseCasesTest {
     /** The state of a reminder for vow [vowId]; every use case takes part. */
     private suspend fun itemFor(vowId: Long?): ReminderItem {
         val repository = FakeReminderRepository()
-        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts)) { today }
+        val observe =
+            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
+                today
+            }
         assertEquals(Outcome.Success(1L), SaveReminderUseCase(repository)(Reminder(vowId = vowId)))
         val item = observe().first().single()
         DeleteReminderUseCase(repository)(1)

@@ -69,4 +69,11 @@ class VowsRepositoryImplTest {
         driver.execute(null, "DROP TABLE sankalpaEntity", 0)
         assertIs<Outcome.Failure>(vows.create(vow))
     }
+
+    @Test
+    fun aGroupsVow_isStoredWithItsGroup() = runTest {
+        val forGroup = vow.copy(id = 1, countId = 0, groupId = 5)
+        vows.create(forGroup)
+        assertEquals(listOf(forGroup), all())
+    }
 }

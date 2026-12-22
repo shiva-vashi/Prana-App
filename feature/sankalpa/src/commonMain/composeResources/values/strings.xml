@@ -24,6 +24,9 @@
     <string name="vow_count_now">Count now</string>
     <string name="vow_end">End early</string>
     <string name="vow_deleted_count">This count was deleted, so no more japa can be added. You can end the sankalpa.</string>
+    <string name="vow_group">A group: japa on any of its counts adds up.</string>
+    <string name="vow_empty_group">This group has no counts any more, so no japa can be added. Add a count to it, or end the sankalpa.</string>
+    <string name="vow_locked_group">Every count in this group reached its goal and is locked, so no more japa can be added. Add a count to it, or end the sankalpa.</string>
     <string name="vow_locked_count">This count reached its goal and is locked, so no more japa can be added. You can end the sankalpa.</string>
 
     <!-- A closed vow -->
@@ -47,6 +50,7 @@
 
     <!-- Making one -->
     <string name="new_count_header">Count</string>
+    <string name="new_group_header">Or a group, where all its counts add up</string>
     <string name="new_no_counts">Make a count on the Japa page first. Finished counts can't be used.</string>
     <string name="new_amount">Japa every day</string>
     <string name="new_number_error">Enter a number from 1 to %1$s.</string>
@@ -59,5 +63,7 @@
     <string name="new_restart_sub">The traditional way: a missed day takes you back to day 1. Otherwise it is marked, and the sankalpa goes on.</string>
     <!-- %1$s: japa left to the count's goal. -->
     <string name="new_goal_too_small">This count locks at its goal, %1$s japa from now, before the sankalpa ends. Choose another count or raise its goal.</string>
+    <!-- %1$s: japa left to all the goals together. -->
+    <string name="new_group_goals_too_small">The counts in this group lock at their goals, %1$s japa from now together, before the sankalpa ends. Raise a goal or add a count.</string>
     <string name="new_begin">Begin today</string>
 </resources>

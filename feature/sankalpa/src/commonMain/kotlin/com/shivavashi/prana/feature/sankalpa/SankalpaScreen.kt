@@ -58,13 +58,16 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_count_now
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_dates
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_deleted_count
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_empty_group
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end_body
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end_title
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_ended
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_group
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_kept_missed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_last_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_locked_count
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_locked_group
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_body
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove_completed_body
@@ -95,6 +98,7 @@ object SankalpaTags {
     // The new sankalpa page.
     const val FORM = "sankalpa_form"
     const val CHOICE_PREFIX = "sankalpa_choice_"
+    const val GROUP_CHOICE_PREFIX = "sankalpa_group_choice_"
     const val LENGTH_PREFIX = "sankalpa_length_"
     const val LENGTH = "sankalpa_length"
     const val AMOUNT = "sankalpa_amount"
@@ -110,6 +114,7 @@ fun SankalpaScreen(
     onIntent: (SankalpaIntent) -> Unit,
     onNewVow: () -> Unit,
     onOpenCount: (Long) -> Unit,
+    onOpenGroup: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
     var ending by remember { mutableStateOf<VowDays?>(null) }
@@ -147,7 +152,11 @@ fun SankalpaScreen(
                 }
             }
             items(state.active, key = { it.item.vow.id }) { active ->
-                ActiveVowCard(active, onOpenCount = onOpenCount, onEnd = { ending = active.item })
+                ActiveVowCard(
+                    active,
+                    onCount = { active.item.vow.run { groupId?.let(onOpenGroup) ?: onOpenCount(countId) } },
+                    onEnd = { ending = active.item },
+                )
             }
             if (state.closed.isNotEmpty()) {
                 item {
@@ -220,11 +229,12 @@ private fun VowCard(item: VowDays, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun ActiveVowCard(active: ActiveVow, onOpenCount: (Long) -> Unit, onEnd: () -> Unit) {
+private fun ActiveVowCard(active: ActiveVow, onCount: () -> Unit, onEnd: () -> Unit) {
     val vow = active.item.vow
     val progress = active.progress
-    val count = active.item.count
+    val isForGroup = vow.groupId != null
     VowCard(active.item) {
+        if (isForGroup) SmallText(stringResource(Res.string.vow_group))
         Text(
             stringResource(Res.string.vow_day, progress.dayNumber.toString(), vow.lengthDays.toString()),
             style = MaterialTheme.typography.headlineSmall,
@@ -240,15 +250,15 @@ private fun ActiveVowCard(active: ActiveVow, onOpenCount: (Long) -> Unit, onEnd:
         SmallText(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
         if (vow.restartOnMiss) SmallText(stringResource(Res.string.vow_restart_rule))
         SmallText(stringResource(Res.string.vow_last_day, formatDay(progress.lastDay)))
-        if (count == null) {
-            Notice(stringResource(Res.string.vow_deleted_count))
-        } else if (count.isCompleted) {
-            Notice(stringResource(Res.string.vow_locked_count))
+        if (active.item.counts.isEmpty()) {
+            Notice(stringResource(if (isForGroup) Res.string.vow_empty_group else Res.string.vow_deleted_count))
+        } else if (!active.item.canBeCounted) {
+            Notice(stringResource(if (isForGroup) Res.string.vow_locked_group else Res.string.vow_locked_count))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (count != null && !count.isCompleted) {
+            if (active.item.canBeCounted) {
                 Button(
-                    onClick = { onOpenCount(vow.countId) },
+                    onClick = onCount,
                     modifier = Modifier.testTag(SankalpaTags.COUNT_PREFIX + vow.id),
                 ) { Text(stringResource(Res.string.vow_count_now)) }
             }

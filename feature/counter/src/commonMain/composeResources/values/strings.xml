@@ -22,7 +22,7 @@
     <string name="group_reset_body">Every count in this group goes back to zero, and the group restarts from 0.</string>
     <string name="group_reset_confirm">Reset all</string>
     <string name="group_delete_title">Delete “%1$s”?</string>
-    <string name="group_delete_body">Keep its counts (they stay in your list), or delete them too?</string>
+    <string name="group_delete_body">Keep its counts (they stay in your list), or delete them too? A sankalpa kept with this group ends.</string>
     <string name="group_delete_keep_counts">Keep counts</string>
     <string name="group_delete_with_counts">Delete counts too</string>
     <string name="group_import_button">Import from copied link</string>

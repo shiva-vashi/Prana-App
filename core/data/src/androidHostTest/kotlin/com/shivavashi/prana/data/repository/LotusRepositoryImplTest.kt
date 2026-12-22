@@ -5,6 +5,7 @@ import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.BackupReadResult
+import com.shivavashi.prana.model.JapaSource
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -35,10 +36,11 @@ class LotusRepositoryImplTest {
         )
         val counts = CountsRepositoryImpl(database, dispatchers)
         val vows = VowsRepositoryImpl(database, dispatchers)
-        private val lotus = LotusRepositoryImpl(database, dispatchers)
+        val groups = GroupsRepositoryImpl(database, dispatchers)
+        val lotus = LotusRepositoryImpl(database, dispatchers)
         private val backups = BackupRepositoryImpl(database, dispatchers)
 
-        suspend fun total() = lotus.observeTotalJapa().first()
+        suspend fun total(source: JapaSource = JapaSource.All) = lotus.observeTotalJapa(source).first()
 
         suspend fun countWith(japa: Int): Long =
             (counts.create("A", null) as Outcome.Success).value.also { counts.adjust(it, japa) }
@@ -104,5 +106,61 @@ class LotusRepositoryImplTest {
         val new = Phone()
         new.restore(phone.backup())
         assertEquals(108L, new.total())
+    }
+
+    @Test
+    fun totals_ofACountAndAGroupKeepDeletedCounts() = runTest {
+        val phone = Phone()
+        val first = phone.countWith(100)
+        val second = phone.countWith(30)
+        phone.countWith(7)
+        val group = (phone.groups.create("G", null, 1_000, null, setOf(first, second)) as Outcome.Success).value
+        phone.counts.delete(second)
+        assertEquals(100L, phone.total(JapaSource.OfCount(first)))
+        assertEquals(130L, phone.total(JapaSource.OfGroup(group)))
+        assertEquals(137L, phone.total())
+        assertEquals(0L, phone.total(JapaSource.OfGroup(99)))
+    }
+
+    @Test
+    fun choice_isKeptUntilARestore() = runTest {
+        val phone = Phone()
+        assertEquals(JapaSource.All, phone.lotus.observeSource().first())
+        listOf(JapaSource.OfCount(3), JapaSource.OfGroup(4), JapaSource.All, JapaSource.OfCount(3)).forEach {
+            assertEquals(Outcome.Success(Unit), phone.lotus.choose(it))
+            assertEquals(it, phone.lotus.observeSource().first())
+        }
+        phone.restore(phone.backup())
+        assertEquals(JapaSource.All, phone.lotus.observeSource().first())
+    }
+
+    @Test
+    fun aGroupsVow_keepsItsDaysThroughADeletedCountAndABackup() = runTest {
+        val phone = Phone()
+        val deleted = phone.countWith(60)
+        val kept = phone.countWith(48)
+        val group = (phone.groups.create("G", null, 1_000, null, setOf(deleted, kept)) as Outcome.Success).value
+        phone.vows.create(Vow(0, 0, "G", "", 108, 21, LocalDate(2026, 12, 1), restartOnMiss = false, groupId = group))
+        phone.counts.delete(deleted)
+        assertEquals(108, phone.groups.observeDailyTotalsWithDeleted(group).first().single().amount)
+        assertEquals(48, phone.groups.observeDailyTotals(group).first().single().amount)
+
+        val new = Phone()
+        new.restore(phone.backup())
+        assertEquals(108, new.groups.observeDailyTotalsWithDeleted(group).first().single().amount)
+        assertEquals(group, new.vows.observeVows().first().single().groupId)
+        assertEquals(108L, new.total())
+        // Neither a new count nor a new group may take over what was deleted.
+        assertEquals(3L, new.countWith(5))
+    }
+
+    @Test
+    fun aNewGroup_neverTakesTheIdOfADeletedOne() = runTest {
+        val phone = Phone()
+        val ended = Vow(0, 0, "G", "", 108, 21, LocalDate(2026, 12, 1), restartOnMiss = false, groupId = 9)
+        phone.vows.create(ended)
+        val new = Phone()
+        new.restore(phone.backup())
+        assertEquals(Outcome.Success(10L), new.groups.create("New", null, 10, null, emptySet()))
     }
 }

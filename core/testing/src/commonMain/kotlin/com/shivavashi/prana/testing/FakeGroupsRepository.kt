@@ -42,6 +42,8 @@ class FakeGroupsRepository(
 
     override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[groupId].orEmpty() }
 
+    override fun observeDailyTotalsWithDeleted(groupId: Long) = observeDailyTotals(groupId)
+
     override suspend fun create(
         name: String,
         description: String?,

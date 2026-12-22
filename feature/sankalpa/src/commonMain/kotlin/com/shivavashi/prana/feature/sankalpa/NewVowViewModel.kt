@@ -4,18 +4,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
+import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.MALA_BEADS
 import com.shivavashi.prana.model.MAX_VOW_AMOUNT
 import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.japaLeft
 import com.shivavashi.prana.model.locksBeforeVowEnds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -26,6 +31,10 @@ data class NewVowState(
     /** Counts that can still be counted, in the list's order. */
     val counts: List<Count> = emptyList(),
     val countId: Long? = null,
+    /** Groups with at least one count that can still be counted, by name. */
+    val groups: List<GroupProgress> = emptyList(),
+    /** Set instead of [countId] when a group is chosen. */
+    val groupId: Long? = null,
     /** As typed: digits only, can be empty. */
     val amount: String = MALA_BEADS.toString(),
     /** As typed: digits only, can be empty. */
@@ -38,41 +47,53 @@ data class NewVowState(
     val hasError: Boolean = false,
 ) {
     val count: Count? get() = counts.find { it.id == countId }
+    val group: CountGroup? get() = groups.find { it.group.id == groupId }?.group
+
+    /** What can still be counted for the vow; empty until something is chosen. */
+    private val chosen: List<Count>
+        get() = count?.let(::listOf)
+            ?: groups.find { it.group.id == groupId }?.counts?.filterNot { it.isCompleted }.orEmpty()
+
+    /** Null if there is no limit. */
+    val japaLeft: Long? get() = japaLeft(chosen)
     val dailyAmount: Int? get() = amount.toIntOrNull()?.takeIf { it in 1..MAX_VOW_AMOUNT }
     val lengthDays: Int? get() = length.toIntOrNull()?.takeIf { it in 1..MAX_VOW_DAYS }
 
-    /** The count would lock at its goal before the vow is over. */
+    /** The count, or every count of the group, would lock at its goal before the vow is over. */
     val isGoalTooSmall: Boolean
         get() {
-            val chosen = count ?: return false
-            val amount = dailyAmount ?: return false
-            return lengthDays?.let { locksBeforeVowEnds(chosen, amount, it) } ?: false
+            val amount = dailyAmount
+            val days = lengthDays
+            if (chosen.isEmpty() || amount == null || days == null) return false
+            return locksBeforeVowEnds(chosen, amount, days)
         }
 
-    private val isFilledIn: Boolean get() = count != null && dailyAmount != null && lengthDays != null
+    private val isFilledIn: Boolean get() = chosen.isNotEmpty() && dailyAmount != null && lengthDays != null
     val canBegin: Boolean get() = isFilledIn && !isGoalTooSmall && !isSaving && !isSaved
 
     /** Null until everything is filled in. */
     fun toVow(startDay: LocalDate): Vow? {
-        val chosen = count
+        val title = group?.name ?: count?.title
         val amount = dailyAmount
         val days = lengthDays
-        if (chosen == null || amount == null || days == null) return null
+        if (title == null || amount == null || days == null) return null
         return Vow(
             id = 0,
-            countId = chosen.id,
-            countTitle = chosen.title,
+            countId = count?.id ?: 0,
+            countTitle = title,
             intention = intention,
             dailyAmount = amount,
             lengthDays = days,
             startDay = startDay,
             restartOnMiss = restartOnMiss,
+            groupId = groupId,
         )
     }
 }
 
 sealed interface NewVowIntent {
     data class ChooseCount(val id: Long) : NewVowIntent
+    data class ChooseGroup(val id: Long) : NewVowIntent
     data class ChangeAmount(val text: String) : NewVowIntent
     data class ChangeLength(val text: String) : NewVowIntent
     data class ChangeIntention(val text: String) : NewVowIntent
@@ -82,6 +103,7 @@ sealed interface NewVowIntent {
 
 class NewVowViewModel(
     observeCounts: ObserveSortedCountsUseCase,
+    observeGroups: ObserveGroupProgressUseCase,
     private val create: CreateVowUseCase,
     private val today: TodayProvider,
 ) : ViewModel() {
@@ -90,11 +112,19 @@ class NewVowViewModel(
     val state: StateFlow<NewVowState> = _state.asStateFlow()
 
     init {
-        observeCounts()
-            .onEach { all ->
-                val open = all.filterNot { it.isCompleted }
+        combine(observeCounts(), observeGroups(), ::Pair)
+            .onEach { (counts, groups) ->
+                val open = counts.filterNot { it.isCompleted }
                 _state.update {
-                    it.copy(counts = open, countId = it.countId ?: open.singleOrNull()?.id, isLoading = false)
+                    val only = open.singleOrNull()?.id.takeIf { _ -> it.groupId == null }
+                    it.copy(
+                        counts = open,
+                        countId = it.countId ?: only,
+                        groups = groups
+                            .filter { group -> group.counts.any { count -> !count.isCompleted } }
+                            .sortedBy { group -> group.group.name.lowercase() },
+                        isLoading = false,
+                    )
                 }
             }
             .launchIn(viewModelScope)
@@ -102,7 +132,8 @@ class NewVowViewModel(
 
     fun onIntent(intent: NewVowIntent) {
         when (intent) {
-            is NewVowIntent.ChooseCount -> _state.update { it.copy(countId = intent.id) }
+            is NewVowIntent.ChooseCount -> _state.update { it.copy(countId = intent.id, groupId = null) }
+            is NewVowIntent.ChooseGroup -> _state.update { it.copy(countId = null, groupId = intent.id) }
             is NewVowIntent.ChangeAmount ->
                 _state.update { it.copy(amount = intent.text.filter(Char::isDigit).take(MAX_AMOUNT_DIGITS)) }
             is NewVowIntent.ChangeLength ->

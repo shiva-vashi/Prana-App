@@ -2,12 +2,19 @@
 <resources>
     <string name="lotus_title">Lotus</string>
     <string name="action_back">Back</string>
+    <string name="error_storage">Couldn't save — please try again.</string>
+
+    <!-- What it grows from. %1$s is one of the two below, or a count's title. -->
+    <string name="lotus_source">Grows with: %1$s</string>
+    <string name="lotus_source_all">All japa</string>
+    <string name="lotus_source_group">%1$s (group)</string>
 
     <!-- The flower -->
     <string name="lotus_petals">Petals: %1$s of %2$s</string>
     <!-- Japa done of the 108 for the next petal. -->
     <string name="lotus_next">Next petal: %1$s / %2$s japa</string>
     <string name="lotus_explanation">Every mala of 108, on any count, opens a petal. 108 petals complete a flower. A day without japa takes nothing away.</string>
+    <string name="lotus_explanation_chosen">Every mala of 108 chosen here opens a petal. 108 petals complete a flower. A day without japa takes nothing away.</string>
     <string name="lotus_flower_description">A lotus flower with %1$s of its 108 petals open</string>
 
     <!-- The pond -->

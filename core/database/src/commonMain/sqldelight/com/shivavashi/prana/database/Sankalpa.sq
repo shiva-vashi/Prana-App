@@ -1,9 +1,9 @@
--- A vow (sankalpa): a daily amount of one count for a number of days.
+-- A vow (sankalpa): a daily amount of one count, or of one group together, for a number of days.
 -- While it is ACTIVE its progress is worked out from dailyCountEntity; the result is stored when it closes.
 CREATE TABLE sankalpaEntity (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     countId INTEGER NOT NULL,
-    -- Kept for when the count is deleted.
+    -- The name of the count or group, kept for when it is deleted.
     countTitle TEXT NOT NULL,
     intention TEXT NOT NULL,
     dailyAmount INTEGER NOT NULL,
@@ -15,7 +15,9 @@ CREATE TABLE sankalpaEntity (
     status TEXT NOT NULL DEFAULT 'ACTIVE',
     closedDay TEXT,
     keptDays INTEGER NOT NULL DEFAULT 0,
-    missedDays INTEGER NOT NULL DEFAULT 0
+    missedDays INTEGER NOT NULL DEFAULT 0,
+    -- Set when it follows a group; countId is then 0.
+    groupId INTEGER
 );
 
 selectVows:
@@ -24,8 +26,8 @@ FROM sankalpaEntity
 ORDER BY id DESC;
 
 insertVow:
-INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, restartOnMiss)
-VALUES (:countId, :countTitle, :intention, :dailyAmount, :lengthDays, :startDay, :restartOnMiss);
+INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, restartOnMiss, groupId)
+VALUES (:countId, :countTitle, :intention, :dailyAmount, :lengthDays, :startDay, :restartOnMiss, :groupId);
 
 -- A closed vow never changes again.
 closeVow:

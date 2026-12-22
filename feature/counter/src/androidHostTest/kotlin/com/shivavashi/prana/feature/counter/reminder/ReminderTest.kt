@@ -27,6 +27,7 @@ import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.Dispatchers
@@ -81,7 +82,7 @@ class ReminderTest {
     private val vow = Vow(0, 1, "Gayatri", "", dailyAmount = 108, lengthDays = 40, startDay = start, false)
 
     private fun viewModel(): ReminderViewModel {
-        val observeVows = ObserveVowsUseCase(vows, FakeCountsRepository())
+        val observeVows = FakeCountsRepository().let { ObserveVowsUseCase(vows, it, FakeGroupsRepository(it)) }
         return ReminderViewModel(
             ObserveRemindersUseCase(repository, observeVows) { start },
             observeVows,
