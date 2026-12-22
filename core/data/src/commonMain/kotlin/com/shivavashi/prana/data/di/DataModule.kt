@@ -21,7 +21,7 @@ import org.koin.dsl.module
 
 val dataModule = module {
     single { StorageAccess(get(), get()) }
-    single<CountsRepository> { CountsRepositoryImpl(get(), get(), get()) }
+    single<CountsRepository> { CountsRepositoryImpl(get(), get(), get(), get()) }
     single<GroupsRepository> { GroupsRepositoryImpl(get(), get(), get()) }
     single<BackupRepository> { BackupRepositoryImpl(get(), get(), get(), get()) }
     single<ReminderRepository> { ReminderRepositoryImpl(get(), get()) }

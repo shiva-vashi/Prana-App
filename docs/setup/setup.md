@@ -179,7 +179,7 @@ $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 ```
 
 > Debug builds use the application id **`com.shivavashi.prana.dev`** (the `.dev`
-> suffix, per Section 10 of the plan). Release builds drop the suffix.
+> suffix). Release builds drop the suffix.
 
 ### 3.2 On an emulator (no device needed)
 

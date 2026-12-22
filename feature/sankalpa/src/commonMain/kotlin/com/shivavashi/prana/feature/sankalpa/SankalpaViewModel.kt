@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.sankalpa
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -14,7 +15,6 @@ import com.shivavashi.prana.model.VowProgress
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.vowProgress
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -63,7 +63,7 @@ class SankalpaViewModel(
             isLoading = false,
             hasError = error,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SankalpaState())
+    }.stateIn(viewModelScope, WhilePageIsOpen, SankalpaState())
 
     fun onIntent(intent: SankalpaIntent) {
         when (intent) {
@@ -84,9 +84,5 @@ class SankalpaViewModel(
 
     private fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch { if (block() is Outcome.Failure) hasError.value = true }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

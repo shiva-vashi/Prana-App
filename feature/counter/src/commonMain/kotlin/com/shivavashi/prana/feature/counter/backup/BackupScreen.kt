@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.backup_confirm_body
 import com.shivavashi.prana.feature.counter.generated.resources.backup_confirm_restore
 import com.shivavashi.prana.feature.counter.generated.resources.backup_confirm_title
@@ -111,21 +109,14 @@ internal fun BackupContent(
 private fun ConfirmRestoreDialog(data: BackupData, onIntent: (BackupIntent) -> Unit) {
     val counts = pluralStringResource(Res.plurals.backup_counts, data.counts.size, data.counts.size)
     val groups = pluralStringResource(Res.plurals.backup_groups, data.groups.size, data.groups.size)
-    AlertDialog(
-        onDismissRequest = { onIntent(BackupIntent.CancelRestore) },
-        title = { Text(stringResource(Res.string.backup_confirm_title)) },
-        text = { Text(stringResource(Res.string.backup_confirm_body, counts, groups)) },
-        confirmButton = {
-            TextButton(
-                onClick = { onIntent(BackupIntent.ConfirmRestore) },
-                modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text(stringResource(Res.string.backup_confirm_restore), color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = {
-            TextButton(onClick = { onIntent(BackupIntent.CancelRestore) }) {
-                Text(stringResource(Res.string.action_cancel))
-            }
-        },
+    ConfirmDialog(
+        title = stringResource(Res.string.backup_confirm_title),
+        body = stringResource(Res.string.backup_confirm_body, counts, groups),
+        confirm = stringResource(Res.string.backup_confirm_restore),
+        confirmTag = TestTags.CONFIRM,
+        onConfirm = { onIntent(BackupIntent.ConfirmRestore) },
+        onDismiss = { onIntent(BackupIntent.CancelRestore) },
+        isDestructive = true,
     )
 }
 

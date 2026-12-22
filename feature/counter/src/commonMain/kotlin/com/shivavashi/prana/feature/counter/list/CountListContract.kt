@@ -98,7 +98,6 @@ sealed interface CountListIntent {
 
     /** Create when [id] is null, otherwise edit. */
     data class SaveGroup(val id: Long?, val input: GroupInput) : GroupChange
-    data class SetGroupCollapsed(val id: Long, val collapsed: Boolean) : GroupChange
     data class ConfirmResetGroup(val id: Long) : GroupChange
     data class DeleteGroup(val id: Long, val deleteCounts: Boolean) : GroupChange
     data class SaveCountGroups(val countId: Long, val groupIds: Set<Long>) : GroupChange

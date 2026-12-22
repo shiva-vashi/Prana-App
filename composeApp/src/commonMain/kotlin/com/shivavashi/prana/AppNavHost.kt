@@ -79,7 +79,7 @@ data object AboutRoute
 data object LicensesRoute
 
 /**
- * The single NavHost (Section 6). Each feature contributes its own graph via a
+ * The single NavHost. Each feature contributes its own graph via a
  * NavGraphBuilder extension; the app wires them together and owns navigation.
  * The app opens on [HomeRoute], whose tiles lead to each section.
  */

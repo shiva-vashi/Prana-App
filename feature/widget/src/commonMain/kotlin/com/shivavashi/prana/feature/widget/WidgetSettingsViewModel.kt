@@ -2,8 +2,8 @@ package com.shivavashi.prana.feature.widget
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -55,7 +55,7 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
         )
     }.stateIn(
         viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        WhilePageIsOpen,
         WidgetSettingsState(settings = controller.settings.value),
     )
 
@@ -100,9 +100,5 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
             val verse = controller.nextVerse()
             local.update { it.copy(verse = verse ?: it.verse, isLoadingVerse = false) }
         }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

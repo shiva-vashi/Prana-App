@@ -18,15 +18,18 @@ sealed interface Outcome<out T> {
     data class Failure(val error: AppError) : Outcome<Nothing>
 }
 
-sealed interface AppError { Storage, Network, Validation(message), Unknown }
+sealed interface AppError {
+    val cause: Throwable?
+
+    data class Storage(override val cause: Throwable? = null) : AppError
+}
 ```
 
 Usage:
 
 ```kotlin
-renameCount(id, "Gayatri 108")
-    .onSuccess { closeDialog() }
-    .onFailure { error -> _state.update { it.copy(error = error.toUiError()) } }
+val outcome = renameCount(id, "Gayatri 108")
+if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
 ```
 
 ## `CountsRepository` (`:core:domain`)
@@ -55,7 +58,6 @@ renameCount(id, "Gayatri 108")
 | `observeDailyTotals(groupId)` | `Flow<List<DayTotal>>` | Oldest first |
 | `create(input: GroupInput)` | `Outcome<Long>` | Name, description, target, target date and the ids of its counts |
 | `update(id, input: GroupInput)` | `Outcome<Unit>` | Syncs membership |
-| `setCollapsed(id, collapsed)` | `Outcome<Unit>` | |
 | `setGroupsForCount(countId, groupIds)` | `Outcome<Unit>` | |
 | `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
 | `delete(id, deleteCounts)` | `Outcome<Unit>` | Optionally deletes member counts |
@@ -108,9 +110,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveSortedCountsUseCase`, `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
-| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
+| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
@@ -263,6 +265,14 @@ interface SilenceAlarm {
 Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAlarm`
 (`iosSilenceModule`).
 
+## Shared UI pieces (`:core:designsystem`)
+
+| Function | Does |
+| --- | --- |
+| `BackButton(onClick, modifier)` | The "←" of a page's top bar, read out as "Back" |
+| `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
+| `formatCount`, `formatDay`, `formatClock` | "1,080", "3 Nov 2026" and "4:05" |
+
 ## Phone controls for features (`:core:designsystem`, `device/`)
 
 | Function | Does |
@@ -278,4 +288,3 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | `UiError` | Message |
 | --- | --- |
 | `Storage` | Couldn't save — please try again. |
-| `Unknown` | Something went wrong. |

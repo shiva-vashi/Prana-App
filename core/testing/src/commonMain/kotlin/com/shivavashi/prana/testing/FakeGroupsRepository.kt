@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 /** In-memory [GroupsRepository]; groups count each member's full total, like the real one. */
-@Suppress("TooManyFunctions") // one function per repository operation
 class FakeGroupsRepository(
     private val counts: FakeCountsRepository,
     private val now: Instant = Instant.fromEpochMilliseconds(1_764_201_600_000),
@@ -70,10 +69,6 @@ class FakeGroupsRepository(
         val current = membersState.value.filter { it.groupId == id }.map { it.countId }.toSet()
         (current - input.countIds).forEach { unenroll(id, it) }
         (input.countIds - current).forEach { enroll(id, it) }
-    }
-
-    override suspend fun setCollapsed(id: Long, collapsed: Boolean) = write {
-        groupsState.value = groupsState.value.map { if (it.id == id) it.copy(collapsed = collapsed) else it }
     }
 
     override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = write {

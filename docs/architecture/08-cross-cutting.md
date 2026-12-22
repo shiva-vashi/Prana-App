@@ -9,7 +9,7 @@ last_updated: 2026-12-22
 
 ## Error handling
 
-- `AppError` (`Storage`, `Network`, `Validation`, `Unknown`) is the only error type that crosses layers.
+- `AppError` is the only error type that crosses layers. `Storage` is its only case, since the app has no network.
 - Repository writes return `Outcome<T>` (`Success` / `Failure`); they never throw across a boundary.
 - Every repository uses the database through `StorageAccess` in `:core:data`:
   - `catching` runs each write on the IO dispatcher, logs an exception and maps it to `AppError.Storage`.
@@ -22,7 +22,7 @@ last_updated: 2026-12-22
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
 - `PranaApplication` keeps the reminders' alarms in step while the process lives, and logs a failure of that.
-- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." or "Something went wrong."
+- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
 
 ## Dependency injection
 
@@ -47,8 +47,11 @@ Where there are many, related intents share a sealed sub-interface that a collab
 `GroupChange` do for `CountListViewModel`.
 
 State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. A state made
-with `stateIn(WhileSubscribed)` then also stops its work after 5 seconds, such as the ticking of the silence page. Work
+with `stateIn(viewModelScope, WhilePageIsOpen, …)` (`:core:common`) then also stops its work after 5 seconds, such as the ticking of the silence page. Work
 that must go on without a page, such as `SilenceKeeper` and its bell, runs in a `LaunchedEffect` of `App` instead.
+
+The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
+`:core:designsystem`, with their own strings. A dialog with other content is built where it is used.
 
 Number fields clean what is typed with `typedDigits` or `typedDecimal` from `:core:model`, each with its own limit. Digits
 of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal point.
@@ -81,8 +84,8 @@ test dispatcher. SQLDelight flows map on `io`.
 `AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `PranaApplication` log failures with it: the exception
 only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
 vendor-neutral and wired to no-op implementations, which keeps the app fully
-offline. `CrashReportingLogger` is ready to forward error logs if a vendor is ever
-added, which would need a privacy policy change first.
+offline. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
+so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
 
 ## Security and privacy
 

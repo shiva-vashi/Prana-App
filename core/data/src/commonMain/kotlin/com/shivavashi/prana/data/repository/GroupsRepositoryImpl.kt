@@ -14,7 +14,6 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** SQLDelight-backed [GroupsRepository]. */
-@Suppress("TooManyFunctions") // one function per repository operation
 class GroupsRepositoryImpl(database: PranaDatabase, private val storage: StorageAccess, private val clock: Clock) :
     GroupsRepository {
 
@@ -61,9 +60,6 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
             (input.countIds - current).forEach { queries.enroll(id, it) }
         }
     }
-
-    override suspend fun setCollapsed(id: Long, collapsed: Boolean): Outcome<Unit> =
-        storage.catching { queries.setCollapsed(if (collapsed) 1L else 0L, id) }
 
     override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = storage.catching {
         queries.transaction {

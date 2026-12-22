@@ -1,4 +1,4 @@
-# Baseline profile (Section 15) — a cheap cold-start win. This is a hand-written
+# Baseline profile — a cheap cold-start win. This is a hand-written
 # starter covering app startup and the counter screen. Regenerate an optimized
 # profile later with the androidx.baselineprofile plugin + a macrobenchmark run.
 HSPLcom/shivavashi/prana/MainActivity;->onCreate(Landroid/os/Bundle;)V

@@ -17,6 +17,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.common.di.commonModule
+import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.common.logging.DefaultLogger
 import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -77,7 +79,15 @@ class ReminderAlarmTest {
     @Before
     fun setUp() {
         controller = controller()
-        startKoin { modules(commonModule, module { single { controller } }) }
+        startKoin {
+            modules(
+                commonModule,
+                module {
+                    single<AppLogger> { DefaultLogger() }
+                    single { controller }
+                },
+            )
+        }
     }
 
     private fun controller(

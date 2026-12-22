@@ -2,7 +2,6 @@ package com.shivavashi.prana.feature.breath
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -142,12 +141,5 @@ class BreathPatternTest {
         ).forEach { (second, expected) ->
             expected.zip(filled(second)).forEach { (want, got) -> assertEquals(want, got, 0.0001f, "at $second") }
         }
-    }
-
-    @Test
-    fun clock_roundsUpSoZeroIsTheEnd() {
-        assertEquals("3:04", formatClock(184.seconds))
-        assertEquals("0:01", formatClock(1.milliseconds))
-        assertEquals("0:00", formatClock(Duration.ZERO))
     }
 }

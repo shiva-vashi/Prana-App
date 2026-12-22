@@ -7,15 +7,15 @@ import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.isPastItsHours
 import com.shivavashi.prana.domain.usecase.nextReminder
 import com.shivavashi.prana.feature.counter.reminder.ReminderController
 import com.shivavashi.prana.model.Reminder
+import com.shivavashi.prana.openAppIntent
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.TimeZone
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -25,7 +25,7 @@ import kotlin.time.Instant
 
 /** Binds the Android reminders; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
 val reminderModule = module {
-    single { AndroidReminderController(androidContext(), get(), get()) } bind ReminderController::class
+    single { AndroidReminderController(androidContext(), get(), get(), get()) } bind ReminderController::class
 }
 
 /**
@@ -34,13 +34,11 @@ val reminderModule = module {
  * [ReminderRescheduleReceiver] sets them all again whenever Android drops them or the clock moves;
  * [keepInStep] follows every other change, such as a restored backup or a sankalpa that is no longer over.
  */
-@Suppress("TooManyFunctions") // one per thing Android needs for a reminder
 class AndroidReminderController(
     context: Context,
     private val observe: ObserveRemindersUseCase,
     private val clock: Clock,
-    // A provider, not a value: the zone can change while the process is alive.
-    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val timeZone: TimeZoneProvider,
 ) : ReminderController {
 
     private val context = context.applicationContext
@@ -58,7 +56,7 @@ class AndroidReminderController(
         notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
     override suspend fun schedule(reminder: Reminder) {
-        val next = nextReminder(clock.now(), reminder, timeZone())
+        val next = nextReminder(clock.now(), reminder, timeZone.current())
         setAlarm(reminder.id, next)
         scheduled[reminder.id] = reminder
     }
@@ -96,7 +94,7 @@ class AndroidReminderController(
         setAlarm(id, clock.now() + RETRY_DELAY)
         val item = observe().first().find { it.reminder.id == id && it.isActive } ?: return cancel(id)
         schedule(item.reminder)
-        val isLeftOut = item.isKeptToday || isPastItsHours(item.reminder, clock.now(), timeZone())
+        val isLeftOut = item.isKeptToday || isPastItsHours(item.reminder, clock.now(), timeZone.current())
         if (!isLeftOut && isAllowed()) show(isForVow = item.reminder.vowId != null)
     }
 
@@ -115,7 +113,7 @@ class AndroidReminderController(
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             // Safe on the lock screen: the text never names a count or a sankalpa.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(openAppIntent())
+            .setContentIntent(openAppIntent(context))
             .setAutoCancel(true)
             .build()
         notifications.notify(NOTIFICATION_ID, notification)
@@ -126,15 +124,6 @@ class AndroidReminderController(
         context,
         id.toInt(),
         Intent(context, ReminderReceiver::class.java).putExtra(EXTRA_ID, id),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-
-    /** The same intent as the launcher's, so an open app comes back on the page it was on. */
-    private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

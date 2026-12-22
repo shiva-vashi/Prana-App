@@ -4,7 +4,7 @@ import com.shivavashi.prana.common.logging.AppLogger
 
 /**
  * Decorates a logger so error-level logs also reach the crash reporter's
- * non-fatal log (Section 15). Wire this as the AppLogger in release builds.
+ * non-fatal log.
  */
 class CrashReportingLogger(private val delegate: AppLogger, private val crashReporter: CrashReporter) : AppLogger {
     override fun debug(tag: String, message: String) = delegate.debug(tag, message)

@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.PondJapa
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.BackupReadResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -24,7 +25,7 @@ class LotusRepositoryImplTest {
                 PranaDatabase.Schema.create(it)
             },
         )
-        val counts = CountsRepositoryImpl(database, testStorage(), Clock.System)
+        val counts = CountsRepositoryImpl(database, testStorage(), Clock.System, TimeZoneProvider.System)
         val vows = VowsRepositoryImpl(database, testStorage())
         val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
         val lotus = LotusRepositoryImpl(database, testStorage())

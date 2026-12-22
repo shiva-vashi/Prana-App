@@ -2,13 +2,13 @@ package com.shivavashi.prana.feature.counter.insights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CountStats
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.countStats
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -49,9 +49,5 @@ class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase
                 today = date,
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CountInsightsState())
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
+        .stateIn(viewModelScope, WhilePageIsOpen, CountInsightsState())
 }

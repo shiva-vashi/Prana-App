@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.sankalpa
 
@@ -15,12 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -39,16 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
-import com.shivavashi.prana.feature.sankalpa.generated.resources.action_back
-import com.shivavashi.prana.feature.sankalpa.generated.resources.action_cancel
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_empty
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
@@ -186,8 +182,12 @@ fun SankalpaScreen(
         ConfirmDialog(
             title = stringResource(Res.string.vow_end_title),
             body = stringResource(Res.string.vow_end_body),
-            action = stringResource(Res.string.vow_end),
-            onConfirm = { onIntent(SankalpaIntent.End(vow)) },
+            confirm = stringResource(Res.string.vow_end),
+            confirmTag = SankalpaTags.CONFIRM,
+            onConfirm = {
+                onIntent(SankalpaIntent.End(vow))
+                ending = null
+            },
             onDismiss = { ending = null },
         )
     }
@@ -201,8 +201,12 @@ fun SankalpaScreen(
                     Res.string.vow_remove_body
                 },
             ),
-            action = stringResource(Res.string.vow_remove),
-            onConfirm = { onIntent(SankalpaIntent.Remove(vow.id)) },
+            confirm = stringResource(Res.string.vow_remove),
+            confirmTag = SankalpaTags.CONFIRM,
+            onConfirm = {
+                onIntent(SankalpaIntent.Remove(vow.id))
+                removing = null
+            },
             onDismiss = { removing = null },
         )
     }
@@ -210,14 +214,9 @@ fun SankalpaScreen(
 
 @Composable
 internal fun SankalpaTopBar(title: String, onBack: () -> Unit) {
-    val backLabel = stringResource(Res.string.action_back)
     TopAppBar(
         title = { Text(title) },
-        navigationIcon = {
-            IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                Text("←", style = MaterialTheme.typography.titleLarge)
-            }
-        },
+        navigationIcon = { BackButton(onBack) },
     )
 }
 
@@ -364,22 +363,3 @@ private fun SmallText(text: String) = Text(
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
-
-@Composable
-private fun ConfirmDialog(title: String, body: String, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(body) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm()
-                    onDismiss()
-                },
-                modifier = Modifier.testTag(SankalpaTags.CONFIRM),
-            ) { Text(action) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
-}

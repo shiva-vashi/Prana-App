@@ -18,7 +18,6 @@ import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
@@ -95,7 +94,6 @@ class CounterViewModelsTest {
         ),
         GroupActions(
             SaveGroupUseCase(groups),
-            SetGroupCollapsedUseCase(groups),
             ResetGroupUseCase(groups),
             DeleteGroupUseCase(groups),
             SetGroupsForCountUseCase(groups),

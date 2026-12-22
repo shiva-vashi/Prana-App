@@ -44,6 +44,7 @@ flowchart TD
     android --> silence
     android --> domain
     widget --> designsystem
+    widget --> common
     silence --> domain
     silence --> designsystem
     lotus --> domain
@@ -84,9 +85,9 @@ module sees the implementations and wires them through Koin.
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
-| `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger` |
-| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`), and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
-| `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today) |
+| `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` (how ViewModels share their state) |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatClock`), `BackButton`, `ConfirmDialog`, and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
+| `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
 

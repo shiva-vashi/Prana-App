@@ -31,7 +31,6 @@ import kotlin.time.Instant
  * its own classes so a database change can't silently change the file. Raise
  * [VERSION] when the file's shape changes, and keep reading the older versions.
  */
-@Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
     /**
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),

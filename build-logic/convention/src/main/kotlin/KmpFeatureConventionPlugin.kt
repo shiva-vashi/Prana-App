@@ -7,8 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * `prana.kmp.feature` — a feature module: `prana.kmp.library` plus Compose and
- * the Compose UI dependencies every feature needs. (DI/testing deps are added
- * in later phases.) The Japa Counter in Phase 5 is the first consumer.
+ * the Compose UI dependencies every feature needs.
  */
 class KmpFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {

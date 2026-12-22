@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for the group UI
 
 package com.shivavashi.prana.feature.counter.groups
 
@@ -36,7 +35,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.formatCount
+import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -157,7 +158,7 @@ internal fun GroupDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PranaOutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
                         Text(
-                            date?.let { stringResource(Res.string.group_target_date_value, formatDate(it)) }
+                            date?.let { stringResource(Res.string.group_target_date_value, formatDay(it)) }
                                 ?: stringResource(Res.string.group_target_date_optional),
                         )
                     }
@@ -279,16 +280,13 @@ internal fun CountGroupsDialog(
 
 @Composable
 internal fun ResetGroupDialog(group: CountGroup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.group_reset_title, group.name)) },
-        text = { Text(stringResource(Res.string.group_reset_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
-                Text(stringResource(Res.string.group_reset_confirm))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
+    ConfirmDialog(
+        title = stringResource(Res.string.group_reset_title, group.name),
+        body = stringResource(Res.string.group_reset_body),
+        confirm = stringResource(Res.string.group_reset_confirm),
+        confirmTag = TestTags.CONFIRM,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 
@@ -303,7 +301,7 @@ internal fun AddSharedGroupDialog(group: SharedGroup, onConfirm: () -> Unit, onD
                 Text(stringResource(Res.string.group_link_body))
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(Res.string.group_link_target, formatCount(group.target)))
-                group.targetDate?.let { Text(stringResource(Res.string.group_target_date_value, formatDate(it))) }
+                group.targetDate?.let { Text(stringResource(Res.string.group_target_date_value, formatDay(it))) }
                 group.description?.let { Text(it) }
             }
         },

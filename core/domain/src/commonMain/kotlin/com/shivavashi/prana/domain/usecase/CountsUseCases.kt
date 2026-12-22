@@ -5,21 +5,9 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
-import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 
-/**
- * One action per use case (Section 7): presentation depends on intentions,
- * not on the repository directly.
- */
-class ObserveSortedCountsUseCase(private val repository: CountsRepository) {
-    /** Counts ordered by the remembered sort option. */
-    operator fun invoke(): Flow<List<Count>> =
-        combine(repository.observeCounts(), repository.observeSettings()) { counts, settings ->
-            counts.sortedBy(settings.sort)
-        }
-}
+// One action per use case: presentation depends on intentions, not on the repository directly.
 
 class ObserveCountUseCase(private val repository: CountsRepository) {
     operator fun invoke(id: Long): Flow<Count?> = repository.observeCount(id)

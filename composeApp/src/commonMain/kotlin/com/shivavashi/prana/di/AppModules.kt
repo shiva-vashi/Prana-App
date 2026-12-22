@@ -16,7 +16,7 @@ import org.koin.core.module.Module
 
 /**
  * The aggregated Koin graph. Each module contributes its own Koin module; the
- * app assembles them here and starts Koin once at launch (Section 6). Feature
+ * app assembles them here and starts Koin once at launch. Feature
  * modules append their modules to this list as they are added.
  */
 val appModules: List<Module> = listOf(

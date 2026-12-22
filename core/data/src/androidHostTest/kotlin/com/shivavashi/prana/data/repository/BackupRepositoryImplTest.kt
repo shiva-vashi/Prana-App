@@ -3,6 +3,7 @@ package com.shivavashi.prana.data.repository
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
@@ -202,7 +203,7 @@ class BackupRepositoryImplTest {
     @Test
     fun restoreReplacesExistingDataAndNewRowsGetNewIds() = runTest {
         val database = newDatabase()
-        val counts = CountsRepositoryImpl(database, testStorage(), clock)
+        val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
         val groups = GroupsRepositoryImpl(database, testStorage(), clock)
         val old = (counts.create("Old", null) as Outcome.Success).value
         counts.adjust(old, 5)
@@ -220,7 +221,7 @@ class BackupRepositoryImplTest {
     @Test
     fun aBackupLeavesOutRowsOfDeletedCounts() = runTest {
         val database = newDatabase()
-        val counts = CountsRepositoryImpl(database, testStorage(), clock)
+        val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
         val id = (counts.create("A", null) as Outcome.Success).value
         counts.adjust(id, 1)
         GroupsRepositoryImpl(database, testStorage(), clock).create(GroupInput("G", null, 10, null, setOf(id)))

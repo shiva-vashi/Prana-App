@@ -6,6 +6,7 @@ import com.shivavashi.prana.database.CounterSettingsEntity
 import com.shivavashi.prana.database.JapaCountEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
@@ -20,7 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -29,13 +29,11 @@ import kotlin.time.Instant
  * Local-first [CountsRepository]: the device DB is the source of truth, reads
  * are reactive SQLDelight flows, and storage failures become [AppError.Storage]; see [StorageAccess].
  */
-@Suppress("TooManyFunctions") // one function per repository operation
 class CountsRepositoryImpl(
     database: PranaDatabase,
     private val storage: StorageAccess,
     private val clock: Clock,
-    // A provider, not a value: the zone can change while the process is alive.
-    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val timeZone: TimeZoneProvider,
 ) : CountsRepository {
 
     private val counts = database.japaCountQueries
@@ -81,7 +79,7 @@ class CountsRepositoryImpl(
         write()
         val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
         if (record && change != 0L) {
-            val day = clock.now().toLocalDateTime(timeZone()).date.toString()
+            val day = clock.now().toLocalDateTime(timeZone.current()).date.toString()
             counts.ensureDaily(id, day)
             counts.addDaily(change, id, day)
         }

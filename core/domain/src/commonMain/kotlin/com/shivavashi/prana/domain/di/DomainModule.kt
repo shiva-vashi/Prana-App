@@ -25,7 +25,6 @@ import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
 import com.shivavashi.prana.domain.usecase.ReadGroupLinkUseCase
@@ -39,7 +38,6 @@ import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
@@ -48,12 +46,12 @@ import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
+import kotlinx.datetime.todayIn
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 import kotlin.time.Clock
 
 val domainModule = module {
-    factoryOf(::ObserveSortedCountsUseCase)
     factoryOf(::ObserveCountUseCase)
     factoryOf(::ObserveCounterSettingsUseCase)
     factoryOf(::CreateCountUseCase)
@@ -66,13 +64,16 @@ val domainModule = module {
     factoryOf(::DeleteCountUseCase)
     factoryOf(::RestoreCountUseCase)
     factoryOf(::UpdateCounterSettingsUseCase)
-    single { TodayProvider.System }
     single<Clock> { Clock.System }
     single { TimeZoneProvider.System }
+    single {
+        val clock = get<Clock>()
+        val timeZone = get<TimeZoneProvider>()
+        TodayProvider { clock.todayIn(timeZone.current()) }
+    }
     factoryOf(::ObserveCountListUseCase)
     factoryOf(::ObserveGroupProgressUseCase)
     factoryOf(::SaveGroupUseCase)
-    factoryOf(::SetGroupCollapsedUseCase)
     factoryOf(::SetGroupsForCountUseCase)
     factoryOf(::ResetGroupUseCase)
     factoryOf(::DeleteGroupUseCase)

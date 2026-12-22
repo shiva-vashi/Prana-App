@@ -7,28 +7,28 @@ androidCompileSdk = "37"
 androidCompileSdkMinor = "2"
 androidMinSdk = "31"
 androidTargetSdk = "37"
-# App version — the single source of truth (Section 16).
+# App version — the single source of truth.
 appVersionName = "1.0.0"
 appVersionCode = "1"
 
-# --- Libraries (scaffolded for later phases; unused in Phase 0) ---
+# --- Libraries ---
 androidxActivityCompose = "1.13.0"
 coroutines = "1.11.0"
 
-# --- Quality tooling (Phase 2) ---
+# --- Quality tooling ---
 # Alpha on purpose: 1.23.8 (latest stable) calls APIs that Gradle 10 and 11 remove.
 detekt = "2.0.0-alpha.8"
 ktlintPlugin = "15.0.1"
 kover = "0.9.11"
 
-# --- DI (Phase 3) ---
+# --- DI ---
 koin = "4.2.2"
 
-# --- Data (Phase 4) ---
+# --- Data ---
 sqldelight = "2.4.1"
 datetime = "0.8.0"
 
-# --- Feature / presentation (Phase 5) ---
+# --- Feature / presentation ---
 lifecycle = "2.11.0"
 navigationCompose = "2.10.0"
 serializationJson = "1.13.0"

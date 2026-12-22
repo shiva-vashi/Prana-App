@@ -14,10 +14,9 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 /**
- * In-memory [CountsRepository] for tests — a real fake, not a mock (Section 9).
+ * In-memory [CountsRepository] for tests — a real fake, not a mock.
  * Set [failWrites] to exercise error paths.
  */
-@Suppress("TooManyFunctions") // one function per repository operation
 class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseconds(1_764_201_600_000)) :
     CountsRepository {
 

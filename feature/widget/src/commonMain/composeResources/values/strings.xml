@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_title">Gita widget</string>
-    <string name="action_back">Back</string>
 
     <!-- Preview -->
     <string name="widget_preview_header">On your widget now</string>

@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.silence
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
@@ -15,7 +16,6 @@ import com.shivavashi.prana.domain.usecase.silencePoints
 import com.shivavashi.prana.domain.usecase.silenceStats
 import com.shivavashi.prana.model.SilenceSession
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -70,7 +70,7 @@ class SilenceInsightsViewModel(
             isLoading = false,
             hasError = local.hasError,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SilenceInsightsState())
+    }.stateIn(viewModelScope, WhilePageIsOpen, SilenceInsightsState())
 
     fun onIntent(intent: SilenceInsightsIntent) {
         when (intent) {

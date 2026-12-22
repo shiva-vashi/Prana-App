@@ -8,7 +8,6 @@ import com.shivavashi.prana.model.GroupMember
 import kotlinx.coroutines.flow.Flow
 
 /** Groups and their many-to-many memberships with counts. */
-@Suppress("TooManyFunctions") // one function per repository operation
 interface GroupsRepository {
     fun observeGroups(): Flow<List<CountGroup>>
 
@@ -23,8 +22,6 @@ interface GroupsRepository {
 
     /** Updates fields and syncs membership: added counts bring their total, removed ones take it away. */
     suspend fun update(id: Long, input: GroupInput): Outcome<Unit>
-
-    suspend fun setCollapsed(id: Long, collapsed: Boolean): Outcome<Unit>
 
     /** Syncs which groups one count belongs to. */
     suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>): Outcome<Unit>

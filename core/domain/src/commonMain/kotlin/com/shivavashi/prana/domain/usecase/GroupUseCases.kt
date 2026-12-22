@@ -15,16 +15,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 
 /** Today's date; injectable so tests control "days left". */
 fun interface TodayProvider {
     fun today(): LocalDate
-
-    companion object {
-        val System = TodayProvider { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
-    }
 }
 
 /** The phone's time zone. Ask each time: it can change while the app runs. */
@@ -113,10 +107,6 @@ class SaveGroupUseCase(private val repository: GroupsRepository) {
             }
         }
     }
-}
-
-class SetGroupCollapsedUseCase(private val repository: GroupsRepository) {
-    suspend operator fun invoke(id: Long, collapsed: Boolean): Outcome<Unit> = repository.setCollapsed(id, collapsed)
 }
 
 class SetGroupsForCountUseCase(private val repository: GroupsRepository) {

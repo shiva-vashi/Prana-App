@@ -9,9 +9,8 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The data boundary for japa counts and counter settings. Interface in
- * :core:domain, SQLDelight implementation in :core:data (Section 8).
+ * :core:domain, SQLDelight implementation in :core:data.
  */
-@Suppress("TooManyFunctions") // one function per repository operation
 interface CountsRepository {
     /** All counts, unsorted. */
     fun observeCounts(): Flow<List<Count>>

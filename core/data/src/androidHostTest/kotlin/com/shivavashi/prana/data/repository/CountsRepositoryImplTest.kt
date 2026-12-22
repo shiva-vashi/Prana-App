@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
@@ -45,7 +46,7 @@ class CountsRepositoryImplTest {
     fun setUp() {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PranaDatabase.Schema.create(driver)
-        repository = CountsRepositoryImpl(PranaDatabase(driver), testStorage(), Clock.System)
+        repository = CountsRepositoryImpl(PranaDatabase(driver), testStorage(), Clock.System, TimeZoneProvider.System)
     }
 
     @AfterTest
@@ -178,7 +179,8 @@ class CountsRepositoryImplTest {
         val dispatchers = object : DispatcherProvider by testDispatchers {
             override val io = io
         }
-        return CountsRepositoryImpl(PranaDatabase(driver), StorageAccess(dispatchers, RecordingLogger()), Clock.System)
+        val storage = StorageAccess(dispatchers, RecordingLogger())
+        return CountsRepositoryImpl(PranaDatabase(driver), storage, Clock.System, TimeZoneProvider.System)
     }
 
     @Test

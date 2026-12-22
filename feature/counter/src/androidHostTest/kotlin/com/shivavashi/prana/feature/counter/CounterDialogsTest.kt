@@ -19,7 +19,6 @@ import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
 import com.shivavashi.prana.feature.counter.Fixtures.started
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsDialog
-import com.shivavashi.prana.feature.counter.common.NewCountDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
@@ -137,27 +136,6 @@ class CounterDialogsTest {
     fun error_isShownThenCleared() = runComposeUiTest {
         show(state().copy(error = UiError.Storage))
         waitUntil(timeoutMillis = 10_000) { CounterIntent.DismissError in intents }
-    }
-
-    @Test
-    fun newCountDialog_createsWithTrimmedTitleAndGoal() = runComposeUiTest {
-        var created: Pair<String, Int?>? = null
-        setContent {
-            PranaTheme {
-                NewCountDialog(
-                    onCreate = { t, g -> created = t to g },
-                    onDismiss = {},
-                    defaultTitle = "Japa 1",
-                    defaultGoal = 108,
-                )
-            }
-        }
-        onNodeWithTag(TestTags.TITLE_FIELD).performTextReplacement("  Hare Krishna ")
-        onNodeWithTag(TestTags.GOAL_FIELD).performTextReplacement("216")
-        onNodeWithTag(TestTags.CONFIRM).performClick()
-        assertEquals("Hare Krishna" to 216, created)
-        onNodeWithTag(TestTags.TITLE_FIELD).performTextReplacement(" ")
-        onNodeWithTag(TestTags.CONFIRM).assertIsNotEnabled()
     }
 
     /** Compose resources don't unescape \' like Android's aapt does, so apostrophes must be plain in strings.xml. */

@@ -36,8 +36,6 @@
     <string name="view_classic">Classic</string>
     <string name="count_new_title">New count</string>
     <string name="count_field_title">Title</string>
-    <string name="count_field_goal_optional">Goal (optional)</string>
-    <string name="action_create">Create</string>
     <string name="count_rename_title">Rename</string>
     <string name="count_set_title">Set count</string>
     <string name="count_field_done">Japa done</string>
@@ -101,7 +99,6 @@
 
     <!-- Errors -->
     <string name="error_storage">Couldn't save — please try again.</string>
-    <string name="error_unknown">Something went wrong.</string>
 
     <!-- List screen -->
     <string name="list_title">Japa</string>
@@ -124,7 +121,6 @@
     <string name="group_action_edit">Edit</string>
     <string name="group_action_reset">Reset all to 0</string>
     <string name="group_page_new_count">+ New count (today)</string>
-    <string name="action_back">Back</string>
     <string name="notice_group_added">Added group “%1$s”</string>
     <string name="notice_group_exists">Group “%1$s” already exists</string>
     <string name="notice_not_a_link">That link isn't a Prana group</string>

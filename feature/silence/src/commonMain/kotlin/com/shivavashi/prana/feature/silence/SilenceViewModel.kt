@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.silence
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
@@ -17,7 +18,6 @@ import com.shivavashi.prana.model.typedDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -145,7 +145,7 @@ class SilenceViewModel(
             isExact = local.isExact,
             hasError = local.hasError,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SilenceState())
+    }.stateIn(viewModelScope, WhilePageIsOpen, SilenceState())
 
     fun onIntent(intent: SilenceIntent) {
         val now = state.value
@@ -210,4 +210,3 @@ private fun minutesText(seconds: Int): String {
 }
 
 private const val TICK_MS = 250L
-internal const val STOP_TIMEOUT_MS = 5_000L

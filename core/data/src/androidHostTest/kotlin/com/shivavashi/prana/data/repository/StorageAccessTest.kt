@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ class StorageAccessTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY) // the tables are made by the test
     private val logger = RecordingLogger()
     private val storage = testStorage(logger)
-    private val counts = CountsRepositoryImpl(PranaDatabase(driver), storage, Clock.System)
+    private val counts = CountsRepositoryImpl(PranaDatabase(driver), storage, Clock.System, TimeZoneProvider.System)
 
     @AfterTest
     fun tearDown() = driver.close()

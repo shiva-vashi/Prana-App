@@ -24,6 +24,7 @@ data class CountGroup(
     val target: Int,
     val targetDate: LocalDate?,
     val createdAt: Instant,
+    /** From an earlier design: nothing sets it any more, but it is still stored and in backup files. */
     val collapsed: Boolean = false,
 )
 

@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.counter.detail
 
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
@@ -40,7 +40,6 @@ import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
 import com.shivavashi.prana.feature.counter.generated.resources.eyes_closed_open
@@ -106,7 +105,6 @@ fun CounterScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            val backLabel = stringResource(Res.string.action_back)
             val resetLabel = stringResource(Res.string.counter_reset)
             val settingsLabel = stringResource(Res.string.settings_title)
             val insightsLabel = stringResource(Res.string.group_action_insights)
@@ -115,12 +113,7 @@ fun CounterScreen(
             val titleHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() } * 2 + 16.dp
             TopAppBar(
                 expandedHeight = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, titleHeight),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
-                    ) { Text("←", style = MaterialTheme.typography.titleLarge) }
-                },
+                navigationIcon = { BackButton(onBack, Modifier.testTag(TestTags.BACK)) },
                 title = {
                     Text(
                         count?.title.orEmpty(),

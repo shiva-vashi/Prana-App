@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter.reminder
 
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.nextReminder
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_notification_text
@@ -18,7 +19,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -42,7 +42,7 @@ import kotlin.time.Instant
 
 /** Binds the iOS reminders; the iOS entry point adds it to the graph. */
 val iosReminderModule = module {
-    single { IosReminderController(get(), get()) } bind ReminderController::class
+    single { IosReminderController(get(), get(), get()) } bind ReminderController::class
 }
 
 /**
@@ -51,8 +51,11 @@ val iosReminderModule = module {
  * week. Those that repeat within the day share what is left: their next times, filled up again whenever
  * the app opens. iOS moves all of them with the phone's time zone.
  */
-class IosReminderController(private val observe: ObserveRemindersUseCase, private val clock: Clock) :
-    ReminderController {
+class IosReminderController(
+    private val observe: ObserveRemindersUseCase,
+    private val clock: Clock,
+    private val timeZone: TimeZoneProvider,
+) : ReminderController {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private val syncs = Mutex()
@@ -127,14 +130,14 @@ class IosReminderController(private val observe: ObserveRemindersUseCase, privat
     }
 
     private fun Reminder.nextTimes(): List<Instant> {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = timeZone.current()
         return generateSequence(nextReminder(clock.now(), this, zone)) { nextReminder(it, this, zone) }
             .take(MAX_PENDING)
             .toList()
     }
 
     private fun Instant.trigger(): UNCalendarNotificationTrigger {
-        val local = toLocalDateTime(TimeZone.currentSystemDefault())
+        val local = toLocalDateTime(timeZone.current())
         val at = NSDateComponents().apply {
             year = local.year.toLong()
             month = local.month.number.toLong()

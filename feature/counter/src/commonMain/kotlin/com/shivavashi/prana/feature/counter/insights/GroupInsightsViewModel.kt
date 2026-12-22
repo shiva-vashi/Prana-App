@@ -2,12 +2,12 @@ package com.shivavashi.prana.feature.counter.insights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -52,9 +52,5 @@ class GroupInsightsViewModel(
                 today = date,
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GroupInsightsState())
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
+        .stateIn(viewModelScope, WhilePageIsOpen, GroupInsightsState())
 }

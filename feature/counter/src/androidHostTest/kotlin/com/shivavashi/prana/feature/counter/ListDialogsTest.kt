@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.listState
@@ -206,7 +207,7 @@ class ListDialogsTest {
     fun editGroup_keepsPickedDateAndCanClearIt() = runComposeUiTest {
         showList(listState.copy(dialog = ListDialog.EditGroup(navaratri)))
         clickInDialog(
-            "Target date: ${com.shivavashi.prana.feature.counter.groups.formatDate(navaratriGroup.targetDate!!)}",
+            "Target date: ${formatDay(navaratriGroup.targetDate!!)}",
         )
         onNode(hasText("OK")).performClick()
         clickInDialog("Clear")

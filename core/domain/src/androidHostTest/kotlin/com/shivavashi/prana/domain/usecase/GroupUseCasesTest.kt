@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class GroupUseCasesTest {
@@ -48,13 +47,6 @@ class GroupUseCasesTest {
         val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
         groups.failWrites = true
         assertIs<Outcome.Failure>(save(id, GroupInput("Navaratri", null, 500, null, emptySet())))
-    }
-
-    @Test
-    fun setCollapsed_storesTheFlag() = runTest {
-        val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
-        SetGroupCollapsedUseCase(groups)(id, true)
-        assertTrue(groups.groups.single().collapsed)
     }
 
     @Test

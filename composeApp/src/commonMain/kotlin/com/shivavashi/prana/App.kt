@@ -17,7 +17,7 @@ import org.koin.compose.koinInject
 
 /**
  * Root composable, shared across every platform target. Themes the app and
- * hands off to the navigation host (Section 6).
+ * hands off to the navigation host.
  */
 @Composable
 fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {

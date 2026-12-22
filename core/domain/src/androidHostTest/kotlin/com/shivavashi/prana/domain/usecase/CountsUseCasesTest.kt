@@ -5,15 +5,18 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CountsUseCasesTest {
 
     private val repository = FakeCountsRepository()
-    private val observe = ObserveSortedCountsUseCase(repository)
+    private val groups = FakeGroupsRepository(repository)
+    private val observe = ObserveCountListUseCase(repository, groups) { LocalDate(2026, 12, 21) }
 
     private suspend fun seed() {
         val create = CreateCountUseCase(repository)
@@ -27,7 +30,7 @@ class CountsUseCasesTest {
 
     private suspend fun titles(sort: SortOption): List<String> {
         repository.updateSettings { it.copy(sort = sort) }
-        return observe().first().map { it.title }
+        return observe().first().all.map { it.title }
     }
 
     @Test
