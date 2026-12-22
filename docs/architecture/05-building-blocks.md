@@ -72,7 +72,7 @@ module sees the implementations and wires them through Koin.
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, Reminders page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
-| `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
+| `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:lotus` | `prana.kmp.feature` | The growing lotus: `LotusScreen`, its Canvas drawing in `LotusDrawing`, `SourceMenu`, `LotusViewModel`, `lotusSection` and `lotusModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `JapaSource`, `LotusGrowth` |

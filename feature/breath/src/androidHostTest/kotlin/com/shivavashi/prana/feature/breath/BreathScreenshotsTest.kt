@@ -21,6 +21,9 @@ class BreathScreenshotsTest {
     fun setup() = shot("breath_setup", BreathState())
 
     @Test
+    fun boxSetup() = shot("breath_setup_box", BreathState(pattern = BreathPattern.BOX, typedBoxSeconds = "6"))
+
+    @Test
     fun running() = shot("breath_running", BreathState(status = BreathStatus.RUNNING, elapsed = 3.seconds), dark = true)
 
     // CI verifies on Linux; its text anti-aliasing differs slightly from other systems.

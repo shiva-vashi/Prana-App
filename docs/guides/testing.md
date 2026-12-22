@@ -99,7 +99,8 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
   opens each link.
 - **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
-  comes back to a pause, chants Om, and lets a one-minute session end by itself.
+  comes back to a pause, chants Om, tries a box breath with 6 seconds for each side, and
+  lets a one-minute session end by itself.
 - **Sankalpa:** one with a group, ended by deleting the group, then one with a count: a
   reminder for it, a day kept, a backup, ending it, restoring it, and deleting its count.
   It needs a debug app without sankalpas and reminders.

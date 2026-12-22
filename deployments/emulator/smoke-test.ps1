@@ -670,6 +670,7 @@ $settingsPage = @(
 )
 
 $minutesError = 'Enter a number from 1 to 60.'
+$boxError = 'Enter a number from 2 to 20.'
 $breathe = @(
     $start
     @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy'; Checked = 'Even breath', '3 min'; Enabled = 'Start' }
@@ -689,6 +690,12 @@ $breathe = @(
     @{ Name = 'Om chant'; Do = 'tap'; Arg = 'Om chant'; Checked = 'Om chant'; Unchecked = 'Even breath' }
     @{ Name = 'Chant Om'; Do = 'tap'; Arg = 'Start'; Expect = '=Chant Om' }
     @{ Name = 'Stop chanting'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
+    @{ Name = 'Box breath'; Do = 'tap'; Arg = 'Box breath'; Expect = '=Seconds for each side', 'In for 4, hold for 4'; Checked = 'Box breath' }
+    @{ Name = 'Too many seconds'; Do = 'fill'; Arg = 'Seconds for each side', '21'; Expect = "=$boxError"; Disabled = 'Start' }
+    @{ Name = 'Own seconds'; Do = 'fill'; Arg = 'Seconds for each side', '6'; Expect = 'In for 6, hold for 6'; Enabled = 'Start'; Absent = $boxError }
+    @{ Name = 'Box in'; Do = 'tap'; Arg = 'Start'; Expect = '=Breathe in', ' left' }
+    @{ Name = 'Box hold'; Do = 'none'; Expect = '=Hold' }
+    @{ Name = 'Stop the box'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
     @{ Name = 'Even breath again'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
     @{ Name = 'One minute'; Do = 'fill'; Arg = 'Minutes', '1'; Expect = '=1'; Enabled = 'Start' }
     @{ Name = 'It ends by itself'; Do = 'tap'; Arg = 'Start'; Expect = '=Session complete', '=Done'; Timeout = 90 }

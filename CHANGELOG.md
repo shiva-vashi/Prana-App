@@ -44,6 +44,8 @@ workflow.
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
   and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
   minutes up to 60, and end with a whole breath.
+  - Each side of the box can be 2 to 20 seconds instead of 4. Like the rhythm and the
+    length, it goes back when you leave the page.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when

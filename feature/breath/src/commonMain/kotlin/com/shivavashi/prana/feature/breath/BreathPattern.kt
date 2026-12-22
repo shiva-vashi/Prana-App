@@ -11,20 +11,30 @@ enum class BreathPhase { INHALE, HOLD, EXHALE, CHANT }
 /** One part of a breath. The circle goes from size [from] to [to], where 0 is empty and 1 is full lungs. */
 data class BreathStep(val phase: BreathPhase, val seconds: Int, val from: Float, val to: Float)
 
-/** The rhythms to choose from; each repeats its steps. */
-enum class BreathPattern(val steps: List<BreathStep>) {
-    EVEN(listOf(inhale(4), out(BreathPhase.EXHALE, 4))),
-    BOX(
-        listOf(
-            inhale(4),
-            BreathStep(BreathPhase.HOLD, 4, from = 1f, to = 1f),
-            out(BreathPhase.EXHALE, 4),
-            BreathStep(BreathPhase.HOLD, 4, from = 0f, to = 0f),
-        ),
-    ),
-    OM(listOf(inhale(4), out(BreathPhase.CHANT, 10))),
+/** The rhythms to choose from. */
+enum class BreathPattern {
+    EVEN,
+    BOX,
+    OM,
     ;
 
+    /** The steps to breathe; [boxSeconds] is the length of each side of [BOX], and the others ignore it. */
+    fun rhythm(boxSeconds: Int = DEFAULT_BOX_SECONDS): BreathRhythm = BreathRhythm(
+        when (this) {
+            EVEN -> listOf(inhale(4), out(BreathPhase.EXHALE, 4))
+            BOX -> listOf(
+                inhale(boxSeconds),
+                BreathStep(BreathPhase.HOLD, boxSeconds, from = 1f, to = 1f),
+                out(BreathPhase.EXHALE, boxSeconds),
+                BreathStep(BreathPhase.HOLD, boxSeconds, from = 0f, to = 0f),
+            )
+            OM -> listOf(inhale(4), out(BreathPhase.CHANT, 10))
+        },
+    )
+}
+
+/** Repeats its [steps] for a whole session. */
+data class BreathRhythm(val steps: List<BreathStep>) {
     /** One whole breath. */
     val cycle: Duration = steps.sumOf { it.seconds }.seconds
 
@@ -66,6 +76,11 @@ val SESSION_MINUTES = listOf(3, 5, 10)
 
 /** The longest session, in minutes. */
 const val MAX_SESSION_MINUTES = 60
+
+/** How long each side of a box breath can be, in seconds. */
+val BOX_SECONDS = 2..20
+
+const val DEFAULT_BOX_SECONDS = 4
 
 private fun inhale(seconds: Int) = BreathStep(BreathPhase.INHALE, seconds, from = 0f, to = 1f)
 
