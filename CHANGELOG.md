@@ -198,6 +198,13 @@ First public release.
   pops the Japa list (the start page) off the navigation stack.
 
 ### Changed
+- Build: Kotlin no longer warns that the iOS Simulator test task is disabled on
+  Windows and Linux. The remaining Gradle deprecations come from Kover and
+  SQLDelight; the setup guide lists each one and its upstream fix.
+- Build: Detekt 1.23.8 → 2.0.0-alpha.8 (plugin id `dev.detekt`), which clears its
+  Gradle deprecations. The rule limits are unchanged, and `detekt` now also runs
+  the type-aware tasks that many of its rules need.
+- Build: Gradle deprecations no longer print a full stack trace each in CI logs.
 - Build: Gradle wrapper 9.9.3 → 9.9.4 (every other dependency was already on
   its latest stable release). Kotlin compiler warnings now fail the build;
   Gradle deprecations are listed as warnings.

@@ -253,8 +253,26 @@ All library/plugin versions are pinned in
 Warnings fail the build. Every Kotlin compile (including `build-logic`) runs
 with `allWarningsAsErrors`, and `gradle.properties` sets
 `org.gradle.warning.mode=all`, so every Gradle deprecation is listed as a
-warning. These are left as warnings because they come from third-party plugins
-(Kover, Detekt, SQLDelight) that have no fixed stable release yet.
+warning. The ones left come from third-party plugins, not from this repo's build
+scripts. Each is fixed upstream but not in a stable release yet, so update the
+plugin when one is out:
+
+| Plugin | Deprecated call | Removed in | Fix |
+| --- | --- | --- | --- |
+| Kover 0.9.11 | `Configuration.setVisible` | Gradle 11 | [kotlinx-kover#838](https://github.com/Kotlin/kotlinx-kover/pull/838) |
+| Kover 0.9.11 | `Task.getAnt` | Gradle 10 | [kotlinx-kover#842](https://github.com/Kotlin/kotlinx-kover/issues/842) |
+| SQLDelight 2.4.1 | `Configuration.setVisible` | Gradle 11 | [sqldelight#6394](https://github.com/sqldelight/sqldelight/pull/6394) |
+
+They don't affect builds on Gradle 9. Don't move to Gradle 10 before Kover is
+updated. Detekt is pinned to a 2.0 alpha because the latest stable version,
+1.23.8, uses calls that Gradle 10 and 11 remove; move to 2.0 stable when it is out.
+Many Detekt 2 rules need type information, so the `detekt` task also runs the
+type-aware tasks and compiles the code first. "Compiler errors found during
+analysis" in its output is Detekt missing generated code, not a build error.
+
+`gradle.properties` also sets `org.gradle.deprecation.trace=false`: with
+`--stacktrace`, as in CI, each deprecation stays one line instead of a full
+trace. Traces of failures are still printed.
 
 ---
 
