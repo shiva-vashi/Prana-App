@@ -138,6 +138,9 @@ workflow.
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
 ### Fixed
+- The counter's title no longer gets cut short ("Om Namah Shiva…") by the
+  Insights button: it is slightly smaller, can use two lines, and the bar grows
+  with a large phone font.
 - After the phone's time zone changes, japa is recorded on the new local day
   right away. Before, the daily history kept using the old time zone until the
   app restarted.

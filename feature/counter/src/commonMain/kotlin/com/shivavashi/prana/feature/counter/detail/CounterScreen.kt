@@ -16,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,12 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
@@ -80,14 +83,26 @@ fun CounterScreen(
             val resetLabel = stringResource(Res.string.counter_reset)
             val settingsLabel = stringResource(Res.string.settings_title)
             val insightsLabel = stringResource(Res.string.group_action_insights)
+            // Two lines of the title must fit, also with a large phone font size.
+            val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp)
+            val titleHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() } * 2 + 16.dp
             TopAppBar(
+                expandedHeight = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, titleHeight),
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
                     ) { Text("←", style = MaterialTheme.typography.titleLarge) }
                 },
-                title = { Text(count?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(
+                        count?.title.orEmpty(),
+                        style = titleStyle,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag(TestTags.COUNTER_TITLE),
+                    )
+                },
                 actions = {
                     if (count != null) {
                         IconButton(

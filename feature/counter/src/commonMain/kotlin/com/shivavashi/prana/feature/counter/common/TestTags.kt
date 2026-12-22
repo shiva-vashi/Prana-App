@@ -24,6 +24,7 @@ object TestTags {
     const val VOLUME_KEYS_SWITCH = "switch_volume_keys"
     const val CONFIRM = "dialog_confirm"
     const val COUNT = "counter_count"
+    const val COUNTER_TITLE = "counter_title"
     const val MALAS = "counter_malas"
     const val BIG_BUTTON = "counter_big_button"
     const val GROUP_IMPORT = "group_import"

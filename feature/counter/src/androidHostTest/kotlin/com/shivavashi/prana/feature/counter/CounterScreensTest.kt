@@ -1,5 +1,11 @@
 package com.shivavashi.prana.feature.counter
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -9,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountListOverview
 import com.shivavashi.prana.domain.usecase.GroupInput
@@ -37,6 +45,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -127,6 +136,28 @@ class CounterScreensTest {
         onNodeWithTag(TestTags.GROUP_IMPORT).performClick()
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(GroupInput("Ekadashi", "Twice a month", 1008, LocalDate(2026, 12, 11), emptySet()), saved.single())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h900dp")
+    fun counterTitle_isShownInFullAtNormalAndLargeFontSizes() = runComposeUiTest {
+        var fontScale by mutableStateOf(1f)
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                PranaTheme { CounterScreen(counter(shiva, CounterViewMode.CLASSIC), {}, onBack = {}) }
+            }
+        }
+        listOf(1f, 1.3f, 2f).forEach { scale ->
+            fontScale = scale
+            waitForIdle()
+            val title = onNodeWithTag(TestTags.COUNTER_TITLE).fetchSemanticsNode()
+            val layouts = mutableListOf<TextLayoutResult>()
+            assertTrue(title.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) == true)
+            val layout = layouts.single()
+            assertFalse(layout.isLineEllipsized(layout.lineCount - 1), "title cut at font scale $scale")
+            // Nothing sticks out of the bar: the title starts below its top edge.
+            assertTrue(title.boundsInRoot.top > 0f, "title clipped at font scale $scale")
+        }
     }
 
     @Test
