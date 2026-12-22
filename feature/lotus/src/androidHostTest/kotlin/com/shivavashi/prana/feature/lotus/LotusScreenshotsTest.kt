@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -33,10 +32,11 @@ class LotusScreenshotsTest {
     fun fromBudToFlower() = shot("lotus_flowers") {
         Column(Modifier.background(Color(0xFF3E8E97))) {
             PondSection.entries.forEach { section ->
+                val photos = rememberLotus(section)
                 Row {
                     listOf(0f, 0.25f, 0.5f, 0.65f, 0.8f, 1f).forEach { progress ->
                         Canvas(Modifier.size(64.dp)) {
-                            drawLotus(section.look, center + Offset(0f, size.height * 0.1f), size.width / 2, progress)
+                            drawLotus(photos, center, size.width / 2, progress, pixels = size.width)
                         }
                     }
                 }
@@ -51,7 +51,7 @@ class LotusScreenshotsTest {
     fun fullPond() = pond("pond_full", LotusGrowth(77 * 108_000_000L + 98_765_432, diyas = 5))
 
     @Test
-    fun pondByMoonlight() = pond("pond_dark", LotusGrowth(1_234_567, diyas = 1), dark = true)
+    fun pondInDarkTheme() = pond("pond_dark", LotusGrowth(1_234_567, diyas = 1), dark = true)
 
     @Test
     fun section() = pond("pond_section", LotusGrowth(1_234_567), open = PondSection.YELLOW)

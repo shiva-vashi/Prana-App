@@ -13,9 +13,11 @@ workflow.
   sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
   violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
   from there. When a section has 100 flowers it clears, and they become one flower in
-  the next. Every completed sankalpa lights a lamp where the paths cross.
+  the next. Every completed sankalpa lights a lamp where the sections meet.
+  - The flowers, buds, leaves and water are photos, seen from above. A flower unfolds out of
+    its bud.
   - Pinch, drag or use the buttons to look closer; tap a section to fill the screen with
-    it. The petals follow the four chakras the colours stand for.
+    it. The colours stand for four chakras.
   - What grew since the last look is shown once. A tap skips it, and with "Remove
     animations" (Reduce Motion on iOS) the pond just shows the result.
   - A summary counts every japa once: the flowers in bloom, and the growing one only for red.
