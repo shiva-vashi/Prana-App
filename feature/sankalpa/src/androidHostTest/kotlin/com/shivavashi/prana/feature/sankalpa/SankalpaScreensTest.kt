@@ -186,13 +186,25 @@ class SankalpaScreensTest {
 
     // --- The new sankalpa page ---
 
-    private fun ComposeUiTest.showForm(state: NewVowState) = setContent { NewVowScreen(state, sent::add, {}) }
+    private fun ComposeUiTest.showForm(state: NewVowState) = setContent { NewVowScreen(state, sent::add) {} }
 
     private val form = NewVowState(counts = listOf(count, count.copy(id = 2, title = "Shiva")), isLoading = false)
 
     @Test
     fun form_sendsEachChoice() = runComposeUiTest {
-        showForm(form.copy(countId = 1))
+        // Keeps typed text, as the ViewModel does; a field given its old text again would report that too.
+        var state by mutableStateOf(form.copy(countId = 1))
+        setContent {
+            NewVowScreen(
+                state,
+                onIntent = {
+                    sent += it
+                    if (it is NewVowIntent.ChangeAmount) state = state.copy(amount = it.text)
+                    if (it is NewVowIntent.ChangeIntention) state = state.copy(intention = it.text)
+                },
+                onBack = {},
+            )
+        }
         onNodeWithTag(SankalpaTags.CHOICE_PREFIX + 1).assertIsSelected()
         onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 21).assertIsSelected()
         onNodeWithTag(SankalpaTags.CHOICE_PREFIX + 2).performScrollTo().performClick()

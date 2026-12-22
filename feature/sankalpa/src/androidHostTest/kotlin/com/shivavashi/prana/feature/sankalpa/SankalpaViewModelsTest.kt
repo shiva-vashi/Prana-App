@@ -8,6 +8,7 @@ import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -187,6 +188,9 @@ class SankalpaViewModelsTest {
         assertTrue(vm.state.value.hasError)
         assertTrue(vm.state.value.canBegin)
     }
+
+    @Test
+    fun dayMarks_fillTheirRows() = assertEquals(listOf(21, 20, 18), VOW_LENGTHS.map(::columnsFor))
 
     @Test
     fun intention_hasALimit() = runTest(dispatcher) {

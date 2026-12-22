@@ -20,14 +20,15 @@ import com.shivavashi.prana.model.VowProgress
 internal fun DayMarks(progress: VowProgress, lengthDays: Int, modifier: Modifier) {
     val kept = MaterialTheme.colorScheme.primary
     val other = MaterialTheme.colorScheme.onSurfaceVariant
-    val rows = (lengthDays + COLUMNS - 1) / COLUMNS
-    Canvas(modifier.aspectRatio(COLUMNS / rows.toFloat())) {
-        val cell = size.width / COLUMNS
+    val columns = columnsFor(lengthDays)
+    val rows = (lengthDays + columns - 1) / columns
+    Canvas(modifier.aspectRatio(columns / rows.toFloat())) {
+        val cell = size.width / columns
         repeat(lengthDays) { index ->
-            val center = Offset((index % COLUMNS + HALF) * cell, (index / COLUMNS + HALF) * cell)
+            val center = Offset((index % columns + HALF) * cell, (index / columns + HALF) * cell)
             when (progress.marks.getOrNull(index)) {
                 true -> drawCircle(kept, cell * DOT, center)
-                false -> drawCross(other, cell * DOT, center)
+                false -> drawCross(other, cell * DOT, cell * LINE, center)
                 null -> if (index == progress.marks.size && !progress.isTodayKept) {
                     drawCircle(kept, cell * DOT, center, style = Stroke(cell * LINE))
                 } else {
@@ -38,12 +39,15 @@ internal fun DayMarks(progress: VowProgress, lengthDays: Int, modifier: Modifier
     }
 }
 
-private fun DrawScope.drawCross(color: Color, arm: Float, center: Offset) {
-    drawLine(color, center + Offset(-arm, -arm), center + Offset(arm, arm), size.width / COLUMNS * LINE)
-    drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), size.width / COLUMNS * LINE)
+private fun DrawScope.drawCross(color: Color, arm: Float, width: Float, center: Offset) {
+    drawLine(color, center + Offset(-arm, -arm), center + Offset(arm, arm), width)
+    drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), width)
 }
 
-private const val COLUMNS = 20
+/** Full rows for every length in VOW_LENGTHS: 1 of 21, 2 of 20 or 6 of 18. */
+internal fun columnsFor(lengthDays: Int): Int = (MAX_COLUMNS downTo 1).first { lengthDays % it == 0 }
+
+private const val MAX_COLUMNS = 21
 private const val HALF = 0.5f
 private const val DOT = 0.34f
 private const val FUTURE_DOT = 0.12f

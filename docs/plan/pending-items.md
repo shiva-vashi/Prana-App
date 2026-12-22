@@ -31,6 +31,34 @@ in the commit that finishes it, and delete this file when nothing is left.
     history or remove it.
   - **Done when:** the technical debt list in
     [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
+- [ ] **Smoke test steps for the new features.** `deployments/emulator/smoke-test.ps1`
+  doesn't cover these yet, and hasn't been run in full since they were added.
+  Eyes-closed counting has its steps already.
+
+  | Page | Steps | Expect |
+  | --- | --- | --- |
+  | Home | Open the app; scroll to the last tile | `Japa`, `Sankalpa`, `Breathe`, `Lotus`, `Gita widget`, `More` |
+  | Breathe, choosing | Tap `Breathe` | `Even breath`, `Box breath`, `Om chant`, `3 min`, `5 min`, `10 min`, "If you feel dizzy…" |
+  | Breathe, running | Tap `Start`, wait 5 s | `Breathe in`, then `Breathe out`; "… left"; the screen stays on (`dumpsys window`) |
+  | Breathe, pausing | Tap `Pause`, then `Resume` | `Paused`; the time left doesn't move until `Resume` |
+  | Breathe, background | While running, press Home and come back | `Paused` |
+  | Breathe, Om | `Stop`, tap `Om chant`, `Start`, wait 5 s | `Chant Om` |
+  | Breathe, end | Let a 3 minute session finish (slow, so maybe leave it out) | `Session complete`, `Done` |
+  | Sankalpa, empty | Tap `Sankalpa` with no vows | "A sankalpa is a vow…", `New sankalpa` |
+  | Sankalpa, no counts | Tap `New sankalpa` with no open count | "Make a count on the Japa page first…" |
+  | Sankalpa, making | Choose a count, `Japa every day` = 2, `21 days`, an intention, `Begin today` | `Day 1 of 21`, the intention, `Today: 0 / 2`, `Kept: 0 · Missed: 0` |
+  | Sankalpa, goal too small | Choose a count with a small goal | "This count locks at its goal…"; `Begin today` is off |
+  | Sankalpa, counting | `Count now`, tap `+` twice, Back | `Today: 2 / 2, kept ✓`, `Kept: 1 · Missed: 0` |
+  | Sankalpa, deleted count | Delete the count, open Sankalpa | "This count was deleted…", no `Count now` |
+  | Sankalpa, ending | `End early`, `Cancel`; again, confirm | Asks first; then under `Past`: `Ended` |
+  | Sankalpa, removing | `Remove`, confirm | The vow is gone |
+  | Lotus, growing | Tap `Lotus`; add 108 to a count and look again | `Petals: n of 108` goes up by one, "Next petal…", `Your pond` |
+  | Lotus, deleted count | Delete that count | The petals stay |
+  | Backup | Back up, end a vow, restore | The vow is active again and the lotus has the same petals |
+  | Upgrade | Install over a version from before these features | The counts are still there; Sankalpa and Lotus open |
+
+  - A completed vow, a missed day and a golden flower need days to pass, so the smoke
+    test can only reach them by changing the emulator's clock. Unit tests cover them.
 
 ## 2. To check by hand
 

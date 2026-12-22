@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], application = Application::class)
 class LotusScreenTest {
 
-    private fun ComposeUiTest.show(growth: LotusGrowth?) = setContent { LotusScreen(growth, {}) }
+    private fun ComposeUiTest.show(growth: LotusGrowth?) = setContent { LotusScreen(growth) {} }
 
     @Test
     fun newUser_seesAClosedFlowerAndAnEmptyPond() = runComposeUiTest {

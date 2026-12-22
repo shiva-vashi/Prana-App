@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.sankalpa
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -61,7 +62,15 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
     Scaffold(
         topBar = { SankalpaTopBar(stringResource(Res.string.sankalpa_new), onBack) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 16.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                // The keyboard covers the navigation bar, so its height isn't added twice.
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .padding(horizontal = 16.dp),
+        ) {
             if (!state.isLoading && state.counts.isEmpty()) {
                 Text(stringResource(Res.string.new_no_counts), Modifier.padding(vertical = 16.dp))
             } else {

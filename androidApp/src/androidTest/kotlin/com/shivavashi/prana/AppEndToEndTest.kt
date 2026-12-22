@@ -27,9 +27,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.MoreTags
 import com.shivavashi.prana.feature.counter.reminder.ReminderTags
+import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import org.junit.Before
@@ -334,16 +336,40 @@ class AppEndToEndTest {
         waitForTag(TestTags.BACK)
         rule.onNodeWithTag(TestTags.BACK).performClick()
         waitForTag(HomeTags.GRID)
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertIsDisplayed()
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "more").assertIsDisplayed()
+        listOf("japa", "sankalpa", "breath", "lotus", "widget", "more").forEach { scrollToTile(it) }
+
+        // Expected: the lotus is drawn, and a breathing session starts and stops.
+        openTile("lotus")
+        waitForTag(LotusTags.FLOWER)
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(HomeTags.GRID)
+        openTile("breath")
+        waitForTag(BreathTags.START)
+        rule.onNodeWithTag(BreathTags.START).performClick()
+        waitForText("Breathe out")
+        rule.onNodeWithTag(BreathTags.STOP).performClick()
+        waitForTag(BreathTags.START)
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(HomeTags.GRID)
 
         // Expected: the Gita widget tile opens its page with a verse preview.
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "widget").performClick()
+        openTile("widget")
         waitForTag(WidgetTags.PREVIEW)
         waitForText("Bhagavad Gita", substring = true)
         rule.onNodeWithTag(WidgetTags.NEXT).assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(HomeTags.GRID)
+    }
+
+    /** Shows a tile; the grid only builds those that fit. */
+    private fun scrollToTile(key: String) {
+        rule.onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + key))
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + key).assertIsDisplayed()
+    }
+
+    private fun openTile(key: String) {
+        scrollToTile(key)
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + key).performClick()
     }
 
     private companion object {

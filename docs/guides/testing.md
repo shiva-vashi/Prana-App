@@ -98,7 +98,7 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 `androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
 drives the real debug app on a device with `createAndroidComposeRule` on
 `MainActivity`. Each test opens Japa from Home first, states its expected
-results in comments and covers one flow: Home and the Gita widget page, the
+results in comments and covers one flow: Home with its tiles, the lotus, a breathing session and the Gita widget page, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
 undo, malas (107 beads, then one tap for the first mala) with the count's

@@ -29,7 +29,7 @@ class LotusScreenshotsTest {
 
     private fun shot(name: String, growth: LotusGrowth, dark: Boolean = false) =
         captureRoboImage("screenshots/$name.png", roborazziOptions = options) {
-            PranaTheme(darkTheme = dark) { LotusScreen(growth, {}) }
+            PranaTheme(darkTheme = dark) { LotusScreen(growth) {} }
         }
 }
 

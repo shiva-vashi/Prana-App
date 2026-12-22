@@ -72,7 +72,8 @@ fun vowProgress(vow: Vow, amounts: Map<LocalDate, Int>, today: LocalDate): VowPr
     var missed = 0
     var day = vow.startDay
     fun isKept(on: LocalDate) = (amounts[on] ?: 0) >= vow.dailyAmount
-    while (marks.size < vow.lengthDays && (day < today || day == today && isKept(day))) {
+    fun isSettled(on: LocalDate) = on < today || on == today && isKept(on)
+    while (marks.size < vow.lengthDays && isSettled(day)) {
         val next = day.plus(1, DateTimeUnit.DAY)
         if (isKept(day)) {
             marks += true
