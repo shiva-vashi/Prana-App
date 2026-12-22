@@ -10,13 +10,16 @@
     <string name="breath_box">Box breath</string>
     <string name="breath_box_sub">In for %1$s, hold for %1$s, out for %1$s, hold for %1$s</string>
     <string name="breath_box_seconds_label">Seconds for each side</string>
-    <string name="breath_box_seconds_error">Enter a number from %1$s to %2$s.</string>
+    <string name="breath_seconds_error">Enter a number from %1$s to %2$s.</string>
     <string name="breath_om">Om chant</string>
-    <string name="breath_om_sub">In for 4, then a long Om for 10</string>
+    <string name="breath_om_sub">In for 4, then A for %1$s, U for %2$s, M for %3$s, rest for 4</string>
+    <string name="breath_om_seconds_label">Seconds for the whole Om</string>
+    <!-- A choice of seconds, such as 14 s. -->
+    <string name="breath_seconds">%1$s s</string>
     <string name="breath_length_header">Length</string>
     <string name="breath_minutes">%1$s min</string>
     <string name="breath_minutes_label">Minutes</string>
-    <string name="breath_minutes_error">Enter a number from 1 to %1$s.</string>
+    <string name="breath_minutes_error">Enter a number from %1$s to %2$s.</string>
     <string name="breath_dizzy">If you feel dizzy, stop and breathe normally.</string>
     <string name="breath_start">Start</string>
 
@@ -24,7 +27,13 @@
     <string name="breath_inhale">Breathe in</string>
     <string name="breath_hold">Hold</string>
     <string name="breath_exhale">Breathe out</string>
-    <string name="breath_chant">Chant Om</string>
+    <!-- The three sounds of Om, chanted one after the other. -->
+    <string name="breath_chant_a">A</string>
+    <string name="breath_chant_u">U</string>
+    <string name="breath_chant_m">M</string>
+    <string name="breath_om_sign">ॐ</string>
+    <!-- The gap before the next Om. -->
+    <string name="breath_rest">Rest</string>
     <string name="breath_paused">Paused</string>
     <!-- %1$s is a time such as 4:05. -->
     <string name="breath_time_left">%1$s left</string>

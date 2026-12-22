@@ -13,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
+import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
@@ -32,6 +33,7 @@ import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
+import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
@@ -94,4 +96,6 @@ val domainModule = module {
     factoryOf(::EndSilenceUseCase)
     factoryOf(::SaveSilenceUseCase)
     factoryOf(::DeleteSilenceUseCase)
+    factoryOf(::GetBreathChoicesUseCase)
+    factoryOf(::SaveBreathChoicesUseCase)
 }

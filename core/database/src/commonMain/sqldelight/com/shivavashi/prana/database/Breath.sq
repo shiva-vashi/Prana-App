@@ -1,0 +1,17 @@
+-- What was last chosen for breathing. No row before the first choice.
+CREATE TABLE breathEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    pattern TEXT NOT NULL,
+    boxSeconds INTEGER NOT NULL,
+    omSeconds INTEGER NOT NULL,
+    minutes REAL NOT NULL
+);
+
+selectChoices:
+SELECT *
+FROM breathEntity
+WHERE id = 0;
+
+saveChoices:
+INSERT OR REPLACE INTO breathEntity(id, pattern, boxSeconds, omSeconds, minutes)
+VALUES (0, :pattern, :boxSeconds, :omSeconds, :minutes);

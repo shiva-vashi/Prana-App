@@ -127,8 +127,10 @@ forgets `seen`: the pond then shows its total without an animation.
 
 ## Breath session
 
-The length is 1 to 60 whole minutes, rounded up to a whole breath. Each side of a box
-breath is 2 to 20 seconds, 4 at first.
+The length is 0.1 to 60 minutes, rounded up to a whole breath. Each side of a box
+breath is 2 to 20 seconds, 4 at first. An Om is an in-breath of 4 seconds and three
+phases on one out-breath, A, U and M, each twice as long as the one before. Together
+they last 7, 14, 21, 28 or 35 seconds, 14 at first. A rest of 4 seconds follows before the next breath.
 
 ```mermaid
 stateDiagram-v2
@@ -146,6 +148,9 @@ stateDiagram-v2
 monotonic clock, and `BreathRhythm.momentAt(elapsed)` works out the phase, its
 seconds and the circle's size from that. Late ticks and clock changes therefore
 don't matter. Leaving the page ends the session; nothing about it is saved.
+
+The rhythm, its seconds and the length are saved in `breathEntity` as they are chosen, and are
+there the next time. While a typed number makes no sense, the last good one stays saved.
 
 ## A silence and its bell
 

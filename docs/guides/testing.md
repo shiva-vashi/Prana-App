@@ -105,8 +105,9 @@ reads the screen and checks the expected texts.
   checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
   opens each link.
 - **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
-  comes back to a pause, chants Om, tries a box breath with 6 seconds for each side, and
-  lets a one-minute session end by itself.
+  comes back to a pause, chants an Om through A, U, M and the rest with 21 seconds in all, checks
+  that the choices are remembered, tries a box breath with 6 seconds for each side, and lets
+  a half-minute session end by itself.
 - **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.

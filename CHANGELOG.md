@@ -62,10 +62,15 @@ workflow.
     Older backups still restore, converted the same way; an older app refuses the new files.
 - **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
   and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
-  and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
-  minutes up to 60, and end with a whole breath.
-  - Each side of the box can be 2 to 20 seconds instead of 4. Like the rhythm and the
-    length, it goes back when you leave the page.
+  and Om (in for 4, then A for 2, U for 4, M for 8 and a rest of 4). Sessions last 3, 5,
+  10 or any number of minutes from 0.1 (6 seconds) to 60, and end with a whole breath.
+  - Each side of the box can be 2 to 20 seconds instead of 4.
+  - An Om is chanted as A, U and M, each twice as long as the one before and with its own
+    name, countdown and pulse. The whole Om lasts 7, 14, 21, 28 or 35 seconds.
+  - While chanting, a bar under the circle fills through A, U and M, and a faint ॐ is behind
+    the letter. The circle and the countdown are dimmer during the rest.
+  - The page remembers the rhythm, the seconds and the length you last chose. They are stored
+    in `breathEntity` (migration `16.sqm`, schema version 17), not in backup files.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when

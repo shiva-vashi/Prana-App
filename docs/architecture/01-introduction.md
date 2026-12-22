@@ -35,7 +35,7 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Eyes-closed counting | A near-black full screen: tap adds one, swipe left undoes one, hold leaves. A pulse marks each quarter of a mala. |
 | Sankalpa | A vow of up to 10 daily actions the user ticks, for 1 to 365 days, with 21, 40 and 108 as quick choices. Missed days are marked, or start it again. |
 | Lotus | A pond with four sections that grows with all japa: a red flower for every mala, and 100 flowers of one colour become one of the next (yellow, blue, violet). A summary shows it in numbers, and its total can be edited. |
-| Breath and Om timer | Even, box or Om breathing for 1 to 60 minutes, with 3, 5 and 10 as quick choices, 2 to 20 seconds for each side of the box, a guiding circle and a pulse at each phase. |
+| Breath and Om timer | Even, box or Om breathing for 0.1 to 60 minutes, with 3, 5 and 10 as quick choices, 2 to 20 seconds for each side of the box, 7, 14, 21, 28 or 35 seconds for an Om divided over A, U and M, each twice as long as the one before, a guiding circle and a pulse at each phase. |
 | Silence | A countdown of 0.1 to 180 minutes with a bell at its end, then a form: thoughts, attempts to regain calm and a note. A graph over 30, 90 or 360 days, and every past session. |
 
 ## Quality goals

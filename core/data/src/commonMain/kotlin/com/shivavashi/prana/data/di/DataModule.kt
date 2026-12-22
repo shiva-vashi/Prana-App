@@ -1,6 +1,7 @@
 package com.shivavashi.prana.data.di
 
 import com.shivavashi.prana.data.repository.BackupRepositoryImpl
+import com.shivavashi.prana.data.repository.BreathRepositoryImpl
 import com.shivavashi.prana.data.repository.CountsRepositoryImpl
 import com.shivavashi.prana.data.repository.GroupsRepositoryImpl
 import com.shivavashi.prana.data.repository.LotusRepositoryImpl
@@ -8,6 +9,7 @@ import com.shivavashi.prana.data.repository.ReminderRepositoryImpl
 import com.shivavashi.prana.data.repository.SilenceRepositoryImpl
 import com.shivavashi.prana.data.repository.VowsRepositoryImpl
 import com.shivavashi.prana.domain.repository.BackupRepository
+import com.shivavashi.prana.domain.repository.BreathRepository
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.LotusRepository
@@ -24,4 +26,5 @@ val dataModule = module {
     single<LotusRepository> { LotusRepositoryImpl(get(), get()) }
     single<VowsRepository> { VowsRepositoryImpl(get(), get()) }
     single<SilenceRepository> { SilenceRepositoryImpl(get(), get()) }
+    single<BreathRepository> { BreathRepositoryImpl(get(), get()) }
 }

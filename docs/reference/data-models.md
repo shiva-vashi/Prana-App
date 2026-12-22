@@ -99,6 +99,13 @@ erDiagram
         INTEGER added "the user's edit of the total, can be negative"
         INTEGER seen "total the pond last showed, null before"
     }
+    breathEntity {
+        INTEGER id PK "always 0"
+        TEXT pattern "EVEN, BOX, OM"
+        INTEGER boxSeconds "2 to 20"
+        INTEGER omSeconds "7, 14, 21, 28 or 35"
+        REAL minutes "0.1 to 60"
+    }
     reminderEntity {
         INTEGER id PK
         INTEGER isOn
@@ -112,6 +119,9 @@ erDiagram
 
 `reminderEntity` belongs to the phone, so a backup never holds it. A restore changes only
 `vowId`: it is cleared when the restored sankalpa with that id isn't the one the reminder was for.
+
+`breathEntity` holds what was last chosen on the Breathe page and has no row before the first
+choice. A backup leaves it out and a restore doesn't change it.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
