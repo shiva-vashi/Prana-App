@@ -92,6 +92,7 @@ erDiagram
         INTEGER thoughts "null until the form is saved"
         INTEGER attempts "null until the form is saved"
         TEXT note "can be empty"
+        TEXT taps "seconds at which a thought was tapped, such as 12 95"
     }
     lotusEntity {
         INTEGER id PK "always 0"
@@ -137,6 +138,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
 | A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
+| Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |
 
 Count insights work these out from the daily rows and store nothing. A day is
@@ -259,11 +261,11 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
-| `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note` |
+| `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
 nothing was added. `silence` came with version 5; without it there are no sessions. An open session
-is never in the file. Up to version 3 a vow was an amount of japa of a count or group
+is never in the file. Its `taps` may be missing (older files). Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
 days on which that was reached, like migration `14.sqm`. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay

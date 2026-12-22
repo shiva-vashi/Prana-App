@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionSeventeen() {
-        assertEquals(17L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionEighteen() {
+        assertEquals(18L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -335,9 +335,10 @@ class PranaDatabaseSchemaTest {
 
     @Test
     fun migrationFromV15AddsTheSilenceTable() {
-        PranaDatabase.Schema.migrate(driver, oldVersion = 15, newVersion = 16)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 15, newVersion = 18)
         val migrated = tables("silenceEntity")
         exec("DROP TABLE silenceEntity;")
+        exec("DROP TABLE breathEntity;")
         PranaDatabase.Schema.create(driver)
         assertEquals(migrated, tables("silenceEntity"))
     }
@@ -349,6 +350,17 @@ class PranaDatabaseSchemaTest {
         exec("DROP TABLE breathEntity;")
         PranaDatabase.Schema.create(driver)
         assertEquals(migrated, tables("breathEntity"))
+    }
+
+    @Test
+    fun migrationFromV17KeepsTheSilencesWithoutTaps() {
+        PranaDatabase.Schema.migrate(driver, oldVersion = 15, newVersion = 16)
+        exec("INSERT INTO silenceEntity VALUES (1, 7, '2026-12-22', 600, 480, 4, 2, 'calm');")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 17, newVersion = 18)
+        assertEquals(
+            SilenceEntity(1, 7, "2026-12-22", 600, 480, 4, 2, "calm", taps = ""),
+            PranaDatabase(driver).silenceQueries.selectSessions().executeAsOne(),
+        )
     }
 
     /** Each table's columns, as SQLite describes them. */

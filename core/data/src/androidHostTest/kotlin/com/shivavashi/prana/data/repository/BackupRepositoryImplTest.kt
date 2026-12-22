@@ -133,7 +133,16 @@ class BackupRepositoryImplTest {
                 attempts = 5,
                 note = "Windy",
             ),
-            SilenceSession(2, Instant.fromEpochMilliseconds(6_000), LocalDate(2026, 12, 20), 300, 300, 0, 0),
+            SilenceSession(
+                2,
+                Instant.fromEpochMilliseconds(6_000),
+                LocalDate(2026, 12, 20),
+                300,
+                300,
+                0,
+                0,
+                taps = listOf(7, 300),
+            ),
         ),
     )
 
@@ -382,6 +391,15 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun aFileFromBeforeTapsStillRestores() = runTest {
+        val old = json().replace(Regex(",\"taps\":\\[[^]]*]"), "")
+        assertEquals(
+            data.silence.map { it.copy(taps = emptyList()) },
+            assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data.silence,
+        )
+    }
+
+    @Test
     fun rejectsSittingsThatMakeNoSense() = runTest {
         backups.restore(data)
         assertInvalidWith("\"actualSeconds\":510", "\"actualSeconds\":601")
@@ -389,6 +407,8 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"plannedSeconds\":600", "\"plannedSeconds\":10801")
         assertInvalidWith("\"thoughts\":9", "\"thoughts\":-1")
         assertInvalidWith("\"attempts\":5", "\"attempts\":10000")
+        assertInvalidWith("\"taps\":[7,300]", "\"taps\":[7,301]")
+        assertInvalidWith("\"taps\":[7,300]", "\"taps\":[-1]")
         assertInvalidWith("{\"id\":4,\"startedAt\"", "{\"id\":2,\"startedAt\"")
     }
 

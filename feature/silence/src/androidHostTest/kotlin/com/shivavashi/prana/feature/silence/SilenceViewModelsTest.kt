@@ -1,14 +1,18 @@
 package com.shivavashi.prana.feature.silence
 
+import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
+import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +41,7 @@ class SilenceViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val today = LocalDate(2026, 12, 22)
     private val repository = FakeSilenceRepository()
+    private val counts = FakeCountsRepository()
     private val alarm = FakeSilenceAlarm()
 
     @BeforeTest
@@ -49,7 +54,9 @@ class SilenceViewModelsTest {
         val clock = testClock()
         val vm = SilenceViewModel(
             ObserveSilenceUseCase(repository),
+            ObserveCounterSettingsUseCase(counts),
             StartSilenceUseCase(repository, { today }, clock),
+            CountThoughtUseCase(repository, clock),
             EndSilenceUseCase(repository, clock),
             SaveSilenceUseCase(repository),
             DeleteSilenceUseCase(repository),
@@ -124,6 +131,43 @@ class SilenceViewModelsTest {
             assertEquals(listOf(300, 9, 5), listOf(actualSeconds, thoughts, attempts))
             assertEquals("windy", note)
         }
+    }
+
+    @Test
+    fun taps_fillInTheThoughtsAndCanBeChanged() = runTest(dispatcher) {
+        val vm = viewModel()
+        send(vm, SilenceIntent.CountThought, SilenceIntent.Start)
+        repeat(3) {
+            advanceTimeBy(1.minutes)
+            send(vm, SilenceIntent.CountThought)
+        }
+        assertEquals(listOf(60, 120, 180), vm.state.value.session?.taps)
+        advanceTimeBy(10.minutes)
+        runCurrent()
+        // The bell rings: a tap to close it is no thought.
+        send(vm, SilenceIntent.CountThought, SilenceIntent.End)
+        assertEquals(SilenceForm(typedThoughts = "3"), vm.state.value.form)
+        send(vm, SilenceIntent.ChangeForm(vm.state.value.form.copy(typedThoughts = "4")), SilenceIntent.Save)
+        assertEquals(4, repository.sessions.value.single().thoughts)
+        send(vm, SilenceIntent.Start, SilenceIntent.End)
+        assertEquals(SilenceForm(), vm.state.value.form)
+    }
+
+    @Test
+    fun taps_areStillThereWhenThePageIsOpenedAgain() = runTest(dispatcher) {
+        send(viewModel(), SilenceIntent.Start, SilenceIntent.CountThought)
+        val reopened = viewModel()
+        send(reopened, SilenceIntent.CountThought, SilenceIntent.End)
+        assertEquals("2", reopened.state.value.form.typedThoughts)
+    }
+
+    @Test
+    fun haptics_followTheSetting() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertTrue(vm.state.value.haptics)
+        counts.updateSettings(CounterSettings(haptics = false))
+        runCurrent()
+        assertFalse(vm.state.value.haptics)
     }
 
     @Test

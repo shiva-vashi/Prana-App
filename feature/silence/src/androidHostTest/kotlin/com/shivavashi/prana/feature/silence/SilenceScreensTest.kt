@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
@@ -123,6 +124,23 @@ class SilenceScreensTest {
     }
 
     @Test
+    fun countdown_countsAThoughtForATapAnywhereElse() = runComposeUiTest {
+        val running = SilenceSession(1, T0, TODAY, plannedSeconds = 600)
+        var state by mutableStateOf(SilenceState(SilenceStatus.RUNNING, session = running, remaining = 245.seconds))
+        setContent { PranaTheme { SilenceScreen(state, { sent += it }, actions) } }
+        onNodeWithTag(SilenceTags.TAPS).assertDoesNotExist()
+        // On the countdown itself, which lies over the tap area, and in a corner.
+        onNodeWithTag(SilenceTags.TIME_LEFT).performTouchInput { click() }
+        onNodeWithTag(SilenceTags.TAP_AREA).performTouchInput { click(Offset(5f, 5f)) }
+        onNodeWithTag(SilenceTags.END).performTouchInput { click() }
+        assertEquals(listOf(SilenceIntent.CountThought, SilenceIntent.CountThought, SilenceIntent.End), sent)
+        state = state.copy(session = running.copy(taps = listOf(5, 90)))
+        onNodeWithTag(SilenceTags.TAPS).assertTextEquals("Thoughts: 2")
+        state = state.copy(status = SilenceStatus.RINGING)
+        onNodeWithTag(SilenceTags.TAP_AREA).assertDoesNotExist()
+    }
+
+    @Test
     fun form_countsByButtonAndByTyping() = runComposeUiTest {
         var state by mutableStateOf(SilenceState(SilenceStatus.FORM, session = ENDED))
         setContent {
@@ -147,6 +165,15 @@ class SilenceScreensTest {
         assertEquals(listOf<SilenceIntent>(SilenceIntent.Save), sent)
         onNodeWithTag(SilenceTags.ATTEMPTS).performTextReplacement("")
         onNodeWithTag(SilenceTags.SAVE).assertIsNotEnabled()
+    }
+
+    @Test
+    fun form_showsWhenThoughtsCame() = runComposeUiTest {
+        var state by mutableStateOf(SilenceState(SilenceStatus.FORM, session = ENDED.copy(taps = listOf(65, 200))))
+        setContent { PranaTheme { SilenceScreen(state, { sent += it }, actions) } }
+        onNodeWithTag(SilenceTags.BEADS).assertContentDescriptionEquals("Thoughts came at 1:05, 3:20")
+        state = state.copy(session = ENDED)
+        onNodeWithTag(SilenceTags.BEADS).assertDoesNotExist()
     }
 
     @Test

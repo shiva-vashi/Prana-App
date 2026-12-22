@@ -29,6 +29,9 @@ class SilenceRepositoryImpl(database: PranaDatabase, private val dispatchers: Di
             queries.startSession(startedAt.toEpochMilliseconds(), day.toString(), plannedSeconds.toLong())
         }
 
+    override suspend fun addTap(id: Long, second: Int): Outcome<Unit> =
+        storageCatching { queries.addTap(second.toString(), id) }
+
     override suspend fun end(id: Long, actualSeconds: Int): Outcome<Unit> =
         storageCatching { queries.endSession(actualSeconds.toLong(), id) }
 
@@ -58,6 +61,7 @@ internal fun SilenceEntity.toDomain() = SilenceSession(
     thoughts = thoughts?.toInt(),
     attempts = attempts?.toInt(),
     note = note,
+    taps = taps.split(' ').filter { it.isNotEmpty() }.map { it.toInt() },
 )
 
 internal fun SilenceSession.toEntity() = SilenceEntity(
@@ -69,4 +73,5 @@ internal fun SilenceSession.toEntity() = SilenceEntity(
     thoughts = thoughts?.toLong(),
     attempts = attempts?.toLong(),
     note = note,
+    taps = taps.joinToString(" "),
 )

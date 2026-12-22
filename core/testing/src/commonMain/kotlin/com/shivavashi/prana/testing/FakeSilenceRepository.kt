@@ -24,6 +24,9 @@ class FakeSilenceRepository : SilenceRepository {
         }
     }
 
+    override suspend fun addTap(id: Long, second: Int): Outcome<Unit> =
+        change(id) { if (it.isRunning) it.copy(taps = it.taps + second) else it }
+
     override suspend fun end(id: Long, actualSeconds: Int): Outcome<Unit> =
         change(id) { if (it.isRunning) it.copy(actualSeconds = actualSeconds) else it }
 

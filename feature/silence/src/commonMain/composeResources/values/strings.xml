@@ -21,7 +21,10 @@
 
     <!-- The countdown and its alarm -->
     <string name="silence_time_left">Time left</string>
-    <string name="silence_running_hint">You can lock the phone. The bell will still come.</string>
+    <string name="silence_running_hint">Tap anywhere when a thought comes.\nYou can lock the phone. The bell will still come.</string>
+    <string name="silence_count_thought">Count a thought</string>
+    <!-- %1$s is how many were counted by tapping. -->
+    <string name="silence_taps">Thoughts: %1$s</string>
     <string name="silence_end_early">End early</string>
     <string name="silence_over">Your silence is complete</string>
     <string name="silence_close">Close</string>
@@ -30,6 +33,9 @@
     <string name="silence_form_title">How was it?</string>
     <!-- %1$s is a time such as 10:00. -->
     <string name="silence_form_sat">You sat for %1$s.</string>
+    <!-- For screen readers. %1$s is a list of times such as 1:05, 3:20. -->
+    <string name="silence_beads">Thoughts came at %1$s</string>
+    <string name="silence_beads_hint">Your silence, clockwise from the top. The beads glow where thoughts came.</string>
     <string name="silence_thoughts">How many thoughts?</string>
     <string name="silence_attempts">How many times did you try to regain calm?</string>
     <string name="silence_count_error">Enter a number from 0 to %1$s.</string>

@@ -135,7 +135,8 @@ Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, what was added and t
 
 Breath: `GetBreathChoicesUseCase`, `SaveBreathChoicesUseCase`.
 
-Silence: `ObserveSilenceUseCase`, `StartSilenceUseCase`, `EndSilenceUseCase` (works out the time
+Silence: `ObserveSilenceUseCase`, `StartSilenceUseCase`, `CountThoughtUseCase` (a tap during
+the countdown), `EndSilenceUseCase` (works out the time
 really sat), `SaveSilenceUseCase` (the form, first or edited), `DeleteSilenceUseCase`, over
 `SilenceRepository`. The pure functions `silencePoints(sessions, metric, range, today)` and
 `silenceStats(sessions, today)` are behind the insights.

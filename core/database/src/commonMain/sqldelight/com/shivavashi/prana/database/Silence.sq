@@ -11,7 +11,9 @@ CREATE TABLE silenceEntity (
     -- NULL until the form is saved.
     thoughts INTEGER,
     attempts INTEGER,
-    note TEXT NOT NULL DEFAULT ''
+    note TEXT NOT NULL DEFAULT '',
+    -- When a thought was tapped: seconds from the start with spaces between, such as '12 95'.
+    taps TEXT NOT NULL DEFAULT ''
 );
 
 selectSessions:
@@ -28,6 +30,12 @@ WHERE NOT EXISTS (SELECT 1 FROM silenceEntity WHERE thoughts IS NULL);
 endSession:
 UPDATE silenceEntity
 SET actualSeconds = :actualSeconds
+WHERE id = :id AND actualSeconds IS NULL;
+
+-- One more thought, while the countdown runs.
+addTap:
+UPDATE silenceEntity
+SET taps = trim(taps || ' ' || :second)
 WHERE id = :id AND actualSeconds IS NULL;
 
 saveForm:

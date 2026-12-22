@@ -27,6 +27,15 @@ class StartSilenceUseCase(
     }
 }
 
+/** Counts a thought that came now, during the countdown. */
+class CountThoughtUseCase(private val repository: SilenceRepository, private val clock: Clock) {
+    suspend operator fun invoke(session: SilenceSession): Outcome<Unit> {
+        if (session.taps.size >= MAX_SILENCE_COUNT) return Outcome.Success(Unit)
+        val elapsed = (clock.now() - session.startedAt).inWholeSeconds
+        return repository.addTap(session.id, elapsed.coerceIn(0, session.plannedSeconds.toLong()).toInt())
+    }
+}
+
 /** Ends the countdown now: early, or in full once its time is up. The form comes next. */
 class EndSilenceUseCase(private val repository: SilenceRepository, private val clock: Clock) {
     suspend operator fun invoke(session: SilenceSession): Outcome<Unit> {

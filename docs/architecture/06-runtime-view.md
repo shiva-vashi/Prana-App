@@ -167,6 +167,10 @@ stateDiagram-v2
 The open session is a row in `silenceEntity`, and what is left comes from its start time and
 the phone's clock. So it survives the app being closed, and at most one is open.
 
+A tap during the countdown adds its second to the row's `taps`, so none is lost if the app is closed.
+The form starts with that number of thoughts until the user changes it. `ThoughtBeads` draws
+`SilenceSession.tapsPerBead()`: the time sat, spread over 108 beads.
+
 Two things can ring the bell, and the second one to try does nothing:
 
 - `SilenceKeeper` runs in `App`, on whatever page the user is. It rings at the end, stops the

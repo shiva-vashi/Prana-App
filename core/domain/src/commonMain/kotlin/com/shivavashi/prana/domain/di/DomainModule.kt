@@ -2,6 +2,7 @@ package com.shivavashi.prana.domain.di
 
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
+import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
@@ -93,6 +94,7 @@ val domainModule = module {
     factoryOf(::MarkLotusSeenUseCase)
     factoryOf(::ObserveSilenceUseCase)
     factoryOf(::StartSilenceUseCase)
+    factoryOf(::CountThoughtUseCase)
     factoryOf(::EndSilenceUseCase)
     factoryOf(::SaveSilenceUseCase)
     factoryOf(::DeleteSilenceUseCase)

@@ -55,8 +55,8 @@
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes
-- **Silence:** sit until the bell, note your thoughts, and see your calm over
-  30, 90 or 360 days
+- **Silence:** sit until the bell, tap when a thought comes, then see when they
+  came on a ring of beads, and your calm over 30, 90 or 360 days
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa

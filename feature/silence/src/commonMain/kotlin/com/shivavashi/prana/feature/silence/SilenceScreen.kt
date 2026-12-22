@@ -4,7 +4,9 @@
 package com.shivavashi.prana.feature.silence
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -52,12 +56,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
+import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.action_back
 import com.shivavashi.prana.feature.silence.generated.resources.action_cancel
 import com.shivavashi.prana.feature.silence.generated.resources.action_save
 import com.shivavashi.prana.feature.silence.generated.resources.silence_allow
 import com.shivavashi.prana.feature.silence.generated.resources.silence_close
+import com.shivavashi.prana.feature.silence.generated.resources.silence_count_thought
 import com.shivavashi.prana.feature.silence.generated.resources.silence_discard
 import com.shivavashi.prana.feature.silence.generated.resources.silence_discard_body
 import com.shivavashi.prana.feature.silence.generated.resources.silence_discard_confirm
@@ -78,6 +84,7 @@ import com.shivavashi.prana.feature.silence.generated.resources.silence_note_sil
 import com.shivavashi.prana.feature.silence.generated.resources.silence_over
 import com.shivavashi.prana.feature.silence.generated.resources.silence_running_hint
 import com.shivavashi.prana.feature.silence.generated.resources.silence_start
+import com.shivavashi.prana.feature.silence.generated.resources.silence_taps
 import com.shivavashi.prana.feature.silence.generated.resources.silence_time_left
 import com.shivavashi.prana.feature.silence.generated.resources.silence_title
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
@@ -96,6 +103,9 @@ object SilenceTags {
     const val NOTIFICATIONS_NOTE = "silence_note_notifications"
     const val EXACT_NOTE = "silence_note_exact"
     const val TIME_LEFT = "silence_time_left"
+    const val TAP_AREA = "silence_tap_area"
+    const val TAPS = "silence_taps"
+    const val BEADS = "silence_beads"
     const val END = "silence_end"
     const val CLOSE = "silence_close"
     const val THOUGHTS = "silence_thoughts"
@@ -252,10 +262,42 @@ internal fun Hint(text: String) {
 /** The countdown and its bell: near-black in every theme, so it doesn't light up a dark room. */
 @Composable
 private fun Sitting(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
+    Box(Modifier.fillMaxSize().background(DarkRoom)) {
+        // Behind the rest, so that End early keeps its own taps.
+        if (state.status == SilenceStatus.RUNNING) ThoughtTaps(state, onIntent)
+        SittingContent(state, onIntent, snackbar)
+    }
+}
+
+/** The whole screen counts a thought when tapped, with a short pulse for closed eyes if Haptics is on. */
+@Composable
+private fun ThoughtTaps(state: SilenceState, onIntent: (SilenceIntent) -> Unit) {
+    val taps = state.session?.taps?.size ?: 0
+    val haptics = rememberHaptics()
+    var previous by remember { mutableIntStateOf(taps) }
+    LaunchedEffect(taps) {
+        if (state.haptics && taps > previous) haptics.shortPulse()
+        previous = taps
+    }
+    val label = stringResource(Res.string.silence_count_thought)
+    Box(
+        Modifier
+            .fillMaxSize()
+            // No ripple: it would light up the dark room.
+            .clickable(interactionSource = null, indication = null, role = Role.Button) {
+                onIntent(SilenceIntent.CountThought)
+            }
+            .semantics { contentDescription = label }
+            .testTag(SilenceTags.TAP_AREA),
+    )
+}
+
+@Composable
+private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
     val isRinging = state.status == SilenceStatus.RINGING
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().background(DarkRoom).safeDrawingPadding().padding(24.dp),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
     ) {
         Spacer(Modifier.weight(1f))
         if (isRinging) {
@@ -274,6 +316,14 @@ private fun Sitting(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snac
                 color = DimText,
                 modifier = Modifier.testTag(SilenceTags.TIME_LEFT),
             )
+            val taps = state.session?.taps?.size ?: 0
+            if (taps > 0) {
+                Text(
+                    stringResource(Res.string.silence_taps, taps.toString()),
+                    color = DimText,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(SilenceTags.TAPS),
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
         SnackbarHost(snackbar)
@@ -310,6 +360,7 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             modifier = Modifier.semantics { heading() },
         )
         Hint(stringResource(Res.string.silence_form_sat, formatTime((state.session?.actualSeconds ?: 0).seconds)))
+        state.session?.let { ThoughtBeads(it) }
         SilenceFormFields(state.form, onChange = { onIntent(SilenceIntent.ChangeForm(it)) })
     }
     Button(

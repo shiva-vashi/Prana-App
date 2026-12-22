@@ -12,6 +12,13 @@ workflow.
 - **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
   minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
   thoughts came, how many times you tried to regain calm, and for a note if you like.
+  - Tap anywhere during the countdown when a thought comes. The form then starts with that
+    number, which you can still change. A short pulse confirms each tap, if Haptics is on in
+    Settings.
+  - The form also shows your silence as a ring of 108 beads, clockwise from the top. The beads
+    glow where thoughts came, more so where several did. Past sessions show it too.
+  - The moments are stored with the session (migration `17.sqm`, schema version 18) and in
+    backup files.
   - The countdown goes on while the phone is locked or the app is closed. Ending it early asks
     for the same form. A form that wasn't filled in waits for you.
   - The bell rings for a minute, or until you close it. On silent the phone only vibrates.
