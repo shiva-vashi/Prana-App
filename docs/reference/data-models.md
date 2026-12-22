@@ -277,7 +277,8 @@ A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership
 or count's day, points at a missing count or group, or holds a vow or a silence with impossible terms, an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
-characters. Restore then replaces every table except `reminderEntity` in one transaction.
+characters. A group's target date outside the years 1 to 9999, which older versions took from a link, is left out
+instead. Restore then replaces every table except `reminderEntity` in one transaction.
 
 ## Group share links
 
@@ -286,8 +287,8 @@ characters. Restore then replaces every table except `reminderEntity` in one tra
 | Param | Field | Required | Limit |
 | --- | --- | --- | --- |
 | `n` | name | Yes | 60 chars |
-| `t` | target | Yes, > 0 | — |
-| `d` | target date `yyyy-MM-dd` | No | — |
+| `t` | target | Yes | 1 to 99,999,999 |
+| `d` | target date `yyyy-MM-dd` | No | Years 1 to 9999; any other date is left out |
 | `s` | description | No | 200 chars |
 
 Example:

@@ -10,6 +10,7 @@ import android.media.AudioAttributes
 import android.os.Looper
 import android.os.VibratorManager
 import android.provider.Settings
+import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeSilenceRepository
@@ -31,6 +32,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** The bell's Android side: its alarm, its notification and the vibration. */
@@ -47,6 +52,10 @@ class SilenceAlarmTest {
     private val end = Instant.parse("2026-12-22T06:10:00Z")
     private val repository = FakeSilenceRepository()
     private lateinit var alarm: AndroidSilenceAlarm
+    private val now = Instant.parse("2026-12-22T06:30:00Z")
+    private val clock = object : Clock {
+        override fun now() = this@SilenceAlarmTest.now
+    }
 
     @Before
     fun setUp() {
@@ -58,6 +67,8 @@ class SilenceAlarmTest {
                 module {
                     single { alarm }
                     single { ObserveSilenceUseCase(repository) }
+                    single<Clock> { clock }
+                    single { EndSilenceUseCase(repository, clock) }
                 },
             )
         }
@@ -138,5 +149,42 @@ class SilenceAlarmTest {
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, intent.action)
         assertEquals("package:${context.packageName}", intent.dataString)
+    }
+
+    /** A sitting of ten minutes that ends this long from now. */
+    private fun sittingThatEndsIn(time: Duration) {
+        repository.sessions.value = listOf(SilenceSession(1, now + time - 10.minutes, LocalDate(2026, 12, 22), 600))
+    }
+
+    @Test
+    fun swipingItAway_closesTheSittingSoItDoesNotRingAgain() = runBlocking {
+        sittingThatEndsIn((-20).seconds)
+        alarm.ring()
+        broadcast(SilenceAlarmReceiver.ACTION_DISMISSED)
+        assertEquals(600, repository.sessions.value.single().actualSeconds)
+    }
+
+    @Test
+    fun aLateSwipe_leavesASittingThatStillCountsDown() = runBlocking {
+        sittingThatEndsIn(5.minutes)
+        broadcast(SilenceAlarmReceiver.ACTION_DISMISSED)
+        assertTrue(repository.sessions.value.single().isRunning)
+    }
+
+    @Test
+    fun afterARestartOrAnUpdate_theBellIsSetAgain() = runBlocking {
+        sittingThatEndsIn(5.minutes)
+        listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED).forEach { action ->
+            broadcast(action)
+            assertEquals((now + 5.minutes).toEpochMilliseconds(), alarms.scheduledAlarms.single().triggerAtMs, action)
+            alarm.stop()
+        }
+    }
+
+    @Test
+    fun afterARestart_aBellThatIsLongOverStaysQuiet() = runBlocking {
+        sittingThatEndsIn((-2).minutes)
+        broadcast(Intent.ACTION_BOOT_COMPLETED)
+        assertEquals(emptyList(), alarms.scheduledAlarms)
     }
 }

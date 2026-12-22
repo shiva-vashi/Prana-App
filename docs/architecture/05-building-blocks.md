@@ -140,7 +140,7 @@ C4Component
     Rel(nav, listVm, "koinViewModel()")
     Rel(nav, counterVm, "koinViewModel()")
     Rel(nav, insVm, "koinViewModel(groupId)")
-    Rel(links, listVm, "ImportGroup intent")
+    Rel(links, listVm, "OpenGroupLink intent")
     Rel(listVm, uc, "Calls")
     Rel(counterVm, uc, "Calls")
     Rel(insVm, uc, "Calls")

@@ -1,7 +1,9 @@
 package com.shivavashi.prana.feature.counter.more
 
 import android.app.Application
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import org.junit.runner.RunWith
@@ -9,6 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowPackageManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -20,6 +23,19 @@ import kotlin.test.assertTrue
 class PlatformActionsTest {
 
     private fun nextIntent(): Intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+    /** Registers an app that opens https links only, so market links have no handler. */
+    private fun ShadowPackageManager.addBrowser() {
+        val browser = ComponentName("org.example.browser", "Browser")
+        addActivityIfNotPresent(browser)
+        addIntentFilterForActivity(
+            browser,
+            IntentFilter(Intent.ACTION_VIEW).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme("https")
+            },
+        )
+    }
 
     private fun withActions(block: (PlatformActions) -> Unit) = runComposeUiTest {
         lateinit var actions: PlatformActions
@@ -53,6 +69,14 @@ class PlatformActionsTest {
     }
 
     @Test
+    fun openStoreListing_withoutPlayStore_opensTheWebPage() = withActions { actions ->
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true)
+        shadowOf(RuntimeEnvironment.getApplication().packageManager).addBrowser()
+        actions.openStoreListing()
+        assertEquals(AppInfo.PLAY_URL, nextIntent().dataString)
+    }
+
+    @Test
     fun shareText_opensChooserWithText() = withActions { actions ->
         actions.shareText("Try Prana")
         val chooser = nextIntent()
@@ -72,6 +96,7 @@ class PlatformActionsTest {
         val fake = object : PlatformActions {
             override val appVersion = "1.0.0 (1)"
             override val deviceInfo = "Android 14 · Google Pixel 8"
+            override val downloadUrl = "https://example.org"
             override fun sendEmail(to: String, subject: String, body: String) = true
             override fun openStoreListing() = Unit
             override fun openUrl(url: String) = Unit

@@ -142,11 +142,14 @@ class BreathViewModel(
         }
     }
 
-    private fun digits(text: String) = text.filter(Char::isDigit).take(MAX_DIGITS)
+    private fun digits(text: String) = text.withPlainDigits().filter(Char::isDigit).take(MAX_DIGITS)
+
+    /** Hindi and other keyboards type digits of their own, such as ५ for 5. */
+    private fun String.withPlainDigits() = map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("")
 
     /** Some keyboards offer only a comma for the decimals. */
     private fun decimal(text: String): String {
-        val number = text.replace(',', '.').filter { it.isDigit() || it == '.' }
+        val number = text.withPlainDigits().replace(',', '.').filter { it.isDigit() || it == '.' }
         return MINUTES_PATTERN.find(number)?.value.orEmpty()
     }
 

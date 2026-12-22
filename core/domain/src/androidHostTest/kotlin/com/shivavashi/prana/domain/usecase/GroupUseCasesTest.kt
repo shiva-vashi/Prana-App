@@ -1,18 +1,23 @@
 package com.shivavashi.prana.domain.usecase
 
-import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class GroupUseCasesTest {
 
@@ -60,9 +65,31 @@ class GroupUseCasesTest {
     }
 
     @Test
-    fun import_passesCreateFailureThrough() = runTest {
-        groups.failWrites = true
-        val result = ImportGroupUseCase(groups)("prana://group?n=Ekadashi&t=1008")
-        assertIs<AppError.Storage>((result as Outcome.Failure).error)
+    fun groupLink_isReadWithoutAddingTheGroup() = runTest {
+        val read = ReadGroupLinkUseCase(groups)
+        val link = "prana://group?n=Ekadashi&t=1008"
+        assertEquals(GroupLinkResult.New(SharedGroup("Ekadashi", null, 1008, null)), read(link))
+        assertEquals(emptyList(), groups.groups)
+        save(null, GroupInput("ekadashi", null, 1000, null, emptySet()))
+        assertEquals(GroupLinkResult.AlreadyExists("Ekadashi"), read(link))
+    }
+
+    @Test
+    fun groupLink_leavesOutWhatTheGroupDialogWouldNotTake() = runTest {
+        val read = ReadGroupLinkUseCase(groups)
+        listOf("%2B12027-01-31", "-0001-01-31", "soon").forEach { date ->
+            val expected = GroupLinkResult.New(SharedGroup("Far", null, 1008, targetDate = null))
+            assertEquals(expected, read("prana://group?n=Far&t=1008&d=$date"), date)
+        }
+        assertIs<GroupLinkResult.New>(read("prana://group?n=Big&t=99999999"))
+        listOf("100000000", "2147483647", "0", "-5").forEach { target ->
+            assertEquals(GroupLinkResult.NotALink, read("prana://group?n=Big&t=$target"), target)
+        }
+    }
+
+    @Test
+    fun dailyPace_ofAHugeTargetDoesNotOverflow() {
+        val group = CountGroup(1, "Big", null, Int.MAX_VALUE, today.plus(1, DateTimeUnit.DAY), Instant.DISTANT_PAST)
+        assertEquals(1_073_741_824, GroupProgress.of(group, emptyList(), emptyMap(), today).dailyPace)
     }
 }

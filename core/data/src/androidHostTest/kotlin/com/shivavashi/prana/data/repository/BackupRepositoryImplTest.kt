@@ -457,6 +457,14 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun aTargetDateTheFileCannotHold_isLeftOutInsteadOfRefusingTheBackup() = runTest {
+        // Older versions took such a date from a group link and wrote it into every backup.
+        val file = json().replace("\"targetDate\":\"2026-12-31\"", "\"targetDate\":\"+12027-01-31\"")
+        val read = assertIs<BackupReadResult.Ready>(backups.read(file.encodeToByteArray()))
+        assertEquals(data.groups.map { it.copy(targetDate = null) }, read.data.groups)
+    }
+
+    @Test
     fun rejectsBadDatesAndNames() = runTest {
         assertInvalidWith("\"targetDate\":\"2026-12-31\"", "\"targetDate\":\"2026-02-30\"")
         assertInvalidWith("\"day\":\"2026-12-19\"", "\"day\":\"19/12/2026\"")

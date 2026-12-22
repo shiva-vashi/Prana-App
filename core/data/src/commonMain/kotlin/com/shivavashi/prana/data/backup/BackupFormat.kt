@@ -20,6 +20,7 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.isGroupTargetDate
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -211,7 +212,8 @@ internal object BackupFormat {
             name = name,
             description = description,
             target = target,
-            targetDate = targetDate?.let(::date),
+            // A link could once set a year that the file's dates can't hold. Such a backup still restores.
+            targetDate = targetDate?.let(LocalDate::parse)?.takeIf { it.isGroupTargetDate },
             createdAt = instant(createdAt),
             collapsed = collapsed,
         )

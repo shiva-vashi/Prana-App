@@ -10,6 +10,9 @@ interface PlatformActions {
     /** e.g. "Android 14 · Google Pixel 8". */
     val deviceInfo: String
 
+    /** The page to share so others can get the app. */
+    val downloadUrl: String
+
     /** Opens the email app with a draft; returns false if no email app is installed. */
     fun sendEmail(to: String, subject: String, body: String): Boolean
 

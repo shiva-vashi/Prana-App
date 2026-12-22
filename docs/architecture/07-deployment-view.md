@@ -1,6 +1,6 @@
 ---
 title: 7. Deployment view
-last_updated: 2026-12-15
+last_updated: 2026-12-22
 ---
 
 # 7. Deployment view
@@ -50,7 +50,5 @@ Workflows marked *(shared)* are short callers of
 [`shiva-vashi/shared-workflows`](https://github.com/shiva-vashi/shared-workflows), pinned at `@v1`.
 The build, test and release workflows stay in this repository: the shared ones are for Python projects.
 
-To make these checks block merges into `main`, set them as required checks:
-[branch protection](../ci/branch-protection.md).
-
-Details: [deployment guide](../operations/deployment.md).
+To make these checks block merges into `main`, set them as required checks in the
+repository settings on GitHub.

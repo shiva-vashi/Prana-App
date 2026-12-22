@@ -30,6 +30,9 @@ private class IosPlatformActions : PlatformActions {
 
     override val deviceInfo: String = "iOS ${UIDevice.currentDevice.systemVersion} · ${machineName()}"
 
+    // No App Store listing; the releases page is the only download page.
+    override val downloadUrl: String = AppInfo.RELEASES_URL
+
     override fun sendEmail(to: String, subject: String, body: String): Boolean {
         val url = NSURL.URLWithString("mailto:$to?subject=${subject.percentEncoded()}&body=${body.percentEncoded()}")
             ?.takeIf { UIApplication.sharedApplication.canOpenURL(it) }
@@ -38,8 +41,7 @@ private class IosPlatformActions : PlatformActions {
         return true
     }
 
-    // No App Store listing; the releases page is the only download page.
-    override fun openStoreListing() = openUrl(AppInfo.RELEASES_URL)
+    override fun openStoreListing() = openUrl(downloadUrl)
 
     override fun openUrl(url: String) {
         NSURL.URLWithString(url)?.let(::open)

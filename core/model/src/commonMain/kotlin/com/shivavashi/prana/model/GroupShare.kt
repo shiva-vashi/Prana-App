@@ -19,7 +19,10 @@ object GroupShare {
 
     fun webLink(group: SharedGroup): String = "$WEB_PAGE?${query(group)}"
 
-    /** Finds a group link anywhere in [text] (e.g. a whole shared message) and reads it. */
+    /**
+     * Finds a group link anywhere in [text] (e.g. a whole shared message) and reads it. Anyone can write
+     * a link, so what the New group dialog wouldn't take is left out or refused.
+     */
     @Suppress("ReturnCount") // one early return per required field
     fun parse(text: String): SharedGroup? {
         val link = LINK.find(text)?.value ?: return null
@@ -30,8 +33,8 @@ object GroupShare {
             }
             .toMap()
         val name = params["n"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val target = params["t"]?.toIntOrNull()?.takeIf { it > 0 } ?: return null
-        val date = params["d"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val target = params["t"]?.toIntOrNull()?.takeIf { it in 1..MAX_GROUP_TARGET } ?: return null
+        val date = params["d"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { it.isGroupTargetDate }
         return SharedGroup(
             name = name.take(MAX_NAME),
             description = params["s"]?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),

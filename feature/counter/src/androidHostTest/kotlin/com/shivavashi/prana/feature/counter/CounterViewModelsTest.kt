@@ -6,11 +6,11 @@ import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
 import com.shivavashi.prana.domain.usecase.GroupInput
-import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.ReadGroupLinkUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
@@ -28,9 +28,11 @@ import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
+import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -47,6 +49,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -79,7 +82,7 @@ class CounterViewModelsTest {
         DeleteGroupUseCase(groups),
         SetGroupsForCountUseCase(groups),
         CompleteReachedCountsUseCase(repository),
-        ImportGroupUseCase(groups),
+        ReadGroupLinkUseCase(groups),
     )
 
     private fun counterVm(id: Long) = CounterViewModel(
@@ -214,21 +217,43 @@ class CounterViewModelsTest {
     }
 
     @Test
-    fun importGroupAddsItOnceAndSkipsDuplicates() = runTest {
+    fun groupLink_addsTheGroupOnlyOnceTheUserAgrees() = runTest {
         val list = listVm()
         val link = "Join: prana://group?n=Navaratri%20Japa&t=100000&d=2026-12-06&s=For%20family"
-        list.onIntent(CountListIntent.ImportGroup(link))
+        list.onIntent(CountListIntent.OpenGroupLink(link))
+        val shared = SharedGroup("Navaratri Japa", "For family", 100_000, LocalDate(2026, 12, 6))
+        assertEquals(ListDialog.AddSharedGroup(shared), list.state.value.dialog)
+        assertEquals(emptyList(), groups.groups)
+        list.onIntent(CountListIntent.DismissDialog)
+        assertEquals(emptyList(), groups.groups)
+
+        list.onIntent(CountListIntent.OpenGroupLink(link))
+        list.onIntent(CountListIntent.AddSharedGroup(shared))
+        assertNull(list.state.value.dialog)
         assertEquals(ListNotice.GroupAdded("Navaratri Japa"), list.state.value.notice)
         val group = groups.groups.single()
-        assertEquals("For family", group.description)
-        assertEquals(100000, group.target)
-        assertEquals(LocalDate(2026, 12, 6), group.targetDate)
-        list.onIntent(CountListIntent.NoticeShown)
-        list.onIntent(CountListIntent.ImportGroup(link.replace("Navaratri", "navaratri")))
-        assertEquals(ListNotice.GroupExists("navaratri Japa"), list.state.value.notice)
-        assertEquals(1, groups.groups.size)
-        list.onIntent(CountListIntent.ImportGroup("hello"))
+        assertEquals(shared, SharedGroup(group.name, group.description, group.target, group.targetDate))
+    }
+
+    @Test
+    fun groupLink_isRefusedForAGroupThatExistsAndForOtherText() = runTest {
+        val list = listVm()
+        list.onIntent(CountListIntent.SaveGroup(null, input("Navaratri", 100)))
+        list.onIntent(CountListIntent.OpenGroupLink("prana://group?n=navaratri&t=100"))
+        assertEquals(ListNotice.GroupExists("navaratri"), list.state.value.notice)
+        list.onIntent(CountListIntent.OpenGroupLink("hello"))
         assertEquals(ListNotice.NotALink, list.state.value.notice)
+        assertNull(list.state.value.dialog)
+        assertEquals(1, groups.groups.size)
+    }
+
+    @Test
+    fun groupLink_tellsWhenTheGroupCannotBeSaved() = runTest {
+        val list = listVm()
+        groups.failWrites = true
+        list.onIntent(CountListIntent.AddSharedGroup(SharedGroup("Ekadashi", null, 1008, null)))
+        assertNotNull(list.state.value.error)
+        assertNull(list.state.value.notice)
     }
 
     @Test

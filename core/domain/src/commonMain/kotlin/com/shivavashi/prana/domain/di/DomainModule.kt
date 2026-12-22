@@ -15,7 +15,6 @@ import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
-import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
@@ -29,6 +28,7 @@ import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
+import com.shivavashi.prana.domain.usecase.ReadGroupLinkUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
@@ -74,7 +74,7 @@ val domainModule = module {
     factoryOf(::SetGroupsForCountUseCase)
     factoryOf(::ResetGroupUseCase)
     factoryOf(::DeleteGroupUseCase)
-    factoryOf(::ImportGroupUseCase)
+    factoryOf(::ReadGroupLinkUseCase)
     factoryOf(::ObserveGroupInsightsUseCase)
     factoryOf(::ObserveCountInsightsUseCase)
     factoryOf(::CreateBackupUseCase)

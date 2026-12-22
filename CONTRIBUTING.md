@@ -33,7 +33,7 @@ command installs the toolchain and builds the app.
 
 - Use a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 - Keep PRs focused; explain the why.
-- All PR checks must pass ([required checks](docs/ci/branch-protection.md)):
+- All PR checks must pass (required checks):
   `verify` and `review / Dependency Review`.
 
 ## Coding standards

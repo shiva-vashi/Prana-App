@@ -1,6 +1,10 @@
 # Publish Prana to Google Play — First-Time Guide
 
-> **On hold.** Prana is released on GitHub for now ([release-on-github.md](../release-on-github.md)). Google Play needs a developer account and, for a personal account, a 14-day closed test with 12+ testers. This guide is kept for when that changes.
+> **Planned.** You need a developer account and, for a personal account, a 14-day closed test with 12+ testers.
+>
+> **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
+> - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one.
+> - In Step 7, **Use Google-generated key** signs the Play app differently from the GitHub app. People who have the GitHub app then can't update to the Play one: they must back up, uninstall and restore. To avoid that, give Play App Signing the existing key instead. This is hard to change after the first release.
 
 Everything from "I have the app on my phone" to "anyone can install it from the Play Store", in order. Plan on **an afternoon of work**, then **about 2–3 weeks of waiting** (Google requires a 14-day test for new personal accounts, see Step 7).
 
@@ -40,7 +44,7 @@ Google needs a public web link. This repo is public, so GitHub Pages can serve i
 2. Under *Build and deployment*, choose **Deploy from a branch**, pick **main** and **/docs**, then **Save**.
 3. Wait 1–2 minutes, then open **https://shiva-vashi.github.io/Prana-App/**. You should see the privacy policy (`docs/privacy-policy.md`).
 
-The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group adds it.
+The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group offers to add it.
 
 Both links are built into the app: `PRIVACY_URL` in `feature/counter/src/commonMain/kotlin/com/shivavashi/prana/feature/counter/more/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
 

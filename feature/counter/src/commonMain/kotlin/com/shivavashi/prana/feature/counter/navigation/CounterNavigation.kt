@@ -118,12 +118,12 @@ private fun CountListHost(
     viewModel: CountListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    // A tapped group link (the app was opened with it) is imported here.
+    // A tapped group link (the app was opened with it) is answered here.
     val link by IncomingGroupLinks.pending.collectAsState()
     LaunchedEffect(link) {
         val text = link ?: return@LaunchedEffect
         IncomingGroupLinks.consume()
-        viewModel.onIntent(CountListIntent.ImportGroup(text))
+        viewModel.onIntent(CountListIntent.OpenGroupLink(text))
     }
     CountListScreen(
         state = state,

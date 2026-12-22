@@ -35,11 +35,13 @@ object AppInfo {
     const val DEVELOPER = "Shiva Vashi"
     const val SUPPORT_EMAIL = "shiva.vashi.hari@gmail.com"
 
-    /** The release build's package (a future Play listing would use it). */
+    /** The release build's package (also its Google Play id). */
     const val PACKAGE = "com.shivavashi.prana"
+
+    /** Where people get the Android app. */
     const val PLAY_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
 
-    /** Where people download the app: the latest GitHub Release (Prana.apk). */
+    /** The latest GitHub Release. The iPhone app links here, because it has no store listing. */
     const val RELEASES_URL = "https://github.com/shiva-vashi/Prana-App/releases/latest"
 
     /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see docs/README.md). */

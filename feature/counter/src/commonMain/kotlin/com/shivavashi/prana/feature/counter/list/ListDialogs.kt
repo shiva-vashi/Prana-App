@@ -20,6 +20,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_action_ins
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_new_count
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_reset
 import com.shivavashi.prana.feature.counter.generated.resources.group_share_message
+import com.shivavashi.prana.feature.counter.groups.AddSharedGroupDialog
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
@@ -111,6 +112,11 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
         is ListDialog.DeleteGroup -> DeleteGroupDialog(
             group = dialog.group,
             onDelete = { onIntent(CountListIntent.DeleteGroup(dialog.group.id, it)) },
+            onDismiss = dismiss,
+        )
+        is ListDialog.AddSharedGroup -> AddSharedGroupDialog(
+            group = dialog.group,
+            onConfirm = { onIntent(CountListIntent.AddSharedGroup(dialog.group)) },
             onDismiss = dismiss,
         )
         else -> Unit

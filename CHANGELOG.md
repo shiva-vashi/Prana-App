@@ -219,6 +219,8 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- On Android, **Check for updates** and **Share Prana** open Google Play instead of GitHub. The
+  iPhone app still opens GitHub.
 - **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
   properly on Android 7, where `kotlinx-datetime` misses the `java.time` it needs.
   Android 8 to 11 are dropped by choice; phones on them get no more updates.
@@ -276,6 +278,8 @@ workflow.
 - CI: App Release and Code Release now only read the Gradle cache
   (`cache-read-only: true`), so a release run can't write cache entries that
   later `main` runs restore (CodeQL cache-poisoning alert).
+- `main` now requires the `verify` and `review / Dependency Review` checks and no approval, since
+  there is one maintainer. Vulnerabilities can be reported privately on GitHub.
 
 ### Removed
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and
@@ -283,8 +287,24 @@ workflow.
   links to them.
 - `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
+- The GitHub release, deployment and branch protection guides (`docs/release/release-on-github.md`,
+  `docs/operations/deployment.md` and `docs/ci/branch-protection.md`). The release workflows are unchanged, and
+  the Code Release steps are now in `docs/release/code-release.md`.
+
+### Security
+- Tapping a group link asks before it adds the group. Before, any web page could add groups.
+- CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- A group link with a year above 9999 no longer makes every later backup impossible to restore, and
+  backups already made that way now restore, without that date. A link's target can be 99,999,999 at
+  most, as in the app; a larger one gave a negative daily pace.
+- The bell of a silence:
+  - Swiping it away closes it for good. Before, opening the app within a minute rang it again.
+  - Without the notification permission it stops after a minute, even if the app was closed.
+  - It still rings after the phone restarts or the app is updated during the silence.
+- Breathe takes digits from Hindi and other keyboards. Before, they showed but Start stayed off.
+- Release builds number themselves above v1.0.0, so Android accepts them as updates.
 - The counter's title no longer gets cut short ("Om Namah Shiva…") by the
   Insights button: it is slightly smaller, can use two lines, and the bar grows
   with a large phone font.
