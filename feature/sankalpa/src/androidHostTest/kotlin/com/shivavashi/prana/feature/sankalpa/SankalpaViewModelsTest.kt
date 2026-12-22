@@ -157,7 +157,7 @@ class SankalpaViewModelsTest {
         counts.create("A", 108 * 21)
         val vm = newVowViewModel()
         assertFalse(vm.state.value.isGoalTooSmall)
-        vm.onIntent(NewVowIntent.ChooseLength(40))
+        vm.onIntent(NewVowIntent.ChangeLength("40"))
         assertTrue(vm.state.value.isGoalTooSmall)
         assertFalse(vm.state.value.canBegin)
     }
@@ -167,7 +167,7 @@ class SankalpaViewModelsTest {
         counts.create("Gayatri", null)
         val vm = newVowViewModel()
         vm.onIntent(NewVowIntent.ChangeAmount("216"))
-        vm.onIntent(NewVowIntent.ChooseLength(108))
+        vm.onIntent(NewVowIntent.ChangeLength("108"))
         vm.onIntent(NewVowIntent.ChangeIntention("For peace"))
         vm.onIntent(NewVowIntent.SetRestartOnMiss(true))
         vm.onIntent(NewVowIntent.Begin)
@@ -190,7 +190,25 @@ class SankalpaViewModelsTest {
     }
 
     @Test
-    fun dayMarks_fillTheirRows() = assertEquals(listOf(21, 20, 18), VOW_LENGTHS.map(::columnsFor))
+    fun form_takesAnyLengthUpToAYear() = runTest(dispatcher) {
+        counts.create("A", null)
+        val vm = newVowViewModel()
+        listOf("", "0", "366").forEach {
+            vm.onIntent(NewVowIntent.ChangeLength(it))
+            assertFalse(vm.state.value.canBegin, "\"$it\"")
+        }
+        vm.onIntent(NewVowIntent.ChangeLength("36-5"))
+        assertEquals(365, vm.state.value.lengthDays)
+        vm.onIntent(NewVowIntent.ChangeLength("11"))
+        vm.onIntent(NewVowIntent.Begin)
+        assertEquals(11, vows.vows.value.single().lengthDays)
+    }
+
+    @Test
+    fun dayMarks_fillTheirRowsWhenTheyCan() {
+        assertEquals(listOf(21, 20, 18), VOW_LENGTHS.map(::columnsFor))
+        assertEquals(listOf(21, 21, 21), listOf(1, 11, 365).map(::columnsFor))
+    }
 
     @Test
     fun intention_hasALimit() = runTest(dispatcher) {

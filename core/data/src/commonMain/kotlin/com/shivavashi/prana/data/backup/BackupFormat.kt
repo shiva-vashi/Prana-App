@@ -11,10 +11,10 @@ import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.MAX_VOW_AMOUNT
+import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
-import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.datetime.LocalDate
@@ -188,7 +188,7 @@ internal object BackupFormat {
     private fun BackupVow.toDomain(): Vow {
         require(id in 1..MAX_ID && countId in 1..MAX_ID)
         require(countTitle.length <= MAX_TEXT && intention.length <= MAX_TEXT)
-        require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in VOW_LENGTHS)
+        require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in 1..MAX_VOW_DAYS)
         require(keptDays in 0..lengthDays && missedDays >= 0)
         val vowStatus = VowStatus.valueOf(status)
         require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))

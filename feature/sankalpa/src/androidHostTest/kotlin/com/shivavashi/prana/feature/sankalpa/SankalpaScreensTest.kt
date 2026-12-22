@@ -200,6 +200,7 @@ class SankalpaScreensTest {
                 onIntent = {
                     sent += it
                     if (it is NewVowIntent.ChangeAmount) state = state.copy(amount = it.text)
+                    if (it is NewVowIntent.ChangeLength) state = state.copy(length = it.text)
                     if (it is NewVowIntent.ChangeIntention) state = state.copy(intention = it.text)
                 },
                 onBack = {},
@@ -210,6 +211,7 @@ class SankalpaScreensTest {
         onNodeWithTag(SankalpaTags.CHOICE_PREFIX + 2).performScrollTo().performClick()
         onNodeWithTag(SankalpaTags.AMOUNT).performScrollTo().performTextReplacement("27")
         onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 40).performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.LENGTH).performScrollTo().performTextReplacement("33")
         onNodeWithTag(SankalpaTags.INTENTION).performScrollTo().performTextReplacement("Peace")
         onNodeWithTag(SankalpaTags.RESTART).performScrollTo().assertIsOff().performClick()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsEnabled().performClick()
@@ -217,7 +219,8 @@ class SankalpaScreensTest {
             listOf<Any>(
                 NewVowIntent.ChooseCount(2),
                 NewVowIntent.ChangeAmount("27"),
-                NewVowIntent.ChooseLength(40),
+                NewVowIntent.ChangeLength("40"),
+                NewVowIntent.ChangeLength("33"),
                 NewVowIntent.ChangeIntention("Peace"),
                 NewVowIntent.SetRestartOnMiss(true),
                 NewVowIntent.Begin,
@@ -238,6 +241,9 @@ class SankalpaScreensTest {
         var state by mutableStateOf(form.copy(amount = ""))
         setContent { NewVowScreen(state, {}, {}) }
         onNodeWithText("Enter a number from 1 to 100,000.").assertExists()
+        onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+        state = form.copy(countId = 1, length = "366")
+        onNodeWithText("Enter a number from 1 to 365.").assertExists()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
         state = form.copy(counts = listOf(count.copy(goal = 1_500)), countId = 1)
         onNodeWithText("This count locks at its goal, 500 japa from now", substring = true).assertExists()

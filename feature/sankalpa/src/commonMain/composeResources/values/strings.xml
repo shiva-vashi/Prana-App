@@ -6,7 +6,7 @@
     <string name="error_storage">Couldn't save — please try again.</string>
 
     <!-- The list -->
-    <string name="sankalpa_empty">A sankalpa is a vow: a set amount of japa every day, for 21, 40 or 108 days.</string>
+    <string name="sankalpa_empty">A sankalpa is a vow: a set amount of japa every day, for as many days as you choose. 21, 40 and 108 are traditional.</string>
     <string name="sankalpa_new">New sankalpa</string>
     <string name="sankalpa_past">Past</string>
 
@@ -49,8 +49,9 @@
     <string name="new_count_header">Count</string>
     <string name="new_no_counts">Make a count on the Japa page first. Finished counts can't be used.</string>
     <string name="new_amount">Japa every day</string>
-    <string name="new_amount_error">Enter a number from 1 to %1$s.</string>
+    <string name="new_number_error">Enter a number from 1 to %1$s.</string>
     <string name="new_length_header">Length</string>
+    <string name="new_length">Days</string>
     <string name="new_days">%1$s days</string>
     <string name="new_intention">Intention</string>
     <string name="new_intention_hint">Why are you making this vow? Only you see it.</string>

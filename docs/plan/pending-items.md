@@ -47,6 +47,7 @@ in the commit that finishes it, and delete this file when nothing is left.
   | Sankalpa, empty | Tap `Sankalpa` with no vows | "A sankalpa is a vow…", `New sankalpa` |
   | Sankalpa, no counts | Tap `New sankalpa` with no open count | "Make a count on the Japa page first…" |
   | Sankalpa, making | Choose a count, `Japa every day` = 2, `21 days`, an intention, `Begin today` | `Day 1 of 21`, the intention, `Today: 0 / 2`, `Kept: 0 · Missed: 0` |
+  | Sankalpa, own length | `Days` = 33; then 0 or 366 | No length button is chosen; "Enter a number from 1 to 365." and `Begin today` is off |
   | Sankalpa, goal too small | Choose a count with a small goal | "This count locks at its goal…"; `Begin today` is off |
   | Sankalpa, counting | `Count now`, tap `+` twice, Back | `Today: 2 / 2, kept ✓`, `Kept: 1 · Missed: 0` |
   | Sankalpa, deleted count | Delete the count, open Sankalpa | "This count was deleted…", no `Count now` |

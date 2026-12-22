@@ -96,6 +96,7 @@ object SankalpaTags {
     const val FORM = "sankalpa_form"
     const val CHOICE_PREFIX = "sankalpa_choice_"
     const val LENGTH_PREFIX = "sankalpa_length_"
+    const val LENGTH = "sankalpa_length"
     const val AMOUNT = "sankalpa_amount"
     const val INTENTION = "sankalpa_intention"
     const val RESTART = "sankalpa_restart"

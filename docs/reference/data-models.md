@@ -66,7 +66,7 @@ erDiagram
         TEXT countTitle "when it was made"
         TEXT intention "can be empty"
         INTEGER dailyAmount
-        INTEGER lengthDays "21, 40 or 108"
+        INTEGER lengthDays "1 to 365"
         TEXT startDay "yyyy-MM-dd local"
         INTEGER restartOnMiss
         TEXT status "ACTIVE, COMPLETED, ENDED"

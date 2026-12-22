@@ -40,7 +40,7 @@
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
-- **Sankalpa:** keep a daily vow of japa for 21, 40 or 108 days
+- **Sankalpa:** keep a daily vow of japa for 21, 40, 108 or any number of days up to a year
 - **Growing lotus:** every mala opens a petal, and finished flowers fill a pond
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5 or 10 minutes

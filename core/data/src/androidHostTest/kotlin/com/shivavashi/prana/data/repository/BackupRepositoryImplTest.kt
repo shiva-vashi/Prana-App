@@ -255,7 +255,7 @@ class BackupRepositoryImplTest {
     fun rejectsVowsThatMakeNoSense() = runTest {
         assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":0")
         assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":100001")
-        assertInvalidWith("\"lengthDays\":40", "\"lengthDays\":41")
+        assertInvalidWith("\"lengthDays\":40", "\"lengthDays\":366")
         assertInvalidWith("\"keptDays\":40", "\"keptDays\":41")
         assertInvalidWith("\"missedDays\":2", "\"missedDays\":-1")
         assertInvalidWith("\"startDay\":\"2026-10-01\"", "\"startDay\":\"soon\"")

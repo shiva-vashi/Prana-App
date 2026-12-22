@@ -19,7 +19,8 @@ workflow.
   - Backup files carry the japa of deleted counts as one total (`lotusCarried`), so
     the lotus is the same after a restore. It is kept in the new table `lotusEntity`.
 - **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
-  amount of one count for 21, 40 or 108 days, with your intention. Its card shows
+  amount of one count for as many days as you choose (1 to 365; 21, 40 and 108 are
+  one tap away), with your intention. Its card shows
   "Day 12 of 40", today's progress, and the days kept and missed; a completed one
   can be shared as text, without the intention.
   - A missed day is marked and the vow goes on. When making a vow you can choose the

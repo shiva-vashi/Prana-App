@@ -4,8 +4,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-/** How long a vow can be, in days. */
+/** The traditional lengths in days, offered as quick choices. */
 val VOW_LENGTHS: List<Int> = listOf(21, 40, 108)
+
+/** The longest a vow can be, in days. */
+const val MAX_VOW_DAYS = 365
 
 /** The largest daily amount a vow can ask for. */
 const val MAX_VOW_AMOUNT = 100_000

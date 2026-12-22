@@ -44,10 +44,14 @@ private fun DrawScope.drawCross(color: Color, arm: Float, width: Float, center: 
     drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), width)
 }
 
-/** Full rows for every length in VOW_LENGTHS: 1 of 21, 2 of 20 or 6 of 18. */
-internal fun columnsFor(lengthDays: Int): Int = (MAX_COLUMNS downTo 1).first { lengthDays % it == 0 }
+/** Full rows when the length allows it (40 days are 2 of 20, 108 are 6 of 18), and otherwise as many as fit. */
+internal fun columnsFor(lengthDays: Int): Int =
+    (MAX_COLUMNS downTo MIN_COLUMNS).firstOrNull { lengthDays % it == 0 } ?: MAX_COLUMNS
 
 private const val MAX_COLUMNS = 21
+
+/** Fewer would make the marks too large. */
+private const val MIN_COLUMNS = 14
 private const val HALF = 0.5f
 private const val DOT = 0.34f
 private const val FUTURE_DOT = 0.12f

@@ -39,20 +39,22 @@ import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_amount
-import com.shivavashi.prana.feature.sankalpa.generated.resources.new_amount_error
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_begin
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_count_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_days
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_goal_too_small
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention_hint
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_no_counts
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_number_error
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.MAX_VOW_AMOUNT
+import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import org.jetbrains.compose.resources.stringResource
 
@@ -130,23 +132,38 @@ private fun CountRow(count: Count, selected: Boolean, onSelect: () -> Unit) {
 }
 
 @Composable
-private fun AmountField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    OutlinedTextField(
-        value = state.amount,
-        onValueChange = { onIntent(NewVowIntent.ChangeAmount(it)) },
-        label = { Text(stringResource(Res.string.new_amount)) },
-        isError = state.dailyAmount == null,
-        supportingText = if (state.dailyAmount == null) {
-            { Text(stringResource(Res.string.new_amount_error, formatCount(MAX_VOW_AMOUNT))) }
-        } else {
-            null
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth().testTag(SankalpaTags.AMOUNT),
-    )
-}
+private fun AmountField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = NumberField(
+    value = state.amount,
+    label = stringResource(Res.string.new_amount),
+    max = MAX_VOW_AMOUNT,
+    isError = state.dailyAmount == null,
+    modifier = Modifier.testTag(SankalpaTags.AMOUNT),
+) { onIntent(NewVowIntent.ChangeAmount(it)) }
 
+@Composable
+private fun NumberField(
+    value: String,
+    label: String,
+    max: Int,
+    isError: Boolean,
+    modifier: Modifier,
+    onChange: (String) -> Unit,
+) = OutlinedTextField(
+    value = value,
+    onValueChange = onChange,
+    label = { Text(label) },
+    isError = isError,
+    supportingText = if (isError) {
+        { Text(stringResource(Res.string.new_number_error, formatCount(max))) }
+    } else {
+        null
+    },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = modifier.fillMaxWidth(),
+)
+
+/** Any number of days, with the traditional lengths one tap away. */
 @Composable
 private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     Header(stringResource(Res.string.new_length_header))
@@ -154,12 +171,19 @@ private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
         VOW_LENGTHS.forEachIndexed { index, days ->
             SegmentedButton(
                 selected = days == state.lengthDays,
-                onClick = { onIntent(NewVowIntent.ChooseLength(days)) },
+                onClick = { onIntent(NewVowIntent.ChangeLength(days.toString())) },
                 shape = SegmentedButtonDefaults.itemShape(index, VOW_LENGTHS.size),
                 modifier = Modifier.testTag(SankalpaTags.LENGTH_PREFIX + days),
             ) { Text(stringResource(Res.string.new_days, days.toString())) }
         }
     }
+    NumberField(
+        value = state.length,
+        label = stringResource(Res.string.new_length),
+        max = MAX_VOW_DAYS,
+        isError = state.lengthDays == null,
+        modifier = Modifier.testTag(SankalpaTags.LENGTH),
+    ) { onIntent(NewVowIntent.ChangeLength(it)) }
 }
 
 @Composable
