@@ -87,8 +87,8 @@ in the commit that finishes it, and delete this file when nothing is left.
 
 ## 4. Later
 
-- [ ] Japa master page and group page:
-  [designed, not built](japa-master-and-group-view.md).
+- [x] Japa master page and group page: built, see the
+  [design](japa-master-and-group-view.md).
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
   ([known issue](../architecture/11-risks.md#known-issues)).

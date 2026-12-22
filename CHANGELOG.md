@@ -303,7 +303,9 @@ workflow.
   back for a moment. This covers the Settings page, the Japa page's ⚙ and sort order, and the Gita widget page.
 - Android reminders no longer go quiet when a sankalpa comes back, for example after a backup is restored or an
   action is unticked: the alarm is set again at once. A reminder that can't be read when it is due is tried
-  again 15 minutes later.
+  again 15 minutes later. One that Android holds back a little still comes if the app is opened in the meantime.
+- A change on the Reminders page that can't be made because the saved reminders can't be read says so after 5
+  seconds. Before, it waited without a word and held up every later change.
 - A group link with a year above 9999 no longer makes every later backup impossible to restore, and
   backups already made that way now restore, without that date. A link's target can be 99,999,999 at
   most, as in the app; a larger one gave a negative daily pace.

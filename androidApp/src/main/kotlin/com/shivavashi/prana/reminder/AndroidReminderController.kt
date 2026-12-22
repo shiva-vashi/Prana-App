@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.edit
 import com.shivavashi.prana.R
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -20,6 +21,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -48,6 +50,9 @@ class AndroidReminderController(
     /** The reminders this process has set an alarm for, by id. Only used on the main thread. */
     private val scheduled = mutableMapOf<Long, Reminder>()
 
+    /** When each alarm was set for, by reminder id. It outlives the process, as the alarms do. */
+    private val alarmTimes = this.context.getSharedPreferences("reminder_alarms", Context.MODE_PRIVATE)
+
     override val skipsKeptDays: Boolean = true
     override val limitsRepeats: Boolean = false
 
@@ -56,32 +61,45 @@ class AndroidReminderController(
         notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
     override suspend fun schedule(reminder: Reminder) {
-        val next = nextReminder(clock.now(), reminder, timeZone.current())
-        setAlarm(reminder.id, next)
+        setAlarm(reminder.id, next(reminder))
         scheduled[reminder.id] = reminder
     }
 
     override suspend fun cancel(id: Long) {
         alarms.cancel(alarmIntent(id))
+        alarmTimes.edit { remove(id.toString()) }
         scheduled -= id
     }
 
+    private fun next(reminder: Reminder): Instant = nextReminder(clock.now(), reminder, timeZone.current())
+
     /** Inexact, so up to an hour late, but it still arrives while the phone sleeps in the early morning. */
-    private fun setAlarm(id: Long, at: Instant) =
+    private fun setAlarm(id: Long, at: Instant) {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilliseconds(), alarmIntent(id))
+        alarmTimes.edit { putLong(id.toString(), at.toEpochMilliseconds()) }
+    }
 
     /**
      * Sets every alarm once, then goes on setting and removing them as the reminders and sankalpas change.
      * An alarm that is already right is left alone: it may be due but held back by Android, and setting it
-     * again would skip it.
+     * for the next time would skip it. The first time, that is known only from [alarmTimes].
      */
     suspend fun keepInStep() = observe().collect { items ->
         val active = items.filter { it.isActive }.map { it.reminder }
         val ids = active.map { it.id }.toSet()
         // The scheduled ones too: a deleted reminder is no longer in the list.
         (scheduled.keys + items.map { it.reminder.id } - ids).forEach { cancel(it) }
-        active.filter { scheduled[it.id] != it }.forEach { schedule(it) }
+        active.filter { scheduled[it.id] != it }.forEach { reminder ->
+            val waiting = if (reminder.id in scheduled) null else waitingAlarm(reminder)
+            schedule(reminder)
+            if (waiting != null) setAlarm(reminder.id, waiting)
+        }
     }
+
+    /** The alarm that must come before the next one: Android holds it back, or it is the second try of [onAlarm]. */
+    private fun waitingAlarm(reminder: Reminder): Instant? =
+        alarmTimes.getLong(reminder.id.toString(), 0).let(Instant::fromEpochMilliseconds)
+            .takeIf { it > clock.now() - LONGEST_HOLD && it < next(reminder) }
 
     /** Sets every alarm again from what is saved, and removes those of reminders that are off or over. */
     suspend fun reschedule() = observe().first().forEach {
@@ -134,5 +152,8 @@ class AndroidReminderController(
         const val NOTIFICATION_ID = 1
         const val EXTRA_ID = "reminder_id"
         private val RETRY_DELAY = 15.minutes
+
+        /** Android holds an inexact alarm back for an hour at most. */
+        private val LONGEST_HOLD = 1.hours
     }
 }

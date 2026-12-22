@@ -261,6 +261,10 @@ flowchart TD
 reminders and sankalpas, so a restored backup or an unticked action brings an alarm back. It leaves an alarm that is
 already right alone: Android may be holding it back, and setting it again would skip it.
 
+A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the
+`reminder_alarms` preferences. If that was within the last hour, or is the second try after a failed read, the alarm
+is set for that same time again, and the reminder comes late instead of not at all.
+
 `nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
 at one of its local times on one of its days. A time skipped when clocks go forward moves
 later by the gap; a time that comes twice when they go back counts only once. Android may delay

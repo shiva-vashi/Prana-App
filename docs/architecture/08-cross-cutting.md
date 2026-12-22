@@ -22,6 +22,8 @@ last_updated: 2026-12-22
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
 - `PranaApplication` keeps the reminders' alarms in step while the process lives, and logs a failure of that.
+- A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
+  the Reminders page gives up a change after 5 seconds and says that it couldn't save.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
 
 ## Dependency injection

@@ -25,8 +25,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
+import kotlin.time.Duration.Companion.seconds
 
 data class ReminderState(
     /** Null until they have loaded. */
@@ -162,7 +164,12 @@ class ReminderViewModel(
     private fun oneAtATime(block: suspend () -> Unit) {
         viewModelScope.launch {
             // Leaving the page must not stop between saving a reminder and scheduling it.
-            withContext(NonCancellable) { changes.withLock { block() } }
+            withContext(NonCancellable) {
+                changes.withLock {
+                    // While the reminders can't be read, a change would wait for ever and hold up all later ones.
+                    withTimeoutOrNull(TIME_LIMIT) { block() } ?: _state.update { it.copy(saveFailed = true) }
+                }
+            }
         }
     }
 
@@ -175,6 +182,9 @@ class ReminderViewModel(
         }
     }
 }
+
+/** For one change; it usually takes milliseconds. */
+private val TIME_LIMIT = 5.seconds
 
 private fun Reminder.toggled(day: DayOfWeek): Reminder {
     val changed = if (day in days) days - day else days + day

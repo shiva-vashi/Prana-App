@@ -26,7 +26,6 @@ kotlin {
             implementation(kotlin("test"))
             implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.turbine)
 
             implementation(libs.compose.ui.test)
             implementation(libs.androidx.ui.test.manifest)

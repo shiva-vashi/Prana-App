@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -31,8 +32,11 @@ import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -51,6 +55,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** The reminders' ViewModel and page, including the notification permission. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -80,7 +85,7 @@ class ReminderTest {
     private val six = Reminder(id = 1, isOn = true, time = sixAm)
     private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 40, startDay = start, false)
 
-    private fun viewModel(): ReminderViewModel {
+    private fun viewModel(repository: ReminderRepository = this.repository): ReminderViewModel {
         val observeVows = ObserveVowsUseCase(vows)
         return ReminderViewModel(
             ObserveRemindersUseCase(repository, observeVows) { start },
@@ -233,6 +238,25 @@ class ReminderTest {
             vm.onIntent(ReminderIntent.MessageShown)
             assertFalse(vm.state.value.saveFailed)
         }
+    }
+
+    @Test
+    fun aChangeThatTakesTooLong_isReportedAndDoesNotHoldUpTheNext() = runTest {
+        repository.saved.value = listOf(six)
+        var isReadable = true
+        val vm = viewModel(
+            object : ReminderRepository by repository {
+                override fun observe() = if (isReadable) repository.observe() else flow { awaitCancellation() }
+            },
+        )
+        isReadable = false
+        vm.onIntent(ReminderIntent.SetOn(six, false))
+        advanceTimeBy(6.seconds)
+        assertTrue(vm.state.value.saveFailed)
+
+        isReadable = true
+        vm.onIntent(ReminderIntent.SetOn(six, false))
+        assertFalse(repository.saved.value.single().isOn)
     }
 
     // --- Page ---

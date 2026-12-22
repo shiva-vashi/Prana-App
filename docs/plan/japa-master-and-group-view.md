@@ -1,6 +1,6 @@
 # Japa master page and group view
 
-Status: **Design, not built yet.**
+Status: **Built.** The code is in `feature/counter` (`list/`).
 
 ## Why
 

@@ -37,5 +37,4 @@ last_updated: 2026-12-22
 
 | Item | Status | Design |
 | --- | --- | --- |
-| Japa master page and group page (Active / Completed) | Designed, not built | [japa-master-and-group-view.md](../plan/japa-master-and-group-view.md) |
 | Reader and panchang features | Not started | New `:feature:*` modules, see the [development guide](../guides/development.md#adding-a-feature-module) |

@@ -14,7 +14,7 @@ last_updated: 2026-12-22
 3. Run the local gate:
 
    ```powershell
-   .\gradlew.bat ktlintFormat ktlintCheck detekt test verifyRoborazziAndroidHostTest
+   .\gradlew.bat ktlintFormat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest
    ```
 
 4. Update `CHANGELOG.md` under `[Unreleased]` and any affected doc.

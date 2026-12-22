@@ -334,6 +334,53 @@ class ReminderAlarmTest {
         )
     }
 
+    /** Follows the reminders as a new process does, which knows of no alarm yet, until it has set them all. */
+    private suspend fun startNewProcess() {
+        withTimeoutOrNull(50.milliseconds) { controller().keepInStep() }
+    }
+
+    @Test
+    fun newProcess_anAlarmThatIsDueButLate_isNotSkipped() = runBlocking {
+        controller.schedule(six)
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+        startNewProcess()
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+
+        // Once it has come, a new process must not bring it again.
+        controller.onAlarm(1)
+        startNewProcess()
+        assertEquals(1, shown.size)
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    @Test
+    fun newProcess_keepsTheSecondTryOfAReminderThatCouldNotBeRead() = runBlocking {
+        val broken = object : ReminderRepository by repository {
+            override fun observe(): Flow<List<Reminder>> = flow { awaitCancellation() }
+        }
+        now = Instant.parse("2026-12-21T06:04:00-05:00")
+        withTimeoutOrNull(50.milliseconds) { controller(from = broken).onAlarm(1) }
+        startNewProcess()
+        assertAlarmAt("2026-12-21T06:19:00-05:00")
+    }
+
+    @Test
+    fun newProcess_anAlarmDroppedLongAgo_isSetForItsNextTime() = runBlocking {
+        controller.schedule(six)
+        now = Instant.parse("2026-12-21T09:00:00-05:00")
+        startNewProcess()
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    @Test
+    fun newProcess_aReminderTurnedOffAndOnAgain_startsAfresh() = runBlocking {
+        controller.schedule(six)
+        controller.cancel(1)
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+        startNewProcess()
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
     @Test
     fun restartUpdateAndClockChanges_setTheAlarmAgain() {
         listOf(

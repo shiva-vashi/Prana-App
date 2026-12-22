@@ -42,10 +42,10 @@ The debug app installs as **prana-debug** with package `com.shivavashi.prana.dev
 
 ## 3. Verify
 
-1. The app opens on the count list.
+1. The app opens on Home. Tap Japa.
 2. Create a count, open it, tap a few times.
 3. Go back and reopen the app: the count is still there.
-4. Run the checks: `.\gradlew.bat test detekt ktlintCheck` passes.
+4. Run the checks: `.\gradlew.bat testAndroidHostTest :androidApp:testDebugUnitTest detekt ktlintCheck` passes.
 
 ## Next steps
 
