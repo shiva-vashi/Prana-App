@@ -113,6 +113,8 @@ workflow.
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
 ### Fixed
+- "Reset all to 0" on a group now unlocks finished counts, so they can be counted
+  again. Before, they showed 0 but stayed locked.
 - Emulator smoke test: typing into a dialog field no longer closes the dialog.
   The script used to press Back to hide the keyboard, and a Back that arrived
   while the keyboard was still opening closed the Rename dialog too, so the

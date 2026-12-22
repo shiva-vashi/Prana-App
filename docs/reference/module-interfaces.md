@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-15
+last_updated: 2026-12-21
 ---
 
 # Module interfaces
@@ -56,7 +56,7 @@ renameCount(id, "Gayatri 108")
 | `update(id, …, countIds)` | `Outcome<Unit>` | Syncs membership |
 | `setCollapsed(id, collapsed)` | `Outcome<Unit>` | |
 | `setGroupsForCount(countId, groupIds)` | `Outcome<Unit>` | |
-| `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 |
+| `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
 | `delete(id, deleteCounts)` | `Outcome<Unit>` | Optionally deletes member counts |
 
 ## Use cases (`:core:domain`)

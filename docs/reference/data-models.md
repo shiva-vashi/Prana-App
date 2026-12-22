@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-05
+last_updated: 2026-12-21
 ---
 
 # Data models
@@ -69,6 +69,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 | `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
 | Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
+| Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day; a reset to 0 isn't recorded |
 | One settings row | `upsertSettings` writes `id = 0` |
 

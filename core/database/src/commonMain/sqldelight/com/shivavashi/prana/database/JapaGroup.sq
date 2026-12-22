@@ -66,7 +66,7 @@ WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
 
 resetCountsOfGroup:
 UPDATE japaCountEntity
-SET done = 0
+SET done = 0, completedAt = NULL
 WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
 
 resetBaselinesOfGroup:

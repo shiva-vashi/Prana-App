@@ -49,6 +49,9 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     override suspend fun setDone(id: Long, done: Int) =
         update(id) { if (it.isCompleted) it else it.copy(done = done.coerceAtLeast(0)) }
 
+    /** Zeroes and unlocks a count, as a group reset does. */
+    internal fun reset(id: Long) = update(id) { it.copy(done = 0, completedAt = null) }
+
     override suspend fun completeReached(): Outcome<Unit> = write {
         countsState.value = countsState.value.map {
             if (!it.isCompleted && it.isGoalReached && (it.goal ?: 0) > 0) it.copy(completedAt = now) else it

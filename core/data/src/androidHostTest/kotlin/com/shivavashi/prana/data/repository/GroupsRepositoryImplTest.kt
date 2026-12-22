@@ -13,6 +13,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Real SQLDelight queries for groups and memberships. */
@@ -86,6 +87,23 @@ class GroupsRepositoryImplTest {
         groups.reset(g)
         assertEquals(0, counts.observeCount(a).first()!!.done)
         assertEquals(0, groups.observeMembers().first().single().baseline)
+    }
+
+    @Test
+    fun resetUnlocksFinishedCountsSoTheyCanBeCountedAgain() = runTest {
+        val a = (counts.create("A", 10) as Outcome.Success).value
+        counts.setDone(a, 10)
+        counts.completeReached()
+        val g = (groups.create("G", null, 10, null, setOf(a)) as Outcome.Success).value
+        assertTrue(counts.observeCount(a).first()!!.isCompleted)
+
+        groups.reset(g)
+
+        val reset = counts.observeCount(a).first()!!
+        assertEquals(0, reset.done)
+        assertFalse(reset.isCompleted)
+        counts.adjust(a, 1)
+        assertEquals(1, counts.observeCount(a).first()!!.done)
     }
 
     @Test
