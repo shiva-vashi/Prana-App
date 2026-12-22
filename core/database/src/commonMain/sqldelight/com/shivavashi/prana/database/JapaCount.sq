@@ -95,6 +95,12 @@ WHERE m.groupId = :groupId
 GROUP BY d.day
 ORDER BY d.day;
 
+dailyForCount:
+SELECT day, amount
+FROM dailyCountEntity
+WHERE countId = :countId
+ORDER BY day;
+
 -- Rows of deleted counts are left out: a backup holds only what the app shows.
 selectDaily:
 SELECT d.*

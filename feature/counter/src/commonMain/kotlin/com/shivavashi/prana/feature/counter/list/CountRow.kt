@@ -45,6 +45,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.action_delete
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_completed
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_menu
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.row_action_groups
 import com.shivavashi.prana.feature.counter.generated.resources.row_action_rename
 import com.shivavashi.prana.feature.counter.generated.resources.row_action_reset
@@ -60,11 +61,14 @@ private enum class RowAction(val label: StringResource) {
     Rename(Res.string.row_action_rename),
     Groups(Res.string.row_action_groups),
     Settings(Res.string.row_action_settings),
+    Insights(Res.string.group_action_insights),
     Reset(Res.string.row_action_reset),
     Delete(Res.string.action_delete),
 }
 
-private fun RowAction.toIntent(count: Count): CountListIntent = when (this) {
+/** Null for Insights, which opens a page instead of asking the ViewModel. */
+private fun RowAction.toIntent(count: Count): CountListIntent? = when (this) {
+    RowAction.Insights -> null
     RowAction.Rename -> CountListIntent.OpenDialog(ListDialog.Rename(count))
     RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
     RowAction.Settings -> CountListIntent.OpenDialog(ListDialog.CountSettings(count))
@@ -74,13 +78,18 @@ private fun RowAction.toIntent(count: Count): CountListIntent = when (this) {
 
 /** A count row with swipe-to-delete and its menu. */
 @Composable
-internal fun CountItem(count: Count, onIntent: (CountListIntent) -> Unit, onOpenCount: (Long) -> Unit) {
+internal fun CountItem(
+    count: Count,
+    onIntent: (CountListIntent) -> Unit,
+    onOpenCount: (Long) -> Unit,
+    onOpenInsights: (Long) -> Unit,
+) {
     val askDelete = { onIntent(CountListIntent.OpenDialog(ListDialog.ConfirmDelete(count))) }
     SwipeToDeleteRow(onDelete = askDelete) {
         CountRow(
             count = count,
             onOpen = { onOpenCount(count.id) },
-            onMenu = { action -> onIntent(action.toIntent(count)) },
+            onMenu = { action -> action.toIntent(count)?.let(onIntent) ?: onOpenInsights(count.id) },
         )
     }
 }

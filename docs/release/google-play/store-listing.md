@@ -32,6 +32,7 @@ GOALS AND GROUPS
 • Group several counts toward one shared target
 • Set a target date and see days left and the daily pace you need
 • Insights: a daily progress chart against the pace you need, and each count's share
+• Insights for each count: current and longest streak, best day and average
 • Share a group with family or friends as a link – they tap it to add the same group
 • Finished groups move to a Completed section
 

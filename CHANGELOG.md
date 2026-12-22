@@ -9,6 +9,10 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Insights for each count, from its ⋮ menu or the 📊 button on its counter:
+  total and what's left of the goal, today's japa, current and longest streak,
+  best day, average on active days and a japa-per-day chart. A day counts when
+  its net total is above 0, and the figures cover only the days recorded.
 - Malas: the counter shows completed malas of 108 and the beads in the current
   one ("3 malas · 42 / 108"), with a stronger vibration when counting completes
   a mala. If the same tap reaches the goal or completes a group, only that

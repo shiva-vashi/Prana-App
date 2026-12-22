@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter.di
 
 import com.shivavashi.prana.feature.counter.backup.BackupViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
+import com.shivavashi.prana.feature.counter.insights.CountInsightsViewModel
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -12,5 +13,6 @@ val counterModule = module {
     // countId is passed with parametersOf(...) from the nav entry.
     viewModelOf(::CounterViewModel)
     viewModelOf(::GroupInsightsViewModel)
+    viewModelOf(::CountInsightsViewModel)
     viewModelOf(::BackupViewModel)
 }

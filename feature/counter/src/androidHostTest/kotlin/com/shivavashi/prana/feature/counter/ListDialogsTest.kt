@@ -34,6 +34,7 @@ import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
+import com.shivavashi.prana.feature.counter.list.OpenInsights
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
@@ -68,7 +69,7 @@ class ListDialogsTest {
                 state,
                 { intents += it },
                 onOpenCount = onOpenCount,
-                onOpenInsights = onInsights,
+                onOpenInsights = OpenInsights(group = onInsights),
             )
         }
     }
@@ -353,7 +354,7 @@ class ListDialogsTest {
                     state = listState.copy(error = UiError.Storage),
                     onIntent = { intents += it },
                     onOpenCount = {},
-                    onOpenInsights = {},
+                    onOpenInsights = OpenInsights(),
                     onBack = {},
                 )
             }

@@ -3,6 +3,7 @@ package com.shivavashi.prana
 import android.app.Application
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -141,15 +142,40 @@ class AppNavigationTest {
         onNodeWithText("New count").performClick()
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasText("0")).fetchSemanticsNodes().isNotEmpty() &&
-                onAllNodes(androidx.compose.ui.test.hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
+                onAllNodes(hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithTag(TestTags.BIG_BUTTON).performClick()
         waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(androidx.compose.ui.test.hasTestTag(TestTags.COUNT) and hasText("1"))
+            onAllNodes(hasTestTag(TestTags.COUNT) and hasText("1"))
                 .fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("1", substring = true))
+    }
+
+    @Test
+    fun countInsights_openFromTheCounterAndTheRowMenu() = runComposeUiTest {
+        setContent { App() }
+        openJapa()
+        onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        onNodeWithText("New count").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithTag(TestTags.BIG_BUTTON).performClick()
+
+        onNodeWithContentDescription("Insights").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText("Current streak")).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(TestTags.ROW_MENU).performClick()
+        onNodeWithText("Insights").performClick()
+        onNodeWithTag(TestTags.INSIGHTS).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(TestTags.LIST).assertExists()
     }
 }
 

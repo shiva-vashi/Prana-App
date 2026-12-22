@@ -56,7 +56,7 @@ fun GroupScreen(
     state: CountListState,
     onIntent: (CountListIntent) -> Unit,
     onOpenCount: (Long) -> Unit,
-    onOpenInsights: (Long) -> Unit,
+    onOpenInsights: OpenInsights,
     onBack: () -> Unit,
 ) {
     val progress = state.group(groupId)
@@ -72,7 +72,7 @@ fun GroupScreen(
         snackbar.showSnackbar(getString(error.message))
         onIntent(CountListIntent.DismissError)
     }
-    val onGroupAction = groupActionHandler(onIntent, onOpenInsights, share)
+    val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
 
     Scaffold(
         topBar = {
@@ -88,7 +88,7 @@ fun GroupScreen(
                 actions = {
                     if (progress != null) {
                         IconButton(
-                            onClick = { onOpenInsights(groupId) },
+                            onClick = { onOpenInsights.group(groupId) },
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
                         ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
                         GroupMenu(
@@ -122,7 +122,7 @@ fun GroupScreen(
                 )
             }
             if (showActive) {
-                items(active, key = { "a${it.id}" }) { CountItem(it, onIntent, onOpenCount) }
+                items(active, key = { "a${it.id}" }) { CountItem(it, onIntent, onOpenCount, onOpenInsights.count) }
                 item(key = "new") {
                     TextButton(
                         onClick = { onIntent(CountListIntent.NewCount(groupId, open = false)) },
@@ -137,7 +137,11 @@ fun GroupScreen(
                             !showCompleted
                     })
                 }
-                if (showCompleted) items(completed, key = { "d${it.id}" }) { CountItem(it, onIntent, onOpenCount) }
+                if (showCompleted) {
+                    items(completed, key = {
+                        "d${it.id}"
+                    }) { CountItem(it, onIntent, onOpenCount, onOpenInsights.count) }
+                }
             }
         }
     }

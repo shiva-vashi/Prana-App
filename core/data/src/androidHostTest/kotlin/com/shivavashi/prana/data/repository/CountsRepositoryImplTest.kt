@@ -6,6 +6,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -13,6 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.asTimeZone
@@ -109,6 +111,30 @@ class CountsRepositoryImplTest {
 
         val days = groups.observeDailyTotals(group).first()
         assertEquals(listOf("2026-12-21" to 1, "2026-12-22" to 1), days.map { it.day.toString() to it.amount })
+    }
+
+    @Test
+    fun dailyTotalsAreOneCountsOwnInDayOrder() = runTest {
+        val id = newCount()
+        val other = newCount("Shiva")
+        var now = Instant.parse("2026-12-21T12:00:00Z")
+        val dated = CountsRepositoryImpl(
+            PranaDatabase(driver),
+            dispatchers,
+            clock = object : Clock {
+                override fun now() = now
+            },
+            timeZone = { TimeZone.UTC },
+        )
+        dated.adjust(id, 5)
+        dated.adjust(other, 7)
+        now = Instant.parse("2026-12-19T12:00:00Z")
+        dated.adjust(id, 2)
+
+        assertEquals(
+            listOf(DayTotal(LocalDate(2026, 12, 19), 2), DayTotal(LocalDate(2026, 12, 21), 5)),
+            dated.observeDailyTotals(id).first(),
+        )
     }
 
     @Test

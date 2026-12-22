@@ -24,6 +24,7 @@ import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
+import com.shivavashi.prana.feature.counter.list.OpenInsights
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
@@ -216,7 +217,7 @@ class CounterScreensTest {
         val intents = mutableListOf<CountListIntent>()
         setContent {
             PranaTheme {
-                GroupScreen(navaratri.group.id, listState, { intents += it }, {}, {}, {})
+                GroupScreen(navaratri.group.id, listState, { intents += it }, {}, OpenInsights(), {})
             }
         }
         onNodeWithTag(TestTags.GROUP_NEW_COUNT).performClick()

@@ -157,6 +157,16 @@
     <string name="insights_share">Share by count</string>
     <string name="insights_no_counts">No counts in this group yet.</string>
     <string name="insights_share_value">%1$s · %2$s</string>
+    <string name="insights_total">Total</string>
+    <string name="insights_goal_reached">Goal reached</string>
+    <string name="insights_japa_today">Today</string>
+    <string name="insights_current_streak">Current streak</string>
+    <string name="insights_longest_streak">Longest streak</string>
+    <string name="insights_best_day">Best day</string>
+    <string name="insights_best_day_value">%1$s on %2$s</string>
+    <string name="insights_day_average">Average on active days</string>
+    <string name="insights_since">Daily history since %1$s. Japa from before that is only in the total.</string>
+    <string name="insights_no_history">No daily history yet. Japa you count from now is recorded day by day, with your streaks.</string>
 
     <!-- More pages -->
     <string name="more_title">More</string>

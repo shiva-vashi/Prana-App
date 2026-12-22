@@ -36,6 +36,7 @@ renameCount(id, "Gayatri 108")
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
+| `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
 | `create(title, goal)` | `Outcome<Long>` | New id; starts at 0 |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
@@ -80,6 +81,11 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ImportGroupUseCase` → `Imported`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
+Count insights: `ObserveCountInsightsUseCase` (the count and its days).
+`countStats(days, today)` is the pure function behind the figures: `CountStats`
+with today, current and longest streak, best day, average on active days and the
+first active day.
+
 Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
 ## Feature entry point (`:feature:counter`)
@@ -93,7 +99,8 @@ fun NavGraphBuilder.counterSection(
 ```
 
 Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow),
-`CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`.
+`CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
+`CountInsightsRoute(countId)`.
 
 ## App start page (`:composeApp`)
 

@@ -36,7 +36,8 @@
 - **Easier counting:** the screen stays on, and on Android the volume keys can
   count (off by default)
 - **Multiple counts and groups** to track different mantras side by side
-- **Insights** on your practice over time
+- **Insights** on your practice over time: per group, and per count with streaks
+  and your best day
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Light and dark themes**

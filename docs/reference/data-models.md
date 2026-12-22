@@ -73,6 +73,13 @@ on purpose, so Undo restores them; reads join against existing counts.
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
+| One count's history | `dailyForCount` returns its rows in day order |
+
+Count insights work these out from the daily rows and store nothing. A day is
+active when its net amount is above 0. A streak is active days in a row; the
+current one still stands while today has nothing but yesterday did. Days after
+today, possible after travelling west, count like any other. Days before daily
+recording began are only in `done`.
 | One settings row | `upsertSettings` writes `id = 0` |
 
 ## Domain models (`:core:model`)

@@ -11,12 +11,15 @@ import androidx.navigation.toRoute
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.insights.CountInsightsScreen
+import com.shivavashi.prana.feature.counter.insights.CountInsightsViewModel
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import com.shivavashi.prana.feature.counter.list.GroupScreen
+import com.shivavashi.prana.feature.counter.list.OpenInsights
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -36,6 +39,10 @@ data class GroupRoute(val groupId: Long)
 /** One group's insights (charts). */
 @Serializable
 data class GroupInsightsRoute(val groupId: Long)
+
+/** One count's insights (streaks and chart). */
+@Serializable
+data class CountInsightsRoute(val countId: Long)
 
 /**
  * Goes back one page, but never pops the start page: popping it leaves the
@@ -61,7 +68,7 @@ fun NavGraphBuilder.counterSection(
             onOpenCount = { navController.navigate(CounterRoute(it)) },
             onOpenMore = onOpenMore,
             onBack = onBackFromList,
-            onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
+            onOpenInsights = navController.openInsights(),
             onOpenGroup = { navController.navigate(GroupRoute(it)) },
         )
     }
@@ -74,7 +81,7 @@ fun NavGraphBuilder.counterSection(
             state = state,
             onIntent = viewModel::onIntent,
             onOpenCount = { navController.navigate(CounterRoute(it)) },
-            onOpenInsights = { navController.navigate(GroupInsightsRoute(it)) },
+            onOpenInsights = navController.openInsights(),
             onBack = { navController.popBackStackSafely() },
         )
     }
@@ -84,15 +91,28 @@ fun NavGraphBuilder.counterSection(
     }
     composable<CounterRoute> { entry ->
         val route = entry.toRoute<CounterRoute>()
-        CounterHost(countId = route.countId, onBack = { navController.popBackStackSafely() })
+        CounterHost(
+            countId = route.countId,
+            onBack = { navController.popBackStackSafely() },
+            onOpenInsights = { navController.navigate(CountInsightsRoute(route.countId)) },
+        )
+    }
+    composable<CountInsightsRoute> { entry ->
+        val route = entry.toRoute<CountInsightsRoute>()
+        CountInsightsHost(countId = route.countId, onBack = { navController.popBackStackSafely() })
     }
 }
+
+private fun NavController.openInsights() = OpenInsights(
+    group = { navigate(GroupInsightsRoute(it)) },
+    count = { navigate(CountInsightsRoute(it)) },
+)
 
 @Composable
 private fun CountListHost(
     onOpenCount: (Long) -> Unit,
     onOpenMore: () -> Unit,
-    onOpenInsights: (Long) -> Unit,
+    onOpenInsights: OpenInsights,
     onOpenGroup: (Long) -> Unit,
     onBack: (() -> Unit)?,
     viewModel: CountListViewModel = koinViewModel(),
@@ -131,10 +151,22 @@ private fun GroupInsightsHost(
 private fun CounterHost(
     countId: Long,
     onBack: () -> Unit,
+    onOpenInsights: () -> Unit,
     viewModel: CounterViewModel = koinViewModel(key = "counter-$countId") { parametersOf(countId) },
 ) {
     val state by viewModel.state.collectAsState()
     // Leave if the count disappears (e.g. deleted).
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
-    CounterScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
+    CounterScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, onOpenInsights = onOpenInsights)
+}
+
+@Composable
+private fun CountInsightsHost(
+    countId: Long,
+    onBack: () -> Unit,
+    viewModel: CountInsightsViewModel = koinViewModel(key = "count-insights-$countId") { parametersOf(countId) },
+) {
+    val state by viewModel.state.collectAsState()
+    LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
+    CountInsightsScreen(state = state, onBack = onBack)
 }

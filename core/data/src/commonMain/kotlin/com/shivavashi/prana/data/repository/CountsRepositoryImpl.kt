@@ -13,12 +13,14 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -54,6 +56,11 @@ class CountsRepositoryImpl(
         .asFlow()
         .mapToOneOrNull(dispatchers.io)
         .map { it?.toDomain() ?: CounterSettings() }
+
+    override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = counts.dailyForCount(countId)
+        .asFlow()
+        .mapToList(dispatchers.io)
+        .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) } }
 
     override suspend fun create(title: String, goal: Int?): Outcome<Long> = storageCatching {
         counts.transactionWithResult {

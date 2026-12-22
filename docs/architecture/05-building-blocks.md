@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-15
+last_updated: 2026-12-21
 ---
 
 # 5. Building blocks
@@ -60,7 +60,7 @@ module sees the implementations and wires them through Koin.
 | --- | --- | --- |
 | `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
-| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
+| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
@@ -98,7 +98,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel`, `CountListContract` |
 | `detail` | One count: `CounterScreen`, `CounterLayouts`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
-| `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel` |
+| `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel` |
 | `more` | More, About, Privacy, Licences screens; `AppInfo`; `PlatformActions` (`expect`/`actual`) |
 | `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `Share`, `UiError`, `TestTags` |
 | `navigation` | `CounterNavigation`: routes and `counterSection` |
@@ -111,10 +111,10 @@ C4Component
     title Component Diagram - :feature:counter
 
     Container_Boundary(f, ":feature:counter") {
-        Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights")
+        Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights, CountInsights")
         Component(listVm, "CountListViewModel", "ViewModel", "List and group page state; dialogs; undo")
         Component(counterVm, "CounterViewModel", "ViewModel", "One count; tap, edit, settings")
-        Component(insVm, "GroupInsightsViewModel", "ViewModel", "Daily totals chart")
+        Component(insVm, "Insights ViewModels", "ViewModel", "Daily totals chart, count streaks")
         Component(links, "IncomingGroupLinks", "object", "Holds a link the app was opened with")
     }
     Component(uc, "Use cases", ":core:domain")

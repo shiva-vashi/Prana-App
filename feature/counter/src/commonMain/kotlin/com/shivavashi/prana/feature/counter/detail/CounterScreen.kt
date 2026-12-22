@@ -43,6 +43,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
@@ -62,6 +63,7 @@ fun CounterScreen(
     onIntent: (CounterIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInsights: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.error) {
@@ -77,6 +79,7 @@ fun CounterScreen(
             val backLabel = stringResource(Res.string.action_back)
             val resetLabel = stringResource(Res.string.counter_reset)
             val settingsLabel = stringResource(Res.string.settings_title)
+            val insightsLabel = stringResource(Res.string.group_action_insights)
             TopAppBar(
                 navigationIcon = {
                     IconButton(
@@ -87,6 +90,10 @@ fun CounterScreen(
                 title = { Text(count?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (count != null) {
+                        IconButton(
+                            onClick = onOpenInsights,
+                            modifier = Modifier.semantics { contentDescription = insightsLabel },
+                        ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
