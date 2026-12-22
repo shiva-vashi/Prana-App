@@ -47,11 +47,9 @@ in the commit that finishes it, and delete this file when nothing is left.
 
 ## 3. To release
 
-- [ ] **Second CI run.** All jobs passed on `8edd389`
-  ([run 51010835660](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660)).
-  A repeat to show that the emulator tests are stable was still going when this
-  was written
-  ([run 51012461405](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
+- [x] **Second CI run.** All jobs passed twice in a row on `8edd389`
+  ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
+  [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
 - [ ] **Pull request** from `improvements` to `main`. It needs one approval and a
   passing `verify`.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
@@ -83,5 +81,5 @@ in the commit that finishes it, and delete this file when nothing is left.
 | Full title on the counter | `05aade6` |
 | Daily reminder | `d15c7c8` |
 | iOS build in CI | `97e446b`, `311772b` |
-| End-to-end tests in CI | `e60d83b`, `a772fe4`, `06401ac` |
+| End-to-end tests in CI | `e60d83b`, `a772fe4`, `06401ac`, `708403e` |
 | Android 12 or newer | `8edd389` |
