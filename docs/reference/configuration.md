@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-15
+last_updated: 2026-12-21
 ---
 
 # Configuration
@@ -57,9 +57,11 @@ and per-developer.
 | Default view | Big Plus | Yes |
 | Click sound | On | Yes |
 | Haptics | On | Yes |
+| Keep screen on while counting | On | — |
+| Count with volume keys (Android only) | Off | — |
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
 
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
-counting buttons instead.
+counting buttons and volume keys instead.

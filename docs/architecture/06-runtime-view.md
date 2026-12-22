@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-15
+last_updated: 2026-12-21
 ---
 
 # 6. Runtime view
@@ -19,7 +19,7 @@ sequenceDiagram
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
-    User->>UI: Tap
+    User->>UI: Tap (or volume key, if enabled)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
     VM->>UC: invoke(id, +1)

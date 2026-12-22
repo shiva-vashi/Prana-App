@@ -120,6 +120,8 @@ class CountsRepositoryImplTest {
             haptics = true,
             sort = SortOption(SortField.TITLE, false),
             theme = ThemeMode.DARK,
+            keepScreenOn = false,
+            volumeKeys = true,
         )
         repository.updateSettings(custom)
         assertEquals(custom, repository.observeSettings().first())

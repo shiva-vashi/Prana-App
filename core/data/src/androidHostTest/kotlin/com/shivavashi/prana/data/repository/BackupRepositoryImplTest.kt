@@ -89,6 +89,8 @@ class BackupRepositoryImplTest {
             haptics = false,
             sort = SortOption(SortField.TITLE, descending = false),
             theme = ThemeMode.DARK,
+            keepScreenOn = false,
+            volumeKeys = true,
         ),
     )
 
@@ -199,6 +201,18 @@ class BackupRepositoryImplTest {
 
         assertIs<Outcome.Failure>(outcome)
         assertEquals(data, exported())
+    }
+
+    @Test
+    fun aFileFromBeforeTheScreenAndVolumeKeySettingsStillRestores() = runTest {
+        val newFields = ",\"keepScreenOn\":false,\"volumeKeys\":true"
+        val good = json()
+        assertTrue(newFields in good, good)
+
+        val read = backups.read(good.replace(newFields, "").encodeToByteArray())
+
+        val expected = data.copy(settings = data.settings.copy(keepScreenOn = true, volumeKeys = false))
+        assertEquals(BackupReadResult.Ready(expected), read)
     }
 
     @Test

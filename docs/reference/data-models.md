@@ -56,6 +56,8 @@ erDiagram
         TEXT sortField
         INTEGER sortDescending
         TEXT themeMode
+        INTEGER keepScreenOn
+        INTEGER volumeKeys
     }
 ```
 
@@ -91,6 +93,8 @@ classDiagram
         isGoalReached() Boolean
         progress() Float
         remaining() Int?
+        malas() Int
+        beads() Int
     }
     class CountGroup {
         Long id
@@ -117,6 +121,8 @@ classDiagram
         Boolean haptics
         SortOption sort
         ThemeMode theme
+        Boolean keepScreenOn
+        Boolean volumeKeys
     }
     GroupProgress --> CountGroup
     GroupProgress --> "*" Count
@@ -131,6 +137,7 @@ classDiagram
 
 ### Derived values
 
+- `Count.malas` = `done / 108`; `Count.beads` = `done % 108`, the beads in the current mala.
 - `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
 - `daysLeft` = days from today to `targetDate`; negative once passed.
 - `dailyPace` = `ceil(remaining / (daysLeft + 1))`; null if no date, complete or ended.
@@ -150,14 +157,15 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
 | `members` | `groupId`, `countId`, `baseline` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
-| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme` |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
 
-Times are epoch ms; optional values are `null`. Ids are kept, so links stay
+`keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
+`true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Gita widget settings (Android only) are **not** included, and neither are
 memberships or daily rows of deleted counts.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
-JSON with exactly these keys, has a higher `version`, repeats an id, membership
+JSON with exactly these keys (apart from those two), has a higher `version`, repeats an id, membership
 or count's day, points at a missing count or group, or holds an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
 characters. Restore then replaces every table in one transaction.

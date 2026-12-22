@@ -1,0 +1,3 @@
+-- Migration v8 -> v9: keep the screen on while counting, and count with the volume keys.
+ALTER TABLE counterSettingsEntity ADD COLUMN keepScreenOn INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE counterSettingsEntity ADD COLUMN volumeKeys INTEGER NOT NULL DEFAULT 0;

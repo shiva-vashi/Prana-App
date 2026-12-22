@@ -1,6 +1,6 @@
 ---
 title: 8. Cross-cutting concepts
-last_updated: 2026-12-05
+last_updated: 2026-12-21
 ---
 
 # 8. Cross-cutting concepts
@@ -41,6 +41,7 @@ test dispatcher. SQLDelight flows map on `io`.
 | SQL driver | `AndroidSqliteDriver` | `NativeSqliteDriver` |
 | Dispatchers | `Dispatchers.IO` | `Dispatchers.IO` (native) |
 | Click / haptics | `Feedback.android.kt` | `Feedback.ios.kt` |
+| Keep screen on, volume keys | `DeviceControls.android.kt` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
 | Share, email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
 
 ## Logging, analytics and crash reporting

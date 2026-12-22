@@ -99,6 +99,8 @@ class BackupRepositoryImpl(
                 sortField = sort.field.name,
                 sortDescending = sort.descending.toLong(),
                 themeMode = theme.name,
+                keepScreenOn = keepScreenOn.toLong(),
+                volumeKeys = volumeKeys.toLong(),
             )
         }
     }

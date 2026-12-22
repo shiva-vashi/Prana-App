@@ -45,6 +45,16 @@ private class VibratorHaptics(private val vibrator: Vibrator?) : Haptics {
         }
     }
 
+    override fun malaCompleted() {
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            v.vibrate(VibrationEffect.createOneShot(MALA_MS, MAX_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(MALA_MS)
+        }
+    }
+
     override fun goalReached() {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -65,4 +75,6 @@ private fun Context.vibrator(): Vibrator? = if (Build.VERSION.SDK_INT >= Build.V
 
 private const val CLICK_VOLUME = 1.0f
 private const val TICK_MS = 20L
+private const val MALA_MS = 150L
+private const val MAX_AMPLITUDE = 255
 private val GOAL_PATTERN = longArrayOf(0, 60, 80, 60, 80, 120)

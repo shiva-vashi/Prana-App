@@ -3,10 +3,12 @@ package com.shivavashi.prana
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.shivavashi.prana.feature.counter.common.VolumeKeys
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 
 /**
@@ -35,6 +37,13 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         offerGroupLink(intent)
     }
+
+    // The counter screen can use the volume keys to count.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        VolumeKeys.onKeyEvent(event) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        VolumeKeys.onKeyEvent(event) || super.onKeyUp(keyCode, event)
 
     /** A tapped group share link opens the app; the list screen imports it. */
     private fun offerGroupLink(intent: Intent?) {

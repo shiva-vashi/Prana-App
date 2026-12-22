@@ -10,9 +10,10 @@ import androidx.compose.ui.platform.SoundEffect
 @Composable
 internal expect fun rememberClickSound(): () -> Unit
 
-/** Device haptics: a short click per tap and a stronger pulse for the goal. */
+/** Device haptics: a short click per tap, a long pulse per mala and a pattern for the goal. */
 internal interface Haptics {
     fun tick()
+    fun malaCompleted()
     fun goalReached()
 }
 

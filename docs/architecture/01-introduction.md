@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-11
+last_updated: 2026-12-21
 ---
 
 # 1. Introduction and goals
@@ -30,6 +30,7 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Group links | Share a group as a link; the receiver imports it. Counts never travel. |
 | Insights | Daily totals chart per group. |
 | Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
+| Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
 
 ## Quality goals
 

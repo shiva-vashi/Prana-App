@@ -46,9 +46,7 @@ internal fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> U
         null -> Unit
         ListDialog.GlobalSettings -> GlobalSettingsDialog(
             settings = state.settings,
-            onSave = { view, sound, haptics, theme ->
-                onIntent(CountListIntent.SaveGlobalSettings(view, sound, haptics, theme))
-            },
+            onSave = { onIntent(CountListIntent.SaveGlobalSettings(it)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
         )
         is ListDialog.Rename -> RenameDialog(

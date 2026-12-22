@@ -2,6 +2,9 @@ package com.shivavashi.prana.model
 
 import kotlin.time.Instant
 
+/** Beads in one mala: every 108 japa complete one. */
+const val MALA_BEADS = 108
+
 /** How the counter screen is laid out. */
 enum class CounterViewMode { BIG_PLUS, BIG_MINUS, CLASSIC }
 
@@ -36,6 +39,12 @@ data class Count(
     /** What's left for Big Minus; negative once past the goal. Null without a goal. */
     val remaining: Int? get() = goal?.let { it - done }
 
+    /** Whole malas in [done]. */
+    val malas: Int get() = done / MALA_BEADS
+
+    /** Beads done in the current mala, 0..107; 0 right after one is completed. */
+    val beads: Int get() = done % MALA_BEADS
+
     fun effectiveView(settings: CounterSettings): CounterViewMode = view ?: settings.defaultView
     fun effectiveSound(settings: CounterSettings): Boolean = sound ?: settings.sound
     fun effectiveHaptics(settings: CounterSettings): Boolean = haptics ?: settings.haptics
@@ -55,6 +64,10 @@ data class CounterSettings(
     val haptics: Boolean = true,
     val sort: SortOption = SortOption(),
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** Keep the screen awake while an unlocked count's counter is open. */
+    val keepScreenOn: Boolean = true,
+    /** Count with the volume keys on the counter screen (Android only). */
+    val volumeKeys: Boolean = false,
 )
 
 /** Sorts counts by [option]; ties fall back to newest first. */

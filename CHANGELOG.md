@@ -9,6 +9,19 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- Malas: the counter shows completed malas of 108 and the beads in the current
+  one ("3 malas · 42 / 108"), with a stronger vibration when counting completes
+  a mala. If the same tap reaches the goal or completes a group, only that
+  vibration plays.
+- **Keep screen on while counting** (Settings, on by default): the screen stays
+  awake while a counter is open, unless the count is locked.
+- **Count with volume keys** (Settings, Android only, off by default): on the
+  counter, volume up adds one and volume down undoes one, with the count's own
+  sound and haptics. Holding a key counts once. Elsewhere, in dialogs, and on a
+  locked count the keys change the volume as usual.
+- Both settings are stored in two new `counterSettingsEntity` columns
+  (migration `8.sqm`, schema version 9) and in backup files. Backups made before
+  them still restore, with the defaults.
 - Back up and restore (More → Back up and restore): save all counts, groups,
   daily totals and settings to a JSON file you choose, and restore it later or
   on another phone. The file is checked completely first, you confirm before it

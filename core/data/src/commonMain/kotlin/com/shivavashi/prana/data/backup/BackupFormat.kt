@@ -93,6 +93,8 @@ internal object BackupFormat {
             sortField = settings.sort.field.name,
             sortDescending = settings.sort.descending,
             theme = settings.theme.name,
+            keepScreenOn = settings.keepScreenOn,
+            volumeKeys = settings.volumeKeys,
         ),
     )
 
@@ -119,6 +121,8 @@ internal object BackupFormat {
                 haptics = settings.haptics,
                 sort = SortOption(SortField.valueOf(settings.sortField), settings.sortDescending),
                 theme = ThemeMode.valueOf(settings.theme),
+                keepScreenOn = settings.keepScreenOn,
+                volumeKeys = settings.volumeKeys,
             ),
         )
     }
@@ -225,4 +229,7 @@ private data class BackupSettings(
     val sortField: String,
     val sortDescending: Boolean,
     val theme: String,
+    // Defaults, because files saved before these settings existed don't have them.
+    val keepScreenOn: Boolean = true,
+    val volumeKeys: Boolean = false,
 )

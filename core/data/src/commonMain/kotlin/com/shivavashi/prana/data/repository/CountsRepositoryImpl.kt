@@ -118,6 +118,8 @@ class CountsRepositoryImpl(
             sortField = settings.sort.field.name,
             sortDescending = settings.sort.descending.toLong(),
             themeMode = settings.theme.name,
+            keepScreenOn = settings.keepScreenOn.toLong(),
+            volumeKeys = settings.volumeKeys.toLong(),
         )
     }
 
@@ -170,4 +172,6 @@ internal fun CounterSettingsEntity.toDomain() = CounterSettings(
         descending = sortDescending != 0L,
     ),
     theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
+    keepScreenOn = keepScreenOn != 0L,
+    volumeKeys = volumeKeys != 0L,
 )

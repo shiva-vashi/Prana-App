@@ -26,8 +26,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionEight() {
-        assertEquals(8L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionNine() {
+        assertEquals(9L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -43,7 +43,7 @@ class PranaDatabaseSchemaTest {
     fun migrationFromV1CarriesCounterOver() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 8)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 9)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals("My Japa", count.title)
@@ -61,7 +61,7 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
         exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 8)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 9)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals(10L, count.done)
@@ -71,7 +71,7 @@ class PranaDatabaseSchemaTest {
     @Test
     fun migrationWithNoHistoryCreatesNothing() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 8)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 9)
         assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
     }
 
@@ -80,7 +80,7 @@ class PranaDatabaseSchemaTest {
         exec(V3_COUNT_TABLE)
         exec("CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY);")
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('Gayatri', 40, 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 8)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 9)
 
         val db = PranaDatabase(driver)
         db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
@@ -100,7 +100,7 @@ class PranaDatabaseSchemaTest {
         exec("CREATE TABLE groupMemberEntity (groupId INTEGER, countId INTEGER, baseline INTEGER);")
         exec(V3_COUNT_TABLE)
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 8)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 9)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
@@ -115,7 +115,8 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO groupMemberEntity VALUES (1, 1, 33);")
         exec(V3_COUNT_TABLE)
-        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 8)
+        exec(SETTINGS_TABLE)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 9)
         val baseline = driver.executeQuery(null, "SELECT baseline FROM groupMemberEntity", { c ->
             c.next()
             app.cash.sqldelight.db.QueryResult.Value(c.getLong(0))
@@ -130,7 +131,8 @@ class PranaDatabaseSchemaTest {
             "INSERT INTO japaCountEntity(title, done, goal, startedAt) " +
                 "VALUES ('Done', 108, 108, 0), ('Open', 5, 108, 0);",
         )
-        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 8)
+        exec(SETTINGS_TABLE)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 9)
         val q = PranaDatabase(driver).japaCountQueries
 
         q.adjust(delta = 1, id = 1) // still open until the user is back on the list
@@ -155,7 +157,8 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('A', 0, 0), ('B', 0, 0);")
         exec("INSERT INTO groupMemberEntity(groupId, countId) VALUES (1, 1), (1, 2);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 7, newVersion = 8)
+        exec(SETTINGS_TABLE)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 7, newVersion = 9)
         val q = PranaDatabase(driver).japaCountQueries
 
         listOf(1L to 5L, 2L to 3L, 1L to -1L).forEach { (id, amount) ->
@@ -168,7 +171,33 @@ class PranaDatabaseSchemaTest {
         assertEquals(7L, days.single().total)
     }
 
+    @Test
+    fun migrationFromV8KeepsSettingsAndCountsAndAddsDefaults() {
+        exec(V3_COUNT_TABLE)
+        exec("ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;")
+        exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
+        exec(SETTINGS_TABLE)
+        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK');")
+
+        PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 9)
+
+        val db = PranaDatabase(driver)
+        assertEquals(
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 1, volumeKeys = 0),
+            db.counterSettingsQueries.selectSettings().executeAsOne(),
+        )
+        val count = db.japaCountQueries.selectAll().executeAsOne()
+        assertEquals(listOf("Gayatri", 540L, 1080L, 7L), listOf(count.title, count.done, count.goal, count.startedAt))
+    }
+
     private companion object {
+        /** The settings table from v5 to v8. */
+        const val SETTINGS_TABLE =
+            "CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY, " +
+                "defaultView TEXT NOT NULL DEFAULT 'BIG_PLUS', sound INTEGER NOT NULL DEFAULT 1, " +
+                "haptics INTEGER NOT NULL DEFAULT 1, sortField TEXT NOT NULL DEFAULT 'STARTED', " +
+                "sortDescending INTEGER NOT NULL DEFAULT 1, themeMode TEXT NOT NULL DEFAULT 'SYSTEM');"
+
         const val V3_COUNT_TABLE =
             "CREATE TABLE japaCountEntity (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, " +
                 "done INTEGER NOT NULL DEFAULT 0, goal INTEGER, startedAt INTEGER NOT NULL, viewMode TEXT, " +

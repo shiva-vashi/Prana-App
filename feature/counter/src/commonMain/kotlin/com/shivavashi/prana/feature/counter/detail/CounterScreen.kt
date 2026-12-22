@@ -19,6 +19,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,9 +33,12 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
+import com.shivavashi.prana.feature.counter.common.KeepScreenOn
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberHaptics
+import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
@@ -104,6 +108,9 @@ fun CounterScreen(
         if (count != null) {
             GoalReachedPulse(count, enabled = state.haptics)
             GroupsCompletedPulse(state.memberGroups, enabled = state.haptics)
+            MalaCompletedPulse(state.malaPulses, enabled = state.haptics)
+            KeepScreenOn(state.keepsScreenOn)
+            VolumeKeyCounting(count, state, onIntent)
             Column(Modifier.fillMaxSize().padding(padding)) {
                 GroupLines(state.memberGroups)
                 if (count.isCompleted) CompletedBanner()
@@ -136,6 +143,26 @@ private fun CounterBody(count: Count, state: CounterState, onIntent: (CounterInt
     }
 }
 
+/** Volume up adds one and volume down undoes one, with the count's own sound and haptics. */
+@Composable
+private fun VolumeKeyCounting(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    val feedback = rememberTapFeedback(state.sound, state.haptics)
+    VolumeKeysEffect(
+        enabled = state.countsWithVolumeKeys,
+        onUp = {
+            feedback()
+            onIntent(CounterIntent.Increment)
+        },
+        onDown = {
+            // Nothing to undo at 0, like the disabled undo button.
+            if (count.done > 0) {
+                feedback()
+                onIntent(CounterIntent.Decrement)
+            }
+        },
+    )
+}
+
 /** One small line per group this count is in. */
 @Composable
 private fun GroupLines(groups: List<GroupProgress>) {
@@ -163,6 +190,17 @@ private fun GroupsCompletedPulse(groups: List<GroupProgress>, enabled: Boolean) 
         val before = previous
         if (enabled && before != null && (completed - before).isNotEmpty()) haptics.goalReached()
         previous = completed
+    }
+}
+
+/** A long pulse each time counting completes a mala. */
+@Composable
+private fun MalaCompletedPulse(pulses: Int, enabled: Boolean) {
+    val haptics = rememberHaptics()
+    var previous by remember { mutableIntStateOf(pulses) }
+    LaunchedEffect(pulses) {
+        if (enabled && pulses > previous) haptics.malaCompleted()
+        previous = pulses
     }
 }
 

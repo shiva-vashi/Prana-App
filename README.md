@@ -32,6 +32,9 @@
 
 - **Home page** with a tile for each section: Japa, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
+- **Malas of 108** shown as you count, with a stronger vibration for each one
+- **Easier counting:** the screen stays on, and on Android the volume keys can
+  count (off by default)
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
