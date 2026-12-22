@@ -178,7 +178,7 @@ stateDiagram-v2
     Setup --> Running: Start (saved with its start time)
     Running --> Ringing: Time is up
     Running --> Form: End early
-    Ringing --> Form: Close, or after 1 minute
+    Ringing --> Form: Close, swipe the notification away, or after 1 minute
     Form --> Setup: Save or Discard
 ```
 
@@ -200,8 +200,9 @@ Two things can ring the bell, and the second one to try does nothing:
 possibly late. `SilenceAlarmReceiver` rings only if the session is still running. The sound is
 an insistent notification with ringtone usage, so silent mode mutes it. The app vibrates by
 itself with alarm usage, because silent mode would drop the notification's vibration. Without
-the notification permission the sound plays only while the app runs. A restart of the phone
-drops the alarm; the form is there when the app opens.
+the notification permission the app plays the sound itself, for a minute at most, and only while
+Android lets it run. A restart or an app update drops the alarm, so `SilenceAlarmReceiver` sets it
+again. Swiping the notification away ends the session, so the bell doesn't ring again when the app opens.
 
 **iOS** hands a notification over at the start, with up to 30 seconds of sound. With the app
 open iOS holds it back, and the app plays the bell and vibrates. Both follow the silent switch.
@@ -273,15 +274,20 @@ flowchart TD
     C --> C2[AppNavHost opens the Japa list]
     C2 --> D[CountListHost consumes it]
     B -- Pasted in New group dialog --> E[Dialog reads text]
-    D --> F[ImportGroup intent → ImportGroupUseCase]
-    E --> F
-    F --> G{GroupShare.parse valid? name + target > 0}
+    D --> F[OpenGroupLink intent → ReadGroupLinkUseCase]
+    F --> G{GroupShare.parse valid? name + target in range}
     G -- No --> H([Notice: That link isn't a Prana group])
     G -- Yes --> K{Group with same name exists?}
     K -- Yes --> L([Notice: Group already exists])
-    K -- No --> I[Create group with no counts]
+    K -- No --> M{User taps Add in the dialog?}
+    M -- No --> N([Nothing is added])
+    M -- Yes --> I[Create group with no counts]
     I --> J([Notice: Added group])
+    E --> P[Fills the form, or says why it can't]
+    P --> Q([Added when the user taps Save])
 ```
+
+Any web page can open a `prana://group` link, so nothing is added before the user agrees.
 
 ## Group progress
 

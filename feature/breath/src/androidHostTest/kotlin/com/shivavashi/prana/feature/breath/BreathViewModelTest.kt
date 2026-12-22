@@ -297,4 +297,14 @@ class BreathViewModelTest {
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }
+
+    @Test
+    fun hindiDigits_countAsTheSameNumbers() = runTest {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChangeMinutes("१२.५"))
+        assertEquals("12.5", vm.state.value.typedMinutes)
+        assertTrue(vm.state.value.canStart)
+        vm.onIntent(BreathIntent.ChangeBoxSeconds("६"))
+        assertEquals(6, vm.state.value.boxSeconds)
+    }
 }

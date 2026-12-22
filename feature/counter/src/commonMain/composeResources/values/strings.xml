@@ -68,6 +68,10 @@
     <string name="settings_default_value">Default (%1$s)</string>
 
     <!-- Group progress lines -->
+    <string name="group_link_title">Add group “%1$s”?</string>
+    <string name="group_link_body">This group comes from a shared link. Only add it if you know who sent it.</string>
+    <string name="group_link_target">Target: %1$s japa</string>
+    <string name="group_link_confirm">Add</string>
     <string name="group_japa_line">%1$s / %2$s japa</string>
     <string name="group_completed">✓ Goal completed</string>
     <string name="group_completed_early">✓ Goal completed · %1$s early</string>

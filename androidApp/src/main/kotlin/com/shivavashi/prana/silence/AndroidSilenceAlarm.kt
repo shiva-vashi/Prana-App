@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -22,6 +21,11 @@ import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceKeeper
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -50,7 +54,8 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
     private var isRinging = false
 
     /** Only while notifications are off. */
-    private var ringtone: Ringtone? = null
+    private var ringing: Job? = null
+    private val scope = MainScope()
 
     override suspend fun isAllowed(): Boolean = notifications.areNotificationsEnabled() &&
         notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
@@ -93,8 +98,8 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
     /** Ends the ringing only, as when the user swipes the notification away. */
     fun silence() {
         notifications.cancel(NOTIFICATION_ID)
-        ringtone?.stop()
-        ringtone = null
+        ringing?.cancel()
+        ringing = null
         if (isRinging) vibrator.cancel()
         isRinging = false
     }
@@ -140,11 +145,24 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         notifications.notify(NOTIFICATION_ID, notification)
     }
 
+    /**
+     * Plays the bell again and again for its minute. It isn't set to loop: Android can pause the app in the
+     * background, and a looping sound would then go on until the app is opened.
+     */
     private fun playInApp() {
-        ringtone = RingtoneManager.getRingtone(context, bell)?.apply {
-            audioAttributes = soundAttributes
-            isLooping = true
-            play()
+        val ringtone = RingtoneManager.getRingtone(context, bell) ?: return
+        ringtone.audioAttributes = soundAttributes
+        ringing = scope.launch {
+            try {
+                withTimeoutOrNull(SilenceKeeper.RING_TIME) {
+                    while (true) {
+                        if (!ringtone.isPlaying) ringtone.play()
+                        delay(REPLAY_CHECK_MS)
+                    }
+                }
+            } finally {
+                ringtone.stop()
+            }
         }
     }
 
@@ -173,6 +191,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         const val NOTIFICATION_ID = 2
         private const val PULSE_MS = 600L
         private const val PAUSE_MS = 1_400L
+        private const val REPLAY_CHECK_MS = 250L
 
         /** Not an alarm's: that would ring aloud on silent. */
         private val soundAttributes = AudioAttributes.Builder()

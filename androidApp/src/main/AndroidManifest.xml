@@ -50,10 +50,15 @@
             </intent-filter>
         </receiver>
 
-        <!-- Silence: the bell at its end, and the bell's notification being swiped away. -->
+        <!-- Silence: the bell at its end, its notification being swiped away, and what drops its alarm. -->
         <receiver
             android:name=".silence.SilenceAlarmReceiver"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Home-screen widget: a random Bhagavad Gita verse; set up on the app's Gita widget page. -->
         <receiver

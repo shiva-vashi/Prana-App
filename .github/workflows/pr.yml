@@ -47,13 +47,13 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           # Default list includes the removed 'tools' package, which makes sdkmanager fail.
           packages: 'platform-tools'
 
       - name: Set up Gradle (with caching)
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Style — ktlint
         run: ./gradlew ktlintCheck --no-daemon --stacktrace
@@ -100,12 +100,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: 'platform-tools'
 
       - name: Set up Gradle (with caching)
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # Built before the emulator starts, so the two don't compete for memory.
       - name: Build the app and its tests
@@ -156,12 +156,12 @@ jobs:
 
       # Gradle configures the Android modules too, even for an iOS build.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: 'platform-tools'
 
       - name: Set up Gradle (with caching)
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Cache Kotlin/Native
         uses: actions/cache@v6

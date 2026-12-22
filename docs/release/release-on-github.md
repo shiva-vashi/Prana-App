@@ -93,7 +93,7 @@ keyPassword=YOUR_PASSWORD
 
 ## Every release after that (~5 minutes, then ~10–15 minutes of building)
 
-1. Raise `appVersionName` in `gradle/libs.versions.toml` (e.g. `1.0.1`). GitHub sets the version code itself, so updates always install over the old version.
+1. Raise `appVersionName` in `gradle/libs.versions.toml` (e.g. `1.0.1`). GitHub sets the version code itself (the App Release run number plus 1000, above any code used for v1.0.0), so updates always install over the old version.
 2. Add a line to `CHANGELOG.md`, commit and push.
 3. Open **Actions → App Release → Run workflow**, enter the version (e.g. `1.0.1`, matching `appVersionName`), pick `stable` or `prerelease` and the branch (stable releases only from `main`), and run it. The [App Release workflow](../../.github/workflows/app-release.yml) checks the version, runs the checks, builds and signs **Prana.apk**, creates the `v1.0.1` tag and publishes the release. Its notes come from the matching `## [1.0.1]` section of `CHANGELOG.md` (or `## [Unreleased]`); you can add a title, extra notes, or save it as a draft.
 4. When it is green, the new release with **Prana.apk** is under **Releases**.

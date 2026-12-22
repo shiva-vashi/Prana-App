@@ -286,7 +286,20 @@ workflow.
 - `CODE_OF_CONDUCT.md` and `SECURITY.md`: GitHub now shows the organization's
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
+### Security
+- Tapping a group link asks before it adds the group. Before, any web page could add groups.
+- CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
+
 ### Fixed
+- A group link with a year above 9999 no longer makes every later backup impossible to restore, and
+  backups already made that way now restore, without that date. A link's target can be 99,999,999 at
+  most, as in the app; a larger one gave a negative daily pace.
+- The bell of a silence:
+  - Swiping it away closes it for good. Before, opening the app within a minute rang it again.
+  - Without the notification permission it stops after a minute, even if the app was closed.
+  - It still rings after the phone restarts or the app is updated during the silence.
+- Breathe takes digits from Hindi and other keyboards. Before, they showed but Start stayed off.
+- Release builds number themselves above v1.0.0, so Android accepts them as updates.
 - The counter's title no longer gets cut short ("Om Namah Shiva…") by the
   Insights button: it is slightly smaller, can use two lines, and the bar grows
   with a large phone font.

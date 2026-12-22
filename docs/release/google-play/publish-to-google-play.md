@@ -40,7 +40,7 @@ Google needs a public web link. This repo is public, so GitHub Pages can serve i
 2. Under *Build and deployment*, choose **Deploy from a branch**, pick **main** and **/docs**, then **Save**.
 3. Wait 1–2 minutes, then open **https://shiva-vashi.github.io/Prana-App/**. You should see the privacy policy (`docs/privacy-policy.md`).
 
-The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group adds it.
+The same site also hosts **`docs/g.html`**, the page group share links open (**https://shiva-vashi.github.io/Prana-App/g.html**). It hands the link to the app, so tapping a shared group offers to add it.
 
 Both links are built into the app: `PRIVACY_URL` in `feature/counter/src/commonMain/kotlin/com/shivavashi/prana/feature/counter/more/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
 

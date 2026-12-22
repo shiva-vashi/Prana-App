@@ -8,7 +8,7 @@ which does the rest.
 
 1. Ensure `main` is green and releasable (trunk-based; `main` is always shippable).
 2. Bump `appVersionName` in [`gradle/libs.versions.toml`](../../../gradle/libs.versions.toml)
-   following SemVer. `versionCode` is set from the CI run number automatically.
+   following SemVer. `versionCode` is the App Release run number plus 1000, set automatically.
 3. Update [`CHANGELOG.md`](../../../CHANGELOG.md) (move items out of *Unreleased*).
 4. Commit and push, then run **Actions → App Release → Run workflow** with the version.
 5. App Release runs the full gate, builds the signed APK and `.aab`, creates the
@@ -17,7 +17,7 @@ which does the rest.
 ## Pre-release gate (enforced by CI, verify before widening rollout)
 
 - [ ] CI green on the tagged commit (build, tests, lint, coverage, screenshots)
-- [ ] `appVersionName` bumped; `versionCode` monotonic (CI run number)
+- [ ] `appVersionName` bumped; `versionCode` monotonic (App Release run number + 1000)
 - [ ] Changelog updated
 - [ ] Release `.aab` built with R8 and signed with the upload key
 - [ ] Smoke-tested on a physical device (install, core flow, no crash)

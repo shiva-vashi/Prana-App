@@ -127,13 +127,13 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           # Default list includes the removed 'tools' package, which makes sdkmanager fail.
           packages: 'platform-tools'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # Release runs only read the Gradle cache: code from the release branch
           # (stage included) never writes cache entries that main's jobs restore.
@@ -167,7 +167,9 @@ jobs:
           EOF
 
       - name: Build signed APK and App Bundle
-        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace
+        # v1.0.0 came from another workflow with its own run numbers. The 1000 keeps this one's version codes
+        # above those, because Android refuses an update with a lower code. Never lower it.
+        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease "-PversionCode=$((GITHUB_RUN_NUMBER + 1000))" --no-daemon --stacktrace
 
       - name: Name the APK
         run: cp androidApp/build/outputs/apk/release/androidApp-release.apk Prana.apk

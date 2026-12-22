@@ -24,7 +24,7 @@ and per-developer.
 
 | Property | Effect |
 | --- | --- |
-| `-PversionCode=<n>` | Overrides `appVersionCode`; CI passes the run number |
+| `-PversionCode=<n>` | Overrides `appVersionCode`; App Release passes its run number plus 1000 |
 
 ### Build types
 

@@ -7,6 +7,7 @@ import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -141,26 +142,22 @@ class ObserveGroupInsightsUseCase(
         }
 }
 
-/** Result of adding a group from a share link. */
-sealed interface ImportResult {
-    data class Imported(val name: String) : ImportResult
-    data class AlreadyExists(val name: String) : ImportResult
-    data object NotALink : ImportResult
+/** What a share link holds. */
+sealed interface GroupLinkResult {
+    /** A group the user can add. */
+    data class New(val group: SharedGroup) : GroupLinkResult
+    data class AlreadyExists(val name: String) : GroupLinkResult
+    data object NotALink : GroupLinkResult
 }
 
-/** Adds the group in a share link, unless one with the same name (any case) already exists. */
-class ImportGroupUseCase(private val repository: GroupsRepository) {
-    @Suppress("ReturnCount")
-    suspend operator fun invoke(text: String): Outcome<ImportResult> {
-        val shared = GroupShare.parse(text) ?: return Outcome.Success(ImportResult.NotALink)
-        val existing = repository.observeGroups().first()
-        if (existing.any { it.name.equals(shared.name, ignoreCase = true) }) {
-            return Outcome.Success(ImportResult.AlreadyExists(shared.name))
-        }
-        val created = repository.create(shared.name, shared.description, shared.target, shared.targetDate, emptySet())
-        return when (created) {
-            is Outcome.Success -> Outcome.Success(ImportResult.Imported(shared.name))
-            is Outcome.Failure -> created
-        }
+/**
+ * Reads the group in a share link, and whether one with the same name (any case) already exists. Adds nothing:
+ * any web page can open such a link, so the user is asked first.
+ */
+class ReadGroupLinkUseCase(private val repository: GroupsRepository) {
+    suspend operator fun invoke(text: String): GroupLinkResult {
+        val shared = GroupShare.parse(text) ?: return GroupLinkResult.NotALink
+        val exists = repository.observeGroups().first().any { it.name.equals(shared.name, ignoreCase = true) }
+        return if (exists) GroupLinkResult.AlreadyExists(shared.name) else GroupLinkResult.New(shared)
     }
 }

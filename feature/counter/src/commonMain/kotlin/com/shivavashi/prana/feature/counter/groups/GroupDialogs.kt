@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
@@ -58,6 +59,10 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_import_but
 import com.shivavashi.prana.feature.counter.generated.resources.group_import_done
 import com.shivavashi.prana.feature.counter.generated.resources.group_import_exists
 import com.shivavashi.prana.feature.counter.generated.resources.group_import_no_link
+import com.shivavashi.prana.feature.counter.generated.resources.group_link_body
+import com.shivavashi.prana.feature.counter.generated.resources.group_link_confirm
+import com.shivavashi.prana.feature.counter.generated.resources.group_link_target
+import com.shivavashi.prana.feature.counter.generated.resources.group_link_title
 import com.shivavashi.prana.feature.counter.generated.resources.group_new_from_count
 import com.shivavashi.prana.feature.counter.generated.resources.group_new_title
 import com.shivavashi.prana.feature.counter.generated.resources.group_none_active
@@ -277,6 +282,30 @@ internal fun ResetGroupDialog(group: CountGroup, onConfirm: () -> Unit, onDismis
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
                 Text(stringResource(Res.string.group_reset_confirm))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
+    )
+}
+
+/** Asks before adding the group of a tapped link: any web page can open one. */
+@Composable
+internal fun AddSharedGroupDialog(group: SharedGroup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.group_link_title, group.name)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(Res.string.group_link_body))
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(Res.string.group_link_target, formatCount(group.target)))
+                group.targetDate?.let { Text(stringResource(Res.string.group_target_date_value, formatDate(it))) }
+                group.description?.let { Text(it) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
+                Text(stringResource(Res.string.group_link_confirm))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },

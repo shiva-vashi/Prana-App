@@ -8,6 +8,7 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortOption
 
 /** Which dialog the list screen is showing, if any. */
@@ -24,6 +25,9 @@ sealed interface ListDialog {
     data class EditGroup(val progress: GroupProgress) : ListDialog
     data class ResetGroup(val group: CountGroup) : ListDialog
     data class DeleteGroup(val group: CountGroup) : ListDialog
+
+    /** Asks whether to add the group of a tapped link. */
+    data class AddSharedGroup(val group: SharedGroup) : ListDialog
 }
 
 data class CountListState(
@@ -71,8 +75,11 @@ sealed interface CountListIntent {
     data class NewCount(val groupId: Long? = null, val open: Boolean = true) : CountListIntent
     data object CountOpened : CountListIntent
 
-    /** Adds the group in a share link (from a tapped link). */
-    data class ImportGroup(val text: String) : CountListIntent
+    /** A share link was tapped: asks whether to add its group. */
+    data class OpenGroupLink(val text: String) : CountListIntent
+
+    /** The user agreed to add the group of a link. */
+    data class AddSharedGroup(val group: SharedGroup) : CountListIntent
     data object NoticeShown : CountListIntent
     data class Rename(val id: Long, val title: String) : CountListIntent
     data class ConfirmReset(val id: Long) : CountListIntent

@@ -54,7 +54,7 @@ asset:
   usage data as sensitive-by-association.
 - **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional
   reminders and the bell of a silence; asked for only when one is turned on or started),
-  `RECEIVE_BOOT_COMPLETED` (sets the reminders again after a restart) and `SCHEDULE_EXACT_ALARM`
+  `RECEIVE_BOOT_COMPLETED` (sets the reminders and the bell of a silence again after a restart) and `SCHEDULE_EXACT_ALARM`
   (the bell of a timed silence; off until the user allows it). No internet. Each new permission is
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.

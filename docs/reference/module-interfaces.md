@@ -111,7 +111,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `ObserveSortedCountsUseCase`, `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
-| `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ImportGroupUseCase` → `Imported`, `AlreadyExists`, `NotALink` |
+| `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).

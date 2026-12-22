@@ -4,6 +4,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
 
+/** The largest target a group can have: the 8 digits its dialog takes. */
+const val MAX_GROUP_TARGET = 99_999_999
+
+/** Whether a group can have this target date. Other years don't fit the yyyy-MM-dd of links and backup files. */
+val LocalDate.isGroupTargetDate: Boolean get() = year in 1..9_999
+
 /** A shared target across several counts, optionally by a date. */
 data class CountGroup(
     val id: Long,
@@ -45,8 +51,9 @@ data class GroupProgress(
         get() {
             val days = daysLeft ?: return null
             if (isCompleted || days < 0) return null
-            val daysIncludingToday = days + 1
-            return (remaining + daysIncludingToday - 1) / daysIncludingToday
+            // Long, because a target near the largest Int would overflow.
+            val daysIncludingToday = days + 1L
+            return ((remaining + daysIncludingToday - 1) / daysIncludingToday).toInt()
         }
 
     val progress: Float
