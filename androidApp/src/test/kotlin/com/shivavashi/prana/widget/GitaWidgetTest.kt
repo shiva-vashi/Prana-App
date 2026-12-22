@@ -43,14 +43,42 @@ class GitaWidgetTest {
 
     // --- SlokaRepository ---
 
+    /** The verse stored as showing, so a test doesn't depend on which one is picked. */
+    private fun showing(key: String): Sloka {
+        context.getSharedPreferences(GitaWidgetPrefs.NAME, Context.MODE_PRIVATE).edit()
+            .putString("last_key", key).commit()
+        return assertNotNull(SlokaRepository(context).currentSloka())
+    }
+
     @Test
-    fun repository_firstCurrentPicksAVerseWithAllFields() {
+    fun repository_readsEveryFieldOfAVerse() {
+        val verse = showing("2-47")
+        assertEquals("2.47", verse.reference)
+        assertTrue(verse.translation.isNotBlank())
+        assertTrue(verse.explanation.isNotBlank())
+        assertTrue(verse.wordMeanings.isNotBlank())
+        assertEquals(3, setOf(verse.translation, verse.explanation, verse.wordMeanings).size)
+    }
+
+    @Test
+    fun repository_verseWithoutNotes_hasThemEmpty() {
+        // The bundled text has no explanation for 1.3 and neither note for 8.5.
+        val noExplanation = showing("1-3")
+        assertTrue(noExplanation.translation.isNotBlank())
+        assertEquals("", noExplanation.explanation)
+        assertTrue(noExplanation.wordMeanings.isNotBlank())
+        val noNotes = showing("8-5")
+        assertTrue(noNotes.translation.isNotBlank())
+        assertEquals("" to "", noNotes.explanation to noNotes.wordMeanings)
+    }
+
+    @Test
+    fun repository_firstCurrentPicksAVerseAndKeepsIt() {
         val repository = SlokaRepository(context)
         assertNull(repository.lastChangedMillis())
         val first = assertNotNull(repository.currentSloka())
+        // Every bundled verse has a translation, but not every one has notes.
         assertTrue(first.translation.isNotBlank())
-        assertTrue(first.explanation.isNotBlank())
-        assertTrue(first.wordMeanings.isNotBlank())
         assertNotNull(repository.lastChangedMillis())
         // Asking again returns the same verse rather than a new one.
         assertEquals(first, repository.currentSloka())
