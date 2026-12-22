@@ -9,8 +9,8 @@ workflow.
 ## [Unreleased]
 
 ### Added
-- CI runs the instrumented end-to-end tests on Android 16 and Android 12
-  emulators on every pull request (the `e2e` job). They now also cover malas,
+- CI runs the instrumented end-to-end tests on an Android 16
+  emulator on every pull request (the `e2e` job). They now also cover malas,
   count Insights and the reminder page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
 - **Daily reminder** (More → Daily reminder, off by default): a gentle
