@@ -5,7 +5,7 @@ import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.PondSection
 import kotlin.math.min
 
-/** What one section shows at one moment. */
+/** What the pond shows of one colour at one moment. */
 internal data class SectionFrame(
     /** Flowers in their places. */
     val settled: Int,
@@ -14,9 +14,15 @@ internal data class SectionFrame(
     /** Flowers on their way from the middle to the places after [settled], and how far they are, 0..1. */
     val arriving: Int = 0,
     val arrival: Float = 0f,
-    /** How far the whole section has drifted to the next one, 0..1. */
+    /** How far all of its flowers have come on their way to the next colour, 0..1. */
     val leaving: Float = 0f,
-)
+) {
+    /** Flowers in the pond; one on its way in or out counts in part. */
+    val flowers: Float get() = settled * (1 - leaving) + arriving * arrival
+}
+
+/** How empty the pond is with [flowers]: 1 without any, 0 from [crowded] on. */
+internal fun room(flowers: Float, crowded: Float): Float = (1 - flowers / crowded).coerceIn(0f, 1f)
 
 /** The most flowers a section draws. Only violet can have more. */
 internal const val MAX_DRAWN = FLOWERS_PER_SECTION - 1
@@ -29,8 +35,8 @@ internal fun clearedBetween(from: LotusGrowth, to: LotusGrowth): PondSection? =
 
 /**
  * The pond at [time] (0..1) while it grows [from] one total [to] a higher one: buds grow and new flowers find
- * their places. If a section clears, it first fills up, then its flowers drift to the next section, and there
- * the new flower opens.
+ * their places. If a section clears, it first fills up, then its flowers gather at the next colour's growing one,
+ * which opens.
  */
 internal fun pondFrame(from: LotusGrowth, to: LotusGrowth, time: Float): Map<PondSection, SectionFrame> {
     val cleared = clearedBetween(from, to)
@@ -68,7 +74,7 @@ private fun clear(from: LotusGrowth, to: LotusGrowth, section: PondSection, time
     else -> appear(to, section, part(time, DRIFTED, 1f))
 }
 
-/** The section the flowers drift to: they open its bud, which then finds its place. */
+/** The colour whose growing flower the others gather at: they open its bud, which then finds its place. */
 private fun receive(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame {
     val before = from.drawn(section)
     if (time < DRIFTED) {
@@ -78,7 +84,7 @@ private fun receive(from: LotusGrowth, to: LotusGrowth, section: PondSection, ti
     return SectionFrame(before, to.progress(section) * arrival, to.drawn(section) - before, arrival)
 }
 
-/** The clear water fills with what is there in the end. */
+/** The empty places fill with what is there in the end. */
 private fun appear(to: LotusGrowth, section: PondSection, share: Float) =
     SectionFrame(settled = 0, to.progress(section) * share, arriving = to.drawn(section), arrival = share)
 

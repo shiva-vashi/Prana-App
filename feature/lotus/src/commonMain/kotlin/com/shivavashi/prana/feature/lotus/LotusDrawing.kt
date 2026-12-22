@@ -5,13 +5,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.shivavashi.prana.model.PondSection
 
-/** The breath of colour that a section's flowers give its water. */
+/** The colour of a section's petals, for its ring, bar and card. */
 internal val PondSection.tint: Color
     get() = when (this) {
-        PondSection.RED -> Color(0xFFDE3350)
-        PondSection.YELLOW -> Color(0xFFFBC02D)
-        PondSection.BLUE -> Color(0xFF4478E0)
-        PondSection.VIOLET -> Color(0xFF9145D6)
+        PondSection.RED -> Color(0xFFCF4468)
+        PondSection.YELLOW -> Color(0xFFE3B94E)
+        PondSection.BLUE -> Color(0xFF6C8AD8)
+        PondSection.VIOLET -> Color(0xFF9A6CC8)
     }
 
 /** How big the bud is, 0..1, and how far it has opened, 0..1. It grows until half-way and opens from there. */
@@ -52,7 +52,7 @@ private const val HALF = 0.5f
 
 /** The full bud, as a share of the leaf, and the first one as a share of that. */
 private const val BUD = 0.42f
-private const val SMALLEST = 0.35f
+private const val SMALLEST = 0.55f
 
 /** Degrees that a flower turns while it opens. */
 private const val UNFOLD = -40f

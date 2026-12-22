@@ -22,23 +22,23 @@ import com.shivavashi.prana.feature.lotus.generated.resources.lotus_leaf
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_red
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_violet
 import com.shivavashi.prana.feature.lotus.generated.resources.lotus_yellow
-import com.shivavashi.prana.feature.lotus.generated.resources.pond_water
+import com.shivavashi.prana.feature.lotus.generated.resources.pond_bottom
 import com.shivavashi.prana.model.PondSection
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.imageResource
 
-/** Everything in the pond that is a photo. */
-internal class PondPictures(val water: Water, val leaf: Photo, val lotuses: Map<PondSection, LotusPhotos>)
+/** Everything in the pond that is a picture. */
+internal class PondPictures(val bottom: PondBottom, val leaf: Photo, val lotuses: Map<PondSection, LotusPhotos>)
 
 /** One section's lotus. The flower fits its leaf: both photos show the same square. */
 internal class LotusPhotos(val flower: Photo, val bud: Photo)
 
 @Composable
 internal fun rememberPondPictures(): PondPictures {
-    val water = imageResource(Res.drawable.pond_water)
+    val bottom = imageResource(Res.drawable.pond_bottom)
     val leaf = rememberPhoto(Res.drawable.lotus_leaf)
     val lotuses = PondSection.entries.associateWith { rememberLotus(it) }
-    return remember(water, leaf, lotuses) { PondPictures(Water(water), leaf, lotuses) }
+    return remember(bottom, leaf, lotuses) { PondPictures(PondBottom(bottom), leaf, lotuses) }
 }
 
 @Composable

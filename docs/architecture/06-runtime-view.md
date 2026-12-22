@@ -106,17 +106,32 @@ after the last tick, so a slip of the finger can be undone.
 `recordedJapa` adds up every row of `dailyCountEntity`, whether or not its count still
 exists, and the `carried` total. With `added`, the user's edit, that is the pond's total.
 `LotusGrowth` turns it into flowers for each `PondSection`: one per 108, 10,800, 1,080,000
-and 108,000,000 japa. A section shows its flowers modulo 100, so it clears when the next one
+and 108,000,000 japa. A colour shows its flowers modulo 100, so they are gone when the next one
 gets a flower; violet, the last, never clears. The rest of the division is the growing bud.
 
 Lamps are the vows with status `COMPLETED`; the pond settles finished vows too, so a
 lamp doesn't wait for a visit to the Sankalpa page.
 
 `seen` is the total the pond showed last. If there is more japa now, `pondFrame` gives
-what each section shows at every moment on the way from `seen` to the total: buds grow and new
-flowers find their places, or, if a section filled, its flowers drift to the next one.
-Only the highest section that filled is shown clearing. `seen` is saved when the animation
+what each colour shows at every moment on the way from `seen` to the total: buds grow and new
+flowers find their places, or, if a colour reached 100, its flowers gather at the next one's
+growing flower. Only the highest colour that filled is shown clearing. `seen` is saved when the animation
 is over or skipped, so leaving half-way shows it again. Less japa is never animated.
+
+`PondPlaces` has a place for each of the 396 flowers there can be, the same every time: they
+start at random (with a fixed seed), push each other apart, and are then dealt to the four
+colours in turn, from the middle of the pond outward, each to the place with the most room.
+So any number of flowers, of all colours or of one, looks scattered, and none cover each other.
+The cards only hide the other colours; no flower moves.
+
+A growing flower's leaf is larger while its colour has fewer than 30 flowers, and the ring
+around it is the flower's progress. `PondClock` moves the rest, about 30
+times a second: the floating leaves, the lamps' flames, the koi and the ripples. A `Ripple`
+starts where you touch (the latest 8 are kept) and every 7 seconds somewhere by itself. It is a
+group of waves whose height depends on the distance and age, which gives both its light and shadow
+and its push on what floats. Each `Koi` swims to one random place after another, and a young
+ripple from a touch startles it when it gets close. The clock stops while the app is in the
+background, and with Reduce Motion it never starts.
 
 "Edit total" saves `added` = the typed total − `recordedJapa`, so japa done later still counts.
 

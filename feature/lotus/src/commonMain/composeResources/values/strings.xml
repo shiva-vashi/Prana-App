@@ -21,17 +21,19 @@
     <string name="section_violet_meaning">Consciousness and clarity</string>
 
     <!-- The pond -->
-    <string name="pond_description">A pond with four sections. Flowers in bloom: red %1$s, yellow %2$s, blue %3$s, violet %4$s. Lamps: %5$s.</string>
-    <string name="pond_section_description">%1$s section, flowers in bloom: %2$s</string>
+    <string name="pond_description">A pond with lotuses in four colours. Flowers in bloom: red %1$s, yellow %2$s, blue %3$s, violet %4$s. Lamps: %5$s.</string>
+    <string name="pond_section_description">%1$s, flowers in bloom: %2$s</string>
     <string name="pond_total">%1$s japa</string>
+    <string name="pond_next_red">Next red flower: %1$s japa to go</string>
     <string name="pond_next">Next flower: %1$s japa to go</string>
-    <string name="pond_hint">Tap a section to look closer.</string>
+    <string name="pond_hint">Touch the water, or tap a colour to see only its flowers.</string>
     <string name="pond_growing">Growing: %1$s of %2$s japa</string>
     <string name="pond_not_drawn">and %1$s more flowers than drawn</string>
     <!-- %1$s and %2$s are Red, Yellow, Blue or Violet. -->
     <string name="pond_cleared">%1$s cleared: its 100 flowers became a new one in %2$s.</string>
     <string name="pond_zoom_in">Zoom in</string>
     <string name="pond_zoom_out">Zoom out</string>
+    <string name="pond_all">All flowers</string>
     <string name="pond_whole">Whole pond</string>
 
     <!-- The summary -->
@@ -40,10 +42,9 @@
     <string name="summary_added">Includes %1$s added by you</string>
     <string name="summary_left_out">Without %1$s taken off by you</string>
     <string name="summary_bloomed">In bloom: %1$s · %2$s japa</string>
-    <string name="summary_each">One flower is %1$s japa</string>
     <string name="summary_diyas">Lamps</string>
     <string name="summary_diyas_count">Completed sankalpas: %1$s</string>
-    <string name="summary_explanation">All your japa grows the pond. When a section has 100 flowers, it clears, and they become one flower in the next. A day without japa takes nothing away, and neither does deleting a count.</string>
+    <string name="summary_explanation">All your japa grows the pond, and every japa counts for the next flower of all four colours. When there are 100 flowers of one colour, they become one flower of the next. A day without japa takes nothing away, and neither does deleting a count.</string>
 
     <!-- Editing the total -->
     <string name="edit_title">Edit total</string>

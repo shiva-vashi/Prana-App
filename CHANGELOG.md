@@ -30,18 +30,32 @@ workflow.
     for it. Without it the bell can be late then. Reminders don't use it.
   - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
     version 5. Older backups still restore; an older app refuses the new files.
-- **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with four
-  sections, one for each lotus: red (108 japa), yellow (10,800), blue (1,080,000) and
+- **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with
+  lotuses in four colours: red (108 japa), yellow (10,800), blue (1,080,000) and
   violet (108,000,000). A flower starts as a bud, which grows until half-way and opens
-  from there. When a section has 100 flowers it clears, and they become one flower in
-  the next. Every completed sankalpa lights a lamp where the sections meet.
-  - The flowers, buds, leaves and water are photos, seen from above. A flower unfolds out of
-    its bud.
-  - Pinch, drag or use the buttons to look closer; tap a section to fill the screen with
-    it. The colours stand for four chakras.
+  from there. When there are 100 flowers of one colour, they gather and become one flower
+  of the next. Every completed sankalpa lights a lamp in the middle of the pond.
+  - The flowers of all colours are scattered over the pond, each always in the same place. The
+    first ones are near the middle, and the pond fills outward.
+  - The flowers, buds, leaves and the pebbles under the clear water are photos, the same
+    in the light and the dark theme. The petals have the soft colours of real lotuses, paler
+    towards their golden middle. A flower unfolds out of its bud.
+  - Koi swim under the leaves and dart away when you touch the water near them.
+  - Touch the water and ripples spread from your finger, cross each other and rock the leaves.
+    Now and then a drop falls by itself.
+  - Each colour's growing flower has a large leaf, larger still while there are few flowers, and
+    a ring around it fills up with every japa.
+  - Leaves sway and lamps flicker. With "Remove animations" (Reduce Motion on
+    iOS) all of it stands still, fish included, and there are no ripples.
+  - The pond is larger than the screen: drag to look around, pinch to zoom in or out, or tap
+    "Whole pond" to see all of it. Screen readers get "Zoom in" and "Zoom out" as actions.
+  - Tap a colour's card to see only its flowers, and again, or "All flowers", to see all of them.
+    The colours stand for four chakras.
+  - Each colour's card has a bar for its next flower. Its flower is faint until the first
+    one has bloomed.
   - What grew since the last look is shown once. A tap skips it, and with "Remove
     animations" (Reduce Motion on iOS) the pond just shows the result.
-  - A summary counts every japa once: the flowers in bloom, and the growing one only for red.
+  - A summary shows each colour's flowers in bloom and how far its next one is.
   - It grows from every day recorded so far, on any count, deleted counts included. Days
     without japa and resets take nothing away; undoing japa can.
   - "Edit total" on the summary changes the pond's total, for japa done before the app. No

@@ -40,13 +40,11 @@ import com.shivavashi.prana.feature.lotus.generated.resources.edit_label
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_limit
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_title
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_undo
-import com.shivavashi.prana.feature.lotus.generated.resources.pond_growing
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_total
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_added
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_bloomed
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_diyas
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_diyas_count
-import com.shivavashi.prana.feature.lotus.generated.resources.summary_each
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_edit
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_explanation
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_left_out
@@ -56,7 +54,7 @@ import com.shivavashi.prana.model.MAX_POND_JAPA
 import com.shivavashi.prana.model.PondSection
 import org.jetbrains.compose.resources.stringResource
 
-/** The pond in numbers. Every japa is in exactly one row: only red also shows the flower that is growing. */
+/** The pond in numbers: for each section its flowers, and how far the next one is. */
 @Composable
 fun SummaryScreen(
     state: LotusState,
@@ -123,7 +121,7 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag(LotusTags.section(section)),
     ) {
-        FlowerIcon(section, Modifier.size(56.dp))
+        FlowerIcon(section, growth, Modifier.size(56.dp))
         Column {
             Text(stringResource(section.texts.title), style = MaterialTheme.typography.titleMedium)
             Quiet(stringResource(section.texts.meaning))
@@ -134,16 +132,8 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
                     formatCount(growth.japaInFlowers(section)),
                 ),
             )
-            if (section == PondSection.RED) {
-                Text(
-                    stringResource(
-                        Res.string.pond_growing,
-                        formatCount(growth.japaTowardsNext(section)),
-                        formatCount(section.japaPerFlower),
-                    ),
-                )
-            }
-            Quiet(stringResource(Res.string.summary_each, formatCount(section.japaPerFlower)))
+            GrowthBar(section, growth, Modifier.padding(vertical = 6.dp))
+            Quiet(growing(section, growth))
         }
     }
 }

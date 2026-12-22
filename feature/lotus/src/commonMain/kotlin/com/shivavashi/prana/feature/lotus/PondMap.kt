@@ -1,45 +1,12 @@
 package com.shivavashi.prana.feature.lotus
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
-import com.shivavashi.prana.model.PondSection
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 // The pond has its own units; [PondCamera] turns them into pixels.
-private const val SECTION_WIDTH = 1_000f
-private const val SECTION_HEIGHT = 1_300f
-
-/** The open water between the sections, and around them. */
-internal const val PATH_WIDTH = 60f
-internal val POND_SIZE = Size(2 * SECTION_WIDTH + 3 * PATH_WIDTH, 2 * SECTION_HEIGHT + 3 * PATH_WIDTH)
-
-/** Red and yellow above, blue and violet below. */
-internal val PondSection.area: Rect
-    get() = Rect(
-        Offset(
-            PATH_WIDTH + ordinal % 2 * (SECTION_WIDTH + PATH_WIDTH),
-            PATH_WIDTH + ordinal / 2 * (SECTION_HEIGHT + PATH_WIDTH),
-        ),
-        Size(SECTION_WIDTH, SECTION_HEIGHT),
-    )
-
-internal fun sectionAt(point: Offset): PondSection? = PondSection.entries.firstOrNull { point in it.area }
-
-/** Where a section's flower number [index] floats: on a spiral around the growing one, like seeds in a sunflower. */
-internal fun PondSection.place(index: Int): Offset {
-    val share = sqrt((index + SPIRAL_START) / (MAX_DRAWN + SPIRAL_START))
-    val turn = index * GOLDEN_ANGLE
-    return area.center + Offset(
-        cos(turn) * share * (SECTION_WIDTH / 2 - SPIRAL_MARGIN),
-        sin(turn) * share * (SECTION_HEIGHT / 2 - SPIRAL_MARGIN),
-    )
-}
+internal val POND_SIZE = Size(3_400f, 4_340f)
 
 /** The part of the pond in view: [center] is a point in the pond, and at [zoom] 1 all of it fits. */
 internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_SIZE.center) {
@@ -79,16 +46,7 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
     companion object {
         const val MAX_ZOOM = 8f
 
-        /** Shows all of [section]. */
-        fun on(section: PondSection, view: Size): PondCamera {
-            val fit = min(view.width / section.area.width, view.height / section.area.height)
-            return PondCamera(fit / PondCamera().scale(view), section.area.center).within(view)
-        }
+        /** The first view: the middle of the pond, with more to discover around it. */
+        const val FIRST_ZOOM = 1.6f
     }
 }
-
-private val GOLDEN_ANGLE = (PI * (3 - sqrt(5.0))).toFloat()
-
-/** Leaves room in the middle for the growing flower. */
-private const val SPIRAL_START = 16f
-private const val SPIRAL_MARGIN = 60f
