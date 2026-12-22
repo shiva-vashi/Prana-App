@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.di.appModules
+import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
@@ -59,6 +60,12 @@ class AppNavigationTest {
     @After
     fun stopGraph() = stopKoin()
 
+    /** Scrolls first: the grid only builds the tiles that fit. */
+    private fun ComposeUiTest.openTile(key: String) {
+        onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + key))
+        onNodeWithTag(HomeTags.TILE_PREFIX + key).performClick()
+    }
+
     private fun ComposeUiTest.openJapa() {
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").performClick()
         onNodeWithTag(TestTags.NEW_COUNT).assertExists()
@@ -71,7 +78,7 @@ class AppNavigationTest {
         waitForIdle()
         onNodeWithTag(HomeTags.GRID).assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
-        onNodeWithTag(HomeTags.TILE_PREFIX + "more").assertExists()
+        onNodeWithTag(HomeTags.TILE_PREFIX + "breath").assertExists()
         // No platform widget controller is bound here, so there is no widget tile.
         onNodeWithTag(HomeTags.TILE_PREFIX + "widget").assertDoesNotExist()
         assertEquals(false, dark)
@@ -88,8 +95,18 @@ class AppNavigationTest {
     @Test
     fun home_moreTileOpensMore() = runComposeUiTest {
         setContent { App() }
-        onNodeWithTag(HomeTags.TILE_PREFIX + "more").performClick()
+        openTile("more")
         onNodeWithTag(MoreTags.LIST).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_breathTileOpensTheTimer() = runComposeUiTest {
+        setContent { App() }
+        openTile("breath")
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PHASE).assertExists()
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
     }
@@ -98,7 +115,7 @@ class AppNavigationTest {
     fun home_widgetTileOpensWidgetPageWhenPlatformHasWidget() = runComposeUiTest {
         loadKoinModules(module { single<GitaWidgetController> { StubWidgetController() } })
         setContent { App() }
-        onNodeWithTag(HomeTags.TILE_PREFIX + "widget").performClick()
+        openTile("widget")
         onNodeWithTag(WidgetTags.PREVIEW).assertExists()
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasText("Bhagavad Gita 2.47")).fetchSemanticsNodes().isNotEmpty()

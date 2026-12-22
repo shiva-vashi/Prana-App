@@ -2,10 +2,6 @@ package com.shivavashi.prana.feature.counter.common
 
 import androidx.compose.runtime.Composable
 
-/** Keeps the screen awake while this is on screen and [enabled]. */
-@Composable
-internal expect fun KeepScreenOn(enabled: Boolean)
-
 /** While this is on screen, the system's back button or gesture calls [onBack] instead of leaving the page. */
 @Composable
 internal expect fun SystemBackHandler(onBack: () -> Unit)

@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.shivavashi.prana.feature.counter.common.rememberHaptics
+import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.GroupProgress
 
@@ -22,14 +22,14 @@ internal fun CountingPulses(count: Count, state: CounterState) {
     val haptics = rememberHaptics()
     val target = remember(count.id) { TargetPulse() }
     LaunchedEffect(target, count.done) { target.onDone(count.done) }
-    GoalReachedPulse(count) { if (state.haptics && target.isFirstAt(count.done)) haptics.goalReached() }
+    GoalReachedPulse(count) { if (state.haptics && target.isFirstAt(count.done)) haptics.celebrate() }
     GroupsCompletedPulse(state.memberGroups) { completed ->
         // The group may be updated before the count, so take the total it was completed with.
         val done = completed.counts.firstOrNull { it.id == count.id }?.done ?: count.done
-        if (state.haptics && target.isFirstAt(done)) haptics.goalReached()
+        if (state.haptics && target.isFirstAt(done)) haptics.celebrate()
     }
-    PulseOnGrowth(state.malaPulses) { if (state.haptics) haptics.malaCompleted() }
-    PulseOnGrowth(state.quarterPulses) { if (state.haptics && state.isEyesClosed) haptics.quarterReached() }
+    PulseOnGrowth(state.malaPulses) { if (state.haptics) haptics.longPulse() }
+    PulseOnGrowth(state.quarterPulses) { if (state.haptics && state.isEyesClosed) haptics.shortPulse() }
 }
 
 /** Lets a tap that reaches the goal and also completes a group vibrate only once. */

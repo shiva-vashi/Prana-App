@@ -36,9 +36,12 @@ flowchart TD
     android[":androidApp"] --> app
     app[":composeApp"] --> counter[":feature:counter"]
     app --> widget[":feature:widget"]
+    app --> breath[":feature:breath"]
     android --> widget
     android --> domain
     widget --> designsystem
+    breath --> domain
+    breath --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
     app --> analytics[":core:analytics"]
@@ -63,12 +66,13 @@ module sees the implementations and wires them through Koin.
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, daily reminder page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
+| `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl` |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger` |
-| `:core:designsystem` | `prana.kmp.library` | `PranaTheme`, colors, iOS share sheet presenter |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
 | `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today) |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository` |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
@@ -79,7 +83,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:widget` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:widget`, `:feature:breath` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |
@@ -101,7 +105,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel` |
 | `more` | More, About, Privacy, Licences screens; `AppInfo`; `PlatformActions` (`expect`/`actual`) |
-| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `Share`, `UiError`, `TestTags` |
+| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `UiError`, `TestTags` |
 | `navigation` | `CounterNavigation`: routes and `counterSection` |
 | `di` | `counterModule` |
 

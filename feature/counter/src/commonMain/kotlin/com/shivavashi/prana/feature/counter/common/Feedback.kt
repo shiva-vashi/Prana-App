@@ -5,24 +5,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalSoundEffect
 import androidx.compose.ui.platform.SoundEffect
+import com.shivavashi.prana.designsystem.device.rememberHaptics
 
 /** Plays the platform key-click sound. */
 @Composable
 internal expect fun rememberClickSound(): () -> Unit
-
-/**
- * Device haptics: a short click per tap, a stronger pulse per quarter mala, a
- * long pulse per mala and a pattern for the goal.
- */
-internal interface Haptics {
-    fun tick()
-    fun quarterReached()
-    fun malaCompleted()
-    fun goalReached()
-}
-
-@Composable
-internal expect fun rememberHaptics(): Haptics
 
 /** Tap feedback honoring the count's effective sound and haptics settings. */
 @Composable

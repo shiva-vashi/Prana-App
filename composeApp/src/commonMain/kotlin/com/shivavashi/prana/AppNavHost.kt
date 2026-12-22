@@ -10,6 +10,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.feature.breath.navigation.BreathRoute
+import com.shivavashi.prana.feature.breath.navigation.breathSection
 import com.shivavashi.prana.feature.counter.backup.BackupScreen
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.more.AboutScreen
@@ -25,6 +27,8 @@ import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
 import com.shivavashi.prana.feature.widget.navigation.widgetSection
 import com.shivavashi.prana.generated.resources.Res
+import com.shivavashi.prana.generated.resources.home_breath
+import com.shivavashi.prana.generated.resources.home_breath_sub
 import com.shivavashi.prana.generated.resources.home_japa
 import com.shivavashi.prana.generated.resources.home_japa_sub
 import com.shivavashi.prana.generated.resources.home_more
@@ -84,6 +88,7 @@ fun AppNavHost() {
             HomeScreen(tiles = homeTiles(navController, hasWidget))
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
+        breathSection(onBack = back)
         if (hasWidget) widgetSection(onBack = back)
         moreSection(navController)
     }
@@ -94,6 +99,11 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(
         HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub) {
             navController.navigate(CountListRoute)
+        },
+    )
+    add(
+        HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
+            navController.navigate(BreathRoute)
         },
     )
     if (hasWidget) {

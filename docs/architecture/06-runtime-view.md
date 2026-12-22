@@ -66,6 +66,25 @@ One gesture per touch, decided when the finger lifts:
 Screen readers handle touches themselves, so the same three are also semantics
 actions, on a node that says the total.
 
+## Breath session
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start
+    Running --> Paused: Pause, or the page is no longer visible
+    Paused --> Running: Resume
+    Running --> Finished: Length reached
+    Running --> Setup: Stop
+    Paused --> Setup: Stop
+    Finished --> Setup: Done
+```
+
+`BreathViewModel` ticks every 100 ms but never counts ticks: each one reads a
+monotonic clock, and `BreathPattern.momentAt(elapsed)` works out the phase, its
+seconds and the circle's size from that. Late ticks and clock changes therefore
+don't matter. Leaving the page ends the session; nothing about it is saved.
+
 ## Write and error handling
 
 ```mermaid

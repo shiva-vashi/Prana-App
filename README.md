@@ -30,7 +30,7 @@
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Gita widget and More
+- **Home page** with a tile for each section: Japa, Breathe, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
@@ -40,6 +40,8 @@
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
+- **Breath and Om timer** with a guiding circle: even, box or Om breathing for
+  3, 5 or 10 minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
 - **Daily reminder** at a time you choose (off by default)
@@ -111,6 +113,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph, More pages |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
+| `feature/breath/` | Breath and Om timer |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |

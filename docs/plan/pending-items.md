@@ -42,12 +42,14 @@ in the commit that finishes it, and delete this file when nothing is left.
   - malas, count Insights and the counter title
   - eyes-closed counting: the gestures, the swipe from the left edge to leave, how
     the pulse at 27, 54 and 81 differs from a tap, and its VoiceOver actions
+  - Breathe: the pulse at each phase, the screen staying on, and Reduce Motion
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
   there, then try the volume keys, vibration and the reminder overnight.
   Make a backup first if the installed version has one.
   - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and
     the long pulse at 108, and its TalkBack actions.
+  - Breathe: whether the pulses can be followed with eyes closed.
 
 ## 3. To release
 

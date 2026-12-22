@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Module interfaces
@@ -132,7 +132,7 @@ whenever it is shown.
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Gita widget (only when a
+a grid; `AppNavHost` builds the tiles: Japa, Breathe, Gita widget (only when a
 `GitaWidgetController` is bound) and More. To add a section, add its route and
 one `HomeTile`.
 
@@ -164,6 +164,23 @@ Android binds `AndroidGitaWidgetController` in `PranaApplication`
 (`appModules + gitaWidgetModule + reminderModule`). iOS binds none, so Home hides the tile.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
+
+## Feature entry point (`:feature:breath`)
+
+```kotlin
+fun NavGraphBuilder.breathSection(onBack: () -> Unit)
+```
+
+Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
+
+## Phone controls for features (`:core:designsystem`, `device/`)
+
+| Function | Does |
+| --- | --- |
+| `rememberHaptics()` | `Haptics`: `tick`, `shortPulse`, `longPulse`, `celebrate`. The caller checks the user's Haptics setting |
+| `KeepScreenOn(enabled)` | Keeps the screen awake while it is on screen and enabled |
+| `rememberShareText()` | Opens the share sheet with a text |
+| `rememberReduceMotion()` | Whether the phone asks for less motion |
 
 ## User-facing errors
 

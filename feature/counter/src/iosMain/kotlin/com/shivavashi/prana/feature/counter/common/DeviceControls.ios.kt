@@ -1,19 +1,9 @@
 package com.shivavashi.prana.feature.counter.common
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import platform.UIKit.UIApplication
-
-@Composable
-internal actual fun KeepScreenOn(enabled: Boolean) {
-    DisposableEffect(enabled) {
-        UIApplication.sharedApplication.idleTimerDisabled = enabled
-        onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
-    }
-}
 
 /** The swipe from the left edge. */
 @Composable

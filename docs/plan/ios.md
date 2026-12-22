@@ -29,8 +29,8 @@ Run Prana on the owner's own iPhone, installed from Xcode with a **free Apple ID
 | `core/common` `platformIoDispatcher` | `DispatcherProvider.android.kt` | `Dispatchers.IO` |
 | `core/database` `driverModule` | `DatabaseModule.android.kt` (AndroidSqliteDriver) | `NativeSqliteDriver(PranaDatabase.Schema, "prana.db")` (sqldelight `native-driver`) |
 | `feature/counter` `rememberClickSound` | `Feedback.android.kt` | `AudioServicesPlaySystemSound(1104)` (keyboard click) |
-| `feature/counter` `rememberHaptics` | `Feedback.android.kt` | `UIImpactFeedbackGenerator` |
-| `feature/counter` `rememberShareText` | `Share.android.kt` | `UIActivityViewController` from the key window's root view controller |
+| `core/designsystem` `rememberHaptics` | `Haptics.android.kt` | `UIImpactFeedbackGenerator` |
+| `core/designsystem` `rememberShareText` | `DeviceControls.android.kt` | `UIActivityViewController` from the key window's root view controller |
 | `composeApp` `rememberPlatformActions` | `PlatformActions.android.kt` | open URLs with `UIApplication.sharedApplication.openURL`; share with the same share sheet |
 
 These Android-only app pieces also need an iOS equivalent:

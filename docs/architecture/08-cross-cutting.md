@@ -40,11 +40,13 @@ test dispatcher. SQLDelight flows map on `io`.
 | --- | --- | --- |
 | SQL driver | `AndroidSqliteDriver` | `NativeSqliteDriver` |
 | Dispatchers | `Dispatchers.IO` | `Dispatchers.IO` (native) |
-| Click / haptics | `Feedback.android.kt` | `Feedback.ios.kt` |
-| Keep screen on, volume keys, system back | `DeviceControls.android.kt` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
+| Click sound | `Feedback.android.kt` | `Feedback.ios.kt` |
+| Vibration | `Haptics.android.kt` in `:core:designsystem` | `Haptics.ios.kt` |
+| Keep screen on, reduced motion, sharing text | `DeviceControls.android.kt` in `:core:designsystem` | `DeviceControls.ios.kt` |
+| Volume keys, system back | `DeviceControls.android.kt` in `:feature:counter` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
 | Daily reminder | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` (repeating `UNUserNotificationCenter` request) |
 | Notification permission | `NotificationPermission.android.kt` | `NotificationPermission.ios.kt` |
-| Share, email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
+| Email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
 
 ## Logging, analytics and crash reporting
 

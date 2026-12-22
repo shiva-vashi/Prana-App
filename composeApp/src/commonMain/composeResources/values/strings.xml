@@ -4,6 +4,8 @@
     <string name="home_title">Prana</string>
     <string name="home_japa">Japa</string>
     <string name="home_japa_sub">Your counts and groups</string>
+    <string name="home_breath">Breathe</string>
+    <string name="home_breath_sub">Calm breathing and Om</string>
     <string name="home_widget">Gita widget</string>
     <string name="home_widget_sub">Theme, what it shows, how often it changes</string>
     <string name="home_more">More</string>
