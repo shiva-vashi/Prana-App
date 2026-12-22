@@ -8,7 +8,9 @@
     <string name="breath_even">Even breath</string>
     <string name="breath_even_sub">In for 4, out for 4</string>
     <string name="breath_box">Box breath</string>
-    <string name="breath_box_sub">In for 4, hold for 4, out for 4, hold for 4</string>
+    <string name="breath_box_sub">In for %1$s, hold for %1$s, out for %1$s, hold for %1$s</string>
+    <string name="breath_box_seconds_label">Seconds for each side</string>
+    <string name="breath_box_seconds_error">Enter a number from %1$s to %2$s.</string>
     <string name="breath_om">Om chant</string>
     <string name="breath_om_sub">In for 4, then a long Om for 10</string>
     <string name="breath_length_header">Length</string>

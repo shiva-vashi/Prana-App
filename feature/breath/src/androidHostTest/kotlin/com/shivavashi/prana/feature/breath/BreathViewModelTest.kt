@@ -77,6 +77,42 @@ class BreathViewModelTest {
     }
 
     @Test
+    fun boxSeconds_setThePhasesAndTheLength() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.BOX))
+        vm.onIntent(BreathIntent.ChangeBoxSeconds("7s"))
+        vm.onIntent(BreathIntent.Start)
+        // 3 minutes is 6.4 breaths of 28 seconds, so it ends with the 7th.
+        assertEquals(196.seconds, vm.state.value.length)
+        pass(6.seconds)
+        assertEquals(BreathPhase.INHALE, vm.state.value.moment.phase)
+        pass(1.seconds)
+        assertEquals(BreathPhase.HOLD, vm.state.value.moment.phase)
+        assertEquals(2, vm.state.value.cues)
+        vm.onIntent(BreathIntent.ChangeBoxSeconds("5"))
+        assertEquals(7, vm.state.value.boxSeconds)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun boxSecondsOutOfRange_stopOnlyABoxBreathFromStarting() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.BOX))
+        listOf("", "1", "21").forEach {
+            vm.onIntent(BreathIntent.ChangeBoxSeconds(it))
+            vm.onIntent(BreathIntent.Start)
+            assertEquals(BreathStatus.SETUP, vm.state.value.status, "\"$it\"")
+        }
+        listOf("2", "20").forEach {
+            vm.onIntent(BreathIntent.ChangeBoxSeconds(it))
+            assertTrue(vm.state.value.canStart, it)
+        }
+        vm.onIntent(BreathIntent.ChangeBoxSeconds("21"))
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.EVEN))
+        assertTrue(vm.state.value.canStart)
+    }
+
+    @Test
     fun running_followsTheClockAndCuesEachPhase() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onIntent(BreathIntent.Start)

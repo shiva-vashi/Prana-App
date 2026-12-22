@@ -62,6 +62,8 @@ import com.shivavashi.prana.designsystem.device.rememberReduceMotion
 import com.shivavashi.prana.feature.breath.generated.resources.Res
 import com.shivavashi.prana.feature.breath.generated.resources.action_back
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box
+import com.shivavashi.prana.feature.breath.generated.resources.breath_box_seconds_error
+import com.shivavashi.prana.feature.breath.generated.resources.breath_box_seconds_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box_sub
 import com.shivavashi.prana.feature.breath.generated.resources.breath_chant
 import com.shivavashi.prana.feature.breath.generated.resources.breath_dizzy
@@ -103,6 +105,7 @@ object BreathTags {
     const val TIME_LEFT = "breath_time_left"
     const val FINISHED = "breath_finished"
     const val PATTERN_PREFIX = "breath_pattern_"
+    const val BOX_SECONDS = "breath_box_seconds"
     const val MINUTES = "breath_minutes"
     const val MINUTES_PREFIX = "breath_minutes_"
 }
@@ -188,10 +191,22 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         Header(Res.string.breath_pattern_header)
         Column(Modifier.selectableGroup()) {
             BreathPattern.entries.forEach { pattern ->
-                PatternRow(pattern, selected = pattern == state.pattern) {
+                PatternRow(pattern, state.boxSeconds, selected = pattern == state.pattern) {
                     onIntent(BreathIntent.ChoosePattern(pattern))
                 }
             }
+        }
+        if (state.pattern == BreathPattern.BOX) {
+            NumberField(
+                value = state.typedBoxSeconds,
+                label = stringResource(Res.string.breath_box_seconds_label),
+                error = stringResource(
+                    Res.string.breath_box_seconds_error,
+                    BOX_SECONDS.first.toString(),
+                    BOX_SECONDS.last.toString(),
+                ).takeIf { state.boxSeconds == null },
+                tag = BreathTags.BOX_SECONDS,
+            ) { onIntent(BreathIntent.ChangeBoxSeconds(it)) }
         }
         Header(Res.string.breath_length_header)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -204,20 +219,13 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
                 ) { Text(stringResource(Res.string.breath_minutes, minutes.toString())) }
             }
         }
-        OutlinedTextField(
+        NumberField(
             value = state.typedMinutes,
-            onValueChange = { onIntent(BreathIntent.ChangeMinutes(it)) },
-            label = { Text(stringResource(Res.string.breath_minutes_label)) },
-            isError = state.minutes == null,
-            supportingText = if (state.minutes == null) {
-                { Text(stringResource(Res.string.breath_minutes_error, MAX_SESSION_MINUTES.toString())) }
-            } else {
-                null
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth().testTag(BreathTags.MINUTES),
-        )
+            label = stringResource(Res.string.breath_minutes_label),
+            error = stringResource(Res.string.breath_minutes_error, MAX_SESSION_MINUTES.toString())
+                .takeIf { state.minutes == null },
+            tag = BreathTags.MINUTES,
+        ) { onIntent(BreathIntent.ChangeMinutes(it)) }
         Spacer(Modifier.height(8.dp))
         DizzyNote()
     }
@@ -226,6 +234,21 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         enabled = state.canStart,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(BreathTags.START),
     ) { Text(stringResource(Res.string.breath_start)) }
+}
+
+/** Shows [error] below the field when there is one. */
+@Composable
+private fun NumberField(value: String, label: String, error: String?, tag: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    )
 }
 
 @Composable
@@ -239,7 +262,7 @@ private fun Header(text: StringResource) {
 }
 
 @Composable
-private fun PatternRow(pattern: BreathPattern, selected: Boolean, onSelect: () -> Unit) {
+private fun PatternRow(pattern: BreathPattern, boxSeconds: Int?, selected: Boolean, onSelect: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -253,7 +276,8 @@ private fun PatternRow(pattern: BreathPattern, selected: Boolean, onSelect: () -
         Column {
             Text(stringResource(pattern.label), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(pattern.explanation),
+                // Only the box breath's text has a place for the number.
+                stringResource(pattern.explanation, (boxSeconds ?: DEFAULT_BOX_SECONDS).toString()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

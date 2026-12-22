@@ -19,11 +19,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home_light.png" width="220" alt="Home page with Japa, Gita widget and More tiles">
+  <img src="docs/screenshots/home_light.png" width="220" alt="Home page with a tile for each section">
   <img src="docs/screenshots/japa_list_light.png" width="220" alt="Japa list with a group and a count">
-  <img src="docs/screenshots/counter_dark.png" width="220" alt="Counter with the big + pad, dark theme">
+  <img src="docs/screenshots/counter_dark.png" width="220" alt="Counter with the big + pad and malas, dark theme">
 </p>
 <p align="center">
+  <img src="docs/screenshots/eyes_closed_dark.png" width="220" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
+  <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40">
+  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus with 62 of its 108 petals open">
+</p>
+<p align="center">
+  <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
   <img src="docs/screenshots/widget_page_light.png" width="220" alt="Gita widget settings page">
   <img src="docs/screenshots/widget_home.png" width="220" alt="Bhagavad Gita widget on the Android home screen">
 </p>

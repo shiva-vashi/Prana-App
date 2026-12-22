@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -170,6 +171,23 @@ class BreathScreenTest {
         show(running)
         onNodeWithTag(BreathTags.PHASE).assertTextEquals("Breathe out")
         onNodeWithTag(BreathTags.SECONDS).assertTextEquals("3")
+    }
+
+    @Test
+    fun boxSeconds_areAskedForOnlyWithABoxBreath() = runComposeUiTest {
+        show(BreathState())
+        onNodeWithTag(BreathTags.BOX_SECONDS).assertDoesNotExist()
+        update(BreathState(pattern = BreathPattern.BOX, typedBoxSeconds = "6"))
+        onNodeWithText("In for 6, hold for 6, out for 6, hold for 6").assertExists()
+        onNodeWithTag(BreathTags.BOX_SECONDS).performScrollTo().performTextReplacement("8")
+        assertEquals(listOf<BreathIntent>(BreathIntent.ChangeBoxSeconds("8")), sent)
+    }
+
+    @Test
+    fun setup_explainsBoxSecondsThatMakeNoSense() = runComposeUiTest {
+        show(BreathState(pattern = BreathPattern.BOX, typedBoxSeconds = "21"))
+        onNodeWithText("Enter a number from 2 to 20.").assertExists()
+        onNodeWithTag(BreathTags.START).assertIsNotEnabled()
     }
 
     @Test

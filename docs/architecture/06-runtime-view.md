@@ -118,7 +118,8 @@ restore clears it. If what was chosen is gone, all japa is used.
 
 ## Breath session
 
-The length is 1 to 60 whole minutes, rounded up to a whole breath.
+The length is 1 to 60 whole minutes, rounded up to a whole breath. Each side of a box
+breath is 2 to 20 seconds, 4 at first.
 
 ```mermaid
 stateDiagram-v2
@@ -133,7 +134,7 @@ stateDiagram-v2
 ```
 
 `BreathViewModel` ticks every 100 ms but never counts ticks: each one reads a
-monotonic clock, and `BreathPattern.momentAt(elapsed)` works out the phase, its
+monotonic clock, and `BreathRhythm.momentAt(elapsed)` works out the phase, its
 seconds and the circle's size from that. Late ticks and clock changes therefore
 don't matter. Leaving the page ends the session; nothing about it is saved.
 
