@@ -40,14 +40,20 @@ workflow.
   - The flowers, buds, leaves and the pebbles under the clear water are photos, the same
     in the light and the dark theme. The petals have the soft colours of real lotuses, paler
     towards their golden middle. A flower unfolds out of its bud.
-  - Koi swim under the leaves and dart away when you touch the water near them.
+  - Lotus leaves, fallen leaves and twigs float between the flowers, and moss
+    grows on the stones.
+  - Koi swim under the leaves and linger under swaying water grass and
+    bushes of different shapes and colours. They dart away to
+    hide there when you touch the water near them.
   - Touch the water and ripples spread from your finger, cross each other and rock the leaves.
-    Now and then a drop falls by itself.
+    Now and then a drop falls by itself, and at random times a low wave rolls over all of the
+    pond, from side to side or from top to bottom or back.
   - Each colour's growing flower has a large leaf, larger still while there are few flowers, and
     a ring around it fills up with every japa.
   - Leaves sway and lamps flicker. With "Remove animations" (Reduce Motion on
     iOS) all of it stands still, fish included, and there are no ripples.
-  - The pond is larger than the screen: drag to look around, pinch to zoom in or out, or tap
+  - The pond is larger than the screen: drag to look around, pinch to zoom in (up to 16 times)
+    or out, double-tap to zoom in on a spot, or tap
     "Whole pond" to see all of it. Screen readers get "Zoom in" and "Zoom out" as actions.
   - Tap a colour's card to see only its flowers, and again, or "All flowers", to see all of them.
     The colours stand for four chakras.

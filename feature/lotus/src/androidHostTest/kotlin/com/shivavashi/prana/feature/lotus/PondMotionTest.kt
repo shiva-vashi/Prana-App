@@ -27,8 +27,10 @@ class PondMotionTest {
     fun withLessMotion_thereAreNoRipples() {
         val clock = PondClock(isStill = true)
         clock.touch(Offset(500f, 600f))
-        clock.advanceTo(DROP_EVERY)
-        assertTrue(clock.ripples().isEmpty())
+        (0..60).forEach {
+            clock.advanceTo(it.toFloat())
+            assertTrue(clock.ripples().isEmpty())
+        }
     }
 
     @Test
@@ -38,6 +40,25 @@ class PondMotionTest {
         val drops = (1..50).map { assertNotNull(dropAt(it * DROP_EVERY)).center }
         assertTrue(drops.all { it.x in 0f..POND_SIZE.width && it.y in 0f..POND_SIZE.height })
         drops.zipWithNext().forEach { (one, next) -> assertNotEquals(one, next) }
+    }
+
+    @Test
+    fun aSwell_rollsOverAllOfThePondFromEverySideAtRandomTimes() {
+        assertNull(swellAt(0f))
+        val swells = (0..40).map { number ->
+            val seen = (0..200).map { number * SWELL_EVERY + it * SWELL_EVERY / 200.5f }.filter { swellAt(it) != null }
+            assertTrue(seen.isNotEmpty())
+            seen.first() % SWELL_EVERY to assertNotNull(swellAt(seen.first() + 0.1f))
+        }
+        assertEquals(4, swells.map { it.second.center }.toSet().size)
+        assertTrue(swells.map { it.first }.toSet().size > 10)
+        val corners = listOf(Offset.Zero, Offset(POND_SIZE.width, 0f), Offset(0f, POND_SIZE.height))
+        swells.forEach { (_, swell) ->
+            corners.forEach { corner ->
+                val distance = (corner - swell.center).getDistance()
+                assertTrue(distance > swell.copy(age = 0f).outer && distance < swell.copy(age = 1f).front)
+            }
+        }
     }
 
     @Test

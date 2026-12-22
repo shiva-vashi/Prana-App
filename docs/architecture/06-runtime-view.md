@@ -127,10 +127,13 @@ The cards only hide the other colours; no flower moves.
 A growing flower's leaf is larger while its colour has fewer than 30 flowers, and the ring
 around it is the flower's progress. `PondClock` moves the rest, about 30
 times a second: the floating leaves, the lamps' flames, the koi and the ripples. A `Ripple`
-starts where you touch (the latest 8 are kept) and every 7 seconds somewhere by itself. It is a
+starts where you touch (the latest 8 are kept) and every 7 seconds somewhere by itself. Once in
+every 20 seconds, at a random moment, one with its center far outside rolls over the pond as a
+long, almost straight wave (`swellAt`). A `Ripple` is a
 group of waves whose height depends on the distance and age, which gives both its light and shadow
-and its push on what floats. Each `Koi` swims to one random place after another, and a young
-ripple from a touch startles it when it gets close. The clock stops while the app is in the
+and its push on what floats. Each `Koi` swims to one random place after another, half of
+them clumps of `Weed`, where it slows down. A young ripple from a touch startles it when it gets
+close, and it flees to the nearest other clump. The clock stops while the app is in the
 background, and with Reduce Motion it never starts.
 
 "Edit total" saves `added` = the typed total − `recordedJapa`, so japa done later still counts.

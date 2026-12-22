@@ -136,6 +136,8 @@ internal class PondView(private val scope: CoroutineScope, private val isStill: 
 
     fun zoom(by: Float) = glideTo(camera.zoomed(by, size))
 
+    fun doubleTap(point: Offset) = glideTo(camera.doubleTapped(point, size))
+
     fun showAll() = glideTo(PondCamera())
 
     private fun glideTo(goal: PondCamera) {
@@ -214,6 +216,7 @@ private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
                     // The water answers at once, before it is clear whether this is a tap or a drag.
                     detectTapGestures(
                         onPress = { clock.touch(view.camera.toPond(it, view.size)) },
+                        onDoubleTap = view::doubleTap,
                         onTap = { if (time.isRunning) scope.launch { time.snapTo(1f) } },
                     )
                 }

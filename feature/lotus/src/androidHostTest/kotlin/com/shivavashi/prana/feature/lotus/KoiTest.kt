@@ -43,6 +43,28 @@ class KoiTest {
     }
 
     @Test
+    fun aStartledFish_hidesUnderWeed() {
+        val fish = fishAt(middle)
+        fish.swim(1f / STEPS, listOf(Ripple(middle + Offset(100f, 30f), age = 0.01f)))
+        val hides = (1..30 * STEPS).any {
+            fish.swim(1f / STEPS, emptyList())
+            weeds.any { it.hides(fish.place) }
+        }
+        assertTrue(hides)
+    }
+
+    @Test
+    fun koi_areOftenUnderWeed_butNotAllOfThem() {
+        val fish = koi()
+        fish.forEach { it.swimFor(60) }
+        val hidden = (1..60).map {
+            fish.forEach { it.swimFor(1) }
+            fish.count { koi -> weeds.any { it.hides(koi.place) } }
+        }
+        assertTrue(hidden.average() in fish.size * 0.2..fish.size * 0.65, "${hidden.average()}")
+    }
+
+    @Test
     fun aTouch_farAwayOrLongAgo_doesNotStartle() {
         val fish = fishAt(middle)
         fish.swim(1f / STEPS, listOf(Ripple(Offset.Zero, age = 0.1f), Ripple(middle, age = 0.9f)))

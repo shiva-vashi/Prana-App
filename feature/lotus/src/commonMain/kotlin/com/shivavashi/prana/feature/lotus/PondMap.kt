@@ -25,6 +25,12 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
 
     fun zoomed(by: Float, view: Size): PondCamera = moved(view.center, Offset.Zero, by, view)
 
+    /** After a double tap on [point]: closer to it or, from as close as it gets, back out. */
+    fun doubleTapped(point: Offset, view: Size): PondCamera {
+        val by = if (zoom < MAX_ZOOM) CLOSER else FIRST_ZOOM / zoom
+        return moved(point, Offset.Zero, by, view)
+    }
+
     /** On the way to [other]. */
     fun towards(other: PondCamera, share: Float) = PondCamera(
         zoom = zoom + (other.zoom - zoom) * share,
@@ -44,7 +50,8 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
     }
 
     companion object {
-        const val MAX_ZOOM = 8f
+        const val MAX_ZOOM = 16f
+        private const val CLOSER = 2.5f
 
         /** The first view: the middle of the pond, with more to discover around it. */
         const val FIRST_ZOOM = 1.6f

@@ -13,21 +13,26 @@ import kotlin.math.sin
 
 /**
  * Waves that spread in circles from [center], as after a touch or a drop. [age] is 0 when they start and 1 when they
- * are gone; [strength] is how high they are at first.
+ * are gone; [strength] is how high they are at first, and [form] how long and how far they go.
  */
-internal data class Ripple(val center: Offset, val age: Float, val strength: Float = 1f) {
+internal data class Ripple(
+    val center: Offset,
+    val age: Float,
+    val strength: Float = 1f,
+    val form: WaveForm = WaveForm.Ring,
+) {
 
     /** How far the waves have come. They travel as a group of a few rings around it. */
-    val front = REACH * age
-    val outer = front + GROUP * 2
+    val front = form.start + form.reach * age
+    val outer = front + form.group * 2
 
     /** The water's height at [distance] from the center, -1..1. */
     fun height(distance: Float): Float {
-        val behind = (distance - front) / GROUP
-        val calmer = 1 - age * age
+        val behind = (distance - front) / form.group
+        val calmer = if (form.fades) 1 - age * age else 1f
         // In the very middle there is no room for a wave yet.
-        val room = min(distance / WAVE, 1f)
-        return strength * calmer * room * exp(-behind * behind) * sin((distance - front) / WAVE * TWO_PI)
+        val room = min(distance / form.wave, 1f)
+        return strength * calmer * room * exp(-behind * behind) * sin((distance - front) / form.wave * TWO_PI)
     }
 
     /** Where the waves push something that floats at [place], as a share of the most they can. */
@@ -38,19 +43,30 @@ internal data class Ripple(val center: Offset, val age: Float, val strength: Flo
     }
 }
 
+/**
+ * In pond units: how far from their center waves [start] and how much further they [reach], how wide their [group] is
+ * and how long one [wave] is. If one [fades], it is gone where it ends.
+ */
+internal class WaveForm(val start: Float, val reach: Float, val group: Float, val wave: Float, val fades: Boolean) {
+    companion object {
+        val Ring = WaveForm(start = 0f, reach = 900f, group = 66f, wave = 60f, fades = true)
+    }
+}
+
 /** What all ripples together do to something at [place], in pond units. */
 internal fun List<Ripple>.push(place: Offset): Offset =
     fold(Offset.Zero) { sum, ripple -> sum + ripple.push(place) } * PUSH
 
 /** The waves as the light from above left shows them: bright on the side that faces it, dark on the other. */
 internal fun DrawScope.drawRipple(ripple: Ripple) {
-    drawWaves(ripple, Shade, SHADE, ToLight * -1f)
-    drawWaves(ripple, Shine, SHINE, ToLight)
+    val toLight = ToLight * (ripple.form.wave / WaveForm.Ring.wave)
+    drawWaves(ripple, Shade, SHADE, toLight * -1f)
+    drawWaves(ripple, Shine, SHINE, toLight)
 }
 
 private fun DrawScope.drawWaves(ripple: Ripple, color: Color, alpha: Float, aside: Offset) {
     val center = ripple.center + aside
-    val inner = (ripple.outer - GROUP * 4).coerceAtLeast(0f)
+    val inner = (ripple.outer - ripple.form.group * 4).coerceAtLeast(0f)
     val distances = List(STEPS + 1) { inner + (ripple.outer - inner) * it / STEPS }
     val colors = distances.map { color.copy(alpha = alpha * ripple.height(it).coerceAtLeast(0f).pow(SHARP)) }
     val waves = RadialGradientShader(center, ripple.outer, colors, distances.map { it / ripple.outer })
@@ -65,10 +81,7 @@ private const val SHADE = 0.35f
 /** A quarter of a wave to each side, so that crests and troughs lie next to each other. */
 private val ToLight = Offset(-7f, -8f)
 
-/** In pond units: how far waves get, how wide their group is and how long one wave is. */
-private const val REACH = 900f
-private const val GROUP = 66f
-private const val WAVE = 60f
+/** In pond units. */
 private const val PUSH = 16f
 
 /** Makes the crests narrower than the troughs, as on real water. */

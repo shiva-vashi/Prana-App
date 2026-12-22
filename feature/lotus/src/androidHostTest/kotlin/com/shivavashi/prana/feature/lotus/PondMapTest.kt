@@ -24,6 +24,18 @@ class PondMapTest {
     }
 
     @Test
+    fun doubleTaps_goCloserToThePointAndThenBackOut() {
+        val point = Offset(700f, 500f)
+        val first = PondCamera(PondCamera.FIRST_ZOOM)
+        val closer = first.doubleTapped(point, view)
+        assertEquals(4f, closer.zoom)
+        assertNear(first.toPond(point, view), closer.toPond(point, view))
+        val closest = closer.doubleTapped(point, view).doubleTapped(point, view)
+        assertEquals(PondCamera.MAX_ZOOM, closest.zoom)
+        assertEquals(PondCamera.FIRST_ZOOM, closest.doubleTapped(point, view).zoom)
+    }
+
+    @Test
     fun zoom_hasLimitsAndNeverLeavesThePond() {
         assertEquals(PondCamera(), PondCamera().moved(view.center, Offset(500f, 500f), 0.1f, view))
         assertEquals(PondCamera.MAX_ZOOM, PondCamera().zoomed(100f, view).zoom)

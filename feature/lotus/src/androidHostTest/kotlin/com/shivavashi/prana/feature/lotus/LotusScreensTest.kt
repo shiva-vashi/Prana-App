@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -93,6 +94,18 @@ class LotusScreensTest {
         onNodeWithText("Whole pond").assertExists()
         onNodeWithTag(LotusTags.POND).performCustomAccessibilityActionWithLabel("Zoom out")
         onNodeWithText("Whole pond").assertDoesNotExist()
+    }
+
+    @Test
+    fun aDoubleTap_zoomsInButASingleOneDoesNot() = runComposeUiTest {
+        showPond(Lotus(LotusGrowth(50), seen = 50))
+        onNodeWithText("Whole pond").performClick()
+        onNodeWithTag(LotusTags.POND).performTouchInput { click() }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithText("Whole pond").assertDoesNotExist()
+        onNodeWithTag(LotusTags.POND).performTouchInput { doubleClick() }
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithText("Whole pond").assertExists()
     }
 
     @Test

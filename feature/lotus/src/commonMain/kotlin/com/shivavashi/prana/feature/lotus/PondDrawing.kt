@@ -30,7 +30,9 @@ internal fun DrawScope.drawPond(
     }) {
         pictures.bottom.run { draw() }
         clock.koi.forEach { drawKoi(it) }
+        drawWeeds(pictures, scale, clock.seconds, ripples)
         ripples.forEach { drawRipple(it) }
+        drawLitter(pictures, scale, clock.seconds, ripples)
         drawDiyas(diyas, clock.seconds, ripples)
         // Flowers that are leaving are drawn last, over the one they gather at.
         PondSection.entries.sortedBy { frame.getValue(it).leaving }.forEach { section ->

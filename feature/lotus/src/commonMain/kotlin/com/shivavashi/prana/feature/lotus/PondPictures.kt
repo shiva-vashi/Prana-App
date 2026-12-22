@@ -28,7 +28,13 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.imageResource
 
 /** Everything in the pond that is a picture. */
-internal class PondPictures(val bottom: PondBottom, val leaf: Photo, val lotuses: Map<PondSection, LotusPhotos>)
+internal class PondPictures(
+    val bottom: PondBottom,
+    val leaf: Photo,
+    val lotuses: Map<PondSection, LotusPhotos>,
+    val litter: Map<LitterKind, Photo>,
+    val weeds: Map<WeedKind, Photo>,
+)
 
 /** One section's lotus. The flower fits its leaf: both photos show the same square. */
 internal class LotusPhotos(val flower: Photo, val bud: Photo)
@@ -38,7 +44,11 @@ internal fun rememberPondPictures(): PondPictures {
     val bottom = imageResource(Res.drawable.pond_bottom)
     val leaf = rememberPhoto(Res.drawable.lotus_leaf)
     val lotuses = PondSection.entries.associateWith { rememberLotus(it) }
-    return remember(bottom, leaf, lotuses) { PondPictures(PondBottom(bottom), leaf, lotuses) }
+    val litter = LitterKind.entries.associateWith { rememberPhoto(it.picture) }
+    val weeds = WeedKind.entries.associateWith { rememberPhoto(it.picture) }
+    return remember(bottom, leaf, lotuses, litter, weeds) {
+        PondPictures(PondBottom(bottom), leaf, lotuses, litter, weeds)
+    }
 }
 
 @Composable

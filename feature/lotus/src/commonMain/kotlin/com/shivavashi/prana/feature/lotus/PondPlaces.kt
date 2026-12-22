@@ -26,7 +26,7 @@ private val places by lazy { dealt(scattered()) }
 private fun scattered(): List<Offset> {
     val random = Random(SEED)
     val places = MutableList(PondSection.entries.size * MAX_DRAWN) {
-        free(Offset(random.nextFloat() * POND_SIZE.width, random.nextFloat() * POND_SIZE.height))
+        freePlace(random)
     }
     repeat(ROUNDS) {
         for (i in places.indices) {
@@ -44,6 +44,10 @@ private fun scattered(): List<Offset> {
     }
     return places
 }
+
+/** Anywhere in the pond, but not on a growing flower's leaf or among the lamps. */
+internal fun freePlace(random: Random): Offset =
+    free(Offset(random.nextFloat() * POND_SIZE.width, random.nextFloat() * POND_SIZE.height))
 
 /** The nearest place to [place] that is inside the pond and not on a growing flower's leaf or among the lamps. */
 private fun free(place: Offset): Offset {
