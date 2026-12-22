@@ -38,7 +38,8 @@ mistakes before pushing (linking and the Swift app still need macOS):
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
-(reminders, privacy, about, licences) and a group with its Insights. After each step it
+(reminders, privacy, about, licences) and a group with its Insights, and then through
+the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
 ```powershell
@@ -46,13 +47,20 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 ```
 
 - `-SkipBuild` reuses the last debug APK.
+- `-Part` runs only some parts, each on its own data: `Core`, `Settings`, `Breathe`,
+  `Sankalpa`, `Lotus`, `Reminders`. All of them take long, so run those your change touches:
+
+  ```powershell
+  .\deployments\emulator\smoke-test.ps1 -SkipBuild -Part Breathe, Lotus
+  ```
+
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is
   on screen, saves a screenshot to `deployments/emulator/out/` (gitignored) and
   skips the rest. The crash log (`logcat -b crash`) must be empty at the end.
   The script exits 1 on any failure.
-- It creates "Smoke Count" and "Smoke Group" and deletes both, so the
+- It creates "Smoke Count", "Smoke Two" and "Smoke Group" and deletes them, so the
   emulator keeps its data. A run that stops early can leave them behind:
   delete them by hand.
 - `type` taps a field, waits until the keyboard is fully open (keys sent
@@ -87,11 +95,27 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   app's data with the backup taken moments before, so the emulator's own counts
   come back. The run deletes the file it made and no other.
   - The picker must be showing Downloads. It opens in the folder last used.
+- **Settings page:** it changes the click sound and the theme, starts the app again, and
+  checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
+  opens each link.
+- **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
+  comes back to a pause, chants Om, and lets a one-minute session end by itself.
+- **Sankalpa:** one with a group, ended by deleting the group, then one with a count: a
+  reminder for it, a day kept, a backup, ending it, restoring it, and deleting its count.
+  It needs a debug app without sankalpas and reminders.
+- **Lotus:** 108 japa open one petal, the count or group it grows with is remembered, and
+  deleting that goes back to all japa. It compares with the petals there were before,
+  and leaves the lotus on "All japa".
+- **Reminder choices:** it turns off the day the alarm is due and checks in `dumpsys alarm`
+  that it moves to the next one, then tries its own interval and hours.
+- **Not covered:** a completed sankalpa, a missed day and a golden flower need days to
+  pass, so only unit tests cover them.
 - **Group reset:** it finishes a count in the group, checks that it is locked,
   resets the group and checks that it can be counted again.
-- To add a check, add a row to `$steps`: an action (`tap`, `back`, `key`, `type`,
-  `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
-  match, otherwise a substring).
+- To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
+  `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
+  match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`
+  take labels too, and `Timeout` gives a slow step more seconds.
 
 ## Instrumented end-to-end tests
 

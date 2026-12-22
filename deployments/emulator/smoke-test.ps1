@@ -9,8 +9,11 @@
   description, back, type text) and then waits for its expected texts, read with
   `uiautomator dump`. A failing step prints the missing texts and saves a
   screenshot to deployments/emulator/out/ (gitignored). After the steps the
-  crash log must be empty. The test creates one count ('Smoke Count') and one
-  group ('Smoke Group') and deletes both, so the emulator keeps its data.
+  crash log must be empty. The test creates counts ('Smoke Count', 'Smoke Two')
+  and a group ('Smoke Group') and deletes them, so the emulator keeps its data.
+
+  The steps come in parts that don't need each other. Each starts on Home and
+  removes what it made, so -Part can run only the ones a change touches.
 
   It also puts the Gita widget on the home screen (and leaves it there), and
   adds a reminder, fires its alarm and removes it again. Only the
@@ -20,15 +23,24 @@
   It backs up to a file in Downloads, restores it, tries it again damaged, and
   deletes it. The restore replaces the app's data with the backup taken moments
   before, so the emulator's own counts come back. It leaves 'Keep screen on
-  while counting' on and 'Count with volume keys' off, their defaults.
+  while counting' on and 'Count with volume keys' off, their defaults, and also
+  puts 'Click sound' on, the theme on 'Phone setting' and the lotus on 'All japa'.
+
+  The debug app must have no reminders and no sankalpas of its own.
+
+.PARAMETER Part
+  The parts to run; all of them if left out.
 
 .EXAMPLE
   .\deployments\emulator\smoke-test.ps1              # build, install, test
   .\deployments\emulator\smoke-test.ps1 -SkipBuild   # reuse the last debug APK
+  .\deployments\emulator\smoke-test.ps1 -Part Breathe, Lotus
 #>
 param(
     [switch]$SkipBuild,
     [string]$Avd = 'prana_pixel',
+    [ValidateSet('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders')]
+    [string[]]$Part = @('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders'),
     [int]$TimeoutSeconds = 8
 )
 
@@ -97,12 +109,13 @@ Adb shell am force-stop $pkg
 $notifications = 'android.permission.POST_NOTIFICATIONS'
 Adb shell pm revoke $pkg $notifications
 Adb shell pm clear-permission-flags $pkg $notifications user-set user-fixed
-Adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 *> $null
+function Open-App { Adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 *> $null }
+Open-App
 
 # --- Screen reading -----------------------------------------------------------
 function Get-Nodes {
-    Adb shell uiautomator dump /sdcard/prana-smoke.xml *> $null
-    $raw = (Adb shell cat /sdcard/prana-smoke.xml) -join ''
+    # Removed first: a dump that fails must not leave the screen before it to be read again.
+    $raw = (Adb shell 'f=/sdcard/prana-smoke.xml; rm -f $f; uiautomator dump $f >/dev/null 2>&1; cat $f 2>/dev/null') -join ''
     $start = $raw.IndexOf('<?xml')
     if ($start -lt 0) { return @() }
     try { [xml]$doc = $raw.Substring($start) } catch { return @() }
@@ -111,6 +124,7 @@ function Get-Nodes {
             [pscustomobject]@{
                 Text = $n.text; Desc = $n.'content-desc'; Id = $n.'resource-id'
                 Checkable = $n.checkable -eq 'true'; Checked = $n.checked -eq 'true'
+                Enabled = $n.enabled -eq 'true'; Clickable = $n.clickable -eq 'true'
                 X1 = [int]$Matches[1]; Y1 = [int]$Matches[2]; X2 = [int]$Matches[3]; Y2 = [int]$Matches[4]
             }
         }
@@ -137,6 +151,42 @@ function Find-Node($nodes, [string]$label) {
         return $nodes | Where-Object { ($_.Text -and $_.Text.StartsWith($p)) -or ($_.Desc -and $_.Desc.StartsWith($p)) } | Select-Object -First 1
     }
     $nodes | Where-Object { $_.Text -ceq $label -or $_.Desc -ceq $label } | Select-Object -First 1
+}
+
+# Whether the button with this text, or the row or chip around it, has $test.
+function Test-Around($nodes, [string]$label, [scriptblock]$test) {
+    $n = Find-Node $nodes $label
+    if (-not $n) { return $false }
+    [bool]($nodes | Where-Object { $_.X1 -le $n.X1 -and $_.Y1 -le $n.Y1 -and $_.X2 -ge $n.X2 -and $_.Y2 -ge $n.Y2 } |
+        Where-Object $test)
+}
+
+# The switch beside the label, or the chip, radio row or segment around it.
+function Find-Checkable($nodes, [string]$label) {
+    $n = Find-Node $nodes $label
+    if (-not $n) { return $null }
+    $row = @($nodes | Where-Object { $_.Checkable -and $_.Y1 -le $n.Y2 -and $_.Y2 -ge $n.Y1 })
+    $around = $row | Where-Object { $_.X1 -le $n.X1 -and $_.X2 -ge $n.X2 } | Select-Object -First 1
+    if ($around) { $around } else { $row | Select-Object -First 1 }
+}
+
+# What a step expects of the screen and doesn't find there, in words.
+function Get-Unmet($step, $nodes) {
+    $step.Expect | Where-Object { $_ -and -not (Test-Expect $nodes $_) }
+    foreach ($label in $step.Checked | Where-Object { $_ }) {
+        $c = Find-Checkable $nodes $label
+        if (-not ($c -and $c.Checked)) { "$label (on)" }
+    }
+    foreach ($label in $step.Unchecked | Where-Object { $_ }) {
+        $c = Find-Checkable $nodes $label
+        if (-not $c -or $c.Checked) { "$label (off)" }
+    }
+    foreach ($label in $step.Enabled | Where-Object { $_ }) {
+        if (-not (Test-Around $nodes $label { $_.Clickable -and $_.Enabled })) { "$label (can be tapped)" }
+    }
+    foreach ($label in $step.Disabled | Where-Object { $_ }) {
+        if (-not (Test-Around $nodes $label { -not $_.Enabled })) { "$label (can't be tapped)" }
+    }
 }
 
 function Wait-Node([string]$label) {
@@ -178,6 +228,13 @@ function Hide-KeyboardIfCovering([string]$field) {
     Adb shell input keyevent 4
     Start-Sleep -Milliseconds 300
     if (-not (Find-Node (Get-Nodes) $field)) { throw "Back closed the dialog along with the keyboard ('$field' is gone)" }
+}
+
+# On a page the keyboard hides the fields and buttons below, and takes the next Back for itself.
+function Close-Keyboard {
+    if ((Adb shell dumpsys window | Out-String) -notmatch 'mImeShowing=true') { return }
+    Adb shell input keyevent 4
+    $null = Wait-For 'the keyboard to close' { (Adb shell dumpsys window | Out-String) -notmatch 'mImeShowing=true' }
 }
 
 # Runs $test until it returns something, and returns that.
@@ -248,15 +305,35 @@ function Test-ReminderShown {
     (Adb shell dumpsys notification | Out-String) -match "NotificationRecord\([^\n]*pkg=$([regex]::Escape($pkg)) "
 }
 
+# When the pending alarm is due.
+function Get-ReminderAlarmTime {
+    $report = Adb shell dumpsys alarm | Out-String
+    if ($report -match "(?m)^\s*tag=\*walarm\*:$([regex]::Escape($receiver))\s*\n[^\n]*origWhen=(\d{4}-\d\d-\d\d \d\d:\d\d)") {
+        [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm', [cultureinfo]::InvariantCulture)
+    }
+}
+
+# Turns off the weekday the alarm is due on, which must move it to the day after.
+function Test-ReminderDayOff {
+    $before = Wait-For 'the reminder alarm' { Get-ReminderAlarmTime }
+    Invoke-Tap (Wait-Node "$($before.DayOfWeek)")
+    $null = Wait-For "the alarm to skip $($before.DayOfWeek)" { (Get-ReminderAlarmTime) -eq $before.AddDays(1) }
+}
+
 # Fires the alarm's broadcast now, instead of waiting until the reminder's time.
-function Invoke-ReminderAlarm {
+# With -LeftOut it must show nothing; `am broadcast` returns when the app is done with it.
+function Invoke-ReminderAlarm([switch]$LeftOut) {
     Adb root | Out-Null
     try {
         $null = Wait-For 'adb to run as root (needs a google_apis image)' { "$(Adb shell id -u 2>$null)".Trim() -eq '0' }
         # The alarm names its reminder; the newest one is this run's.
         $id = "$(Adb shell "sqlite3 /data/data/$pkg/databases/prana.db 'SELECT max(id) FROM reminderEntity'")".Trim()
         Adb shell am broadcast -n $receiver --el reminder_id $id | Out-Null
-        $null = Wait-For 'the reminder notification' { Test-ReminderShown }
+        if ($LeftOut) {
+            if (Test-ReminderShown) { throw 'the reminder was shown, but should be left out' }
+        } else {
+            $null = Wait-For 'the reminder notification' { Test-ReminderShown }
+        }
     } finally {
         Adb unroot | Out-Null
         $null = Wait-For 'adb to come back' { "$(Adb shell id -u 2>$null)".Trim() -eq '2000' }
@@ -285,6 +362,7 @@ function Save-BackupFile {
     $script:backupFile = Wait-For 'the backup file in Downloads' {
         Get-BackupFiles | Where-Object { $_ -cnotin $before } | Select-Object -First 1
     }
+    $script:madeFiles += $script:backupFile
 }
 
 function Open-BackupFile {
@@ -297,6 +375,77 @@ function Open-DamagedBackupFile {
     if (-not $script:backupFile) { throw 'no backup file from this run' }
     Adb shell "echo damaged > '$($script:backupFile)'"
     Open-BackupFile
+}
+
+# --- Test data ----------------------------------------------------------------
+# From here on, several taps make one step; each waits for its label.
+function Invoke-Taps([string[]]$labels) { foreach ($l in $labels) { Invoke-Tap (Wait-Node $l) } }
+
+function Restart-App {
+    Adb shell am force-stop $pkg
+    Open-App
+}
+
+# From the Japa list and back to it.
+function New-Count([string]$title) {
+    Invoke-Taps 'Add', 'New count'
+    # A new count is named after the time, so its row can't be mistaken for another.
+    $new = Wait-For 'the new count' {
+        Get-Nodes | Where-Object { $_.Text -match '^\d{4}-\d\d-\d\dT\d\d:\d\d' } | Select-Object -First 1
+    }
+    $null = Wait-Node 'Add one'
+    Invoke-Action @{ Do = 'back' }
+    $null = Wait-Node 'Add'
+    Invoke-Action @{ Do = 'menuFor'; Arg = $new.Text, 'More options' }
+    Invoke-Taps 'Rename'
+    Invoke-Action @{ Do = 'type'; Arg = 'Title', $title }
+    Invoke-Taps 'Save'
+}
+
+# From the Japa list and back to it.
+function New-Group([string]$name, [string[]]$titles) {
+    Invoke-Taps 'Add', 'New group'
+    Invoke-Action @{ Do = 'type'; Arg = 'Name', $name }
+    Invoke-Action @{ Do = 'type'; Arg = 'Target count', '1000' }
+    Invoke-Taps $titles
+    Invoke-Taps 'Save'
+}
+
+# From a page that lists the count, and back to it.
+function Set-Japa([string]$title, [int]$japa) {
+    Invoke-Taps $title, '^0 done'
+    Invoke-Action @{ Do = 'type'; Arg = 'Japa done', "$japa" }
+    Invoke-Taps 'Save'
+    $null = Wait-Node "^$japa done"
+    Invoke-Action @{ Do = 'back' }
+}
+
+function Remove-Count([string]$title) {
+    Invoke-Action @{ Do = 'menuFor'; Arg = $title, 'More options' }
+    Invoke-Taps 'Delete'
+    $null = Wait-Node 'Cancel'
+    Invoke-Taps 'Delete'
+}
+
+# --- Breathe and Lotus --------------------------------------------------------
+function Get-TimeLeft { (Get-Nodes | Where-Object { $_.Text -match '^\d+:\d\d left$' } | Select-Object -First 1).Text }
+
+function Test-BreathStandsStill {
+    $before = Wait-For 'the time left' { Get-TimeLeft }
+    Start-Sleep -Seconds 2
+    $after = Wait-For 'the time left' { Get-TimeLeft }
+    if ($after -cne $before) { throw "the time went on while paused: $before, then $after" }
+}
+
+function Get-Petals {
+    $text = (Wait-Node '^Petals: ').Text
+    if ($text -notmatch '^Petals: (\d+) of 108$') { throw "can't read '$text'" }
+    [int]$Matches[1]
+}
+
+# The emulator's own japa grows the lotus too, so compare with what there was before.
+function Test-Petals([int]$expected) {
+    $null = Wait-For "$expected petals" { (Get-Petals) -eq $expected }
 }
 
 # --- Actions -----------------------------------------------------------------
@@ -320,6 +469,11 @@ function Invoke-Action($step) {
                 if (Test-Expect @(Get-Nodes) "=$text") { break }
             }
             Hide-KeyboardIfCovering $field
+        }
+        'fill' {
+            # 'type' for a field on a page instead of in a dialog.
+            Invoke-Action @{ Do = 'type'; Arg = $step.Arg }
+            Close-Keyboard
         }
         'menuFor' {
             # Arg = @(row text, menu content description): the row's ⋮ button.
@@ -351,11 +505,12 @@ function Invoke-Action($step) {
 
 # --- Steps -------------------------------------------------------------------
 $count = 'Smoke Count'
+$count2 = 'Smoke Two'
 $group = 'Smoke Group'
 $eyes = 'Counting with eyes closed.'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
-$steps = @(
-    @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Gita widget', '=More' }
+$core = @(
+    @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=Gita widget', '=More' }
     @{ Name = 'Gita widget page'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now', 'Next verse', '=Theme' }
     @{ Name = 'Add the widget'; Do = 'run'; Arg = { Add-Widget } }
     @{ Name = 'Widget on the home screen'; Do = 'run'; Arg = { Show-Widget }; Expect = 'Bhagavad Gita', '=Show another verse' }
@@ -489,10 +644,224 @@ $steps = @(
     @{ Name = 'Clean up: confirm delete'; Do = 'tap'; Arg = 'Delete'; Expect = "Deleted $lq$count$rq" }
 )
 
+$start = @{ Name = 'Start on Home'; Do = 'run'; Arg = { Restart-App }; Expect = '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
+$allow = @{ Name = 'Allow notifications'; Do = 'run'; Arg = { Adb shell pm grant $pkg $notifications } }
+
+$settingsPage = @(
+    $start
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Settings', '=Reminders' }
+    @{ Name = 'Settings page'; Do = 'tap'; Arg = 'Settings'; Expect = '=View', '=Haptics', '=Theme', '=Reminders', '=Gita widget', '=Back up and restore'; Absent = '=Save' }
+    @{ Name = 'Click sound off'; Do = 'switch'; Arg = 'Click sound', $false; Unchecked = 'Click sound' }
+    @{ Name = 'Night theme'; Do = 'tap'; Arg = 'Night'; Checked = 'Night'; Unchecked = 'Phone setting' }
+    @{ Name = 'Start the app again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add' }
+    @{ Name = 'Its settings show the same'; Do = 'tap'; Arg = 'Settings'; Expect = '=Save'; Checked = 'Night'; Unchecked = 'Click sound', 'Phone setting' }
+    @{ Name = 'Cancel'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Add'; Absent = '=Theme' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Settings' }
+    @{ Name = 'Settings page again'; Do = 'tap'; Arg = 'Settings'; Checked = 'Night'; Unchecked = 'Click sound' }
+    @{ Name = 'Click sound on'; Do = 'switch'; Arg = 'Click sound', $true; Checked = 'Click sound' }
+    @{ Name = 'Theme of the phone'; Do = 'tap'; Arg = 'Phone setting'; Checked = 'Phone setting'; Unchecked = 'Night' }
+    @{ Name = 'Link to Reminders'; Do = 'tap'; Arg = 'Reminders'; Expect = 'a little late' }
+    @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
+    @{ Name = 'Link to the Gita widget'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now' }
+    @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
+    @{ Name = 'Link to the backup'; Do = 'tap'; Arg = 'Back up and restore'; Expect = '=Back up to a file' }
+    @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
+)
+
+$minutesError = 'Enter a number from 1 to 60.'
+$breathe = @(
+    $start
+    @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy'; Checked = 'Even breath', '3 min'; Enabled = 'Start' }
+    @{ Name = 'Own length'; Do = 'fill'; Arg = 'Minutes', '7'; Expect = '=7'; Unchecked = '3 min', '5 min', '10 min'; Enabled = 'Start'; Absent = $minutesError }
+    @{ Name = 'No minutes'; Do = 'fill'; Arg = 'Minutes', '0'; Expect = "=$minutesError"; Disabled = 'Start' }
+    @{ Name = 'Too many minutes'; Do = 'fill'; Arg = 'Minutes', '61'; Expect = "=$minutesError"; Disabled = 'Start' }
+    @{ Name = '5 minutes'; Do = 'tap'; Arg = '5 min'; Expect = '=5'; Checked = '5 min'; Enabled = 'Start'; Absent = $minutesError }
+    @{ Name = 'Start'; Do = 'tap'; Arg = 'Start'; Expect = '=Breathe in', ' left', '=Pause', '=Stop' }
+    @{ Name = 'Then out'; Do = 'none'; Expect = '=Breathe out' }
+    @{ Name = 'Screen is kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
+    @{ Name = 'Pause'; Do = 'tap'; Arg = 'Pause'; Expect = '=Paused', '=Resume' }
+    @{ Name = 'Time stands still'; Do = 'run'; Arg = { Test-BreathStandsStill }; Expect = '=Paused' }
+    @{ Name = 'Resume'; Do = 'tap'; Arg = 'Resume'; Expect = '=Pause'; Absent = '=Paused' }
+    @{ Name = 'Leave the app'; Do = 'key'; Arg = 3; Absent = ' left' }
+    @{ Name = 'Come back to a pause'; Do = 'run'; Arg = { Open-App }; Expect = '=Paused', '=Resume' }
+    @{ Name = 'Stop'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
+    @{ Name = 'Om chant'; Do = 'tap'; Arg = 'Om chant'; Checked = 'Om chant'; Unchecked = 'Even breath' }
+    @{ Name = 'Chant Om'; Do = 'tap'; Arg = 'Start'; Expect = '=Chant Om' }
+    @{ Name = 'Stop chanting'; Do = 'tap'; Arg = 'Stop'; Expect = '=Start' }
+    @{ Name = 'Even breath again'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
+    @{ Name = 'One minute'; Do = 'fill'; Arg = 'Minutes', '1'; Expect = '=1'; Enabled = 'Start' }
+    @{ Name = 'It ends by itself'; Do = 'tap'; Arg = 'Start'; Expect = '=Session complete', '=Done'; Timeout = 90 }
+    @{ Name = 'Done'; Do = 'tap'; Arg = 'Done'; Expect = '=Start' }
+)
+
+$daysError = 'Enter a number from 1 to 365.'
+$intention = 'For peace'
+$sankalpa = @(
+    $allow
+    $start
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add' }
+    @{ Name = 'A count'; Do = 'run'; Arg = { New-Count $count }; Expect = "=$count" }
+    @{ Name = 'Another count'; Do = 'run'; Arg = { New-Count $count2 }; Expect = "=$count", "=$count2" }
+    @{ Name = 'Settings of the second'; Do = 'menuFor'; Arg = $count2, 'More options'; Expect = '=Settings' }
+    @{ Name = 'Its settings dialog'; Do = 'tap'; Arg = 'Settings'; Expect = '=Goal (empty = none)' }
+    @{ Name = 'Type a goal'; Do = 'type'; Arg = 'Goal (empty = none)', '500'; Expect = '=500' }
+    @{ Name = 'Save the goal'; Do = 'tap'; Arg = 'Save'; Expect = '0 / 500 · Started' }
+    @{ Name = 'A group of both'; Do = 'run'; Arg = { New-Group $group $count, $count2 }; Expect = "=$group", '=0 / 1,000 japa' }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Sankalpa' }
+    @{ Name = 'No sankalpa yet'; Do = 'tap'; Arg = 'Sankalpa'; Expect = 'A sankalpa is a vow', '=New sankalpa'; Absent = '=End early', '=Past' }
+    @{ Name = 'New sankalpa'; Do = 'tap'; Arg = 'New sankalpa'; Expect = "=$count", "=$group", 'Or a group', '=108'; Checked = '21 days'; Disabled = 'Begin today' }
+    @{ Name = 'Goal too close'; Do = 'tap'; Arg = $count2; Expect = 'This count locks at its goal, 500 japa from now'; Checked = $count2; Disabled = 'Begin today' }
+    @{ Name = 'Choose the group'; Do = 'tap'; Arg = $group; Checked = $group; Unchecked = $count, $count2; Enabled = 'Begin today'; Absent = 'locks at its goal' }
+    @{ Name = 'Own length'; Do = 'fill'; Arg = 'Days', '33'; Expect = '=33'; Unchecked = '21 days', '40 days', '108 days'; Enabled = 'Begin today' }
+    @{ Name = 'No days'; Do = 'fill'; Arg = 'Days', '0'; Expect = "=$daysError"; Disabled = 'Begin today' }
+    @{ Name = 'Too many days'; Do = 'fill'; Arg = 'Days', '366'; Expect = "=$daysError"; Disabled = 'Begin today' }
+    @{ Name = '40 days'; Do = 'tap'; Arg = '40 days'; Expect = '=40'; Checked = '40 days'; Enabled = 'Begin today'; Absent = $daysError }
+    @{ Name = 'Begin with the group'; Do = 'tap'; Arg = 'Begin today'; Expect = "=$group", 'A group: japa on any', '=Day 1 of 40', '=Today: 0 / 108', '=Kept: 0 · Missed: 0' }
+    @{ Name = 'Count now opens the group'; Do = 'tap'; Arg = 'Count now'; Expect = 'Active (2)', "=$count", "=$count2" }
+    @{ Name = 'Half on one count'; Do = 'run'; Arg = { Set-Japa $count 54 }; Expect = 'Active (2)' }
+    @{ Name = 'Half on the other'; Do = 'run'; Arg = { Set-Japa $count2 54 }; Expect = 'Active (2)' }
+    @{ Name = 'They add up'; Do = 'back'; Expect = '=Today: 108 / 108, kept ✓', '=Kept: 1 · Missed: 0' }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = "=$group" }
+    @{ Name = 'Group options'; Do = 'menuFor'; Arg = $group, 'Group options'; Expect = '=Delete' }
+    @{ Name = 'Delete group warns'; Do = 'tap'; Arg = 'Delete'; Expect = 'A sankalpa kept with this group ends.', '=Keep counts' }
+    @{ Name = 'Delete the group'; Do = 'tap'; Arg = 'Keep counts'; Expect = "=$count", "=$count2"; Absent = "=$group" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Sankalpa' }
+    @{ Name = 'Its sankalpa ended'; Do = 'tap'; Arg = 'Sankalpa'; Expect = '=Past', "=$group", '=Ended', '=108 a day for 40 days', '=Kept: 1 · Missed: 0'; Absent = '=Count now' }
+    @{ Name = 'Remove asks'; Do = 'tap'; Arg = 'Remove'; Expect = '=Remove this sankalpa?', '=Cancel' }
+    @{ Name = 'Remove it'; Do = 'tap'; Arg = 'Remove'; Expect = 'A sankalpa is a vow'; Absent = '=Past', '=Ended', '=Cancel' }
+
+    @{ Name = 'New sankalpa for a count'; Do = 'tap'; Arg = 'New sankalpa'; Expect = "=$count"; Absent = 'Or a group' }
+    @{ Name = 'Choose the count'; Do = 'tap'; Arg = $count; Checked = $count; Enabled = 'Begin today' }
+    @{ Name = 'Japa every day'; Do = 'fill'; Arg = 'Japa every day', '56'; Expect = '=56' }
+    @{ Name = 'Intention'; Do = 'fill'; Arg = 'Intention', $intention; Expect = "=$intention"; Enabled = 'Begin today' }
+    @{ Name = "Today's japa counts already"; Do = 'tap'; Arg = 'Begin today'; Expect = "=$count", "=$intention", '=Day 1 of 21', '=Today: 54 / 56', '=Kept: 0 · Missed: 0' }
+
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=More' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Reminders' }
+    @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Add a reminder'; Do = 'run'; Arg = { Invoke-Taps 'Add a reminder', 'OK' }; Expect = '=For: Any japa' }
+    @{ Name = 'What to be reminded of'; Do = 'tap'; Arg = 'For: Any japa'; Expect = '=Remind me of', "=$count, 56 a day" }
+    @{ Name = 'The sankalpa'; Do = 'tap'; Arg = "$count, 56 a day"; Expect = "=For: $count, 56 a day"; Absent = '=Remind me of' }
+    @{ Name = 'Its alarm shows it'; Do = 'run'; Arg = { Invoke-ReminderAlarm } }
+    @{ Name = 'Notification text'; Do = 'run'; Arg = { Adb shell cmd statusbar expand-notifications }; Expect = '=Your sankalpa today' }
+    @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Your sankalpa today'; Expect = '=Add a reminder' }
+    @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
+
+    @{ Name = 'Home again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Sankalpa' }
+    @{ Name = 'Open Sankalpa'; Do = 'tap'; Arg = 'Sankalpa'; Expect = '=Today: 54 / 56' }
+    @{ Name = 'Count now opens the count'; Do = 'tap'; Arg = 'Count now'; Expect = '=54', '=Add one' }
+    @{ Name = 'Add one'; Do = 'tap'; Arg = 'Add one'; Expect = '=55' }
+    @{ Name = 'Add the last one'; Do = 'tap'; Arg = 'Add one'; Expect = '=56' }
+    @{ Name = 'Today is kept'; Do = 'back'; Expect = '=Today: 56 / 56, kept ✓', '=Kept: 1 · Missed: 0' }
+    @{ Name = 'No reminder on a kept day'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
+
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Lotus' }
+    @{ Name = 'Lotus before the backup'; Do = 'run'; Arg = { Invoke-Taps 'Lotus'; $script:petals = Get-Petals } }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=More' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Back up and restore' }
+    @{ Name = 'Backup page'; Do = 'tap'; Arg = 'Back up and restore'; Expect = '=Back up to a file' }
+    @{ Name = 'Back up'; Do = 'run'; Arg = { Save-BackupFile }; Expect = '=Backup saved.' }
+    @{ Name = 'Home again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Sankalpa' }
+    @{ Name = 'Open Sankalpa'; Do = 'tap'; Arg = 'Sankalpa'; Expect = '=End early' }
+    @{ Name = 'End early asks'; Do = 'tap'; Arg = 'End early'; Expect = '=End this sankalpa?' }
+    @{ Name = 'Cancel keeps it'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Day 1 of 21'; Absent = '=End this sankalpa?', '=Past' }
+    @{ Name = 'End early'; Do = 'run'; Arg = { Invoke-Taps 'End early'; $null = Wait-Node 'Cancel'; Invoke-Tap (Get-Nodes | Where-Object { $_.Text -ceq 'End early' } | Select-Object -Last 1) }; Expect = '=Past', '=Ended', '=Kept: 1 · Missed: 0'; Absent = '=Count now' }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=More' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Reminders' }
+    @{ Name = 'Its reminder is over'; Do = 'tap'; Arg = 'Reminders'; Expect = '=For: a sankalpa that has ended', 'come any more' }
+    @{ Name = 'And shows nothing'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
+    @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Back to More'; Do = 'back'; Expect = '=Back up and restore' }
+    @{ Name = 'Backup page'; Do = 'tap'; Arg = 'Back up and restore'; Expect = '=Restore from a file' }
+    @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Open-BackupFile }; Expect = '=Replace everything?' }
+    @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
+    @{ Name = 'Home again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Lotus' }
+    @{ Name = 'The lotus is the same'; Do = 'run'; Arg = { Invoke-Taps 'Lotus'; Test-Petals $script:petals } }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Sankalpa' }
+    @{ Name = 'The sankalpa is active again'; Do = 'tap'; Arg = 'Sankalpa'; Expect = "=$intention", '=Day 1 of 21', '=Today: 56 / 56, kept ✓', '=Count now'; Absent = '=Past' }
+
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = "=$count", "=$count2" }
+    @{ Name = 'Delete the other count'; Do = 'run'; Arg = { Remove-Count $count2 }; Expect = "Deleted $lq$count2$rq" }
+    @{ Name = 'Delete its count'; Do = 'run'; Arg = { Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Sankalpa' }
+    @{ Name = 'The sankalpa says so'; Do = 'tap'; Arg = 'Sankalpa'; Expect = "=$count", 'This count was deleted', '=End early'; Absent = '=Count now' }
+    @{ Name = 'End it'; Do = 'run'; Arg = { Invoke-Taps 'End early'; $null = Wait-Node 'Cancel'; Invoke-Tap (Get-Nodes | Where-Object { $_.Text -ceq 'End early' } | Select-Object -Last 1) }; Expect = '=Ended'; Absent = '=End early' }
+    @{ Name = 'Remove asks'; Do = 'tap'; Arg = 'Remove'; Expect = '=Remove this sankalpa?' }
+    @{ Name = 'Clean up: remove it'; Do = 'tap'; Arg = 'Remove'; Expect = 'A sankalpa is a vow'; Absent = '=Past' }
+)
+
+$lotus = @(
+    $start
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add' }
+    @{ Name = 'A count'; Do = 'run'; Arg = { New-Count $count }; Expect = "=$count" }
+    @{ Name = 'A group with it'; Do = 'run'; Arg = { New-Group $group $count }; Expect = "=$group" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Lotus' }
+    @{ Name = 'Lotus'; Do = 'tap'; Arg = 'Lotus'; Expect = 'Grows with: ', 'Petals: ', 'Next petal: ', '=Your pond', 'A lotus flower with ' }
+    @{ Name = 'What it can grow with'; Do = 'tap'; Arg = '^Grows with: '; Expect = '=All japa', "=$count", "=$group (group)" }
+    @{ Name = 'All japa'; Do = 'tap'; Arg = 'All japa'; Expect = '=Grows with: All japa', 'on any count' }
+    @{ Name = 'Petals so far'; Do = 'run'; Arg = { $script:petals = Get-Petals } }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = "=$group" }
+    @{ Name = 'Open the group'; Do = 'tap'; Arg = $group; Expect = "=$count" }
+    @{ Name = 'A whole mala'; Do = 'run'; Arg = { Set-Japa $count 108 }; Expect = '108 · Started' }
+    @{ Name = 'Back to list'; Do = 'back'; Expect = '=108 / 1,000 japa' }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Lotus' }
+    @{ Name = 'Opens one petal'; Do = 'run'; Arg = { Invoke-Taps 'Lotus'; $script:petals = ($script:petals + 1) % 108; Test-Petals $script:petals } }
+    @{ Name = 'Sources again'; Do = 'tap'; Arg = '^Grows with: '; Expect = "=$count" }
+    @{ Name = 'Only the count'; Do = 'tap'; Arg = $count; Expect = "=Grows with: $count", '=Petals: 1 of 108', '=Next petal: 0 / 108 japa', 'chosen here' }
+    @{ Name = 'Home again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Lotus' }
+    @{ Name = 'The choice is remembered'; Do = 'tap'; Arg = 'Lotus'; Expect = "=Grows with: $count", '=Petals: 1 of 108' }
+    @{ Name = 'Sources again'; Do = 'tap'; Arg = '^Grows with: '; Expect = "=$group (group)" }
+    @{ Name = 'Only the group'; Do = 'tap'; Arg = "$group (group)"; Expect = "=Grows with: $group (group)", '=Petals: 1 of 108' }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = "=$group" }
+    @{ Name = 'Group options'; Do = 'menuFor'; Arg = $group, 'Group options'; Expect = '=Delete' }
+    @{ Name = 'Delete group dialog'; Do = 'tap'; Arg = 'Delete'; Expect = '=Keep counts' }
+    @{ Name = 'Delete the group'; Do = 'tap'; Arg = 'Keep counts'; Expect = "=$count"; Absent = "=$group" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Lotus' }
+    @{ Name = 'Back to all japa'; Do = 'run'; Arg = { Invoke-Taps 'Lotus'; Test-Petals $script:petals }; Expect = '=Grows with: All japa' }
+    @{ Name = 'Sources again'; Do = 'tap'; Arg = '^Grows with: '; Expect = "=$count"; Absent = '(group)' }
+    @{ Name = 'The count once more'; Do = 'tap'; Arg = $count; Expect = "=Grows with: $count" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Japa' }
+    @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = "=$count" }
+    @{ Name = 'Delete the count'; Do = 'run'; Arg = { Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
+    @{ Name = 'Back to Home'; Do = 'back'; Expect = '=Lotus' }
+    # Without any count left there is nothing to choose, so only the petals tell.
+    @{ Name = 'Its petal stays'; Do = 'run'; Arg = { Invoke-Taps 'Lotus'; Test-Petals $script:petals }; Expect = 'on any count'; Absent = "Grows with: $count" }
+)
+
+$everyError = 'Choose from 10 minutes to 12 hours.'
+$reminders = @(
+    $allow
+    $start
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Reminders' }
+    @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Add a reminder'; Do = 'run'; Arg = { Invoke-Taps 'Add a reminder', 'OK' }; Expect = '=6:00 AM', '=Remove'; Checked = 'Monday', 'Sunday' }
+    @{ Name = 'A day off moves the alarm'; Do = 'run'; Arg = { Test-ReminderDayOff } }
+    @{ Name = 'Repeat it'; Do = 'switch'; Arg = 'Repeat during the day', $true; Expect = 'Times a day: 16, only from 6:00 AM to 9:00 PM' }
+    @{ Name = 'One minute is too often'; Do = 'tap'; Arg = 'min'; Expect = "=$everyError"; Checked = 'min' }
+    @{ Name = 'Every 45 minutes'; Do = 'fill'; Arg = 'Every', '45'; Expect = 'Times a day: 21, only from 6:00 AM to 9:00 PM'; Absent = $everyError }
+    @{ Name = 'Every 5 is refused'; Do = 'fill'; Arg = 'Every', '5'; Expect = "=$everyError", 'Times a day: 21, only from' }
+    @{ Name = 'Until when'; Do = 'tap'; Arg = 'Until'; Expect = '=Reminder time', '=AM' }
+    @{ Name = 'Before it starts'; Do = 'run'; Arg = { Invoke-Taps 'AM', "5 o'clock", 'OK' }; Expect = '=Choose a time after 6:00 AM.', '=9:00 PM', 'Times a day: 21, only from 6:00 AM to 9:00 PM' }
+    @{ Name = 'Clean up: remove it'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Its alarm is gone'; Do = 'run'; Arg = { $null = Wait-For 'the alarm to go' { -not (Test-ReminderAlarm) } } }
+)
+
+$parts = [ordered]@{
+    Core = $core; Settings = $settingsPage; Breathe = $breathe; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
+}
+# In the order above, whatever order they were asked for in.
+$steps = @($parts.Keys | Where-Object { $_ -in $Part } | ForEach-Object { $parts[$_] })
+
 # --- Run ---------------------------------------------------------------------
 $failed = 0
 $i = 0
 $script:backupFile = $null
+$script:madeFiles = @()
 foreach ($step in $steps) {
     $i++
     if ($failed) { Write-Host ("SKIP {0,2}. {1}" -f $i, $step.Name) -ForegroundColor Yellow; continue }
@@ -500,11 +869,12 @@ foreach ($step in $steps) {
     $missing = @(); $present = @(); $err = $null
     try {
         Invoke-Action $step
-        $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+        $wait = if ($step.Timeout) { $step.Timeout } else { $TimeoutSeconds }
+        $deadline = (Get-Date).AddSeconds($wait)
         do {
             Start-Sleep -Milliseconds 400
             $nodes = @(Get-Nodes)
-            $missing = @($step.Expect | Where-Object { $_ -and -not (Test-Expect $nodes $_) })
+            $missing = @(Get-Unmet $step $nodes)
             $present = @($step.Absent | Where-Object { $_ -and (Test-Expect $nodes $_) })
         } while (($missing.Count -or $present.Count) -and (Get-Date) -lt $deadline)
     } catch { $err = $_.Exception.Message }
@@ -527,8 +897,8 @@ foreach ($step in $steps) {
     Write-Host "     on screen: $($seen -join ' | ')"
 }
 
-# Also after a failed step; only ever the file this run made.
-if ($script:backupFile) { Adb shell "rm -f '$($script:backupFile)'" }
+# Also after a failed step; only ever the files this run made.
+foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
 
 $crash = (Adb logcat -b crash -d | Out-String).Trim()
 if ($crash) {
@@ -541,8 +911,9 @@ if ($crash) {
 
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
-    Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count" or "Smoke Group") by hand,'
-    Write-Host 'remove its reminder, and turn "Count with volume keys" off if it is still on.'
+    Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count", "Smoke Two", "Smoke Group",'
+    Write-Host 'its reminder or its sankalpa) by hand, and set "Count with volume keys", "Click sound", the theme and'
+    Write-Host 'the lotus back if they changed.'
     exit 1
 }
 Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green

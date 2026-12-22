@@ -151,6 +151,8 @@ workflow.
   It covers malas, count Insights, the volume keys, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.
+  It covers the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices too,
+  and `-Part` runs only the parts you name.
 - Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
   (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
   `prana_pixel` emulator. They cover the list, a new count, counter and global
