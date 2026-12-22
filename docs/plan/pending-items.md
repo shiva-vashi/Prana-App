@@ -67,7 +67,7 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Second CI run.** All jobs passed twice in a row on `8edd389`
   ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
   [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
-- [ ] **Pull request** from `improvements` to `main`. It needs one approval and a
+- [ ] **Pull request** from `improvements` to `main`. It needs no approval, but a
   passing `verify`.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
   required yet. See [branch protection](../ci/branch-protection.md).

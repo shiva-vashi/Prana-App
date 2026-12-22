@@ -276,6 +276,8 @@ workflow.
 - CI: App Release and Code Release now only read the Gradle cache
   (`cache-read-only: true`), so a release run can't write cache entries that
   later `main` runs restore (CodeQL cache-poisoning alert).
+- `main` now requires the `verify` and `review / Dependency Review` checks and no approval, since
+  there is one maintainer. Vulnerabilities can be reported privately on GitHub.
 
 ### Removed
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and

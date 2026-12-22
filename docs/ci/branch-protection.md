@@ -8,7 +8,8 @@ setting that can't live in the repo. Configure it once on GitHub after pushing.
 GitHub → **Settings → Branches → Add branch ruleset** (or *Branch protection
 rule*) for `main`:
 
-- ✅ **Require a pull request before merging** (no direct pushes to `main`)
+- ✅ **Require a pull request before merging** (no direct pushes to `main`), with
+  0 required approvals while there is only one maintainer
 - ✅ **Require status checks to pass before merging**, and select:
   - `verify` (the job in [`.github/workflows/pr.yml`](../../.github/workflows/pr.yml))
   - `review / Dependency Review` (the shared Dependency Review workflow,
@@ -25,7 +26,7 @@ gh api -X PUT repos/<owner>/<repo>/branches/main/protection \
   -f 'required_status_checks[contexts][]=verify' \
   -f 'required_status_checks[contexts][]=review / Dependency Review' \
   -f 'enforce_admins=true' \
-  -f 'required_pull_request_reviews[required_approving_review_count]=1' \
+  -f 'required_pull_request_reviews[required_approving_review_count]=0' \
   -f 'restrictions=' 
 ```
 
