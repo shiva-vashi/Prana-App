@@ -64,74 +64,67 @@ internal fun GlobalSettingsDialog(
     onDismiss: () -> Unit,
     showVolumeKeys: Boolean = volumeKeysSupported,
 ) {
-    var view by remember { mutableStateOf(settings.defaultView) }
-    var sound by remember { mutableStateOf(settings.sound) }
-    var haptics by remember { mutableStateOf(settings.haptics) }
-    var keepScreenOn by remember { mutableStateOf(settings.keepScreenOn) }
-    var volumeKeys by remember { mutableStateOf(settings.volumeKeys) }
-    var theme by remember { mutableStateOf(settings.theme) }
+    var edited by remember { mutableStateOf(settings) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(12.dp))
-                ChoiceRow(
-                    label = stringResource(Res.string.settings_view),
-                    options = CounterViewMode.entries.map { it to it.label },
-                    selected = view,
-                    onSelect = { view = it },
-                )
-                SwitchRow(stringResource(Res.string.settings_click_sound), sound, TestTags.SOUND_SWITCH) { sound = it }
-                SwitchRow(stringResource(Res.string.settings_haptics), haptics, TestTags.HAPTICS_SWITCH) {
-                    haptics = it
-                }
-                SwitchRow(
-                    stringResource(Res.string.settings_keep_screen_on),
-                    keepScreenOn,
-                    TestTags.KEEP_SCREEN_ON_SWITCH,
-                ) { keepScreenOn = it }
-                if (showVolumeKeys) {
-                    SwitchRow(
-                        stringResource(Res.string.settings_volume_keys),
-                        volumeKeys,
-                        TestTags.VOLUME_KEYS_SWITCH,
-                    ) { volumeKeys = it }
-                }
-                Spacer(Modifier.height(8.dp))
-                ChoiceRow(
-                    label = stringResource(Res.string.settings_theme),
-                    options = listOf(
-                        ThemeMode.SYSTEM to stringResource(Res.string.theme_system),
-                        ThemeMode.LIGHT to stringResource(Res.string.theme_light),
-                        ThemeMode.DARK to stringResource(Res.string.theme_dark),
-                    ),
-                    selected = theme,
-                    onSelect = { theme = it },
-                )
+                GlobalSettingsFields(edited, showVolumeKeys) { edited = it }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    onSave(
-                        settings.copy(
-                            defaultView = view,
-                            sound = sound,
-                            haptics = haptics,
-                            keepScreenOn = keepScreenOn,
-                            volumeKeys = volumeKeys,
-                            theme = theme,
-                        ),
-                    )
-                },
-                modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) {
+            TextButton(onClick = { onSave(edited) }, modifier = Modifier.testTag(TestTags.CONFIRM)) {
                 Text(stringResource(Res.string.action_save))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
+    )
+}
+
+/** Every global setting except the list's sort order. [onChange] gets [settings] with one change. */
+@Composable
+internal fun GlobalSettingsFields(
+    settings: CounterSettings,
+    showVolumeKeys: Boolean,
+    onChange: (CounterSettings) -> Unit,
+) {
+    Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
+    Spacer(Modifier.height(12.dp))
+    ChoiceRow(
+        label = stringResource(Res.string.settings_view),
+        options = CounterViewMode.entries.map { it to it.label },
+        selected = settings.defaultView,
+        onSelect = { onChange(settings.copy(defaultView = it)) },
+    )
+    SwitchRow(stringResource(Res.string.settings_click_sound), settings.sound, TestTags.SOUND_SWITCH) {
+        onChange(settings.copy(sound = it))
+    }
+    SwitchRow(stringResource(Res.string.settings_haptics), settings.haptics, TestTags.HAPTICS_SWITCH) {
+        onChange(settings.copy(haptics = it))
+    }
+    SwitchRow(
+        stringResource(Res.string.settings_keep_screen_on),
+        settings.keepScreenOn,
+        TestTags.KEEP_SCREEN_ON_SWITCH,
+    ) { onChange(settings.copy(keepScreenOn = it)) }
+    if (showVolumeKeys) {
+        SwitchRow(
+            stringResource(Res.string.settings_volume_keys),
+            settings.volumeKeys,
+            TestTags.VOLUME_KEYS_SWITCH,
+        ) { onChange(settings.copy(volumeKeys = it)) }
+    }
+    Spacer(Modifier.height(8.dp))
+    ChoiceRow(
+        label = stringResource(Res.string.settings_theme),
+        options = listOf(
+            ThemeMode.SYSTEM to stringResource(Res.string.theme_system),
+            ThemeMode.LIGHT to stringResource(Res.string.theme_light),
+            ThemeMode.DARK to stringResource(Res.string.theme_dark),
+        ),
+        selected = settings.theme,
+        onSelect = { onChange(settings.copy(theme = it)) },
     )
 }
 

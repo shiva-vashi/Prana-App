@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Module interfaces
@@ -75,8 +75,26 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Method | Returns | Notes |
 | --- | --- | --- |
-| `observe()` | `Flow<Reminder>` | Off at 6:00 AM if no row yet |
-| `save(reminder)` | `Outcome<Unit>` | Only stores it; the `ReminderController` schedules it |
+| `observe()` | `Flow<List<Reminder>>` | Earliest time first |
+| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` schedules it |
+| `delete(id)` | `Outcome<Unit>` | |
+
+## `VowsRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observeVows()` | `Flow<List<Vow>>` | Newest first, closed ones included |
+| `create(vow)` | `Outcome<Long>` | New id; always active |
+| `close(vow)` | `Outcome<Unit>` | Stores status and result; does nothing if closed already |
+| `delete(id)` | `Outcome<Unit>` | |
+
+## `LotusRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observeSource()` | `Flow<JapaSource>` | What the user chose: `All`, `OfCount` or `OfGroup`; may have been deleted since |
+| `choose(source)` | `Outcome<Unit>` | |
+| `observeTotalJapa(source)` | `Flow<Long>` | All japa ever recorded for it, deleted counts included; can be negative |
 
 ## Use cases (`:core:domain`)
 
@@ -95,8 +113,18 @@ first active day.
 
 Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
 
-Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
-`nextReminder(now, time, zone)`.
+Reminders: `ObserveRemindersUseCase` (each with its sankalpa, and whether that is over or
+kept today), `SaveReminderUseCase`, `DeleteReminderUseCase`, and the pure functions
+`nextReminder(now, reminder, zone)` and `isPastItsHours(reminder, now, zone)`.
+
+Vows: `ObserveVowsUseCase` (each vow with its count, or its group and members, and its days), `CreateVowUseCase`,
+`SettleVowsUseCase` (saves finished ones), `EndVowUseCase`, `DeleteVowUseCase`. The
+pure functions `vowProgress` and `locksBeforeVowEnds` are in `:core:model`.
+
+Lotus: `ObserveLotusUseCase` (a `Lotus`: its `LotusGrowth`, source and what else could be chosen),
+`ChooseLotusSourceUseCase`.
+
+`DeleteGroupUseCase` also closes the active vows of the group.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -112,15 +140,17 @@ Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow)
 `CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
 `CountInsightsRoute(countId)`.
 
-### Daily reminder
+### Reminders
 
 `ReminderScreen` needs a platform `ReminderController`:
 
 ```kotlin
 interface ReminderController {
     suspend fun isAllowed(): Boolean
-    suspend fun schedule(time: LocalTime)
-    suspend fun cancel()
+    val skipsKeptDays: Boolean
+    val limitsRepeats: Boolean
+    suspend fun schedule(reminder: Reminder)
+    suspend fun cancel(id: Long)
 }
 ```
 
@@ -132,7 +162,7 @@ whenever it is shown.
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Gita widget (only when a
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Lotus, Gita widget (only when a
 `GitaWidgetController` is bound) and More. To add a section, add its route and
 one `HomeTile`.
 
@@ -164,6 +194,45 @@ Android binds `AndroidGitaWidgetController` in `PranaApplication`
 (`appModules + gitaWidgetModule + reminderModule`). iOS binds none, so Home hides the tile.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
+
+## Feature entry point (`:feature:breath`)
+
+```kotlin
+fun NavGraphBuilder.breathSection(onBack: () -> Unit)
+```
+
+Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
+
+## Feature entry point (`:feature:sankalpa`)
+
+```kotlin
+fun NavGraphBuilder.sankalpaSection(
+    onBack: () -> Unit,
+    onNewVow: () -> Unit,
+    onOpenCount: (Long) -> Unit,
+    onOpenGroup: (Long) -> Unit,
+)
+```
+
+Routes: `SankalpaRoute` and `NewVowRoute`. The app module opens `CounterRoute` for
+`onOpenCount` and `GroupRoute` for `onOpenGroup`, so the feature doesn't depend on `:feature:counter`.
+
+## Feature entry point (`:feature:lotus`)
+
+```kotlin
+fun NavGraphBuilder.lotusSection(onBack: () -> Unit)
+```
+
+Route: `LotusRoute`.
+
+## Phone controls for features (`:core:designsystem`, `device/`)
+
+| Function | Does |
+| --- | --- |
+| `rememberHaptics()` | `Haptics`: `tick`, `shortPulse`, `longPulse`, `celebrate`. The caller checks the user's Haptics setting |
+| `KeepScreenOn(enabled)` | Keeps the screen awake while it is on screen and enabled |
+| `rememberShareText()` | Opens the share sheet with a text |
+| `rememberReduceMotion()` | Whether the phone asks for less motion |
 
 ## User-facing errors
 

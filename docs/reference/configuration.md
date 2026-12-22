@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Configuration
@@ -52,6 +52,8 @@ and per-developer.
 
 ## In-app settings (stored in `counterSettingsEntity`)
 
+Changed under More → Settings, or with the ⚙ on the Japa page. The list sort is changed on that page only.
+
 | Setting | Default | Per-count override |
 | --- | --- | --- |
 | Default view | Big Plus | Yes |
@@ -62,14 +64,16 @@ and per-developer.
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
 
-The daily reminder (More → Daily reminder) is stored apart, in `reminderEntity`, because it
-belongs to the phone. It is not in backup files.
+Reminders (More → Reminders) are stored apart, in `reminderEntity`, because they
+belong to the phone. They are not in backup files. There are none at first, and 8 at most.
 
-| Setting | Default |
+| Setting of a new reminder | Default |
 | --- | --- |
-| Remind me every day | Off |
-| Time | 6:00 AM, in the phone's current time zone |
+| Time | 6:00 AM offered, in the phone's current time zone |
+| Days | Every day |
+| Repeat during the day | Off; when turned on, every hour until 9:00 PM (or 11:59 PM after a later start) |
+| For | Any japa |
 
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
-counting buttons and volume keys instead.
+counting buttons, volume keys and eyes-closed counting instead.

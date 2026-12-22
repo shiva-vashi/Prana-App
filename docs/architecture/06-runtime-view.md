@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 6. Runtime view
@@ -19,7 +19,7 @@ sequenceDiagram
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
-    User->>UI: Tap (or volume key, if enabled)
+    User->>UI: Tap (or volume key, if enabled; a gesture with eyes closed)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
     VM->>UC: invoke(id, +1)
@@ -31,6 +31,111 @@ sequenceDiagram
     VM-->>UI: new CounterState
     Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
 ```
+
+### Vibrations while counting
+
+`CountingPulses` plays them for both the normal counter and eyes-closed counting.
+Every tap has its click; on top of that, one tap gets at most one of these, the
+first that applies:
+
+| Milestone | Decided by | Vibration |
+| --- | --- | --- |
+| Goal reached, or a group completed | The screen, from `CounterState` | Pattern |
+| Mala completed (108) | `completesMala` → `malaPulses` | Long pulse |
+| Quarter of a mala (27, 54, 81), only with eyes closed | `completesQuarter` → `quarterPulses` | Short, strong pulse |
+
+Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
+
+### Eyes-closed counting
+
+`CounterState.isEyesClosed` swaps the counter for `EyesClosedCounter`, on the same
+page and ViewModel, so it survives a rotation. It ends on a hold, on system back, or by
+itself when the count can no longer be counted: locked, deleted (the page
+closes too), or Big Minus without a goal. Reaching the goal doesn't end it, because
+a count locks only back on the list.
+
+One gesture per touch, decided when the finger lifts:
+
+| Touch | Result |
+| --- | --- |
+| Moves up to 24 dp | Adds one |
+| Moves at least 64 dp left, and more sideways than up or down | Undoes one; nothing at 0 |
+| Stays put for 0.8 s | Leaves, without waiting for the finger to lift |
+| Anything else, or taken over by the system | Nothing |
+
+Screen readers handle touches themselves, so the same three are also semantics
+actions, on a node that says the total.
+
+## Keeping a sankalpa
+
+A vow stores its terms, not its progress. `vowProgress(vow, amounts, today)` works
+it out from the rows of its count, or of its group's members, in `dailyCountEntity`:
+
+```mermaid
+flowchart TD
+    A([Each day from the first]) --> B{Amount reached?}
+    B -- Yes --> K[Kept]
+    B -- No --> C{Day over?}
+    C -- No --> P([Today: still open])
+    C -- Yes --> D{Restart rule?}
+    D -- No --> M[Missed, goes on]
+    D -- Yes --> R[Back to day 1 on the next day]
+    K --> E{All days settled?}
+    M --> E
+    E -- Yes --> F([Finished])
+```
+
+`SettleVowsUseCase` runs whenever the Sankalpa page comes to the front. It saves a
+finished vow's result as `COMPLETED`, or `ENDED` if no day was kept, and a closed vow
+never changes again. Until then, undoing today's japa can reopen today.
+
+- **Time zones:** the days are those the japa was recorded under, and today is the
+  phone's current day. After travelling west a day can come twice, so it can still be
+  kept; a day skipped by travelling east is missed.
+- **Deleted count:** its daily rows stay, so the days already kept stay too, and Undo
+  brings the count back.
+- **Group:** the amounts are those of its members now, so adding or removing a count
+  changes past days too. Members deleted since still count (`dailyForGroupWithDeleted`).
+  `DeleteGroupUseCase` closes the group's vows, because their days can't be worked out
+  afterwards.
+- **Reset count:** resets aren't in the daily rows, so they change nothing.
+
+## Growing the lotus
+
+`totalJapa` adds up every row of `dailyCountEntity`, whether or not its count still
+exists, and the `carried` total. `LotusGrowth` turns that into petals (one per 108
+japa), flowers (one per 108 petals) and beads towards the next petal. Golden flowers
+are the vows with status `COMPLETED`; the Lotus page settles finished vows too, so a
+golden flower doesn't wait for a visit to the Sankalpa page.
+
+A backup leaves out the days of deleted counts, so it also holds
+`lotusCarried` = total − the days in the file. A restore replaces both the days and
+`carried`, so the total is the same after it, however often it is repeated.
+
+With one count or group chosen, `totalForCount` or `totalForGroup` replaces `totalJapa`,
+and only vows with the same `JapaSource` are golden. The choice is in `lotusEntity`; a
+restore clears it. If what was chosen is gone, all japa is used.
+
+## Breath session
+
+The length is 1 to 60 whole minutes, rounded up to a whole breath.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start
+    Running --> Paused: Pause, or the page is no longer visible
+    Paused --> Running: Resume
+    Running --> Finished: Length reached
+    Running --> Setup: Stop
+    Paused --> Setup: Stop
+    Finished --> Setup: Done
+```
+
+`BreathViewModel` ticks every 100 ms but never counts ticks: each one reads a
+monotonic clock, and `BreathPattern.momentAt(elapsed)` works out the phase, its
+seconds and the circle's size from that. Late ticks and clock changes therefore
+don't matter. Leaving the page ends the session; nothing about it is saved.
 
 ## Write and error handling
 
@@ -54,29 +159,38 @@ A count with a goal locks once `done >= goal` **and** the user returns to the li
 `CompleteReachedCountsUseCase`. Locked counts reject `adjust` and `setDone` at the
 SQL level (`WHERE completedAt IS NULL`).
 
-## Daily reminder (Android)
+## Reminders (Android)
 
 ```mermaid
 flowchart TD
-    A([Switch turned on]) --> B{Notifications allowed?}
+    A([Reminder added or turned on]) --> B{Notifications allowed?}
     B -- No --> C[Ask for the permission]
     C --> D{Allowed now?}
-    D -- No --> E([Stays off; the page says how to allow it])
+    D -- No --> E([Saved as off; the page says how to allow it])
     B -- Yes --> F[Save it, then schedule]
     D -- Yes --> F
-    F --> G[One inexact alarm at nextReminder]
-    G --> H[ReminderReceiver: set the next alarm]
-    H --> I([Show the notification, if allowed])
-    J([Restart, app update, clock or zone change, app opened]) --> K{Saved as on?}
-    K -- Yes --> G
-    K -- No --> L([Cancel any alarm])
+    F --> G[Its own inexact alarm at nextReminder]
+    G --> H{ReminderReceiver: still on, and its sankalpa not over?}
+    H -- No --> L([Nothing more comes])
+    H -- Yes --> M[Set its next alarm]
+    M --> N{Today's japa for its sankalpa done, past its hours, or not allowed?}
+    N -- No --> I([Show the notification])
+    N -- Yes --> O([Leave this one out])
+    J([Restart, app update, clock or zone change, app opened]) --> K[For each reminder that is on and not over]
+    K --> G
 ```
 
-`nextReminder(now, time, zone)` is a pure function: the first moment after `now`
-at that local time. A time skipped when clocks go forward moves later by the gap;
-a time that comes twice when they go back counts only once. Android may delay the
-alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
-On iOS one repeating notification needs none of this.
+`nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
+at one of its local times on one of its days. A time skipped when clocks go forward moves
+later by the gap; a time that comes twice when they go back counts only once. Android may delay
+an alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
+
+A repeating reminder never passes midnight. `isPastItsHours` leaves it out when Android delivers
+its last alarm more than 10 minutes after the end of its hours.
+
+On iOS the notifications are handed over in advance. A reminder that comes once a day is a
+repeating request (or one per chosen weekday). Repeating ones share what is left of the 64 that iOS
+keeps; `IosReminderController` fills them up whenever the app opens.
 
 ## Importing a shared group
 

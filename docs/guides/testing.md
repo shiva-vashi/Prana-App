@@ -38,7 +38,7 @@ mistakes before pushing (linking and the Swift app still need macOS):
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
-(daily reminder, privacy, about, licences) and a group with its Insights. After each step it
+(reminders, privacy, about, licences) and a group with its Insights. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
 ```powershell
@@ -65,9 +65,9 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 - **Gita widget:** it adds the widget from the app, finds it on the home screen,
   taps ↻ and checks that the verse changes, then taps the widget to open the app.
   The widget stays on the home screen, and later runs use the one already there.
-- **Daily reminder:** it turns the reminder on, allows notifications, checks the
+- **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
   alarm is set, fires it, reads the notification and taps it to open the app,
-  then turns the reminder off and checks the alarm is gone. Each run first takes
+  then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
   the debug app's notification permission back, so that the app asks for it.
   - Only the system may fire the alarm, so that step briefly runs adb as root.
     This works on the `google_apis` image the setup scripts install, not on a
@@ -79,6 +79,8 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   real volume keys on the counter, and checks in `dumpsys window` that the app
   keeps the screen on there and lets go after leaving. It leaves "Keep screen on
   while counting" on and "Count with volume keys" off, their defaults.
+- **Eyes closed:** it opens the dark mode, taps, presses volume up, swipes left,
+  and leaves once by holding and once with Back. Vibrations can't be checked there.
 - **Back up and restore:** it saves a backup through Android's file picker, adds
   one japa, restores the backup and checks that the old count is back. It then
   damages the file and checks that it is refused. The restore replaces the debug
@@ -96,12 +98,13 @@ reads the screen with `uiautomator dump` and checks the expected texts.
 `androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
 drives the real debug app on a device with `createAndroidComposeRule` on
 `MainActivity`. Each test opens Japa from Home first, states its expected
-results in comments and covers one flow: Home and the Gita widget page, the
+results in comments and covers one flow: Home with its tiles, the lotus, a breathing session and the Gita widget page, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
 undo, malas (107 beads, then one tap for the first mala) with the count's
-Insights, the sort menu, global settings (the defaults hint, exactly, with no
-backslash), More with Privacy, About and Licences, the Daily reminder page
+Insights, eyes-closed counting (its gestures, and leaving by holding and by system
+back), the sort menu, global settings (the defaults hint, exactly, with no
+backslash), More with Privacy, About and Licences, the Reminders page
 (off on a new install), and a group with target
 1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
 delete with Keep counts).
@@ -159,14 +162,14 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 
 | Layer | Approach |
 | --- | --- |
-| Model (`GroupProgress`, `GroupShare`) | Plain unit tests on pure functions |
+| Model (`GroupProgress`, `GroupShare`, `vowProgress`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreenTest`) |
 | Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
-| Look | Roborazzi screenshots (`CounterScreenshotsTest`) |
+| Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`) |
 
 ## Conventions
 

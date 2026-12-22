@@ -1,0 +1,4 @@
+-- Migration v12 -> v13: a sankalpa can follow a group, and the lotus can grow from one count or one group.
+ALTER TABLE sankalpaEntity ADD COLUMN groupId INTEGER;
+ALTER TABLE lotusEntity ADD COLUMN countId INTEGER;
+ALTER TABLE lotusEntity ADD COLUMN groupId INTEGER;

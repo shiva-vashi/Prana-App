@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 1. Introduction and goals
@@ -30,8 +30,12 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Group links | Share a group as a link; the receiver imports it. Counts never travel. |
 | Insights | Daily totals chart per group and per count; a count also shows its streaks, best day and average. |
 | Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
-| Daily reminder | One gentle notification a day at a chosen local time. Off by default. |
+| Reminders | Up to 8 gentle notifications, each at a local time on chosen days, once or repeating within set hours, for japa or a sankalpa. None by default. |
 | Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
+| Eyes-closed counting | A near-black full screen: tap adds one, swipe left undoes one, hold leaves. A pulse marks each quarter of a mala. |
+| Sankalpa | A vow of a daily amount, on one count or a group's counts together, for 1 to 365 days, with 21, 40 and 108 as quick choices. Missed days are marked, or start it again. |
+| Lotus | Every mala opens a petal, 108 petals finish a flower, and finished flowers fill a pond. It grows with all japa, one count or one group. |
+| Breath and Om timer | Even, box or Om breathing for 1 to 60 minutes, with 3, 5 and 10 as quick choices, a guiding circle and a pulse at each phase. |
 
 ## Quality goals
 

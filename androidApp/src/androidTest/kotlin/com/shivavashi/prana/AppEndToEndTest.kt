@@ -3,14 +3,16 @@ package com.shivavashi.prana
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -20,11 +22,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.MoreTags
 import com.shivavashi.prana.feature.counter.reminder.ReminderTags
+import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import org.junit.Before
@@ -57,6 +63,9 @@ class AppEndToEndTest {
 
     private fun waitForText(text: String, substring: Boolean = false) =
         rule.waitUntilAtLeastOneExists(hasText(text, substring = substring), TIMEOUT)
+
+    private fun waitForDescription(description: String) =
+        rule.waitUntilAtLeastOneExists(hasContentDescription(description), TIMEOUT)
 
     private fun text(text: String): SemanticsNodeInteraction {
         waitForText(text)
@@ -148,6 +157,32 @@ class AppEndToEndTest {
             rule.onAllNodesWithText("1 day").fetchSemanticsNodes().size == 2
         }
         rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(TestTags.BIG_BUTTON)
+    }
+
+    @Test
+    fun eyesClosed_countsWithGesturesAndLeavesWithoutLeavingTheCounter() {
+        waitForTag(TestTags.NEW_COUNT)
+        rule.onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        text("New count").performClick()
+        waitForTag(TestTags.EYES_CLOSED_OPEN)
+        rule.onNodeWithTag(TestTags.EYES_CLOSED_OPEN).performClick()
+        waitForTag(TestTags.EYES_CLOSED)
+        // Expected: two taps and a swipe left make 1.
+        val screen = rule.onNodeWithTag(TestTags.EYES_CLOSED)
+        repeat(2) { screen.performTouchInput { click() } }
+        waitForDescription("Counting with eyes closed. 2 done.")
+        screen.performTouchInput { swipeLeft() }
+        waitForDescription("Counting with eyes closed. 1 done.")
+        // Expected: holding goes back to the normal counter, with the same total.
+        screen.performTouchInput { longClick(durationMillis = 1_200) }
+        waitForTag(TestTags.BIG_BUTTON)
+        rule.onNodeWithTag(TestTags.COUNT).assertTextEquals("1")
+
+        // Expected: system back also stops at the normal counter.
+        rule.onNodeWithTag(TestTags.EYES_CLOSED_OPEN).performClick()
+        waitForTag(TestTags.EYES_CLOSED)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         waitForTag(TestTags.BIG_BUTTON)
     }
 
@@ -249,16 +284,15 @@ class AppEndToEndTest {
     }
 
     @Test
-    fun more_opensDailyReminderSwitchedOff() {
+    fun more_opensRemindersWithNoneSet() {
         waitForTag(TestTags.MORE)
         rule.onNodeWithTag(TestTags.MORE).performClick()
         waitForTag(MoreTags.LIST)
         openMorePage(MoreTags.REMINDER)
-        // Expected: off on a new install, at 6:00, with no warning about permissions.
-        waitForTag(ReminderTags.SWITCH)
-        rule.onNodeWithTag(ReminderTags.SWITCH).assertIsOff()
-        rule.onNodeWithTag(ReminderTags.TIME).assertIsDisplayed()
-        waitForText("6:00", substring = true)
+        // Expected: none on a new install, the button to add one, and no warning about permissions.
+        waitForTag(ReminderTags.ADD)
+        rule.onNodeWithTag(ReminderTags.ADD).assertIsDisplayed()
+        rule.onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).assertDoesNotExist()
         rule.onNodeWithTag(ReminderTags.WARNING).assertDoesNotExist()
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(MoreTags.LIST)
@@ -300,16 +334,40 @@ class AppEndToEndTest {
         waitForTag(TestTags.BACK)
         rule.onNodeWithTag(TestTags.BACK).performClick()
         waitForTag(HomeTags.GRID)
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertIsDisplayed()
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "more").assertIsDisplayed()
+        listOf("japa", "sankalpa", "breath", "lotus", "widget", "more").forEach { scrollToTile(it) }
+
+        // Expected: the lotus is drawn, and a breathing session starts and stops.
+        openTile("lotus")
+        waitForTag(LotusTags.FLOWER)
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(HomeTags.GRID)
+        openTile("breath")
+        waitForTag(BreathTags.START)
+        rule.onNodeWithTag(BreathTags.START).performClick()
+        waitForText("Breathe out")
+        rule.onNodeWithTag(BreathTags.STOP).performClick()
+        waitForTag(BreathTags.START)
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForTag(HomeTags.GRID)
 
         // Expected: the Gita widget tile opens its page with a verse preview.
-        rule.onNodeWithTag(HomeTags.TILE_PREFIX + "widget").performClick()
+        openTile("widget")
         waitForTag(WidgetTags.PREVIEW)
         waitForText("Bhagavad Gita", substring = true)
         rule.onNodeWithTag(WidgetTags.NEXT).assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(HomeTags.GRID)
+    }
+
+    /** Shows a tile; the grid only builds those that fit. */
+    private fun scrollToTile(key: String) {
+        rule.onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + key))
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + key).assertIsDisplayed()
+    }
+
+    private fun openTile(key: String) {
+        scrollToTile(key)
+        rule.onNodeWithTag(HomeTags.TILE_PREFIX + key).performClick()
     }
 
     private companion object {

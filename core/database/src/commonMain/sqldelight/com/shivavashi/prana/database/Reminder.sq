@@ -1,15 +1,38 @@
--- The daily reminder. It belongs to the phone: backup and restore must not read or write it.
+-- The reminders. They belong to the phone, so a backup never holds them. A restore only unlinks them
+-- from sankalpas that are not the same any more.
 CREATE TABLE reminderEntity (
-    id INTEGER NOT NULL PRIMARY KEY,
-    isOn INTEGER NOT NULL DEFAULT 0,
-    minuteOfDay INTEGER NOT NULL DEFAULT 360 CHECK (minuteOfDay BETWEEN 0 AND 1439)
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    isOn INTEGER NOT NULL,
+    minuteOfDay INTEGER NOT NULL CHECK (minuteOfDay BETWEEN 0 AND 1439),
+    -- One bit per day: 1 is Monday, 2 Tuesday, 4 Wednesday, up to 64 for Sunday.
+    days INTEGER NOT NULL DEFAULT 127 CHECK (days BETWEEN 1 AND 127),
+    -- The sankalpa it is for; NULL for japa in general.
+    vowId INTEGER,
+    -- Both NULL when it comes once a day. Otherwise it comes again every so many minutes, up to a local time.
+    everyMinutes INTEGER CHECK (everyMinutes BETWEEN 10 AND 720),
+    untilMinuteOfDay INTEGER CHECK (untilMinuteOfDay BETWEEN 0 AND 1439)
 );
 
-selectReminder:
+selectReminders:
 SELECT *
 FROM reminderEntity
-WHERE id = 0;
+ORDER BY minuteOfDay, id;
 
-upsertReminder:
-INSERT OR REPLACE INTO reminderEntity(id, isOn, minuteOfDay)
-VALUES (0, :isOn, :minuteOfDay);
+insertReminder:
+INSERT INTO reminderEntity(isOn, minuteOfDay, days, vowId, everyMinutes, untilMinuteOfDay)
+VALUES (:isOn, :minuteOfDay, :days, :vowId, :everyMinutes, :untilMinuteOfDay);
+
+updateReminder:
+UPDATE reminderEntity
+SET isOn = :isOn, minuteOfDay = :minuteOfDay, days = :days, vowId = :vowId,
+    everyMinutes = :everyMinutes, untilMinuteOfDay = :untilMinuteOfDay
+WHERE id = :id;
+
+deleteReminder:
+DELETE FROM reminderEntity
+WHERE id = :id;
+
+unlinkVow:
+UPDATE reminderEntity
+SET vowId = NULL
+WHERE vowId = :vowId;

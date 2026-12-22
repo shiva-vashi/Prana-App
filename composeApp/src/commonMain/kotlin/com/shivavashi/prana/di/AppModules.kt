@@ -6,7 +6,10 @@ import com.shivavashi.prana.data.di.dataModule
 import com.shivavashi.prana.database.di.databaseModule
 import com.shivavashi.prana.database.di.driverModule
 import com.shivavashi.prana.domain.di.domainModule
+import com.shivavashi.prana.feature.breath.di.breathModule
 import com.shivavashi.prana.feature.counter.di.counterModule
+import com.shivavashi.prana.feature.lotus.di.lotusModule
+import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
 import com.shivavashi.prana.feature.widget.di.widgetModule
 import org.koin.core.module.Module
 
@@ -24,4 +27,7 @@ val appModules: List<Module> = listOf(
     domainModule,
     counterModule,
     widgetModule,
+    breathModule,
+    sankalpaModule,
+    lotusModule,
 )

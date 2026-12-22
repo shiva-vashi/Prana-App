@@ -85,6 +85,8 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.robolectric)
 
+    androidTestImplementation(projects.feature.breath)
+    androidTestImplementation(projects.feature.lotus)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)

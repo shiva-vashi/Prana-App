@@ -55,6 +55,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.more_no_email
 import com.shivavashi.prana.feature.counter.generated.resources.more_privacy
 import com.shivavashi.prana.feature.counter.generated.resources.more_privacy_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_reminder_sub
+import com.shivavashi.prana.feature.counter.generated.resources.more_settings_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_share
 import com.shivavashi.prana.feature.counter.generated.resources.more_share_sub
 import com.shivavashi.prana.feature.counter.generated.resources.more_share_text
@@ -65,14 +66,15 @@ import com.shivavashi.prana.feature.counter.generated.resources.more_version
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_read_online
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_updated
 import com.shivavashi.prana.feature.counter.generated.resources.reminder_title
+import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Reminder, Backup, Privacy, About, Licenses }
+enum class MoreDestination { Settings, Reminder, Widget, Backup, Privacy, About, Licenses }
 
-/** The "More" page: feedback, updates, share, reminder, backup, privacy, about, licences. */
+/** The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. */
 @Composable
 fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
     val actions = rememberPlatformActions()
@@ -124,6 +126,16 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                 }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+            item {
+                MoreRow(
+                    "⚙",
+                    stringResource(Res.string.settings_title),
+                    stringResource(Res.string.more_settings_sub),
+                    MoreTags.SETTINGS,
+                ) {
+                    onOpen(MoreDestination.Settings)
+                }
+            }
             item {
                 MoreRow(
                     "⏰",
@@ -295,7 +307,7 @@ internal fun PageScaffold(
 }
 
 @Composable
-private fun MoreRow(icon: String, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
+internal fun MoreRow(icon: String, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp)
@@ -325,6 +337,8 @@ object MoreTags {
     const val FEEDBACK = "more_feedback"
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
+    const val SETTINGS = "more_settings"
+    const val WIDGET = "more_widget"
     const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"
     const val PRIVACY_TEXT = "privacy_text"

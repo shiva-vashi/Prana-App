@@ -31,6 +31,9 @@ dependencies {
         ":core:analytics",
         ":feature:counter",
         ":feature:widget",
+        ":feature:breath",
+        ":feature:sankalpa",
+        ":feature:lotus",
     ).forEach { kover(project(it)) }
 }
 

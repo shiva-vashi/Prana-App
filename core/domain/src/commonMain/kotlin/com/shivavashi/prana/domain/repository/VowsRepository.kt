@@ -1,0 +1,19 @@
+package com.shivavashi.prana.domain.repository
+
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.Vow
+import kotlinx.coroutines.flow.Flow
+
+/** The user's sankalpas (vows). */
+interface VowsRepository {
+    /** Newest first, closed ones included. */
+    fun observeVows(): Flow<List<Vow>>
+
+    /** Stores [vow] as active under a new id, which is returned. */
+    suspend fun create(vow: Vow): Outcome<Long>
+
+    /** Stores the result of [vow] and its new status; does nothing if it is closed already. */
+    suspend fun close(vow: Vow): Outcome<Unit>
+
+    suspend fun delete(id: Long): Outcome<Unit>
+}

@@ -36,8 +36,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
-import com.shivavashi.prana.feature.counter.common.formatCount
 import com.shivavashi.prana.feature.counter.common.formatStarted
 import com.shivavashi.prana.feature.counter.detail.goalColor
 import com.shivavashi.prana.feature.counter.generated.resources.Res

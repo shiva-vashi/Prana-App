@@ -43,6 +43,12 @@ class GroupsRepositoryImpl(
         .mapToList(dispatchers.io)
         .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.total.toInt()) } }
 
+    override fun observeDailyTotalsWithDeleted(groupId: Long): Flow<List<DayTotal>> =
+        countQueries.dailyForGroupWithDeleted(groupId)
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.total.toInt()) } }
+
     override suspend fun create(
         name: String,
         description: String?,

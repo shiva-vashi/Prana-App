@@ -1,11 +1,16 @@
 package com.shivavashi.prana.domain.di
 
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
+import com.shivavashi.prana.domain.usecase.ChooseLotusSourceUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
+import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
+import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
+import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ImportGroupUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
@@ -13,8 +18,10 @@ import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
-import com.shivavashi.prana.domain.usecase.ObserveReminderUseCase
+import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
+import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSortedCountsUseCase
+import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
@@ -26,6 +33,7 @@ import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupCollapsedUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
+import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
@@ -60,6 +68,14 @@ val domainModule = module {
     factoryOf(::CreateBackupUseCase)
     factoryOf(::ReadBackupUseCase)
     factoryOf(::RestoreBackupUseCase)
-    factoryOf(::ObserveReminderUseCase)
+    factoryOf(::ObserveRemindersUseCase)
     factoryOf(::SaveReminderUseCase)
+    factoryOf(::DeleteReminderUseCase)
+    factoryOf(::ObserveVowsUseCase)
+    factoryOf(::CreateVowUseCase)
+    factoryOf(::SettleVowsUseCase)
+    factoryOf(::EndVowUseCase)
+    factoryOf(::DeleteVowUseCase)
+    factoryOf(::ObserveLotusUseCase)
+    factoryOf(::ChooseLotusSourceUseCase)
 }

@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.shivavashi.prana.designsystem.device.shareText
 
 @Composable
 actual fun rememberPlatformActions(): PlatformActions {
@@ -43,13 +44,7 @@ private class AndroidPlatformActions(private val context: Context) : PlatformAct
         start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 
-    override fun shareText(text: String) {
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-        start(Intent.createChooser(send, null))
-    }
+    override fun shareText(text: String) = shareText(context, text)
 
     private fun start(intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

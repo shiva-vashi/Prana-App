@@ -17,6 +17,8 @@ import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
+import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -82,6 +84,7 @@ class BackupRepositoryImplTest {
         daily = listOf(
             DailyCount(3, LocalDate(2026, 12, 19), 110),
             DailyCount(3, LocalDate(2026, 12, 20), -2),
+            DailyCount(12, LocalDate(2026, 12, 20), 11),
         ),
         settings = CounterSettings(
             defaultView = CounterViewMode.BIG_MINUS,
@@ -92,6 +95,25 @@ class BackupRepositoryImplTest {
             keepScreenOn = false,
             volumeKeys = true,
         ),
+        vows = listOf(
+            // Its count was deleted, but it is still being kept.
+            Vow(5, 12, "Shiva", "", 11, 21, LocalDate(2026, 12, 15), restartOnMiss = false),
+            Vow(
+                id = 2,
+                countId = 3,
+                countTitle = "Gayatri",
+                intention = "For peace",
+                dailyAmount = 108,
+                lengthDays = 40,
+                startDay = LocalDate(2026, 10, 1),
+                restartOnMiss = true,
+                status = VowStatus.COMPLETED,
+                closedDay = LocalDate(2026, 11, 12),
+                keptDays = 40,
+                missedDays = 2,
+            ),
+        ),
+        lotusCarried = 5_000,
     )
 
     private fun newDatabase(): PranaDatabase {
@@ -169,7 +191,7 @@ class BackupRepositoryImplTest {
 
         assertEquals(data, exported())
         val added = (counts.create("New", null) as Outcome.Success).value
-        assertTrue(added > 7, "id $added reuses a restored one")
+        assertTrue(added > 12, "id $added would take over the japa of a deleted count's vow")
         assertEquals(emptyList(), groups.observeDailyTotals(6).first())
     }
 
@@ -216,12 +238,46 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
+        val good = json()
+        val vows = good.substring(good.indexOf(",\"vows\":"), good.length - 1)
+        val old = good.replace(vows, "")
+            .replace("\"version\":2", "\"version\":1")
+            .replace(",{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}", "")
+
+        val read = backups.read(old.encodeToByteArray())
+
+        val expected = data.copy(vows = emptyList(), lotusCarried = 0, daily = data.daily.filter { it.countId == 3L })
+        assertEquals(BackupReadResult.Ready(expected), read)
+    }
+
+    @Test
+    fun rejectsVowsThatMakeNoSense() = runTest {
+        assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":0")
+        assertInvalidWith("\"dailyAmount\":11", "\"dailyAmount\":100001")
+        assertInvalidWith("\"lengthDays\":40", "\"lengthDays\":366")
+        assertInvalidWith("\"keptDays\":40", "\"keptDays\":41")
+        assertInvalidWith("\"missedDays\":2", "\"missedDays\":-1")
+        assertInvalidWith("\"startDay\":\"2026-10-01\"", "\"startDay\":\"soon\"")
+        assertInvalidWith("COMPLETED", "WON")
+        assertInvalidWith("\"status\":\"ACTIVE\",\"closedDay\":null", "\"status\":\"ENDED\",\"closedDay\":null")
+        assertInvalidWith("\"closedDay\":null", "\"closedDay\":\"2026-12-20\"")
+        assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":2,\"countId\":12")
+        assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
+        // A vow follows a count or a group, not both or neither.
+        assertInvalidWith("\"missedDays\":2,\"groupId\":null", "\"missedDays\":2,\"groupId\":5")
+        assertInvalidWith("\"id\":2,\"countId\":3", "\"id\":2,\"countId\":0")
+        // Days without a count are allowed only for the vow that needs them.
+        assertInvalidWith("\"id\":5,\"countId\":12", "\"id\":5,\"countId\":3")
+    }
+
+    @Test
     fun rejectsFilesThatAreNotABackup() = runTest {
         val good = json()
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":1", "\"version\":0")
+        assertInvalidWith("\"version\":2", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -232,7 +288,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":1", "\"version\":2,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":2", "\"version\":3,\"panchang\":[[{}]]"),
         )
     }
 

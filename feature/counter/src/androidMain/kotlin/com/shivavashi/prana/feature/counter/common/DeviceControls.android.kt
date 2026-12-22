@@ -1,20 +1,14 @@
 package com.shivavashi.prana.feature.counter.common
 
 import android.view.KeyEvent
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalView
 
 @Composable
-internal actual fun KeepScreenOn(enabled: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, enabled) {
-        view.keepScreenOn = enabled
-        onDispose { view.keepScreenOn = false }
-    }
-}
+internal actual fun SystemBackHandler(onBack: () -> Unit) = BackHandler(onBack = onBack)
 
 internal actual val volumeKeysSupported: Boolean = true
 

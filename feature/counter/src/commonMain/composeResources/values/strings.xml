@@ -22,7 +22,7 @@
     <string name="group_reset_body">Every count in this group goes back to zero, and the group restarts from 0.</string>
     <string name="group_reset_confirm">Reset all</string>
     <string name="group_delete_title">Delete “%1$s”?</string>
-    <string name="group_delete_body">Keep its counts (they stay in your list), or delete them too?</string>
+    <string name="group_delete_body">Keep its counts (they stay in your list), or delete them too? A sankalpa kept with this group ends.</string>
     <string name="group_delete_keep_counts">Keep counts</string>
     <string name="group_delete_with_counts">Delete counts too</string>
     <string name="group_import_button">Import from copied link</string>
@@ -144,6 +144,13 @@
     <string name="counter_reset">Reset to 0</string>
     <string name="counter_locked">✓ Completed · this count is locked</string>
 
+    <!-- Eyes-closed counting. The last three are read by screen readers. -->
+    <string name="eyes_closed_open">Count with eyes closed</string>
+    <string name="eyes_closed_hint">Tap anywhere to add one\nSwipe left to undo one\nPress and hold to leave</string>
+    <string name="eyes_closed_done">Counting with eyes closed. %1$s done.</string>
+    <string name="eyes_closed_left">Counting with eyes closed. %1$s left.</string>
+    <string name="eyes_closed_leave">Leave eyes-closed counting</string>
+
     <!-- Insights -->
     <string name="insights_percent_done">%1$s done</string>
     <string name="insights_to_go">%1$s to go</string>
@@ -179,6 +186,9 @@
     <string name="more_share">Share %1$s</string>
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
+    <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
+    <string name="more_widget">Gita widget</string>
+    <string name="more_widget_sub">Theme, what it shows, how often it changes</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
     <string name="more_backup_sub">Keep your counts in a file</string>
@@ -188,24 +198,59 @@
     <string name="more_version">Version %1$s</string>
     <string name="more_licences">Open-source licences</string>
     <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
-    <!-- Daily reminder page -->
-    <string name="reminder_title">Daily reminder</string>
-    <string name="reminder_intro">Get a gentle reminder at the same time every day. Tap it to open the app.</string>
-    <string name="reminder_switch">Remind me every day</string>
-    <string name="reminder_time">Time</string>
+    <!-- Reminders page -->
+    <string name="reminder_title">Reminders</string>
+    <string name="reminder_intro">Get a gentle reminder at the times and on the days you choose. Tap it to open the app.</string>
+    <string name="reminder_add">Add a reminder</string>
+    <!-- %1$s is a number. -->
+    <string name="reminder_max">You can have up to %1$s reminders.</string>
+    <!-- For screen readers: the switch of one reminder. %1$s is a time. -->
+    <string name="reminder_switch">Reminder at %1$s</string>
+    <string name="reminder_change_time">Change the time</string>
+    <string name="reminder_repeat">Repeat during the day</string>
+    <!-- Label of a number field, followed by a choice of min or hours. -->
+    <string name="reminder_every">Every</string>
+    <string name="reminder_minutes">min</string>
+    <string name="reminder_hours">hours</string>
+    <string name="reminder_every_error">Choose from 10 minutes to 12 hours.</string>
+    <string name="reminder_until">Until</string>
+    <string name="reminder_until_error">Choose a time after %1$s.</string>
+    <!-- %1$s is a number, %2$s and %3$s are times. -->
+    <string name="reminder_times">Times a day: %1$s, only from %2$s to %3$s</string>
+    <string name="reminder_repeat_limited">The phone holds only the next reminders, 64 at most. Open Prana now and then to keep them coming.</string>
+    <string name="reminder_remove">Remove</string>
+    <string name="day_1">Monday</string>
+    <string name="day_2">Tuesday</string>
+    <string name="day_3">Wednesday</string>
+    <string name="day_4">Thursday</string>
+    <string name="day_5">Friday</string>
+    <string name="day_6">Saturday</string>
+    <string name="day_7">Sunday</string>
+    <!-- What a reminder is for: %1$s is "Any japa" or a sankalpa's count. -->
+    <string name="reminder_for">For: %1$s</string>
+    <string name="reminder_for_title">Remind me of</string>
+    <string name="reminder_for_any">Any japa</string>
+    <!-- A sankalpa: its count's title and daily amount. -->
+    <string name="reminder_for_vow">%1$s, %2$s a day</string>
+    <string name="reminder_for_ended">a sankalpa that has ended</string>
+    <string name="reminder_vow_skips">A reminder for a sankalpa is left out once that day’s japa is done, and stops when the sankalpa ends.</string>
+    <string name="reminder_vow_repeats">A reminder for a sankalpa stops when the sankalpa ends. It also comes on days when your japa is done already.</string>
+    <string name="reminder_over">This reminder doesn’t come any more. Choose something else to be reminded of, or remove it.</string>
     <string name="reminder_time_title">Reminder time</string>
     <string name="time_am">%1$s AM</string>
     <string name="time_pm">%1$s PM</string>
-    <string name="reminder_late">It may arrive a little late, at times by up to an hour: the phone picks the moment, to save battery.</string>
-    <string name="reminder_refused">The reminder is off, because Prana isn’t allowed to show notifications. To use it, allow notifications in the phone’s settings, then turn it on here.</string>
-    <string name="reminder_blocked">The reminder is on, but it can’t be shown, because Prana isn’t allowed to show notifications. Allow them in the phone’s settings.</string>
+    <string name="reminder_late">Reminders may arrive a little late, at times by up to an hour: the phone picks the moment, to save battery.</string>
+    <string name="reminder_refused">The reminder is off, because Prana isn’t allowed to show notifications. To use reminders, allow notifications in the phone’s settings, then turn them on here.</string>
+    <string name="reminder_blocked">Your reminders are on, but they can’t be shown, because Prana isn’t allowed to show notifications. Allow them in the phone’s settings.</string>
     <string name="reminder_open_settings">Open settings</string>
     <!-- iOS notification; Android's is in androidApp/src/main/res/values/strings.xml. Never name a count: it can show on the lock screen. -->
     <string name="reminder_notification_title">Time for japa</string>
     <string name="reminder_notification_text">A quiet moment for your practice today.</string>
+    <string name="reminder_notification_vow_title">Your sankalpa today</string>
+    <string name="reminder_notification_vow_text">Your japa for today is waiting for you.</string>
     <!-- Backup page -->
     <string name="backup_title">Back up and restore</string>
-    <string name="backup_intro">A backup is a file with your counts, groups, daily totals and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings and the daily reminder are not included.</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings and reminders are not included.</string>
     <string name="backup_save">Back up to a file</string>
     <string name="backup_restore">Restore from a file</string>
     <string name="backup_confirm_title">Replace everything?</string>
@@ -242,19 +287,19 @@
     <string name="privacy_short_title">In short</string>
     <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
     <string name="privacy_stores_title">What the app stores</string>
-    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts) and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use the daily reminder, its time and whether it is on are saved on your device too, but not in backup files.</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their intentions and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
     <string name="privacy_notifications_title">Notifications</string>
-    <string name="privacy_notifications_body">The app shows a notification only if you turn on the daily reminder, and only then asks for permission. The reminder is made on your phone, and its text never mentions your counts. You can turn it off in the app, or take the permission back in your phone's settings.</string>
+    <string name="privacy_notifications_body">The app shows a notification only if you add a reminder, and only then asks for permission. Reminders are made on your phone, and their text never names your counts. You can turn them off in the app, or take the permission back in your phone's settings.</string>
     <string name="privacy_sharing_title">Sharing a group</string>
-    <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking.</string>
+    <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking. If you tap Share on a completed sankalpa, the message holds the count's title, the daily amount, the length and the days kept, but not your intention.</string>
     <string name="privacy_feedback_title">Feedback emails</string>
     <string name="privacy_feedback_body">If you tap Send feedback, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_body">Delete counts and groups in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.</string>
+    <string name="privacy_delete_body">Delete counts, groups and past sankalpas in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.</string>
     <string name="privacy_backups_title">Backups</string>
-    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, groups, daily totals and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
+    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, groups, daily totals, sankalpas and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
     <string name="privacy_children_title">Children</string>
     <string name="privacy_children_body">The app is suitable for everyone and collects no information from anyone, including children.</string>
     <string name="privacy_changes_title">Changes</string>

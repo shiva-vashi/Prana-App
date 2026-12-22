@@ -13,7 +13,7 @@
   group ('Smoke Group') and deletes both, so the emulator keeps its data.
 
   It also puts the Gita widget on the home screen (and leaves it there), and
-  turns the daily reminder on, fires its alarm and turns it off again. Only the
+  adds a reminder, fires its alarm and removes it again. Only the
   system may fire the alarm, so that step runs adb as root, which needs a
   'google_apis' image, not a Play Store one.
 
@@ -93,7 +93,7 @@ Adb install -r $apk | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'adb install failed.' }
 Adb logcat -b crash -c
 Adb shell am force-stop $pkg
-# Take the notification permission back, so turning the reminder on asks for it.
+# Take the notification permission back, so adding a reminder asks for it.
 $notifications = 'android.permission.POST_NOTIFICATIONS'
 Adb shell pm revoke $pkg $notifications
 Adb shell pm clear-permission-flags $pkg $notifications user-set user-fixed
@@ -238,7 +238,7 @@ function Test-WidgetRefresh {
     }
 }
 
-# --- Daily reminder -----------------------------------------------------------
+# --- Reminders ----------------------------------------------------------------
 $receiver = "$pkg/com.shivavashi.prana.reminder.ReminderReceiver"
 
 # Only a pending alarm has its tag on a line of its own; removed ones stay in the report's history.
@@ -253,7 +253,9 @@ function Invoke-ReminderAlarm {
     Adb root | Out-Null
     try {
         $null = Wait-For 'adb to run as root (needs a google_apis image)' { "$(Adb shell id -u 2>$null)".Trim() -eq '0' }
-        Adb shell am broadcast -n $receiver | Out-Null
+        # The alarm names its reminder; the newest one is this run's.
+        $id = "$(Adb shell "sqlite3 /data/data/$pkg/databases/prana.db 'SELECT max(id) FROM reminderEntity'")".Trim()
+        Adb shell am broadcast -n $receiver --el reminder_id $id | Out-Null
         $null = Wait-For 'the reminder notification' { Test-ReminderShown }
     } finally {
         Adb unroot | Out-Null
@@ -350,6 +352,7 @@ function Invoke-Action($step) {
 # --- Steps -------------------------------------------------------------------
 $count = 'Smoke Count'
 $group = 'Smoke Group'
+$eyes = 'Counting with eyes closed.'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $steps = @(
     @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Gita widget', '=More' }
@@ -395,24 +398,35 @@ $steps = @(
     @{ Name = 'Screen is kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
     @{ Name = 'Volume up adds one'; Do = 'key'; Arg = 24; Expect = '=109', '=1 mala · 1 / 108' }
     @{ Name = 'Volume down undoes one'; Do = 'key'; Arg = 25; Expect = '=108', '=1 mala · 0 / 108' }
+    @{ Name = 'Count with eyes closed'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done."; Absent = '=Add one' }
+    @{ Name = 'Tap near a corner adds one'; Do = 'run'; Arg = { Adb shell input tap 200 500 }; Expect = "$eyes 109 done." }
+    @{ Name = 'Volume up adds one there too'; Do = 'key'; Arg = 24; Expect = "$eyes 110 done." }
+    @{ Name = 'Screen is still kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
+    @{ Name = 'Swipe left undoes one'; Do = 'run'; Arg = { Adb shell input swipe 800 1200 300 1200 200 }; Expect = "$eyes 109 done." }
+    @{ Name = 'Press and hold leaves'; Do = 'run'; Arg = { Adb shell input swipe 500 1200 500 1200 1500 }; Expect = '=109', '=Add one'; Absent = $eyes }
+    @{ Name = 'Eyes closed again'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 109 done." }
+    @{ Name = 'Swipe left again'; Do = 'run'; Arg = { Adb shell input swipe 800 1200 300 1200 200 }; Expect = "$eyes 108 done." }
+    @{ Name = 'Back leaves only that mode'; Do = 'back'; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
     @{ Name = 'Screen may turn off again'; Do = 'run'; Arg = { $null = Wait-For 'the app to let the screen turn off' { -not (Test-ScreenKeptOn) } } }
     @{ Name = 'Settings again'; Do = 'tap'; Arg = 'Settings'; Expect = '=Count with volume keys' }
     @{ Name = 'Volume keys off'; Do = 'switch'; Arg = 'Count with volume keys', $false }
     @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Count with volume keys' }
-    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Daily reminder', '=Privacy policy', '=About', '=Open-source licences' }
-    @{ Name = 'Daily reminder'; Do = 'tap'; Arg = 'Daily reminder'; Expect = '=Remind me every day', '=Time', 'a little late' }
-    @{ Name = 'Reminder off to start with'; Do = 'switch'; Arg = 'Remind me every day', $false; Expect = '=Remind me every day' }
-    @{ Name = 'Turning it on asks permission'; Do = 'switch'; Arg = 'Remind me every day', $true; Expect = '=Allow' }
-    @{ Name = 'Allow notifications'; Do = 'tap'; Arg = 'Allow'; Expect = '=Remind me every day'; Absent = 'allowed to show notifications' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }
+    @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'a little late'; Absent = '=Remove' }
+    @{ Name = 'Add a reminder'; Do = 'tap'; Arg = 'Add a reminder'; Expect = '=Reminder time', '=OK' }
+    @{ Name = 'The first one asks permission'; Do = 'tap'; Arg = 'OK'; Expect = '=Allow' }
+    @{ Name = 'Allow notifications'; Do = 'tap'; Arg = 'Allow'; Expect = '=Repeat during the day', '=Remove'; Absent = 'allowed to show notifications' }
+    @{ Name = 'Repeat it'; Do = 'switch'; Arg = 'Repeat during the day', $true; Expect = '=Every', '=Until', 'Times a day: 16, only from' }
+    @{ Name = 'Repeat it no more'; Do = 'switch'; Arg = 'Repeat during the day', $false; Absent = '=Until' }
     @{ Name = 'Reminder alarm is set'; Do = 'run'; Arg = { $null = Wait-For 'the reminder alarm' { Test-ReminderAlarm } } }
     @{ Name = 'Alarm shows the notification'; Do = 'run'; Arg = { Invoke-ReminderAlarm } }
     @{ Name = 'Notification text'; Do = 'run'; Arg = { Adb shell cmd statusbar expand-notifications }; Expect = '=Time for japa', '=A quiet moment for your practice today.' }
-    @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Time for japa'; Expect = '=Remind me every day' }
+    @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Time for japa'; Expect = '=Add a reminder' }
     @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
-    @{ Name = 'Turn the reminder off'; Do = 'switch'; Arg = 'Remind me every day', $false; Expect = '=Remind me every day' }
+    @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Reminder alarm is gone'; Do = 'run'; Arg = { $null = Wait-For 'the alarm to go' { -not (Test-ReminderAlarm) } } }
-    @{ Name = 'Back from daily reminder'; Do = 'back'; Expect = '=Privacy policy' }
+    @{ Name = 'Back from reminders'; Do = 'back'; Expect = '=Privacy policy' }
     @{ Name = 'Privacy policy'; Do = 'tap'; Arg = 'Privacy policy'; Expect = 'Last updated', 'In short' }
     @{ Name = 'Back from privacy'; Do = 'back'; Expect = '=About' }
     @{ Name = 'About'; Do = 'tap'; Arg = 'About'; Expect = 'A simple, private japa counter.', 'Made by Shiva Vashi' }
@@ -528,7 +542,7 @@ if ($crash) {
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
     Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count" or "Smoke Group") by hand,'
-    Write-Host 'and turn the daily reminder and "Count with volume keys" off if they are still on.'
+    Write-Host 'remove its reminder, and turn "Count with volume keys" off if it is still on.'
     exit 1
 }
 Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green

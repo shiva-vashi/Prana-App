@@ -10,9 +10,13 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_VOW_AMOUNT
+import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
+import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowStatus
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -23,8 +27,10 @@ import kotlin.time.Instant
  * its own classes so a database change can't silently change the file. Raise
  * [VERSION] when the file's shape changes, and keep reading the older versions.
  */
+@Suppress("TooManyFunctions") // one pair of conversions per kind of row
 internal object BackupFormat {
-    const val VERSION = 1
+    /** 2 added `vows` and `lotusCarried`. */
+    const val VERSION = 2
     private const val MARKER = "prana-backup"
 
     private val strict = Json { encodeDefaults = true }
@@ -96,6 +102,24 @@ internal object BackupFormat {
             keepScreenOn = settings.keepScreenOn,
             volumeKeys = settings.volumeKeys,
         ),
+        vows = vows.map { it.toFile() },
+        lotusCarried = lotusCarried,
+    )
+
+    private fun Vow.toFile() = BackupVow(
+        id = id,
+        countId = countId,
+        countTitle = countTitle,
+        intention = intention,
+        dailyAmount = dailyAmount,
+        lengthDays = lengthDays,
+        startDay = startDay.toString(),
+        restartOnMiss = restartOnMiss,
+        status = status.name,
+        closedDay = closedDay?.toString(),
+        keptDays = keptDays,
+        missedDays = missedDays,
+        groupId = groupId,
     )
 
     private fun BackupFile.toData(): BackupData {
@@ -103,8 +127,17 @@ internal object BackupFormat {
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
         daily.map { it.countId to it.day }.requireUnique()
-        require(members.all { it.groupId in groupIds && it.countId in countIds })
-        require(daily.all { it.countId in countIds })
+        // A sum of net changes, so it can be negative.
+        require(lotusCarried in -MAX_JAPA..MAX_JAPA)
+        vows.map { it.id }.requireUnique()
+        // An active vow needs its days, and its group's memberships, even after a count was deleted.
+        val activeVows = vows.filter { it.status == VowStatus.ACTIVE.name }
+        val vowGroupIds = activeVows.mapNotNull { it.groupId }.toSet()
+        val (vowMembers, plainMembers) = members.partition { it.groupId in vowGroupIds }
+        require(members.all { it.groupId in groupIds && it.countId in 1..MAX_ID })
+        require(plainMembers.all { it.countId in countIds })
+        val vowCountIds = (activeVows.map { it.countId } + vowMembers.map { it.countId }).toSet()
+        require(daily.all { it.countId in countIds || it.countId in vowCountIds })
         return BackupData(
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
@@ -124,6 +157,8 @@ internal object BackupFormat {
                 keepScreenOn = settings.keepScreenOn,
                 volumeKeys = settings.volumeKeys,
             ),
+            vows = vows.map { it.toDomain() },
+            lotusCarried = lotusCarried,
         )
     }
 
@@ -155,6 +190,32 @@ internal object BackupFormat {
         )
     }
 
+    private fun BackupVow.toDomain(): Vow {
+        // It follows a group or a count, not both.
+        require(id in 1..MAX_ID && (if (groupId == null) countId in 1..MAX_ID else countId == 0L))
+        require(groupId == null || groupId in 1..MAX_ID)
+        require(countTitle.length <= MAX_TEXT && intention.length <= MAX_TEXT)
+        require(dailyAmount in 1..MAX_VOW_AMOUNT && lengthDays in 1..MAX_VOW_DAYS)
+        require(keptDays in 0..lengthDays && missedDays >= 0)
+        val vowStatus = VowStatus.valueOf(status)
+        require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))
+        return Vow(
+            id = id,
+            countId = countId,
+            countTitle = countTitle,
+            intention = intention,
+            dailyAmount = dailyAmount,
+            lengthDays = lengthDays,
+            startDay = date(startDay),
+            restartOnMiss = restartOnMiss,
+            status = vowStatus,
+            closedDay = closedDay?.let(::date),
+            keptDays = keptDays,
+            missedDays = missedDays,
+            groupId = groupId,
+        )
+    }
+
     private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
 
     private fun instant(millis: Long): Instant {
@@ -169,6 +230,9 @@ internal object BackupFormat {
 
     // Far above anything real, and leaves the database room to number new rows.
     private const val MAX_ID = 1_000_000_000_000L
+
+    // More than anyone can chant.
+    private const val MAX_JAPA = 1_000_000_000_000L
 
     // 9999-12-31T23:59:59.999Z
     private const val MAX_MILLIS = 253_402_300_799_999L
@@ -189,6 +253,9 @@ private data class BackupFile(
     val members: List<BackupMember>,
     val daily: List<BackupDay>,
     val settings: BackupSettings,
+    // Defaults, because version 1 files don't have them.
+    val vows: List<BackupVow> = emptyList(),
+    val lotusCarried: Long = 0,
 )
 
 @Serializable
@@ -232,4 +299,21 @@ private data class BackupSettings(
     // Defaults, because files saved before these settings existed don't have them.
     val keepScreenOn: Boolean = true,
     val volumeKeys: Boolean = false,
+)
+
+@Serializable
+private data class BackupVow(
+    val id: Long,
+    val countId: Long,
+    val countTitle: String,
+    val intention: String,
+    val dailyAmount: Int,
+    val lengthDays: Int,
+    val startDay: String,
+    val restartOnMiss: Boolean,
+    val status: String,
+    val closedDay: String?,
+    val keptDays: Int,
+    val missedDays: Int,
+    val groupId: Long?,
 )

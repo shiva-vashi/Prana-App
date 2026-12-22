@@ -1,6 +1,6 @@
 ---
 title: 5. Building blocks
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 5. Building blocks
@@ -36,9 +36,18 @@ flowchart TD
     android[":androidApp"] --> app
     app[":composeApp"] --> counter[":feature:counter"]
     app --> widget[":feature:widget"]
+    app --> breath[":feature:breath"]
+    app --> sankalpa[":feature:sankalpa"]
+    app --> lotus[":feature:lotus"]
     android --> widget
     android --> domain
     widget --> designsystem
+    lotus --> domain
+    lotus --> designsystem
+    sankalpa --> domain
+    sankalpa --> designsystem
+    breath --> domain
+    breath --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
     app --> analytics[":core:analytics"]
@@ -59,18 +68,21 @@ module sees the implementations and wires them through Koin.
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`); the daily reminder's alarm, receivers and notification (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `reminderModule`) |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the Bhagavad Gita home-screen widget (`widget/`: `GitaWidgetProvider`, `SlokaRepository`, `SlokaPicker`, `GitaWidgetPrefs`, `AndroidGitaWidgetController` and its Koin `gitaWidgetModule`; verses in `res/raw/gita_en.json`); the reminders' alarms, receivers and notifications (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `reminderModule`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
-| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, daily reminder page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
+| `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights, Reminders page (with the `ReminderController` interface and its iOS implementation), More / About / Privacy / Licences; ViewModels, dialogs, share and feedback |
 | `:feature:widget` | `prana.kmp.feature` | Gita widget page: `WidgetSettingsScreen`, `WidgetSettingsViewModel`, settings model and `RefreshPolicy`, the `GitaWidgetController` interface the platform implements, `widgetSection` and `widgetModule` |
-| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare` |
+| `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` (pure timing), `BreathViewModel`, `BreathScreen`, `breathSection` and `breathModule` |
+| `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
+| `:feature:lotus` | `prana.kmp.feature` | The growing lotus: `LotusScreen`, its Canvas drawing in `LotusDrawing`, `SourceMenu`, `LotusViewModel`, `lotusSection` and `lotusModule` |
+| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountGroup`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `JapaSource`, `LotusGrowth` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
-| `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl` |
+| `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger` |
-| `:core:designsystem` | `prana.kmp.library` | `PranaTheme`, colors, iOS share sheet presenter |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`), and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
 | `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today) |
-| `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository` |
+| `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
 
 ## Layers at a glance
@@ -79,7 +91,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:widget` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:widget`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |
@@ -97,11 +109,11 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | Package | Contents |
 | --- | --- |
 | `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel`, `CountListContract` |
-| `detail` | One count: `CounterScreen`, `CounterLayouts`, `CounterViewModel`, `CounterContract` |
+| `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel` |
 | `more` | More, About, Privacy, Licences screens; `AppInfo`; `PlatformActions` (`expect`/`actual`) |
-| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `Share`, `UiError`, `TestTags` |
+| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `UiError`, `TestTags` |
 | `navigation` | `CounterNavigation`: routes and `counterSection` |
 | `di` | `counterModule` |
 

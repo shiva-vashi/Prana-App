@@ -1,0 +1,181 @@
+package com.shivavashi.prana.feature.breath
+
+import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.testing.FakeCountsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.testTimeSource
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
+
+/** A session's course, on a clock the test moves. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class BreathViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val counts = FakeCountsRepository()
+
+    @BeforeTest
+    fun setMain() = Dispatchers.setMain(dispatcher)
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
+
+    private fun TestScope.viewModel(clock: TimeSource = testTimeSource) =
+        BreathViewModel(ObserveCounterSettingsUseCase(counts), clock).also { runCurrent() }
+
+    private fun TestScope.pass(time: Duration) {
+        advanceTimeBy(time)
+        runCurrent()
+    }
+
+    @Test
+    fun choices_changeTheSessionUntilItStarts() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.BOX))
+        vm.onIntent(BreathIntent.ChangeMinutes("5"))
+        vm.onIntent(BreathIntent.Start)
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
+        vm.onIntent(BreathIntent.ChangeMinutes("10"))
+        assertEquals(BreathPattern.BOX, vm.state.value.pattern)
+        assertEquals(5, vm.state.value.minutes)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun anyLengthUpToAnHour_canBeTyped() = runTest(dispatcher) {
+        val vm = viewModel()
+        listOf("", "0", "61").forEach {
+            vm.onIntent(BreathIntent.ChangeMinutes(it))
+            vm.onIntent(BreathIntent.Start)
+            assertEquals(BreathStatus.SETUP, vm.state.value.status, "\"$it\"")
+        }
+        vm.onIntent(BreathIntent.ChangeMinutes("1a7"))
+        vm.onIntent(BreathIntent.Start)
+        assertEquals(17, vm.state.value.minutes)
+        // 17 minutes is 127.5 even breaths, so it ends with the 128th.
+        assertEquals(1024.seconds, vm.state.value.length)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun running_followsTheClockAndCuesEachPhase() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.Start)
+        assertEquals(1, vm.state.value.cues)
+        pass(3.seconds)
+        assertEquals(3.seconds, vm.state.value.elapsed)
+        assertEquals(1, vm.state.value.cues)
+        pass(1.seconds)
+        assertEquals(BreathPhase.EXHALE, vm.state.value.moment.phase)
+        assertEquals(2, vm.state.value.cues)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun lateTicks_doNotAddUp() = runTest(dispatcher) {
+        // Real time runs 1.5 times as fast as the ticks believe.
+        val base = testTimeSource
+        val fast = object : TimeSource {
+            val start = base.markNow()
+            fun now() = start.elapsedNow() * 1.5
+            override fun markNow() = object : ComparableTimeMark {
+                val at = now()
+                override fun elapsedNow() = now() - at
+                override fun plus(duration: Duration) = error("not used")
+                override fun minus(other: ComparableTimeMark) = error("not used")
+                override fun equals(other: Any?) = this === other
+                override fun hashCode() = at.hashCode()
+            }
+        }
+        val vm = viewModel(fast)
+        vm.onIntent(BreathIntent.Start)
+        pass(20.seconds)
+        assertEquals(30.seconds, vm.state.value.elapsed)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun pause_stopsTheClockAndResumeGoesOnWithoutANewCue() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.Start)
+        pass(2_050.milliseconds)
+        vm.onIntent(BreathIntent.Pause)
+        assertEquals(BreathStatus.PAUSED, vm.state.value.status)
+        assertEquals(2_050.milliseconds, vm.state.value.elapsed)
+        pass(1.hours)
+        assertEquals(2_050.milliseconds, vm.state.value.elapsed)
+        vm.onIntent(BreathIntent.Start)
+        pass(1.seconds)
+        assertEquals(3_050.milliseconds, vm.state.value.elapsed)
+        assertEquals(1, vm.state.value.cues)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun session_finishesAtItsLengthWithOneLastCue() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.Start)
+        pass(183.seconds)
+        assertEquals(BreathStatus.RUNNING, vm.state.value.status)
+        assertEquals(46, vm.state.value.cues) // 23 breaths of two phases
+        pass(1.seconds)
+        assertEquals(BreathStatus.FINISHED, vm.state.value.status)
+        assertEquals(Duration.ZERO, vm.state.value.remaining)
+        assertEquals(47, vm.state.value.cues)
+        pass(1.hours)
+        assertEquals(47, vm.state.value.cues)
+    }
+
+    @Test
+    fun pausingAfterTheEnd_finishesInstead() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.Start)
+        advanceTimeBy(184.seconds) // the last tick is due but hasn't run
+        vm.onIntent(BreathIntent.Pause)
+        assertEquals(BreathStatus.FINISHED, vm.state.value.status)
+        vm.onIntent(BreathIntent.Pause)
+        vm.onIntent(BreathIntent.Start)
+        assertEquals(BreathStatus.FINISHED, vm.state.value.status)
+    }
+
+    @Test
+    fun stop_goesBackToTheSameChoices() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.OM))
+        vm.onIntent(BreathIntent.Start)
+        pass(5.seconds)
+        vm.onIntent(BreathIntent.Stop)
+        pass(5.seconds)
+        assertEquals(BreathStatus.SETUP, vm.state.value.status)
+        assertEquals(Duration.ZERO, vm.state.value.elapsed)
+        assertEquals(BreathPattern.OM, vm.state.value.pattern)
+    }
+
+    @Test
+    fun haptics_followTheAppSetting() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertTrue(vm.state.value.haptics)
+        counts.updateSettings(CounterSettings(haptics = false))
+        runCurrent()
+        assertFalse(vm.state.value.haptics)
+    }
+}

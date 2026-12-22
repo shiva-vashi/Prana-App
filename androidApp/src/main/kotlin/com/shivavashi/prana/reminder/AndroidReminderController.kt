@@ -9,30 +9,31 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
-import com.shivavashi.prana.domain.repository.ReminderRepository
+import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
+import com.shivavashi.prana.domain.usecase.isPastItsHours
 import com.shivavashi.prana.domain.usecase.nextReminder
 import com.shivavashi.prana.feature.counter.reminder.ReminderController
+import com.shivavashi.prana.model.Reminder
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.time.Clock
 
-/** Binds the Android reminder; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
+/** Binds the Android reminders; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
 val reminderModule = module {
     single { AndroidReminderController(androidContext(), get()) } bind ReminderController::class
 }
 
 /**
- * The daily reminder on Android: one inexact alarm at a time, which needs no exact-alarm permission.
- * [ReminderReceiver] shows the notification and sets the next day's alarm; [ReminderRescheduleReceiver]
- * sets it again whenever Android drops it or the clock moves.
+ * The reminders on Android: one inexact alarm for each, which needs no exact-alarm permission.
+ * [ReminderReceiver] shows the notification and sets that reminder's next alarm;
+ * [ReminderRescheduleReceiver] sets them all again whenever Android drops them or the clock moves.
  */
 class AndroidReminderController(
     context: Context,
-    private val repository: ReminderRepository,
+    private val observe: ObserveRemindersUseCase,
     private val clock: Clock = Clock.System,
     // A provider, not a value: the zone can change while the process is alive.
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
@@ -42,34 +43,36 @@ class AndroidReminderController(
     private val alarms = this.context.getSystemService(AlarmManager::class.java)
     private val notifications = NotificationManagerCompat.from(this.context)
 
-    /** Notifications can be off for the whole app, or only for the reminder's channel. */
+    override val skipsKeptDays: Boolean = true
+    override val limitsRepeats: Boolean = false
+
+    /** Notifications can be off for the whole app, or only for the reminders' channel. */
     override suspend fun isAllowed(): Boolean = notifications.areNotificationsEnabled() &&
         notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
-    override suspend fun schedule(time: LocalTime) {
-        val next = nextReminder(clock.now(), time, timeZone())
+    override suspend fun schedule(reminder: Reminder) {
+        val next = nextReminder(clock.now(), reminder, timeZone())
         // Inexact, so up to an hour late, but it still arrives while the phone sleeps in the early morning.
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilliseconds(), alarmIntent())
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilliseconds(), alarmIntent(reminder.id))
     }
 
-    override suspend fun cancel() = alarms.cancel(alarmIntent())
+    override suspend fun cancel(id: Long) = alarms.cancel(alarmIntent(id))
 
-    /** Sets the alarm again from what is saved, or removes it if the reminder is off. */
-    suspend fun reschedule() {
-        val reminder = repository.observe().first()
-        if (reminder.isOn) schedule(reminder.time) else cancel()
+    /** Sets every alarm again from what is saved, and removes those of reminders that are off or over. */
+    suspend fun reschedule() = observe().first().forEach {
+        if (it.isActive) schedule(it.reminder) else cancel(it.reminder.id)
     }
 
-    /** The alarm went off: set the next one, then show the notification. */
-    suspend fun onAlarm() {
-        val reminder = repository.observe().first()
-        if (!reminder.isOn) return
-        schedule(reminder.time)
-        if (isAllowed()) show()
+    /** The alarm of the reminder [id] went off: set its next one, then show it if it still makes sense. */
+    suspend fun onAlarm(id: Long) {
+        val item = observe().first().find { it.reminder.id == id && it.isActive } ?: return
+        schedule(item.reminder)
+        val isLeftOut = item.isKeptToday || isPastItsHours(item.reminder, clock.now(), timeZone())
+        if (!isLeftOut && isAllowed()) show(isForVow = item.reminder.vowId != null)
     }
 
     @Suppress("MissingPermission") // only called when isAllowed
-    private fun show() {
+    private fun show(isForVow: Boolean) {
         notifications.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                 .setName(context.getString(R.string.reminder_channel_name))
@@ -78,8 +81,8 @@ class AndroidReminderController(
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_reminder)
-            .setContentTitle(context.getString(R.string.reminder_title))
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentTitle(context.getString(if (isForVow) R.string.reminder_vow_title else R.string.reminder_title))
+            .setContentText(context.getString(if (isForVow) R.string.reminder_vow_text else R.string.reminder_text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             // Safe on the lock screen: the text never names a count.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -89,10 +92,11 @@ class AndroidReminderController(
         notifications.notify(NOTIFICATION_ID, notification)
     }
 
-    private fun alarmIntent(): PendingIntent = PendingIntent.getBroadcast(
+    /** The request code keeps the alarms apart: Android ignores extras when it compares intents. */
+    private fun alarmIntent(id: Long): PendingIntent = PendingIntent.getBroadcast(
         context,
-        0,
-        Intent(context, ReminderReceiver::class.java),
+        id.toInt(),
+        Intent(context, ReminderReceiver::class.java).putExtra(EXTRA_ID, id),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -107,6 +111,9 @@ class AndroidReminderController(
 
     companion object {
         const val CHANNEL_ID = "daily_reminder"
+
+        /** One for all, so a new reminder takes the place of an unread one. */
         const val NOTIFICATION_ID = 1
+        const val EXTRA_ID = "reminder_id"
     }
 }

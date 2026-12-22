@@ -14,6 +14,7 @@ import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.toUiError
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.MALA_BEADS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,14 +50,17 @@ class CounterViewModel(
             Triple(count, settings, groups)
         }.onEach { (count, settings, groups) ->
             _state.update {
-                it.copy(
+                val next = it.copy(
                     count = count,
                     settings = settings,
                     groups = groups,
                     isLoading = false,
                     isMissing = count == null,
                     malaPulses = it.malaPulses + if (isCounting && it.completesMala(count)) 1 else 0,
+                    quarterPulses = it.quarterPulses + if (isCounting && it.completesQuarter(count)) 1 else 0,
                 )
+                // Back to the normal counter, which says why, once this count can't be counted.
+                next.copy(isEyesClosed = next.isEyesClosed && next.canCountEyesClosed)
             }
         }
             .launchIn(viewModelScope)
@@ -69,6 +73,8 @@ class CounterViewModel(
                 runWrite { adjust(countId, 1) }
             }
             CounterIntent.Decrement -> runWrite { adjust(countId, -1) }
+            CounterIntent.OpenEyesClosed -> _state.update { it.copy(isEyesClosed = it.canCountEyesClosed) }
+            CounterIntent.CloseEyesClosed -> _state.update { it.copy(isEyesClosed = false) }
             is CounterIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
             CounterIntent.DismissDialog -> closeDialog()
             is CounterIntent.SaveDone -> {
@@ -113,12 +119,25 @@ class CounterViewModel(
  */
 internal fun CounterState.completesMala(next: Count?): Boolean {
     val before = count
-    if (before == null || next == null || next.malas <= before.malas) return false
+    return before != null && next != null && next.malas > before.malas && !reachesTarget(before, next)
+}
+
+/** Like [completesMala], for a quarter of a mala: 27, 54 or 81 beads. The fourth quarter is the mala's own. */
+internal fun CounterState.completesQuarter(next: Count?): Boolean {
+    val before = count
+    if (before == null || next == null || next.malas != before.malas) return false
+    return next.beads / QUARTER_BEADS > before.beads / QUARTER_BEADS && !reachesTarget(before, next)
+}
+
+/** Whether going from [before] to [next] reaches the count's goal or completes one of its groups. */
+private fun CounterState.reachesTarget(before: Count, next: Count): Boolean {
     val reachesGoal = !before.isGoalReached && next.isGoalReached
     // The groups update separately and may hold either total, so work both out here.
     val completesGroup = memberGroups.any { group ->
         val others = group.done - (group.counts.firstOrNull { it.id == next.id }?.done ?: 0)
         others + before.done < group.group.target && others + next.done >= group.group.target
     }
-    return !reachesGoal && !completesGroup
+    return reachesGoal || completesGroup
 }
+
+private const val QUARTER_BEADS = MALA_BEADS / 4

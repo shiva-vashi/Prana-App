@@ -14,11 +14,22 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
+import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
+import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.Reminder
+import com.shivavashi.prana.model.ReminderRepeat
+import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import com.shivavashi.prana.testing.FakeReminderRepository
+import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -38,7 +49,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The reminder's Android side: its alarm, the receivers and the notification. */
+/** The reminders' Android side: their alarms, the receivers and the notification. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class ReminderAlarmTest {
@@ -50,7 +61,10 @@ class ReminderAlarmTest {
 
     private var now = Instant.parse("2026-12-21T05:00:00-05:00")
     private var zone = TimeZone.of("America/New_York")
-    private val repository = FakeReminderRepository(Reminder(isOn = true, time = LocalTime(6, 0)))
+    private val six = Reminder(id = 1, isOn = true, time = LocalTime(6, 0))
+    private val repository = FakeReminderRepository(six)
+    private val counts = FakeCountsRepository()
+    private val vows = FakeVowsRepository()
     private lateinit var controller: AndroidReminderController
 
     @Before
@@ -58,7 +72,11 @@ class ReminderAlarmTest {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        controller = AndroidReminderController(context, repository, clock) { zone }
+        val observe =
+            ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows, counts, FakeGroupsRepository(counts))) {
+                now.toLocalDateTime(zone).date
+            }
+        controller = AndroidReminderController(context, observe, clock) { zone }
         startKoin { modules(module { single { controller } }) }
     }
 
@@ -70,11 +88,11 @@ class ReminderAlarmTest {
         alarms.scheduledAlarms.map { it.triggerAtMs },
     )
 
-    /** What the alarm sends; fails if nothing was scheduled. */
+    /** What the alarm of reminder 1 sends; fails if nothing was scheduled. */
     private fun pendingAlarm(): PendingIntent = assertNotNull(
         PendingIntent.getBroadcast(
             context,
-            0,
+            1,
             Intent(context, ReminderReceiver::class.java),
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         ),
@@ -88,8 +106,8 @@ class ReminderAlarmTest {
 
     @Test
     fun schedule_setsOneInexactWakingAlarmForTheNextTime() = runBlocking {
-        controller.schedule(LocalTime(6, 0))
-        controller.schedule(LocalTime(7, 30))
+        controller.schedule(six)
+        controller.schedule(six.copy(time = LocalTime(7, 30)))
         assertAlarmAt("2026-12-21T07:30:00-05:00")
         val alarm = alarms.scheduledAlarms.single()
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
@@ -99,14 +117,14 @@ class ReminderAlarmTest {
 
     @Test
     fun cancel_removesTheAlarm() = runBlocking {
-        controller.schedule(LocalTime(6, 0))
-        controller.cancel()
+        controller.schedule(six)
+        controller.cancel(1)
         assertAlarmAt(null)
     }
 
     @Test
     fun alarm_showsTheReminderAndSetsTomorrows() = runBlocking {
-        controller.schedule(LocalTime(6, 0))
+        controller.schedule(six)
         now = Instant.parse("2026-12-21T06:04:00-05:00")
         pendingAlarm().send()
         shadowOf(Looper.getMainLooper()).idle()
@@ -126,8 +144,75 @@ class ReminderAlarmTest {
 
     @Test
     fun alarm_afterTurningOff_showsAndSetsNothing() = runBlocking {
-        repository.saved.value = Reminder(isOn = false)
-        controller.onAlarm()
+        repository.saved.value = listOf(six.copy(isOn = false))
+        controller.onAlarm(1)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt(null)
+    }
+
+    @Test
+    fun eachReminderHasItsOwnAlarmOnItsOwnDays() = runBlocking {
+        val sunday = Reminder(id = 2, time = LocalTime(18, 0), days = setOf(DayOfWeek.SUNDAY))
+        repository.saved.value = listOf(six, sunday, six.copy(id = 3, isOn = false))
+        controller.reschedule()
+        assertEquals(
+            setOf("2026-12-21T06:00:00-05:00", "2026-12-27T18:00:00-05:00")
+                .map { Instant.parse(it).toEpochMilliseconds() }.toSet(),
+            alarms.scheduledAlarms.map { it.triggerAtMs }.toSet(),
+        )
+        controller.cancel(2)
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+    }
+
+    @Test
+    fun alarm_ofARepeatingReminder_setsTheNextOneOfTheDay() = runBlocking {
+        repository.saved.value = listOf(six.copy(repeat = ReminderRepeat(45, until = LocalTime(9, 0))))
+        now = Instant.parse("2026-12-21T06:04:00-05:00")
+        controller.onAlarm(1)
+        assertEquals(1, shown.size)
+        assertAlarmAt("2026-12-21T06:45:00-05:00")
+    }
+
+    @Test
+    fun alarm_heldBackPastTheLastTime_showsNothing() = runBlocking {
+        repository.saved.value = listOf(six.copy(repeat = ReminderRepeat(45, until = LocalTime(21, 0))))
+        now = Instant.parse("2026-12-21T23:50:00-05:00")
+        controller.onAlarm(1)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    @Test
+    fun alarm_ofADeletedReminder_doesNothing() = runBlocking {
+        controller.onAlarm(99)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt(null)
+    }
+
+    @Test
+    fun alarm_forASankalpa_isLeftOutOnceTodayIsDone() = runBlocking {
+        vows.create(Vow(0, 1, "Gayatri", "", 108, 21, LocalDate(2026, 12, 21), restartOnMiss = false))
+        repository.saved.value = listOf(six.copy(vowId = 1))
+        counts.dailyTotals.value = mapOf(1L to listOf(DayTotal(LocalDate(2026, 12, 21), 108)))
+        controller.onAlarm(1)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+
+        counts.dailyTotals.value = emptyMap()
+        controller.onAlarm(1)
+        assertEquals(
+            context.getString(R.string.reminder_vow_title),
+            shown.single().extras.getString(Notification.EXTRA_TITLE),
+        )
+    }
+
+    @Test
+    fun alarm_forASankalpaThatIsOver_stops() = runBlocking {
+        repository.saved.value = listOf(six.copy(vowId = 1))
+        controller.schedule(six)
+        controller.reschedule()
+        assertAlarmAt(null)
+        controller.onAlarm(1)
         assertTrue(shown.isEmpty())
         assertAlarmAt(null)
     }
@@ -136,7 +221,7 @@ class ReminderAlarmTest {
     fun alarm_whenNotAllowed_showsNothingButKeepsGoing() = runBlocking {
         shadowOf(notificationManager).setNotificationsEnabled(false)
         assertFalse(controller.isAllowed())
-        controller.onAlarm()
+        controller.onAlarm(1)
         assertTrue(shown.isEmpty())
         assertAlarmAt("2026-12-21T06:00:00-05:00")
     }
@@ -148,7 +233,7 @@ class ReminderAlarmTest {
             NotificationChannelCompat.Builder(
                 AndroidReminderController.CHANNEL_ID,
                 NotificationManagerCompat.IMPORTANCE_NONE,
-            ).setName("Daily reminder").build(),
+            ).setName("Reminders").build(),
         )
         assertFalse(controller.isAllowed())
     }
@@ -161,7 +246,7 @@ class ReminderAlarmTest {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
         ).forEach { action ->
-            runBlocking { controller.cancel() }
+            runBlocking { controller.cancel(1) }
             broadcast(action)
             assertAlarmAt("2026-12-21T06:00:00-05:00")
         }
@@ -177,7 +262,7 @@ class ReminderAlarmTest {
 
     @Test
     fun restart_whenOff_setsNothing() {
-        repository.saved.value = Reminder(isOn = false)
+        repository.saved.value = listOf(six.copy(isOn = false))
         broadcast(Intent.ACTION_BOOT_COMPLETED)
         assertAlarmAt(null)
     }

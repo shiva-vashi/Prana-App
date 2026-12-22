@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Daily reminder: show it (asked for only when the user turns it on), and set it again after a restart. -->
+    <!-- Reminders: show them (asked for only when the user turns one on), and set them again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -33,7 +33,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Daily reminder: its own alarm, and what drops the alarm or makes its time wrong. -->
+        <!-- Reminders: their own alarms, and what drops the alarms or makes their time wrong. -->
         <receiver
             android:name=".reminder.ReminderReceiver"
             android:exported="false" />

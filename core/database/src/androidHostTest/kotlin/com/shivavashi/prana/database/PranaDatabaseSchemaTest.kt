@@ -1,5 +1,6 @@
 package com.shivavashi.prana.database
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -26,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionTen() {
-        assertEquals(10L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionEleven() {
+        assertEquals(13L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -43,7 +44,7 @@ class PranaDatabaseSchemaTest {
     fun migrationFromV1CarriesCounterOver() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 11)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals("My Japa", count.title)
@@ -61,7 +62,7 @@ class PranaDatabaseSchemaTest {
         )
         exec("INSERT INTO japaSessionEntity VALUES ('2026-11-27', 10);")
         exec("INSERT INTO goalEntity VALUES (0, 1080, 40);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 2, newVersion = 11)
 
         val count = PranaDatabase(driver).japaCountQueries.selectAll().executeAsOne()
         assertEquals(10L, count.done)
@@ -71,7 +72,7 @@ class PranaDatabaseSchemaTest {
     @Test
     fun migrationWithNoHistoryCreatesNothing() {
         exec("CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 11)
         assertTrue(PranaDatabase(driver).japaCountQueries.selectAll().executeAsList().isEmpty())
     }
 
@@ -80,7 +81,7 @@ class PranaDatabaseSchemaTest {
         exec(V3_COUNT_TABLE)
         exec("CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY);")
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('Gayatri', 40, 0);")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 11)
 
         val db = PranaDatabase(driver)
         db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
@@ -100,7 +101,7 @@ class PranaDatabaseSchemaTest {
         exec("CREATE TABLE groupMemberEntity (groupId INTEGER, countId INTEGER, baseline INTEGER);")
         exec(V3_COUNT_TABLE)
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
-        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 11)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
@@ -116,10 +117,10 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO groupMemberEntity VALUES (1, 1, 33);")
         exec(V3_COUNT_TABLE)
         exec(SETTINGS_TABLE)
-        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 5, newVersion = 11)
         val baseline = driver.executeQuery(null, "SELECT baseline FROM groupMemberEntity", { c ->
             c.next()
-            app.cash.sqldelight.db.QueryResult.Value(c.getLong(0))
+            QueryResult.Value(c.getLong(0))
         }, 0).value
         assertEquals(0L, baseline)
     }
@@ -132,7 +133,7 @@ class PranaDatabaseSchemaTest {
                 "VALUES ('Done', 108, 108, 0), ('Open', 5, 108, 0);",
         )
         exec(SETTINGS_TABLE)
-        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 6, newVersion = 11)
         val q = PranaDatabase(driver).japaCountQueries
 
         q.adjust(delta = 1, id = 1) // still open until the user is back on the list
@@ -158,7 +159,7 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO japaCountEntity(title, done, startedAt) VALUES ('A', 0, 0), ('B', 0, 0);")
         exec("INSERT INTO groupMemberEntity(groupId, countId) VALUES (1, 1), (1, 2);")
         exec(SETTINGS_TABLE)
-        PranaDatabase.Schema.migrate(driver, oldVersion = 7, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 7, newVersion = 11)
         val q = PranaDatabase(driver).japaCountQueries
 
         listOf(1L to 5L, 2L to 3L, 1L to -1L).forEach { (id, amount) ->
@@ -179,7 +180,7 @@ class PranaDatabaseSchemaTest {
         exec(SETTINGS_TABLE)
         exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK');")
 
-        PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 11)
 
         val db = PranaDatabase(driver)
         assertEquals(
@@ -201,7 +202,7 @@ class PranaDatabaseSchemaTest {
         exec("ALTER TABLE counterSettingsEntity ADD COLUMN volumeKeys INTEGER NOT NULL DEFAULT 0;")
         exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 1);")
 
-        PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 10)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 12)
 
         val db = PranaDatabase(driver)
         assertEquals(
@@ -209,12 +210,88 @@ class PranaDatabaseSchemaTest {
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
-        assertEquals(null, db.reminderQueries.selectReminder().executeAsOneOrNull())
-        db.reminderQueries.upsertReminder(isOn = 1, minuteOfDay = 390)
-        assertEquals(ReminderEntity(0, 1, 390), db.reminderQueries.selectReminder().executeAsOne())
+        assertEquals(emptyList(), db.reminderQueries.selectReminders().executeAsList())
+        db.reminderQueries.insertReminder(1, minuteOfDay = 390, days = 3, vowId = null, 45, 1_260)
+        assertEquals(ReminderEntity(1, 1, 390, 3, null, 45, 1_260), db.reminderQueries.selectReminders().executeAsOne())
+    }
+
+    @Test
+    fun migrationFromV11KeepsTheReminderOnEveryDay() {
+        exec(V10_REMINDER_TABLE)
+        exec("INSERT INTO reminderEntity VALUES (0, 1, 390);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 11, newVersion = 12)
+        val migrated = tables("reminderEntity")
+        assertEquals(
+            ReminderEntity(1, 1, 390, days = 127, vowId = null, everyMinutes = null, untilMinuteOfDay = null),
+            PranaDatabase(driver).reminderQueries.selectReminders().executeAsOne(),
+        )
+        exec("DROP TABLE reminderEntity;")
+        PranaDatabase.Schema.create(driver)
+        assertEquals(migrated, tables("reminderEntity"))
+    }
+
+    @Test
+    fun migrationFromV10KeepsCountsAndAddsVowsAndTheLotus() {
+        exec(V3_COUNT_TABLE)
+        exec("ALTER TABLE japaCountEntity ADD COLUMN completedAt INTEGER;")
+        exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
+        // v12 changed only the reminders.
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+
+        val db = PranaDatabase(driver)
+        assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
+        db.sankalpaQueries.insertVow(1, "Gayatri", "", 108, 40, "2026-12-22", 0, groupId = 5)
+        assertEquals(
+            SankalpaEntity(1, 1, "Gayatri", "", 108, 40, "2026-12-22", 0, "ACTIVE", null, 0, 0, groupId = 5),
+            db.sankalpaQueries.selectVows().executeAsOne(),
+        )
+        db.lotusQueries.setCarried(7)
+        assertEquals(LotusEntity(0, 7, countId = null, groupId = null), db.lotusQueries.selectLotus().executeAsOne())
+    }
+
+    @Test
+    fun migrationFromV12KeepsVowsAndTheLotus() {
+        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
+        exec(
+            "INSERT INTO sankalpaEntity(countId, countTitle, intention, dailyAmount, lengthDays, startDay, " +
+                "restartOnMiss) VALUES (1, 'Gayatri', '', 108, 40, '2026-12-22', 0);",
+        )
+        exec("INSERT INTO lotusEntity VALUES (0, 7);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+
+        val db = PranaDatabase(driver)
+        assertEquals(null, db.sankalpaQueries.selectVows().executeAsOne().groupId)
+        assertEquals(LotusEntity(0, 7, null, null), db.lotusQueries.selectLotus().executeAsOne())
+    }
+
+    @Test
+    fun migratedTablesMatchTheFreshOnes() {
+        PranaDatabase.Schema.migrate(driver, oldVersion = 10, newVersion = 11)
+        // v12 changed only the reminders.
+        PranaDatabase.Schema.migrate(driver, oldVersion = 12, newVersion = 13)
+        val migrated = tables("sankalpaEntity", "lotusEntity")
+        exec("DROP TABLE sankalpaEntity;")
+        exec("DROP TABLE lotusEntity;")
+        PranaDatabase.Schema.create(driver)
+        assertEquals(migrated, tables("sankalpaEntity", "lotusEntity"))
+    }
+
+    /** Each table's columns, as SQLite describes them. */
+    private fun tables(vararg names: String): Map<String, List<String>> = names.associateWith { table ->
+        driver.executeQuery(null, "PRAGMA table_info($table)", { cursor ->
+            val columns = mutableListOf<String>()
+            while (cursor.next().value) columns += (1..5).joinToString { cursor.getString(it).toString() }
+            QueryResult.Value(columns)
+        }, 0).value
     }
 
     private companion object {
+        /** The reminder's table in v10 and v11. */
+        const val V10_REMINDER_TABLE =
+            "CREATE TABLE reminderEntity (id INTEGER NOT NULL PRIMARY KEY, isOn INTEGER NOT NULL DEFAULT 0, " +
+                "minuteOfDay INTEGER NOT NULL DEFAULT 360 CHECK (minuteOfDay BETWEEN 0 AND 1439));"
+
         /** The settings table from v5 to v8. */
         const val SETTINGS_TABLE =
             "CREATE TABLE counterSettingsEntity (id INTEGER NOT NULL PRIMARY KEY, " +

@@ -30,18 +30,24 @@
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Gita widget and More
+- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Lotus, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
   count (off by default)
+- **Count with eyes closed:** a dark full screen where you tap anywhere, with a
+  pulse at each quarter of a mala
 - **Multiple counts and groups** to track different mantras side by side
 - **Insights** on your practice over time: per group, and per count with streaks
   and your best day
+- **Sankalpa:** keep a daily vow of japa, on one count or a whole group, for 21, 40, 108 or any number of days up to a year
+- **Growing lotus:** every mala opens a petal, and finished flowers fill a pond; it can follow all japa, one count or a group
+- **Breath and Om timer** with a guiding circle: even, box or Om breathing for
+  3, 5, 10 or your own number of minutes
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
-- **Daily reminder** at a time you choose (off by default)
-- **Light and dark themes**
+- **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
+- **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight
 
@@ -109,6 +115,9 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph, More pages |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
+| `feature/breath/` | Breath and Om timer |
+| `feature/sankalpa/` | Sankalpas: vows of daily japa |
+| `feature/lotus/` | The lotus that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |

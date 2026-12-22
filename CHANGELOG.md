@@ -9,20 +9,83 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Lotus** (a new Home tile, new `:feature:lotus` module): a flower that opens a
+  petal for every mala of 108, on any count. 108 petals complete it, and it moves to
+  your pond. A completed sankalpa adds a golden flower.
+  - It grows from every day recorded so far, deleted counts included. Days without
+    japa and resets take nothing away; undoing japa can.
+  - The picture is still and is described in words. The pond draws 30 flowers at most
+    and says how many more there are.
+  - Backup files carry the japa of deleted counts as one total (`lotusCarried`), so
+    the lotus is the same after a restore. It is kept in the new table `lotusEntity`.
+  - "Grows with" chooses all japa, one count or one group. The choice is remembered on
+    the phone and goes back to all japa after a restore, or if what was chosen is deleted.
+    With a count or group chosen, only its own completed sankalpas are golden flowers.
+- **Sankalpa** (a new Home tile, new `:feature:sankalpa` module): a vow of a daily
+  amount of one count, or of a group's counts together, for as many days as you choose (1 to 365; 21, 40 and 108 are
+  one tap away), with your intention. Its card shows
+  "Day 12 of 40", today's progress, and the days kept and missed; a completed one
+  can be shared as text, without the intention.
+  - A missed day is marked and the vow goes on. When making a vow you can choose the
+    traditional rule instead: a missed day starts it again from day 1.
+  - Today is never missed until it is over. Days follow the phone's time zone.
+  - A finished vow is saved with its result, so later changes don't undo it. You can
+    end a vow early, and remove a past one, after confirming.
+  - With a group, japa on any of its counts adds up, and the vow follows the group: a
+    count added to it brings its japa, one removed takes it away, and a deleted one
+    leaves its days. Deleting the group ends the vow with the days kept so far.
+  - If the count is deleted or locked, the vow says so. Resetting the count doesn't
+    change the days already kept. A count whose goal is too close for the vow can't
+    be chosen.
+  - Stored in the new table `sankalpaEntity` (migrations `10.sqm` and `12.sqm`, schema version 13)
+    and in backup files, now version 2. Older backups still restore; an older app
+    refuses the new files.
+- **Breathe** (a new Home tile, new `:feature:breath` module): a circle that grows
+  and shrinks, with the phase and its seconds left. Rhythms: Even 4-4, Box 4-4-4-4
+  and Om (in for 4, a long chant for 10). Sessions last 3, 5, 10 or any number of
+  minutes up to 60, and end with a whole breath.
+  - A short pulse marks each phase and a long one the end, if Haptics is on in
+    Settings. The screen stays on while a session runs.
+  - Leaving the app, or turning the phone, pauses the session. It resumes only when
+    you say so.
+  - With animations turned off on the phone, the circle stays still. Screen readers
+    hear each phase. There is no Om audio.
+- **Settings** (More → Settings): every app-wide setting on one page, with links to
+  Reminders, the Gita widget and Back up and restore. Changes are saved at once. The ⚙
+  on the Japa page stays, and changes the same settings.
+- **Count with eyes closed** (a button on every counter): a near-black
+  full-screen mode. Tap anywhere to add one, swipe left to undo one, press and
+  hold (or go back) to leave; a dim hint says so for a few seconds.
+  - A new, stronger pulse at 27, 54 and 81 beads marks each quarter of a mala,
+    besides the usual click per bead and long pulse at 108. It plays only in this
+    mode and only when counting up.
+  - The count's own sound and haptics, the screen staying on and the volume keys
+    work as on the normal counter.
+  - TalkBack and VoiceOver get the total and "Add one", "Undo one" and "Leave"
+    as actions.
+  - A locked count, or Big Minus without a goal, doesn't offer it. If the count
+    is locked while it is open, the normal counter comes back.
 - CI runs the instrumented end-to-end tests on an Android 17
   emulator on every pull request (the `e2e` job). They now also cover malas,
-  count Insights and the reminder page.
+  count Insights and the Reminders page.
 - CI builds the iOS app for the Simulator on every pull request (the `ios` job).
-- **Daily reminder** (More → Daily reminder, off by default): a gentle
-  notification at a time you choose, 6:00 AM at first. Turning it on asks for the
-  notification permission; if that is refused, or removed later, the page says how
-  to allow it. On Android it uses an inexact alarm, so it can arrive a little
-  late (at times by up to an hour), and it is set again after a restart, an app update, or a clock or time
+- **Reminders** (More → Reminders, none at first): up to 8 gentle notifications,
+  each with its own time and days of the week.
+  - A reminder can repeat every so many minutes or hours (10 minutes to 12 hours)
+    until a time you choose, 9:00 PM at first. It keeps to those hours: they can't
+    run past midnight, and one the phone held back until later is left out.
+  - A reminder can be for a sankalpa. It then stops when the sankalpa ends and, on
+    Android, is left out once that day's japa is done.
+  - iOS holds at most 64 notifications, so repeating ones there need the app to be
+    opened now and then. The page says so.
+  - Adding the first one asks for the notification permission; if that is refused, or removed later, the page says how
+  to allow it. Android uses inexact alarms, so a reminder can arrive a little
+  late (at times by up to an hour); they are set again after a restart, an app update, or a clock or time
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
-- The reminder is stored in its own table, `reminderEntity` (migration `9.sqm`,
-  schema version 10). It belongs to the phone: backup files leave it out and a
-  restore doesn't change it.
+- Reminders are stored in their own table, `reminderEntity` (migrations `9.sqm` and
+  `11.sqm`, schema version 13). They belong to the phone: backup files leave them out.
+  A restore only unlinks a reminder from a sankalpa that isn't the same any more.
 - Insights for each count, from its ⋮ menu or the 📊 button on its counter:
   total and what's left of the goal, today's japa, current and longest streak,
   best day, average on active days and a japa-per-day chart. A day counts when
@@ -84,7 +147,7 @@ workflow.
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
   It also adds the Gita widget to the home screen and changes its verse, and
-  turns the daily reminder on, fires its alarm and opens its notification.
+  adds a reminder, fires its alarm, opens its notification and removes it.
   It covers malas, count Insights, the volume keys, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.
