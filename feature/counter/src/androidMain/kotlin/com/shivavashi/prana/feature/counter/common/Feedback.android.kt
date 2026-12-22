@@ -2,7 +2,6 @@ package com.shivavashi.prana.feature.counter.common
 
 import android.content.Context
 import android.media.AudioManager
-import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -34,35 +33,24 @@ internal actual fun rememberHaptics(): Haptics {
 private class VibratorHaptics(private val vibrator: Vibrator?) : Haptics {
     override fun tick() {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
-                v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
-                v.vibrate(VibrationEffect.createOneShot(TICK_MS, VibrationEffect.DEFAULT_AMPLITUDE))
-            else ->
-                @Suppress("DEPRECATION")
-                v.vibrate(TICK_MS)
-        }
+        v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+    }
+
+    override fun malaCompleted() {
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        v.vibrate(VibrationEffect.createOneShot(MALA_MS, MAX_AMPLITUDE))
     }
 
     override fun goalReached() {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            v.vibrate(VibrationEffect.createWaveform(GOAL_PATTERN, -1))
-        } else {
-            @Suppress("DEPRECATION")
-            v.vibrate(GOAL_PATTERN, -1)
-        }
+        v.vibrate(VibrationEffect.createWaveform(GOAL_PATTERN, -1))
     }
 }
 
-private fun Context.vibrator(): Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+private fun Context.vibrator(): Vibrator? =
     (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-} else {
-    @Suppress("DEPRECATION")
-    getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-}
 
 private const val CLICK_VOLUME = 1.0f
-private const val TICK_MS = 20L
+private const val MALA_MS = 150L
+private const val MAX_AMPLITUDE = 255
 private val GOAL_PATTERN = longArrayOf(0, 60, 80, 60, 80, 120)

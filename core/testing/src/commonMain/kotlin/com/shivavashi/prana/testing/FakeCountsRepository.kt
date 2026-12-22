@@ -6,6 +6,7 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,9 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     private val settingsState = MutableStateFlow(CounterSettings())
     private var nextId = 1L
 
+    /** Recorded japa per day for each count; set directly by tests. */
+    val dailyTotals = MutableStateFlow(emptyMap<Long, List<DayTotal>>())
+
     val counts: List<Count> get() = countsState.value
 
     override fun observeCounts(): Flow<List<Count>> = countsState.asStateFlow()
@@ -33,6 +37,8 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     override fun observeCount(id: Long): Flow<Count?> = countsState.map { list -> list.find { it.id == id } }
 
     override fun observeSettings(): Flow<CounterSettings> = settingsState.asStateFlow()
+
+    override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[countId].orEmpty() }
 
     override suspend fun create(title: String, goal: Int?): Outcome<Long> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
@@ -48,6 +54,9 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override suspend fun setDone(id: Long, done: Int) =
         update(id) { if (it.isCompleted) it else it.copy(done = done.coerceAtLeast(0)) }
+
+    /** Zeroes and unlocks a count, as a group reset does. */
+    internal fun reset(id: Long) = update(id) { it.copy(done = 0, completedAt = null) }
 
     override suspend fun completeReached(): Outcome<Unit> = write {
         countsState.value = countsState.value.map {

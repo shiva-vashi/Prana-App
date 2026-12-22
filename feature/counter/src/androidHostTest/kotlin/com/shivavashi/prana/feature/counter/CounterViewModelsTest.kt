@@ -29,6 +29,7 @@ import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import com.shivavashi.prana.feature.counter.list.ListNotice
+import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -275,7 +276,9 @@ class CounterViewModelsTest {
     fun globalSettingsFlowToCountsUsingDefault() = runTest {
         repository.create("Gayatri", 108)
         val list = listVm()
-        list.onIntent(CountListIntent.SaveGlobalSettings(CounterViewMode.CLASSIC, sound = false, haptics = true))
+        list.onIntent(
+            CountListIntent.SaveGlobalSettings(CounterSettings(CounterViewMode.CLASSIC, sound = false, haptics = true)),
+        )
         val counter = counterVm(1)
         assertEquals(CounterViewMode.CLASSIC, counter.state.value.view)
         assertFalse(counter.state.value.sound)
@@ -290,6 +293,76 @@ class CounterViewModelsTest {
         )
         assertEquals(CounterViewMode.BIG_MINUS, counter.state.value.view)
         assertTrue(counter.state.value.sound)
+    }
+
+    @Test
+    fun globalSettings_saveScreenAndVolumeKeysButKeepTheSort() = runTest {
+        val list = listVm()
+        val sort = SortOption(SortField.TITLE, descending = false)
+        list.onIntent(CountListIntent.SetSort(sort))
+
+        list.onIntent(
+            CountListIntent.SaveGlobalSettings(CounterSettings(keepScreenOn = false, volumeKeys = true)),
+        )
+
+        assertEquals(
+            CounterSettings(sort = sort, keepScreenOn = false, volumeKeys = true),
+            list.state.value.settings,
+        )
+    }
+
+    @Test
+    fun countingUpToAMala_pulsesOncePerMala() = runTest {
+        repository.create("Gayatri", null)
+        repository.setDone(1, 107)
+        val vm = counterVm(1)
+        assertEquals(0, vm.state.value.malaPulses)
+        vm.onIntent(CounterIntent.Increment)
+        assertEquals(1, vm.state.value.malaPulses)
+        vm.onIntent(CounterIntent.Increment)
+        assertEquals(1, vm.state.value.malaPulses)
+        repeat(107) { vm.onIntent(CounterIntent.Increment) }
+        assertEquals(216, vm.state.value.count!!.done)
+        assertEquals(2, vm.state.value.malaPulses)
+    }
+
+    @Test
+    fun editUndoResetAndOpening_neverPulseAMala() = runTest {
+        repository.create("Gayatri", null)
+        repository.setDone(1, 216)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.Increment)
+        vm.onIntent(CounterIntent.Decrement)
+        vm.onIntent(CounterIntent.Decrement)
+        assertEquals(215, vm.state.value.count!!.done)
+        vm.onIntent(CounterIntent.SaveDone(216))
+        vm.onIntent(CounterIntent.SaveDone(1080))
+        vm.onIntent(CounterIntent.ConfirmReset)
+        assertEquals(0, vm.state.value.malaPulses)
+    }
+
+    @Test
+    fun malaThatAlsoReachesTheGoal_leavesTheVibrationToTheGoal() = runTest {
+        repository.create("Gayatri", 108)
+        repository.setDone(1, 107)
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.Increment)
+        assertTrue(vm.state.value.count!!.isGoalReached)
+        assertEquals(0, vm.state.value.malaPulses)
+    }
+
+    @Test
+    fun malaThatAlsoCompletesAGroup_leavesTheVibrationToTheGroup() = runTest {
+        repository.create("Gayatri", null)
+        repository.create("Other", null)
+        repository.setDone(1, 107)
+        repository.setDone(2, 12)
+        groups.create("Navaratri", null, 120, null, setOf(1, 2))
+        val vm = counterVm(1)
+        vm.onIntent(CounterIntent.Increment)
+        assertEquals(108, vm.state.value.count!!.done)
+        assertTrue(vm.state.value.memberGroups.single().isCompleted)
+        assertEquals(0, vm.state.value.malaPulses)
     }
 
     @Test

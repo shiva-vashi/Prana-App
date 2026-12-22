@@ -156,7 +156,7 @@ class CounterDialogsTest {
     /** Compose resources don't unescape \' like Android's aapt does, so apostrophes must be plain in strings.xml. */
     @Test
     fun resourceText_showsApostrophesWithoutBackslashes() = runComposeUiTest {
-        setContent { PranaTheme { GlobalSettingsDialog(settings = quiet, onSave = { _, _, _, _ -> }, onDismiss = {}) } }
+        setContent { PranaTheme { GlobalSettingsDialog(settings = quiet, onSave = {}, onDismiss = {}) } }
         onNode(hasText("Defaults for every count that doesn't set its own.")).assertExists()
     }
 }

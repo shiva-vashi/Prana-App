@@ -18,6 +18,8 @@ data class CounterState(
     /** Every group (by name); the ones holding this count are [memberGroups]. */
     val groups: List<GroupProgress> = emptyList(),
     val dialog: CounterDialog? = null,
+    /** Grows each time counting up completes a mala; the screen vibrates when it does. */
+    val malaPulses: Int = 0,
     val error: UiError? = null,
 ) {
     val view: CounterViewMode get() = count?.effectiveView(settings) ?: settings.defaultView
@@ -26,6 +28,12 @@ data class CounterState(
 
     /** Big Minus counts down from the goal, so it can't run without one. */
     val needsGoal: Boolean get() = view == CounterViewMode.BIG_MINUS && count?.goal == null
+
+    val keepsScreenOn: Boolean get() = settings.keepScreenOn && count?.isCompleted == false
+
+    /** Whether the volume keys count now, rather than change the volume. */
+    val countsWithVolumeKeys: Boolean
+        get() = settings.volumeKeys && count?.isCompleted == false && !needsGoal && dialog == null
 
     val memberGroups: List<GroupProgress>
         get() = count?.let { c -> groups.filter { p -> p.counts.any { it.id == c.id } } }.orEmpty()

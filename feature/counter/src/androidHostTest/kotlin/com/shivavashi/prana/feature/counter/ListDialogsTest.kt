@@ -34,6 +34,8 @@ import com.shivavashi.prana.feature.counter.list.CountListState
 import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
+import com.shivavashi.prana.feature.counter.list.OpenInsights
+import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -67,7 +69,7 @@ class ListDialogsTest {
                 state,
                 { intents += it },
                 onOpenCount = onOpenCount,
-                onOpenInsights = onInsights,
+                onOpenInsights = OpenInsights(group = onInsights),
             )
         }
     }
@@ -76,15 +78,27 @@ class ListDialogsTest {
         hasText(text) and inDialog,
     ).performScrollTo().performClick()
 
+    // Tall enough to show the whole dialog: performScrollTo only scrolls the chip row itself.
     @Test
+    @Config(qualifiers = "h900dp")
     fun globalSettings_savesChangedChoices() = runComposeUiTest {
         showList(listState.copy(dialog = ListDialog.GlobalSettings))
         clickInDialog("Classic")
         onNodeWithTag(TestTags.SOUND_SWITCH).performClick()
+        onNodeWithTag(TestTags.KEEP_SCREEN_ON_SWITCH).performScrollTo().performClick()
+        onNodeWithTag(TestTags.VOLUME_KEYS_SWITCH).performScrollTo().performClick()
         clickInDialog("Night")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(
-            CountListIntent.SaveGlobalSettings(CounterViewMode.CLASSIC, false, true, ThemeMode.DARK),
+            CountListIntent.SaveGlobalSettings(
+                CounterSettings(
+                    defaultView = CounterViewMode.CLASSIC,
+                    sound = false,
+                    theme = ThemeMode.DARK,
+                    keepScreenOn = false,
+                    volumeKeys = true,
+                ),
+            ),
             intents.last(),
         )
     }
@@ -340,7 +354,7 @@ class ListDialogsTest {
                     state = listState.copy(error = UiError.Storage),
                     onIntent = { intents += it },
                     onOpenCount = {},
-                    onOpenInsights = {},
+                    onOpenInsights = OpenInsights(),
                     onBack = {},
                 )
             }

@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-11
+last_updated: 2026-12-21
 ---
 
 # 1. Introduction and goals
@@ -28,8 +28,10 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | List | Sort by count, start date or title. Rename, reset, delete with undo. |
 | Groups | Shared target across counts, optional target date, days left and daily pace. |
 | Group links | Share a group as a link; the receiver imports it. Counts never travel. |
-| Insights | Daily totals chart per group. |
+| Insights | Daily totals chart per group and per count; a count also shows its streaks, best day and average. |
 | Feedback | Click sound and haptics for every button (global setting) and for counting (per count or the global default). Night mode. |
+| Daily reminder | One gentle notification a day at a chosen local time. Off by default. |
+| Counting aids | Malas of 108, screen kept on while counting, and counting with the volume keys (Android only). |
 
 ## Quality goals
 

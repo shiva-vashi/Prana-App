@@ -36,12 +36,14 @@ import com.shivavashi.prana.feature.counter.generated.resources.settings_default
 import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_or_none
 import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_required
 import com.shivavashi.prana.feature.counter.generated.resources.settings_haptics
+import com.shivavashi.prana.feature.counter.generated.resources.settings_keep_screen_on
 import com.shivavashi.prana.feature.counter.generated.resources.settings_off
 import com.shivavashi.prana.feature.counter.generated.resources.settings_on
 import com.shivavashi.prana.feature.counter.generated.resources.settings_open_groups
 import com.shivavashi.prana.feature.counter.generated.resources.settings_theme
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.generated.resources.settings_view
+import com.shivavashi.prana.feature.counter.generated.resources.settings_volume_keys
 import com.shivavashi.prana.feature.counter.generated.resources.theme_dark
 import com.shivavashi.prana.feature.counter.generated.resources.theme_light
 import com.shivavashi.prana.feature.counter.generated.resources.theme_system
@@ -51,22 +53,28 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.ThemeMode
 import org.jetbrains.compose.resources.stringResource
 
-/** Global defaults: view, click sound, haptics. */
+/**
+ * Global defaults (view, click sound, haptics), screen and volume key behaviour,
+ * and the theme. [onSave] gets [settings] with the changes.
+ */
 @Composable
 internal fun GlobalSettingsDialog(
     settings: CounterSettings,
-    onSave: (CounterViewMode, sound: Boolean, haptics: Boolean, ThemeMode) -> Unit,
+    onSave: (CounterSettings) -> Unit,
     onDismiss: () -> Unit,
+    showVolumeKeys: Boolean = volumeKeysSupported,
 ) {
     var view by remember { mutableStateOf(settings.defaultView) }
     var sound by remember { mutableStateOf(settings.sound) }
     var haptics by remember { mutableStateOf(settings.haptics) }
+    var keepScreenOn by remember { mutableStateOf(settings.keepScreenOn) }
+    var volumeKeys by remember { mutableStateOf(settings.volumeKeys) }
     var theme by remember { mutableStateOf(settings.theme) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_title)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(12.dp))
                 ChoiceRow(
@@ -78,6 +86,18 @@ internal fun GlobalSettingsDialog(
                 SwitchRow(stringResource(Res.string.settings_click_sound), sound, TestTags.SOUND_SWITCH) { sound = it }
                 SwitchRow(stringResource(Res.string.settings_haptics), haptics, TestTags.HAPTICS_SWITCH) {
                     haptics = it
+                }
+                SwitchRow(
+                    stringResource(Res.string.settings_keep_screen_on),
+                    keepScreenOn,
+                    TestTags.KEEP_SCREEN_ON_SWITCH,
+                ) { keepScreenOn = it }
+                if (showVolumeKeys) {
+                    SwitchRow(
+                        stringResource(Res.string.settings_volume_keys),
+                        volumeKeys,
+                        TestTags.VOLUME_KEYS_SWITCH,
+                    ) { volumeKeys = it }
                 }
                 Spacer(Modifier.height(8.dp))
                 ChoiceRow(
@@ -94,7 +114,18 @@ internal fun GlobalSettingsDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(view, sound, haptics, theme) },
+                onClick = {
+                    onSave(
+                        settings.copy(
+                            defaultView = view,
+                            sound = sound,
+                            haptics = haptics,
+                            keepScreenOn = keepScreenOn,
+                            volumeKeys = volumeKeys,
+                            theme = theme,
+                        ),
+                    )
+                },
                 modifier = Modifier.testTag(TestTags.CONFIRM),
             ) {
                 Text(stringResource(Res.string.action_save))
@@ -209,7 +240,7 @@ private fun <T> ChoiceRow(label: String, options: List<Pair<T, String>>, selecte
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))

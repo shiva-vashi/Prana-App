@@ -13,12 +13,14 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -33,7 +35,8 @@ class CountsRepositoryImpl(
     database: PranaDatabase,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock = Clock.System,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    // A provider, not a value: the zone can change while the process is alive.
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : CountsRepository {
 
     private val counts = database.japaCountQueries
@@ -53,6 +56,11 @@ class CountsRepositoryImpl(
         .asFlow()
         .mapToOneOrNull(dispatchers.io)
         .map { it?.toDomain() ?: CounterSettings() }
+
+    override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = counts.dailyForCount(countId)
+        .asFlow()
+        .mapToList(dispatchers.io)
+        .map { rows -> rows.map { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) } }
 
     override suspend fun create(title: String, goal: Int?): Outcome<Long> = storageCatching {
         counts.transactionWithResult {
@@ -78,7 +86,7 @@ class CountsRepositoryImpl(
         write()
         val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
         if (record && change != 0L) {
-            val day = clock.now().toLocalDateTime(timeZone).date.toString()
+            val day = clock.now().toLocalDateTime(timeZone()).date.toString()
             counts.ensureDaily(id, day)
             counts.addDaily(change, id, day)
         }
@@ -117,6 +125,8 @@ class CountsRepositoryImpl(
             sortField = settings.sort.field.name,
             sortDescending = settings.sort.descending.toLong(),
             themeMode = settings.theme.name,
+            keepScreenOn = settings.keepScreenOn.toLong(),
+            volumeKeys = settings.volumeKeys.toLong(),
         )
     }
 
@@ -131,12 +141,12 @@ class CountsRepositoryImpl(
         }
 }
 
-private fun Boolean.toLong(): Long = if (this) 1L else 0L
+internal fun Boolean.toLong(): Long = if (this) 1L else 0L
 
 private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
     name?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
 
-private fun JapaCountEntity.toDomain() = Count(
+internal fun JapaCountEntity.toDomain() = Count(
     id = id,
     title = title,
     done = done.toInt(),
@@ -148,7 +158,7 @@ private fun JapaCountEntity.toDomain() = Count(
     completedAt = completedAt?.let(Instant::fromEpochMilliseconds),
 )
 
-private fun Count.toEntity() = JapaCountEntity(
+internal fun Count.toEntity() = JapaCountEntity(
     id = id,
     title = title,
     done = done.toLong(),
@@ -160,7 +170,7 @@ private fun Count.toEntity() = JapaCountEntity(
     completedAt = completedAt?.toEpochMilliseconds(),
 )
 
-private fun CounterSettingsEntity.toDomain() = CounterSettings(
+internal fun CounterSettingsEntity.toDomain() = CounterSettings(
     defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
     sound = sound != 0L,
     haptics = haptics != 0L,
@@ -169,4 +179,6 @@ private fun CounterSettingsEntity.toDomain() = CounterSettings(
         descending = sortDescending != 0L,
     ),
     theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
+    keepScreenOn = keepScreenOn != 0L,
+    volumeKeys = volumeKeys != 0L,
 )

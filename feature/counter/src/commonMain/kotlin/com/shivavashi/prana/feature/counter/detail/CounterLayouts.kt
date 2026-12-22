@@ -58,6 +58,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.counter_goal_rea
 import com.shivavashi.prana.feature.counter.generated.resources.counter_japa_done
 import com.shivavashi.prana.feature.counter.generated.resources.counter_left_edit
 import com.shivavashi.prana.feature.counter.generated.resources.counter_left_of
+import com.shivavashi.prana.feature.counter.generated.resources.counter_malas
 import com.shivavashi.prana.feature.counter.generated.resources.counter_needs_goal
 import com.shivavashi.prana.feature.counter.generated.resources.counter_of_goal
 import com.shivavashi.prana.feature.counter.generated.resources.counter_over
@@ -65,6 +66,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.counter_remove_o
 import com.shivavashi.prana.feature.counter.generated.resources.counter_set_goal
 import com.shivavashi.prana.feature.counter.generated.resources.counter_undo_one
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.MALA_BEADS
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -170,7 +173,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
     }
 }
 
-/** The big number (tap to edit) plus its goal line. */
+/** The big number (tap to edit) plus its goal and mala lines. */
 @Composable
 private fun CountHeader(
     count: Count,
@@ -208,6 +211,18 @@ private fun CountHeader(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+        )
+        Text(
+            text = pluralStringResource(
+                Res.plurals.counter_malas,
+                count.malas,
+                formatCount(count.malas),
+                count.beads.toString(),
+                MALA_BEADS.toString(),
+            ),
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(TestTags.MALAS),
         )
         if (goal != null) {
             val progress by animateFloatAsState(count.progress, label = "progress")

@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-05
+last_updated: 2026-12-21
 ---
 
 # Data models
@@ -56,8 +56,19 @@ erDiagram
         TEXT sortField
         INTEGER sortDescending
         TEXT themeMode
+        INTEGER keepScreenOn
+        INTEGER volumeKeys
+    }
+    reminderEntity {
+        INTEGER id PK "always 0"
+        INTEGER isOn
+        INTEGER minuteOfDay "0 to 1439, local time"
     }
 ```
+
+`reminderEntity` belongs to the phone: `BackupRepositoryImpl` never reads or
+writes it. It has no row until the reminder is first changed; until then it is off
+at 6:00 AM.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
@@ -69,7 +80,15 @@ on purpose, so Undo restores them; reads join against existing counts.
 | `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
 | Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
-| Daily history | `ensureDaily` + `addDaily` record net change per local day; a reset to 0 isn't recorded |
+| Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
+| Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
+| One count's history | `dailyForCount` returns its rows in day order |
+
+Count insights work these out from the daily rows and store nothing. A day is
+active when its net amount is above 0. A streak is active days in a row; the
+current one still stands while today has nothing but yesterday did. Days after
+today, possible after travelling west, count like any other. Days before daily
+recording began are only in `done`.
 | One settings row | `upsertSettings` writes `id = 0` |
 
 ## Domain models (`:core:model`)
@@ -90,6 +109,8 @@ classDiagram
         isGoalReached() Boolean
         progress() Float
         remaining() Int?
+        malas() Int
+        beads() Int
     }
     class CountGroup {
         Long id
@@ -116,6 +137,12 @@ classDiagram
         Boolean haptics
         SortOption sort
         ThemeMode theme
+        Boolean keepScreenOn
+        Boolean volumeKeys
+    }
+    class Reminder {
+        Boolean isOn
+        LocalTime time
     }
     GroupProgress --> CountGroup
     GroupProgress --> "*" Count
@@ -130,10 +157,38 @@ classDiagram
 
 ### Derived values
 
+- `Count.malas` = `done / 108`; `Count.beads` = `done % 108`, the beads in the current mala.
 - `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
 - `daysLeft` = days from today to `targetDate`; negative once passed.
 - `dailyPace` = `ceil(remaining / (daysLeft + 1))`; null if no date, complete or ended.
 - `isFinished` = complete or ended → shown in the Completed section.
+
+## Backup file
+
+**More → Back up and restore** writes one UTF-8 JSON file, at most 20 MB, named
+`prana-backup-yyyy-MM-dd.json`. `BackupFormat` (`:core:data`) has its own
+classes, so a database change doesn't change the file. It is not encrypted.
+
+| Key | Content |
+| --- | --- |
+| `format`, `version` | `"prana-backup"`, `1` |
+| `createdAt` | Epoch ms |
+| `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
+| `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
+| `members` | `groupId`, `countId`, `baseline` |
+| `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
+
+`keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
+`true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
+intact. Gita widget settings (Android only) and the daily reminder are **not** included, and
+neither are memberships or daily rows of deleted counts.
+
+A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
+JSON with exactly these keys (apart from those two), has a higher `version`, repeats an id, membership
+or count's day, points at a missing count or group, or holds an unknown enum
+name, a bad date, a negative number (except `amount`) or a text over 10,000
+characters. Restore then replaces every table except `reminderEntity` in one transaction.
 
 ## Group share links
 

@@ -72,6 +72,7 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 
 | Doc | What |
 |---|---|
+| [plan/pending-items.md](plan/pending-items.md) | What is left to build, check and release. **Open items** |
 | [plan/implementation-plan.md](plan/implementation-plan.md) | Original architecture and engineering plan |
 | [plan/counter-redesign.md](plan/counter-redesign.md) | Multiple japa counts, list page, views |
 | [plan/count-groups.md](plan/count-groups.md) | Groups with shared targets and dates |

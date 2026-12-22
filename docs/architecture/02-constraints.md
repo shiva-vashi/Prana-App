@@ -1,6 +1,6 @@
 ---
 title: 2. Constraints
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # 2. Constraints
@@ -13,7 +13,7 @@ last_updated: 2026-12-11
 | --- | --- |
 | Language | Kotlin 2.5.0, JVM target 17 |
 | UI | Compose Multiplatform 1.7.3, Material 3 |
-| Android | compileSdk 37.1, targetSdk 35, minSdk 24, AGP 9.5.3 (Gradle 9.9) |
+| Android | compileSdk 37.2, targetSdk 37, minSdk 31, AGP 9.5.3 (Gradle 9.9) |
 | iOS | Built on a Mac with Xcode; signed with a free Apple ID (7-day profile) |
 | Storage | SQLite through SQLDelight 2.0.2; one local file, `prana.db` |
 | Network | None. The manifest requests no internet permission. |

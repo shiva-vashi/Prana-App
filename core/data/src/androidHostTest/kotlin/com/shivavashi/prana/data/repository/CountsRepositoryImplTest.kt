@@ -6,6 +6,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -13,11 +14,17 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.asTimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Exercises the real SQLDelight queries against an in-memory database. */
 class CountsRepositoryImplTest {
@@ -87,6 +94,50 @@ class CountsRepositoryImplTest {
     }
 
     @Test
+    fun dailyHistoryUsesTheTimeZoneCurrentAtEachWrite() = runTest {
+        val nearMidnight = object : Clock {
+            override fun now() = Instant.parse("2026-12-21T23:30:00Z")
+        }
+        var zone: TimeZone = TimeZone.UTC
+        val database = PranaDatabase(driver)
+        val travelling = CountsRepositoryImpl(database, dispatchers, nearMidnight) { zone }
+        val id = (travelling.create("Gayatri", null) as Outcome.Success).value
+        val groups = GroupsRepositoryImpl(database, dispatchers)
+        val group = (groups.create("G", null, 100, null, setOf(id)) as Outcome.Success).value
+
+        travelling.adjust(id, 1)
+        zone = UtcOffset(hours = 5, minutes = 30).asTimeZone()
+        travelling.adjust(id, 1)
+
+        val days = groups.observeDailyTotals(group).first()
+        assertEquals(listOf("2026-12-21" to 1, "2026-12-22" to 1), days.map { it.day.toString() to it.amount })
+    }
+
+    @Test
+    fun dailyTotalsAreOneCountsOwnInDayOrder() = runTest {
+        val id = newCount()
+        val other = newCount("Shiva")
+        var now = Instant.parse("2026-12-21T12:00:00Z")
+        val dated = CountsRepositoryImpl(
+            PranaDatabase(driver),
+            dispatchers,
+            clock = object : Clock {
+                override fun now() = now
+            },
+            timeZone = { TimeZone.UTC },
+        )
+        dated.adjust(id, 5)
+        dated.adjust(other, 7)
+        now = Instant.parse("2026-12-19T12:00:00Z")
+        dated.adjust(id, 2)
+
+        assertEquals(
+            listOf(DayTotal(LocalDate(2026, 12, 19), 2), DayTotal(LocalDate(2026, 12, 21), 5)),
+            dated.observeDailyTotals(id).first(),
+        )
+    }
+
+    @Test
     fun settingsDefaultThenPersist() = runTest {
         assertEquals(CounterSettings(), repository.observeSettings().first())
         val custom = CounterSettings(
@@ -95,6 +146,8 @@ class CountsRepositoryImplTest {
             haptics = true,
             sort = SortOption(SortField.TITLE, false),
             theme = ThemeMode.DARK,
+            keepScreenOn = false,
+            volumeKeys = true,
         )
         repository.updateSettings(custom)
         assertEquals(custom, repository.observeSettings().first())

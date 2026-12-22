@@ -9,6 +9,43 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- CI runs the instrumented end-to-end tests on an Android 17
+  emulator on every pull request (the `e2e` job). They now also cover malas,
+  count Insights and the reminder page.
+- CI builds the iOS app for the Simulator on every pull request (the `ios` job).
+- **Daily reminder** (More → Daily reminder, off by default): a gentle
+  notification at a time you choose, 6:00 AM at first. Turning it on asks for the
+  notification permission; if that is refused, or removed later, the page says how
+  to allow it. On Android it uses an inexact alarm, so it can arrive a little
+  late (at times by up to an hour), and it is set again after a restart, an app update, or a clock or time
+  zone change. New permissions: `POST_NOTIFICATIONS` and
+  `RECEIVE_BOOT_COMPLETED`.
+- The reminder is stored in its own table, `reminderEntity` (migration `9.sqm`,
+  schema version 10). It belongs to the phone: backup files leave it out and a
+  restore doesn't change it.
+- Insights for each count, from its ⋮ menu or the 📊 button on its counter:
+  total and what's left of the goal, today's japa, current and longest streak,
+  best day, average on active days and a japa-per-day chart. A day counts when
+  its net total is above 0, and the figures cover only the days recorded.
+- Malas: the counter shows completed malas of 108 and the beads in the current
+  one ("3 malas · 42 / 108"), with a stronger vibration when counting completes
+  a mala. If the same tap reaches the goal or completes a group, only that
+  vibration plays.
+- **Keep screen on while counting** (Settings, on by default): the screen stays
+  awake while a counter is open, unless the count is locked.
+- **Count with volume keys** (Settings, Android only, off by default): on the
+  counter, volume up adds one and volume down undoes one, with the count's own
+  sound and haptics. Holding a key counts once. Elsewhere, in dialogs, and on a
+  locked count the keys change the volume as usual.
+- Both settings are stored in two new `counterSettingsEntity` columns
+  (migration `8.sqm`, schema version 9) and in backup files. Backups made before
+  them still restore, with the defaults.
+- Back up and restore (More → Back up and restore): save all counts, groups,
+  daily totals and settings to a JSON file you choose, and restore it later or
+  on another phone. The file is checked completely first, you confirm before it
+  replaces everything, and a bad, damaged or newer file changes nothing. No
+  permission is needed. The file is not encrypted, and Gita widget settings are
+  not included.
 - Home page: the app now opens on a grid of tiles, one per section: Japa,
   Gita widget (Android only) and More. Each tile is a `HomeTile` in
   `AppNavHost`, so a new section needs one tile and one route
@@ -17,8 +54,8 @@ workflow.
   home-screen widget:
   - A preview of the verse on the widget now, and **Next verse**, which also
     changes the widget.
-  - **Add to home screen**, which asks the launcher to place the widget
-    (Android 8+). If the launcher can't, the page explains how to add it by hand.
+  - **Add to home screen**, which asks the launcher to place the widget.
+    If the launcher can't, the page explains how to add it by hand.
     If the widget is already on the home screen, it doesn't add another; the
     page says it's already there.
   - **Theme**: System, Light or Dark.
@@ -46,6 +83,11 @@ workflow.
   It builds and installs the debug app on the `prana_pixel` emulator, walks
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
+  It also adds the Gita widget to the home screen and changes its verse, and
+  turns the daily reminder on, fires its alarm and opens its notification.
+  It covers malas, count Insights, the volume keys, keeping the screen on,
+  backup and restore through the system file picker, and a group reset
+  unlocking a finished count.
 - Testing: instrumented end-to-end tests in `androidApp/src/androidTest`
   (`AppEndToEndTest`), run with `:androidApp:connectedDebugAndroidTest` on the
   `prana_pixel` emulator. They cover the list, a new count, counter and global
@@ -56,6 +98,14 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
+  properly on Android 7, where `kotlinx-datetime` misses the `java.time` it needs.
+  Android 8 to 11 are dropped by choice; phones on them get no more updates.
+- **The app now targets Android 17** (targetSdk 37, was 35; compileSdk 37.2).
+  Google Play requires at least 36 for new apps and updates since 2026-08-31.
+  No app code needed changing. The `prana_pixel` emulator, the setup scripts
+  and CI's `e2e` job now use Android 17 (API 37.2) too, with 6 GB of emulator
+  storage, because the default 800 MB is too small to install the app.
 - README brought up to date: Home page and Gita widget in the features, iPhone
   install, macOS setup, the App Release / Code Release workflows, the
   `:feature:widget` module and the emulator smoke test.
@@ -113,6 +163,14 @@ workflow.
   copies from `shiva-vashi/.github`. `CONTRIBUTING.md` links to those.
 
 ### Fixed
+- The counter's title no longer gets cut short ("Om Namah Shiva…") by the
+  Insights button: it is slightly smaller, can use two lines, and the bar grows
+  with a large phone font.
+- After the phone's time zone changes, japa is recorded on the new local day
+  right away. Before, the daily history kept using the old time zone until the
+  app restarted.
+- "Reset all to 0" on a group now unlocks finished counts, so they can be counted
+  again. Before, they showed 0 but stayed locked.
 - Emulator smoke test: typing into a dialog field no longer closes the dialog.
   The script used to press Back to hide the keyboard, and a Back that arrived
   while the keyboard was still opening closed the Rename dialog too, so the

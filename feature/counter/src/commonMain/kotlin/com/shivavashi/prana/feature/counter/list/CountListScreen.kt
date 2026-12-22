@@ -54,6 +54,9 @@ import com.shivavashi.prana.model.GroupProgress
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
+/** The two insights pages the list leads to. */
+class OpenInsights(val group: (Long) -> Unit = {}, val count: (Long) -> Unit = {})
+
 /** The master page: groups and ungrouped counts, split into Active and Completed. */
 @Composable
 fun CountListScreen(
@@ -62,7 +65,7 @@ fun CountListScreen(
     onOpenCount: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onOpenMore: () -> Unit = {},
-    onOpenInsights: (Long) -> Unit = {},
+    onOpenInsights: OpenInsights = OpenInsights(),
     onOpenGroup: (Long) -> Unit = {},
     onBack: (() -> Unit)? = null,
 ) {
@@ -83,7 +86,7 @@ fun CountListScreen(
         onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
     }
     OneOffEffects(state, onIntent, onOpenCount, snackbar)
-    val onGroupAction = groupActionHandler(onIntent, onOpenInsights, share)
+    val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
         snackbar.showSnackbar(getString(error.message))
@@ -113,7 +116,11 @@ fun CountListScreen(
                         modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = settingsLabel },
                     ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
                     IconButton(
-                        onClick = onOpenMore,
+                        // A restore there replaces everything, so a pending Undo must not outlive it.
+                        onClick = {
+                            onIntent(CountListIntent.ClearDeleted)
+                            onOpenMore()
+                        },
                         modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
                     ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
                 },
@@ -136,7 +143,7 @@ fun CountListScreen(
                 modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.LIST),
             ) {
                 val countItem: @Composable (Count) -> Unit = { count ->
-                    CountItem(count, onIntent, onOpenCount)
+                    CountItem(count, onIntent, onOpenCount, onOpenInsights.count)
                 }
                 val groupItem: @Composable (GroupProgress) -> Unit = { progress ->
                     GroupCard(

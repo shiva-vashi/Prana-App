@@ -13,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.toUiError
+import com.shivavashi.prana.model.Count
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +41,9 @@ class CounterViewModel(
     private val _state = MutableStateFlow(CounterState())
     val state: StateFlow<CounterState> = _state.asStateFlow()
 
+    /** True while changes to the count come from counting, not from an edit or a reset. */
+    private var isCounting = false
+
     init {
         combine(observeCount(countId), observeSettings(), observeGroups()) { count, settings, groups ->
             Triple(count, settings, groups)
@@ -51,6 +55,7 @@ class CounterViewModel(
                     groups = groups,
                     isLoading = false,
                     isMissing = count == null,
+                    malaPulses = it.malaPulses + if (isCounting && it.completesMala(count)) 1 else 0,
                 )
             }
         }
@@ -59,12 +64,16 @@ class CounterViewModel(
 
     fun onIntent(intent: CounterIntent) {
         when (intent) {
-            CounterIntent.Increment -> runWrite { adjust(countId, 1) }
+            CounterIntent.Increment -> {
+                isCounting = true
+                runWrite { adjust(countId, 1) }
+            }
             CounterIntent.Decrement -> runWrite { adjust(countId, -1) }
             is CounterIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
             CounterIntent.DismissDialog -> closeDialog()
             is CounterIntent.SaveDone -> {
                 closeDialog()
+                isCounting = false
                 runWrite { setDone(countId, intent.done) }
             }
             is CounterIntent.SaveSettings -> {
@@ -73,6 +82,7 @@ class CounterViewModel(
             }
             CounterIntent.ConfirmReset -> {
                 closeDialog()
+                isCounting = false
                 runWrite { reset(countId) }
             }
             CounterIntent.DismissError -> _state.update { it.copy(error = null) }
@@ -95,4 +105,20 @@ class CounterViewModel(
             if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
         }
     }
+}
+
+/**
+ * Whether going from this state's count to [next] completes a mala, unless it
+ * also reaches the goal or completes a group: those have their own vibration.
+ */
+internal fun CounterState.completesMala(next: Count?): Boolean {
+    val before = count
+    if (before == null || next == null || next.malas <= before.malas) return false
+    val reachesGoal = !before.isGoalReached && next.isGoalReached
+    // The groups update separately and may hold either total, so work both out here.
+    val completesGroup = memberGroups.any { group ->
+        val others = group.done - (group.counts.firstOrNull { it.id == next.id }?.done ?: 0)
+        others + before.done < group.group.target && others + next.done >= group.group.target
+    }
+    return !reachesGoal && !completesGroup
 }

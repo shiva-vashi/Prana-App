@@ -37,6 +37,19 @@ gh api -X PUT repos/<owner>/<repo>/branches/main/protection \
 > Don't require `lint / actionlint`: Workflow Lint runs only when a PR changes
 > `.github/workflows/`, and a required check that never runs blocks the merge.
 
+## The iOS build
+
+`pr.yml` also has an `ios` job: an unsigned Simulator build of the `iosApp`
+scheme on a macOS runner, which compiles the shared Kotlin code and the Swift
+app. It runs no tests. It isn't a required check; add `ios` to the list above
+if a broken iOS build should block merges.
+
+## The end-to-end tests
+
+The `e2e` job in `pr.yml` runs the instrumented tests on an API 37.2 (Android 17) emulator.
+It isn't a required check. Add `e2e` to the list above if a failure should block merges;
+the cost is that an emulator that fails to start then blocks them too.
+
 ## What the check enforces
 
 The `verify` job (`pr.yml`) fails — and therefore blocks merge — on any of:

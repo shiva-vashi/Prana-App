@@ -10,6 +10,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.feature.counter.backup.BackupScreen
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.more.AboutScreen
 import com.shivavashi.prana.feature.counter.more.LicensesScreen
@@ -19,6 +20,7 @@ import com.shivavashi.prana.feature.counter.more.PrivacyScreen
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
+import com.shivavashi.prana.feature.counter.reminder.ReminderScreen
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
 import com.shivavashi.prana.feature.widget.navigation.widgetSection
@@ -40,6 +42,12 @@ data object HomeRoute
 
 @Serializable
 data object MoreRoute
+
+@Serializable
+data object ReminderRoute
+
+@Serializable
+data object BackupRoute
 
 @Serializable
 data object PrivacyRoute
@@ -98,18 +106,22 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
     add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
 }
 
-/** App-level pages: More, Privacy policy, About, Licences. */
+/** App-level pages: More, Daily reminder, Back up and restore, Privacy policy, About, Licences. */
 private fun NavGraphBuilder.moreSection(navController: NavController) {
     val back: () -> Unit = { navController.popBackStackSafely() }
     composable<MoreRoute> {
         MoreScreen(onBack = back) { destination ->
             when (destination) {
+                MoreDestination.Reminder -> navController.navigate(ReminderRoute)
+                MoreDestination.Backup -> navController.navigate(BackupRoute)
                 MoreDestination.Privacy -> navController.navigate(PrivacyRoute)
                 MoreDestination.About -> navController.navigate(AboutRoute)
                 MoreDestination.Licenses -> navController.navigate(LicensesRoute)
             }
         }
     }
+    composable<ReminderRoute> { ReminderScreen(onBack = back) }
+    composable<BackupRoute> { BackupScreen(onBack = back) }
     composable<PrivacyRoute> { PrivacyScreen(onBack = back) }
     composable<AboutRoute> { AboutScreen(onBack = back) }
     composable<LicensesRoute> { LicensesScreen(onBack = back) }

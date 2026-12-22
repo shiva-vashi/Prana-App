@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-15
+last_updated: 2026-12-22
 ---
 
 # Testing guide
@@ -22,13 +22,23 @@ last_updated: 2026-12-15
 
 Reports land in each module's `build/reports/`.
 
+## iOS
+
+There are no iOS tests. CI's `ios` job builds the app for the Simulator. The
+shared Kotlin code also compiles on Windows and Linux, which catches most iOS
+mistakes before pushing (linking and the Swift app still need macOS):
+
+```bash
+./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64
+```
+
 ## Emulator smoke test
 
 `deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home and the Gita widget page, and taps through the Japa list,
 counter, row and sort menus, global settings, More
-(privacy, about, licences) and a group with its Insights. After each step it
+(daily reminder, privacy, about, licences) and a group with its Insights. After each step it
 reads the screen with `uiautomator dump` and checks the expected texts.
 
 ```powershell
@@ -52,8 +62,33 @@ reads the screen with `uiautomator dump` and checks the expected texts.
   `dumpsys window`); then it presses Back to hide it. A Back
   sent while the keyboard is still opening closes the dialog too, so the step
   then checks the field is still on screen and fails if it isn't.
-- To add a check, add a row to `$steps`: an action (`tap`, `back`, `type`,
-  `menuFor`, `none`) and the texts expected afterwards (`=` for an exact
+- **Gita widget:** it adds the widget from the app, finds it on the home screen,
+  taps ↻ and checks that the verse changes, then taps the widget to open the app.
+  The widget stays on the home screen, and later runs use the one already there.
+- **Daily reminder:** it turns the reminder on, allows notifications, checks the
+  alarm is set, fires it, reads the notification and taps it to open the app,
+  then turns the reminder off and checks the alarm is gone. Each run first takes
+  the debug app's notification permission back, so that the app asks for it.
+  - Only the system may fire the alarm, so that step briefly runs adb as root.
+    This works on the `google_apis` image the setup scripts install, not on a
+    Play Store image.
+  - It doesn't check that Android fires the alarm at the chosen time.
+- **Malas and Insights:** it sets the count to 107, adds one and checks that a
+  mala completes, then opens the count's Insights from the counter.
+- **Volume keys and screen:** it turns "Count with volume keys" on, presses the
+  real volume keys on the counter, and checks in `dumpsys window` that the app
+  keeps the screen on there and lets go after leaving. It leaves "Keep screen on
+  while counting" on and "Count with volume keys" off, their defaults.
+- **Back up and restore:** it saves a backup through Android's file picker, adds
+  one japa, restores the backup and checks that the old count is back. It then
+  damages the file and checks that it is refused. The restore replaces the debug
+  app's data with the backup taken moments before, so the emulator's own counts
+  come back. The run deletes the file it made and no other.
+  - The picker must be showing Downloads. It opens in the folder last used.
+- **Group reset:** it finishes a count in the group, checks that it is locked,
+  resets the group and checks that it can be counted again.
+- To add a check, add a row to `$steps`: an action (`tap`, `back`, `key`, `type`,
+  `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring).
 
 ## Instrumented end-to-end tests
@@ -64,8 +99,10 @@ drives the real debug app on a device with `createAndroidComposeRule` on
 results in comments and covers one flow: Home and the Gita widget page, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
-undo, the sort menu, global settings (the defaults hint, exactly, with no
-backslash), More with Privacy, About and Licences, and a group with target
+undo, malas (107 beads, then one tap for the first mala) with the count's
+Insights, the sort menu, global settings (the defaults hint, exactly, with no
+backslash), More with Privacy, About and Licences, the Daily reminder page
+(off on a new install), and a group with target
 1,000 (`0 / 1,000 japa`, its menu, Insights `0% done · 1,000 to go`, then
 delete with Keep counts).
 
@@ -84,7 +121,10 @@ $env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugA
 - The report lands in `androidApp/build/reports/androidTests/connected/`.
 - Use `menuItem(...)` for dropdown items: it matches only text inside the open
   popup, not the same text elsewhere (for example the row's swipe "Delete").
-- They are not part of CI.
+- CI runs them too: the `e2e` job in `.github/workflows/pr.yml` starts an
+  emulator on API 37.2 (Android 17, the target). When it fails, its report and logs are
+  attached to the run as `e2e-reports`. API 31, the oldest supported version,
+  isn't tested in CI.
 
 ## Screenshot baselines
 
@@ -123,7 +163,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`) |
 | Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`) |

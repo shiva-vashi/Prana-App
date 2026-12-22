@@ -3,7 +3,6 @@ package com.shivavashi.prana.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.os.Build
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
@@ -47,8 +46,7 @@ class AndroidGitaWidgetController(context: Context) : GitaWidgetController {
         sloka?.toVerse()
     }
 
-    override fun canAddToHomeScreen(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+    override fun canAddToHomeScreen(): Boolean = AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
     override fun isOnHomeScreen(): Boolean = GitaWidgetProvider.widgetIds(context).isNotEmpty()
 
@@ -57,9 +55,7 @@ class AndroidGitaWidgetController(context: Context) : GitaWidgetController {
         if (isOnHomeScreen()) return true
         val manager = AppWidgetManager.getInstance(context)
         val provider = ComponentName(context, GitaWidgetProvider::class.java)
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            manager.isRequestPinAppWidgetSupported &&
-            manager.requestPinAppWidget(provider, null, null)
+        return manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(provider, null, null)
     }
 
     private fun Sloka.toVerse() = GitaVerse(chapter, verse, translation, explanation, wordMeanings)

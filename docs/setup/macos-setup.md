@@ -131,7 +131,7 @@ Then accept licenses and install the platform:
 
 ```zsh
 sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-35" "build-tools;34.0.0"
+sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
 ```
 
 Set `ANDROID_HOME`:

@@ -90,16 +90,7 @@ class CountListViewModel(
             is CountListIntent.SaveGlobalSettings -> {
                 closeDialog()
                 val current = _state.value.settings
-                runWrite {
-                    updateSettings(
-                        current.copy(
-                            defaultView = intent.defaultView,
-                            sound = intent.sound,
-                            haptics = intent.haptics,
-                            theme = intent.theme,
-                        ),
-                    )
-                }
+                runWrite { updateSettings(intent.settings.copy(sort = current.sort)) }
             }
             is CountListIntent.SetSort -> {
                 val current = _state.value.settings

@@ -1,0 +1,29 @@
+package com.shivavashi.prana.model
+
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+
+/** Japa done by one count on one local day. */
+data class DailyCount(val countId: Long, val day: LocalDate, val amount: Int)
+
+/** Everything a backup file holds. The Gita widget's settings are Android-only and left out. */
+data class BackupData(
+    val createdAt: Instant,
+    val counts: List<Count>,
+    val groups: List<CountGroup>,
+    val members: List<GroupMember>,
+    val daily: List<DailyCount>,
+    val settings: CounterSettings,
+)
+
+/** Why a picked file can't be restored. */
+enum class BackupRejection { TOO_LARGE, INVALID, NEWER_VERSION }
+
+/** The result of checking a picked file. Nothing has been written yet. */
+sealed interface BackupReadResult {
+    data class Ready(val data: BackupData) : BackupReadResult
+    data class Rejected(val reason: BackupRejection) : BackupReadResult
+}
+
+/** Largest backup file the app reads. */
+const val MAX_BACKUP_BYTES: Int = 20 * 1024 * 1024

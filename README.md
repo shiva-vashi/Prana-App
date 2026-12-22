@@ -32,11 +32,17 @@
 
 - **Home page** with a tile for each section: Japa, Gita widget and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
+- **Malas of 108** shown as you count, with a stronger vibration for each one
+- **Easier counting:** the screen stays on, and on Android the volume keys can
+  count (off by default)
 - **Multiple counts and groups** to track different mantras side by side
-- **Insights** on your practice over time
+- **Insights** on your practice over time: per group, and per count with streaks
+  and your best day
 - **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
   to once a day, or on tap, with its own settings page in the app
+- **Daily reminder** at a time you choose (off by default)
 - **Light and dark themes**
+- **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight
 
 Coming next: a scripture reader and a regional calendar (panchang).

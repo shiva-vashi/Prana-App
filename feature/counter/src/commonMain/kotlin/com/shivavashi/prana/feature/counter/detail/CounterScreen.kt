@@ -16,29 +16,37 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
+import com.shivavashi.prana.feature.counter.common.KeepScreenOn
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.common.rememberHaptics
+import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
+import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
@@ -58,6 +66,7 @@ fun CounterScreen(
     onIntent: (CounterIntent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInsights: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.error) {
@@ -73,16 +82,33 @@ fun CounterScreen(
             val backLabel = stringResource(Res.string.action_back)
             val resetLabel = stringResource(Res.string.counter_reset)
             val settingsLabel = stringResource(Res.string.settings_title)
+            val insightsLabel = stringResource(Res.string.group_action_insights)
+            // Two lines of the title must fit, also with a large phone font size.
+            val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp)
+            val titleHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() } * 2 + 16.dp
             TopAppBar(
+                expandedHeight = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, titleHeight),
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
                     ) { Text("←", style = MaterialTheme.typography.titleLarge) }
                 },
-                title = { Text(count?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(
+                        count?.title.orEmpty(),
+                        style = titleStyle,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag(TestTags.COUNTER_TITLE),
+                    )
+                },
                 actions = {
                     if (count != null) {
+                        IconButton(
+                            onClick = onOpenInsights,
+                            modifier = Modifier.semantics { contentDescription = insightsLabel },
+                        ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
@@ -104,6 +130,9 @@ fun CounterScreen(
         if (count != null) {
             GoalReachedPulse(count, enabled = state.haptics)
             GroupsCompletedPulse(state.memberGroups, enabled = state.haptics)
+            MalaCompletedPulse(state.malaPulses, enabled = state.haptics)
+            KeepScreenOn(state.keepsScreenOn)
+            VolumeKeyCounting(count, state, onIntent)
             Column(Modifier.fillMaxSize().padding(padding)) {
                 GroupLines(state.memberGroups)
                 if (count.isCompleted) CompletedBanner()
@@ -136,6 +165,26 @@ private fun CounterBody(count: Count, state: CounterState, onIntent: (CounterInt
     }
 }
 
+/** Volume up adds one and volume down undoes one, with the count's own sound and haptics. */
+@Composable
+private fun VolumeKeyCounting(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+    val feedback = rememberTapFeedback(state.sound, state.haptics)
+    VolumeKeysEffect(
+        enabled = state.countsWithVolumeKeys,
+        onUp = {
+            feedback()
+            onIntent(CounterIntent.Increment)
+        },
+        onDown = {
+            // Nothing to undo at 0, like the disabled undo button.
+            if (count.done > 0) {
+                feedback()
+                onIntent(CounterIntent.Decrement)
+            }
+        },
+    )
+}
+
 /** One small line per group this count is in. */
 @Composable
 private fun GroupLines(groups: List<GroupProgress>) {
@@ -163,6 +212,17 @@ private fun GroupsCompletedPulse(groups: List<GroupProgress>, enabled: Boolean) 
         val before = previous
         if (enabled && before != null && (completed - before).isNotEmpty()) haptics.goalReached()
         previous = completed
+    }
+}
+
+/** A long pulse each time counting completes a mala. */
+@Composable
+private fun MalaCompletedPulse(pulses: Int, enabled: Boolean) {
+    val haptics = rememberHaptics()
+    var previous by remember { mutableIntStateOf(pulses) }
+    LaunchedEffect(pulses) {
+        if (enabled && pulses > previous) haptics.malaCompleted()
+        previous = pulses
     }
 }
 

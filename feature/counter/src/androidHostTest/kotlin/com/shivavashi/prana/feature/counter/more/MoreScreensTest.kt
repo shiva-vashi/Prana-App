@@ -58,6 +58,10 @@ class MoreScreensTest {
     fun more_rowsOpenTheirPages() = runComposeUiTest {
         val opened = mutableListOf<MoreDestination>()
         setContent { MoreScreen(onBack = {}, onOpen = { opened += it }) }
+        onNodeWithTag(MoreTags.REMINDER).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.BACKUP))
+        onNodeWithTag(MoreTags.BACKUP).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.ABOUT))
         onNodeWithTag(MoreTags.ABOUT).performClick()

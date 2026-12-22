@@ -66,10 +66,25 @@ WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
 
 resetCountsOfGroup:
 UPDATE japaCountEntity
-SET done = 0
+SET done = 0, completedAt = NULL
 WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
 
 resetBaselinesOfGroup:
 UPDATE groupMemberEntity
 SET baseline = 0
 WHERE groupId = :groupId;
+
+-- Backup restore keeps ids, so memberships stay linked.
+restoreGroup:
+INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt, collapsed)
+VALUES ?;
+
+restoreMember:
+INSERT INTO groupMemberEntity(groupId, countId, baseline)
+VALUES ?;
+
+deleteAllGroups:
+DELETE FROM japaGroupEntity;
+
+deleteAllMembers:
+DELETE FROM groupMemberEntity;

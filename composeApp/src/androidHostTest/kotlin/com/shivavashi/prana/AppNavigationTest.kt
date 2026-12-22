@@ -3,6 +3,7 @@ package com.shivavashi.prana
 import android.app.Application
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +15,8 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.more.AppInfo
 import com.shivavashi.prana.feature.counter.more.MoreTags
+import com.shivavashi.prana.feature.counter.reminder.ReminderController
+import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.widget.GitaVerse
 import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
@@ -21,6 +24,7 @@ import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.LocalTime
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -48,7 +52,7 @@ class AppNavigationTest {
         RuntimeEnvironment.getApplication().deleteDatabase("prana.db")
         startKoin {
             androidContext(RuntimeEnvironment.getApplication())
-            modules(appModules)
+            modules(appModules + module { single<ReminderController> { StubReminderController() } })
         }
     }
 
@@ -110,15 +114,29 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.MORE).performClick()
         onNodeWithTag(MoreTags.LIST).assertExists()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.ABOUT))
         onNodeWithTag(MoreTags.ABOUT).performClick()
         onNodeWithText("A simple, private japa counter.").assertExists()
         onNodeWithTag(MoreTags.VERSION).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
+        onNodeWithTag(MoreTags.REMINDER).performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(ReminderTags.SWITCH)).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(MoreTags.BACKUP).performClick()
+        onNodeWithTag(TestTags.BACKUP_SAVE).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithText("Last updated ${AppInfo.PRIVACY_UPDATED}").assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         onNodeWithText("Open-source licences").performClick()
         onNodeWithText("${AppInfo.NAME} is built with these open-source libraries. Thank you to their authors.")
             .assertExists()
@@ -136,16 +154,48 @@ class AppNavigationTest {
         onNodeWithText("New count").performClick()
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasText("0")).fetchSemanticsNodes().isNotEmpty() &&
-                onAllNodes(androidx.compose.ui.test.hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
+                onAllNodes(hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithTag(TestTags.BIG_BUTTON).performClick()
         waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(androidx.compose.ui.test.hasTestTag(TestTags.COUNT) and hasText("1"))
+            onAllNodes(hasTestTag(TestTags.COUNT) and hasText("1"))
                 .fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("1", substring = true))
     }
+
+    @Test
+    fun countInsights_openFromTheCounterAndTheRowMenu() = runComposeUiTest {
+        setContent { App() }
+        openJapa()
+        onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        onNodeWithText("New count").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(TestTags.BIG_BUTTON)).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithTag(TestTags.BIG_BUTTON).performClick()
+
+        onNodeWithContentDescription("Insights").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText("Current streak")).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(TestTags.ROW_MENU).performClick()
+        onNodeWithText("Insights").performClick()
+        onNodeWithTag(TestTags.INSIGHTS).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(TestTags.LIST).assertExists()
+    }
+}
+
+/** A reminder that is allowed and schedules nothing. */
+private class StubReminderController : ReminderController {
+    override suspend fun isAllowed() = true
+    override suspend fun schedule(time: LocalTime) = Unit
+    override suspend fun cancel() = Unit
 }
 
 /** A widget controller with one verse, standing in for the Android one. */

@@ -4,6 +4,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -19,6 +20,9 @@ interface CountsRepository {
     fun observeCount(id: Long): Flow<Count?>
 
     fun observeSettings(): Flow<CounterSettings>
+
+    /** The count's net japa for each day recorded, oldest first. */
+    fun observeDailyTotals(countId: Long): Flow<List<DayTotal>>
 
     /** Creates a count starting at 0; returns its id. */
     suspend fun create(title: String, goal: Int?): Outcome<Long>

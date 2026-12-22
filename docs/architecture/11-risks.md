@@ -1,6 +1,6 @@
 ---
 title: 11. Risks and technical debt
-last_updated: 2026-12-11
+last_updated: 2026-12-21
 ---
 
 # 11. Risks and technical debt
@@ -11,7 +11,7 @@ last_updated: 2026-12-11
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| No backup or sync | Losing or resetting the phone loses all counts | Document it; consider an export file later (no network needed) |
+| No sync; backup is manual | Losing or resetting the phone loses counts changed since the last backup | More → Back up and restore saves and restores a file (no network needed) |
 | Schema change without migration | App update crashes or wipes data | Every change gets the next numbered `.sqm` migration; `PranaDatabaseSchemaTest` checks the schema |
 | Lost upload keystore | Cannot ship updates that install over the old app | Keep an offline backup of the keystore and passwords |
 | iOS free provisioning | App stops opening after 7 days | Re-run from Xcode weekly; paid account if wider iOS use is needed |
@@ -21,7 +21,8 @@ last_updated: 2026-12-11
 
 - `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
 - `AppError.Network` and the analytics/crash interfaces exist but have no real use.
-- iOS has no automated tests or CI job; it is verified by hand on a Mac.
+- iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so
+  how it behaves is checked by hand on a Mac or iPhone.
 
 ## Known issues
 

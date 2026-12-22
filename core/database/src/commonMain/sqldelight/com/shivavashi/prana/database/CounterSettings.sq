@@ -5,7 +5,9 @@ CREATE TABLE counterSettingsEntity (
     haptics INTEGER NOT NULL DEFAULT 1,
     sortField TEXT NOT NULL DEFAULT 'STARTED',
     sortDescending INTEGER NOT NULL DEFAULT 1,
-    themeMode TEXT NOT NULL DEFAULT 'SYSTEM'
+    themeMode TEXT NOT NULL DEFAULT 'SYSTEM',
+    keepScreenOn INTEGER NOT NULL DEFAULT 1,
+    volumeKeys INTEGER NOT NULL DEFAULT 0
 );
 
 selectSettings:
@@ -14,5 +16,9 @@ FROM counterSettingsEntity
 WHERE id = 0;
 
 upsertSettings:
-INSERT OR REPLACE INTO counterSettingsEntity(id, defaultView, sound, haptics, sortField, sortDescending, themeMode)
-VALUES (0, :defaultView, :sound, :haptics, :sortField, :sortDescending, :themeMode);
+INSERT OR REPLACE INTO counterSettingsEntity(
+    id, defaultView, sound, haptics, sortField, sortDescending, themeMode, keepScreenOn, volumeKeys
+)
+VALUES (
+    0, :defaultView, :sound, :haptics, :sortField, :sortDescending, :themeMode, :keepScreenOn, :volumeKeys
+);

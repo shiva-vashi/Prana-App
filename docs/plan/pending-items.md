@@ -1,0 +1,85 @@
+---
+title: Pending items
+last_updated: 2026-12-22
+---
+
+# Pending items
+
+[Docs](../README.md) › Plan › Pending items
+
+What is left from the December 2026 improvements. The work is on the
+`improvements` branch and isn't in `main` or any release yet. Tick an item off
+in the commit that finishes it, and delete this file when nothing is left.
+
+## 1. To build
+
+- [ ] **Startup profile.** `androidApp/src/main/baseline-prof.txt` names classes
+  that have moved or are gone, so much of it does nothing.
+  - **Decision needed:** a generated profile needs two new build-only packages,
+    the `androidx.baselineprofile` plugin and
+    `androidx.benchmark:benchmark-macro-junit4`. Without them, the names can only
+    be corrected by hand.
+  - **Done when:** every rule matches a class in the release build, and startup
+    is measured before and after.
+- [ ] **Clean up unused code and old docs.**
+  - `:core:analytics` and `AppError.Network` have no real use. Removing the module
+    also means updating `settings.gradle.kts`, `build.gradle.kts`,
+    `composeApp/build.gradle.kts` and the architecture pages.
+  - `groupMemberEntity.baseline` is always 0. Removing it needs a migration, and
+    backup files contain it, so files made before the change must still restore.
+  - `docs/plan/implementation-plan.md` describes the first design. Mark it as
+    history or remove it.
+  - **Done when:** the technical debt list in
+    [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
+
+## 2. To check by hand
+
+- [ ] **On an iPhone.** CI only builds the iOS app; none of this has been run there:
+  - back up to a file, restore it, and try a damaged file
+  - the daily reminder: allow and deny the permission, and see it arrive
+  - the screen stays on while counting, and can switch off again after leaving
+  - the vibration for a tap, a full mala and a reached goal
+  - malas, count Insights and the counter title
+- [ ] **On an Android phone, with the release build.** Everything so far ran on
+  emulators. Install over the current release and check that the counts are still
+  there, then try the volume keys, vibration and the reminder overnight.
+  Make a backup first if the installed version has one.
+
+## 3. To release
+
+- [x] **Second CI run.** All jobs passed twice in a row on `8edd389`
+  ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
+  [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
+- [ ] **Pull request** from `improvements` to `main`. It needs one approval and a
+  passing `verify`.
+- [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
+  required yet. See [branch protection](../ci/branch-protection.md).
+- [ ] **Raise the version.** `appVersionName` is still `1.0.0`, which is already
+  released. The App Release workflow refuses a version that doesn't match it.
+- [ ] **Tell users about Android 12.** The app now needs Android 12 or newer.
+  Phones on Android 7 to 11 get no more updates, so say it in the release notes.
+
+## 4. Later
+
+- [ ] Japa master page and group page:
+  [designed, not built](japa-master-and-group-view.md).
+- [ ] Scripture reader and panchang.
+- [ ] iOS status bar icons ignore the in-app theme
+  ([known issue](../architecture/11-risks.md#known-issues)).
+- [ ] Other languages. **On hold by choice**, so don't start this without asking.
+
+## Already done
+
+| Improvement | Commit |
+| --- | --- |
+| Group reset unlocks finished counts | `abb4722` |
+| Target SDK 36 for Google Play | `3a324ec` |
+| Correct day after a time zone change | `2a90aff` |
+| Back up and restore | `6fb0f51` |
+| Malas, screen stays on, volume keys | `eeeaefa` |
+| Insights for each count | `e40871f` |
+| Full title on the counter | `05aade6` |
+| Daily reminder | `d15c7c8` |
+| iOS build in CI | `97e446b`, `311772b` |
+| End-to-end tests in CI | `e60d83b`, `a772fe4`, `06401ac`, `708403e` |
+| Android 12 or newer | `8edd389` |

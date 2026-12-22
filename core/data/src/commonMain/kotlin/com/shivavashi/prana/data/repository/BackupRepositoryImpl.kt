@@ -1,0 +1,107 @@
+package com.shivavashi.prana.data.repository
+
+import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.error.AppError
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.data.backup.BackupFormat
+import com.shivavashi.prana.database.GroupMemberEntity
+import com.shivavashi.prana.database.JapaGroupEntity
+import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.repository.BackupRepository
+import com.shivavashi.prana.model.BackupData
+import com.shivavashi.prana.model.BackupReadResult
+import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+
+/** [BackupRepository] over the SQLDelight database and the [BackupFormat] file. */
+class BackupRepositoryImpl(
+    database: PranaDatabase,
+    private val dispatchers: DispatcherProvider,
+    private val clock: Clock = Clock.System,
+) : BackupRepository {
+
+    private val counts = database.japaCountQueries
+    private val groups = database.japaGroupQueries
+    private val settings = database.counterSettingsQueries
+
+    override suspend fun export(): Outcome<ByteArray> = withContext(dispatchers.io) {
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            val bytes = BackupFormat.encode(snapshot())
+            // A file the app couldn't read back would be no backup.
+            check(bytes.size <= MAX_BACKUP_BYTES) { "Backup is ${bytes.size} bytes" }
+            Outcome.Success(bytes)
+        } catch (error: Exception) {
+            Outcome.Failure(AppError.Storage(error))
+        }
+    }
+
+    override suspend fun read(bytes: ByteArray): BackupReadResult =
+        withContext(dispatchers.default) { BackupFormat.decode(bytes) }
+
+    override suspend fun restore(data: BackupData): Outcome<Unit> = withContext(dispatchers.io) {
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            replaceAll(data)
+            Outcome.Success(Unit)
+        } catch (error: Exception) {
+            Outcome.Failure(AppError.Storage(error))
+        }
+    }
+
+    /** One transaction, so the tables are read at the same moment. */
+    private fun snapshot(): BackupData = counts.transactionWithResult {
+        BackupData(
+            createdAt = clock.now(),
+            counts = counts.selectAll().executeAsList().map { it.toDomain() },
+            groups = groups.selectGroups().executeAsList().map { it.toDomain() },
+            // Memberships of a deleted count stay in the database for Undo, not in a backup.
+            members = groups.selectMembers(::toMember).executeAsList(),
+            daily = counts.selectDaily().executeAsList()
+                .map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
+            settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
+        )
+    }
+
+    private fun replaceAll(data: BackupData) = counts.transaction {
+        counts.deleteAll()
+        counts.deleteAllDaily()
+        groups.deleteAllGroups()
+        groups.deleteAllMembers()
+
+        data.counts.forEach { counts.restoreCount(it.toEntity()) }
+        data.groups.forEach {
+            groups.restoreGroup(
+                JapaGroupEntity(
+                    id = it.id,
+                    name = it.name,
+                    description = it.description,
+                    target = it.target.toLong(),
+                    targetDate = it.targetDate?.toString(),
+                    createdAt = it.createdAt.toEpochMilliseconds(),
+                    collapsed = it.collapsed.toLong(),
+                ),
+            )
+        }
+        data.members.forEach {
+            groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
+        }
+        data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
+        with(data.settings) {
+            settings.upsertSettings(
+                defaultView = defaultView.name,
+                sound = sound.toLong(),
+                haptics = haptics.toLong(),
+                sortField = sort.field.name,
+                sortDescending = sort.descending.toLong(),
+                themeMode = theme.name,
+                keepScreenOn = keepScreenOn.toLong(),
+                volumeKeys = volumeKeys.toLong(),
+            )
+        }
+    }
+}

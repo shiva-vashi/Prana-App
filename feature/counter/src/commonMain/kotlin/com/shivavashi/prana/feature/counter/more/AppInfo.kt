@@ -13,6 +13,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_b
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_delete_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_body
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_feedback_title
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_notifications_body
+import com.shivavashi.prana.feature.counter.generated.resources.privacy_notifications_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_body
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sends_title
 import com.shivavashi.prana.feature.counter.generated.resources.privacy_sharing_body
@@ -42,7 +44,7 @@ object AppInfo {
 
     /** Public privacy policy: this repo's GitHub Pages site, served from docs/ (see docs/README.md). */
     const val PRIVACY_URL = "https://shiva-vashi.github.io/Prana-App/"
-    const val PRIVACY_UPDATED = "28 November 2026"
+    const val PRIVACY_UPDATED = "21 December 2026"
 }
 
 /** A titled block of text; [arg], if any, fills the body's %1$s placeholder. */
@@ -53,6 +55,7 @@ val privacyPolicy: List<InfoSection> = listOf(
     InfoSection(Res.string.privacy_short_title, Res.string.privacy_short_body, AppInfo.NAME),
     InfoSection(Res.string.privacy_stores_title, Res.string.privacy_stores_body),
     InfoSection(Res.string.privacy_sends_title, Res.string.privacy_sends_body),
+    InfoSection(Res.string.privacy_notifications_title, Res.string.privacy_notifications_body),
     InfoSection(Res.string.privacy_sharing_title, Res.string.privacy_sharing_body),
     InfoSection(Res.string.privacy_feedback_title, Res.string.privacy_feedback_body),
     InfoSection(Res.string.privacy_delete_title, Res.string.privacy_delete_body),

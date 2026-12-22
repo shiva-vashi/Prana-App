@@ -19,6 +19,9 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
         androidHostTest.dependencies {
             implementation(kotlin("test"))
             implementation(projects.core.testing)

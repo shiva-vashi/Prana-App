@@ -32,6 +32,7 @@ GOALS AND GROUPS
 • Group several counts toward one shared target
 • Set a target date and see days left and the daily pace you need
 • Insights: a daily progress chart against the pace you need, and each count's share
+• Insights for each count: current and longest streak, best day and average
 • Share a group with family or friends as a link – they tap it to add the same group
 • Finished groups move to a Completed section
 
@@ -39,6 +40,7 @@ MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
+• An optional daily reminder at the time you choose
 • Sort by count, start date or name
 • Confirm before deleting, with undo
 

@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-15
+last_updated: 2026-12-21
 ---
 
 # Module interfaces
@@ -36,6 +36,7 @@ renameCount(id, "Gayatri 108")
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
+| `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
 | `create(title, goal)` | `Outcome<Long>` | New id; starts at 0 |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
@@ -56,8 +57,26 @@ renameCount(id, "Gayatri 108")
 | `update(id, …, countIds)` | `Outcome<Unit>` | Syncs membership |
 | `setCollapsed(id, collapsed)` | `Outcome<Unit>` | |
 | `setGroupsForCount(countId, groupIds)` | `Outcome<Unit>` | |
-| `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 |
+| `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
 | `delete(id, deleteCounts)` | `Outcome<Unit>` | Optionally deletes member counts |
+
+## `BackupRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `export()` | `Outcome<ByteArray>` | A backup of everything, read in one transaction |
+| `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
+| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
+
+`BackupScreen` (`:feature:counter`) picks files through `BackupFilePicker`:
+the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
+
+## `ReminderRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<Reminder>` | Off at 6:00 AM if no row yet |
+| `save(reminder)` | `Outcome<Unit>` | Only stores it; the `ReminderController` schedules it |
 
 ## Use cases (`:core:domain`)
 
@@ -68,6 +87,16 @@ renameCount(id, "Gayatri 108")
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ImportGroupUseCase` → `Imported`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+Count insights: `ObserveCountInsightsUseCase` (the count and its days).
+`countStats(days, today)` is the pure function behind the figures: `CountStats`
+with today, current and longest streak, best day, average on active days and the
+first active day.
+
+Backup: `CreateBackupUseCase`, `ReadBackupUseCase`, `RestoreBackupUseCase`.
+
+Reminder: `ObserveReminderUseCase`, `SaveReminderUseCase`, and the pure function
+`nextReminder(now, time, zone)`.
 
 ## Feature entry point (`:feature:counter`)
 
@@ -80,7 +109,25 @@ fun NavGraphBuilder.counterSection(
 ```
 
 Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow),
-`CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`.
+`CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
+`CountInsightsRoute(countId)`.
+
+### Daily reminder
+
+`ReminderScreen` needs a platform `ReminderController`:
+
+```kotlin
+interface ReminderController {
+    suspend fun isAllowed(): Boolean
+    suspend fun schedule(time: LocalTime)
+    suspend fun cancel()
+}
+```
+
+Android binds `AndroidReminderController` in `PranaApplication` (`reminderModule`);
+iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
+`isAllowed()` can change at any time in the phone's settings, so the page checks it
+whenever it is shown.
 
 ## App start page (`:composeApp`)
 
@@ -114,7 +161,7 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule`). iOS binds none, so Home hides the tile.
+(`appModules + gitaWidgetModule + reminderModule`). iOS binds none, so Home hides the tile.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
 

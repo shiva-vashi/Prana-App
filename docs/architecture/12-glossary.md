@@ -1,6 +1,6 @@
 ---
 title: 12. Glossary
-last_updated: 2026-12-05
+last_updated: 2026-12-21
 ---
 
 # 12. Glossary
@@ -20,7 +20,8 @@ last_updated: 2026-12-05
 | Daily pace | Japa per day needed to finish on time, counting today |
 | Ended (group) | Not complete and past its target date |
 | Big Plus / Big Minus / Classic | Counter layouts: large add button, countdown from goal, or compact |
-| Insights | Per-group chart of daily totals |
+| Insights | Charts and figures on daily totals, for a group or for one count |
+| Streak | Local days in a row with a net total above 0; the current one still stands while today has nothing yet |
 | Group link | `prana://group?…` or the `g.html` web link that shares a group's definition |
 | KMP | Kotlin Multiplatform |
 | CMP | Compose Multiplatform |

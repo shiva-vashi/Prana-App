@@ -10,7 +10,7 @@
         1. Verify prerequisites (winget, git, PowerShell).
         2. Install JDK 17 (Microsoft OpenJDK) and set JAVA_HOME.
         3. Install the Android command-line tools.
-        4. Install SDK packages (platform-tools, platform 35, build-tools) and
+        4. Install SDK packages (platform-tools, platform 37.2, build-tools) and
            accept all licenses; set ANDROID_HOME.
         5. Write local.properties (gitignored, machine-specific).
         6. Build the debug APK.
@@ -54,9 +54,9 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 # ---- Pinned versions (keep in sync with gradle/libs.versions.toml) ----------
-$PLATFORM      = "platforms;android-35"
-$BUILD_TOOLS   = "build-tools;34.0.0"   # AGP 8.7.3's default; nothing sets buildToolsVersion
-$SYSTEM_IMAGE  = "system-images;android-35;google_apis;x86_64"
+$PLATFORM      = "platforms;android-37.2"
+$BUILD_TOOLS   = "build-tools;36.0.0"   # AGP 9.5's default; nothing sets buildToolsVersion
+$SYSTEM_IMAGE  = "system-images;android-37.2;google_apis;x86_64"
 $AVD_NAME      = "prana_pixel"
 $AVD_DEVICE    = "pixel_6"
 $CMDLINE_URL   = "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip"
@@ -143,10 +143,10 @@ Write-Ok "licenses accepted"
 
 Write-Step "Installing SDK packages ($PLATFORM, $BUILD_TOOLS, platform-tools)"
 ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" "platform-tools" $PLATFORM $BUILD_TOOLS | Out-Null
-foreach ($p in @("$sdk\platform-tools\adb.exe", "$sdk\platforms\android-35", "$sdk\build-tools\34.0.0")) {
+foreach ($p in @("$sdk\platform-tools\adb.exe", "$sdk\platforms\android-37.2", "$sdk\build-tools\36.0.0")) {
     if (-not (Test-Path $p)) { Fail "Expected SDK component missing: $p" }
 }
-Write-Ok "platform-tools + platform 35 + build-tools 34 installed"
+Write-Ok "platform-tools + platform 37.2 + build-tools 36 installed"
 
 # ============================================================================
 # 5. local.properties
@@ -177,10 +177,10 @@ if ($WithEmulator) {
     Write-Step "Installing emulator + system image ($SYSTEM_IMAGE)"
     ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" "emulator" $SYSTEM_IMAGE | Out-Null
     # Integrity check: a truncated download leaves no system.img. Repair once.
-    $imgDir = "$sdk\system-images\android-35\google_apis\x86_64"
+    $imgDir = "$sdk\system-images\android-37.2\google_apis\x86_64"
     if (-not (Test-Path "$imgDir\system.img")) {
         Write-Info "system.img missing (truncated download) — repairing..."
-        Remove-Item "$sdk\system-images\android-35" -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item "$sdk\system-images\android-37.2" -Recurse -Force -ErrorAction SilentlyContinue
         ("y`n" * 100) | & $sdkmanager --sdk_root="$sdk" $SYSTEM_IMAGE | Out-Null
     }
     if (-not (Test-Path "$imgDir\system.img")) { Fail "system image incomplete at $imgDir." }
@@ -191,6 +191,10 @@ if ($WithEmulator) {
     $haveAvd = (& $avdmanager list avd 2>$null) -match "Name:\s*$AVD_NAME"
     if (-not $haveAvd) {
         "no" | & $avdmanager create avd -n $AVD_NAME -k $SYSTEM_IMAGE -d $AVD_DEVICE --force
+        # The default 800 MB of storage is too small to install the app on Android 17.
+        $avdConfig = "$HOME\.android\avd\$AVD_NAME.avd\config.ini"
+        (Get-Content $avdConfig) -replace '^disk\.dataPartition\.size=.*', 'disk.dataPartition.size=6442450944' |
+            Set-Content $avdConfig -Encoding ascii
     }
     Write-Ok "AVD '$AVD_NAME' present"
 

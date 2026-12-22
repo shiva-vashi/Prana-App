@@ -146,7 +146,7 @@ private fun Summary(progress: GroupProgress) {
 }
 
 @Composable
-private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
+internal fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?, showStats: Boolean = true) {
     ChartCard(stringResource(Res.string.insights_daily)) {
         val past = days.filter { today == null || it.day <= today }
         val active = past.filter { it.amount > 0 }
@@ -160,7 +160,8 @@ private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
                 add(stringResource(Res.string.insights_avg, formatCount(active.sumOf { it.amount } / active.size)))
             }
         }
-        Text(stats.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        // A count's page lists its own stats, over its whole history rather than the days drawn.
+        if (showStats) Text(stats.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
         if (pace != null) {
             Text(
                 stringResource(Res.string.insights_pace, formatCount(pace)),
@@ -192,7 +193,7 @@ private fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?) {
                 }
             }
         }
-        if (active.isEmpty()) {
+        if (showStats && active.isEmpty()) {
             Hint(stringResource(Res.string.insights_empty_days))
         }
     }
@@ -312,7 +313,7 @@ private fun ShareBar(count: Count, total: Int) {
 }
 
 @Composable
-private fun ChartCard(title: String, content: @Composable () -> Unit) {
+internal fun ChartCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -323,7 +324,7 @@ private fun ChartCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,

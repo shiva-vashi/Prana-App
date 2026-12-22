@@ -1,6 +1,6 @@
 ---
 title: Getting started
-last_updated: 2026-12-15
+last_updated: 2026-12-22
 ---
 
 # Getting started
@@ -14,7 +14,7 @@ This tutorial takes you from a fresh clone to Prana running on an emulator or ph
 | Tool | Version | Notes |
 | --- | --- | --- |
 | JDK | 17 (Temurin) | Required by AGP 9.5 |
-| Android SDK | Platform 35, build-tools 35 | Installed by the setup script |
+| Android SDK | Platform 37.2, build-tools 36 | Installed by the setup script |
 | PowerShell | 7+ | Windows setup script |
 | Xcode | Current | Only for iOS, on a Mac |
 

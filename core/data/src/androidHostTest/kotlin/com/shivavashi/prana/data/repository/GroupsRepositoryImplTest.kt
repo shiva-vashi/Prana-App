@@ -9,11 +9,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Real SQLDelight queries for groups and memberships. */
 class GroupsRepositoryImplTest {
@@ -34,7 +38,11 @@ class GroupsRepositoryImplTest {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PranaDatabase.Schema.create(driver)
         val db = PranaDatabase(driver)
-        counts = CountsRepositoryImpl(db, dispatchers)
+        // A fixed moment, so a test that crosses midnight still records one day.
+        val noon = object : Clock {
+            override fun now() = Instant.parse("2026-12-21T12:00:00Z")
+        }
+        counts = CountsRepositoryImpl(db, dispatchers, noon) { TimeZone.UTC }
         groups = GroupsRepositoryImpl(db, dispatchers)
     }
 
@@ -86,6 +94,23 @@ class GroupsRepositoryImplTest {
         groups.reset(g)
         assertEquals(0, counts.observeCount(a).first()!!.done)
         assertEquals(0, groups.observeMembers().first().single().baseline)
+    }
+
+    @Test
+    fun resetUnlocksFinishedCountsSoTheyCanBeCountedAgain() = runTest {
+        val a = (counts.create("A", 10) as Outcome.Success).value
+        counts.setDone(a, 10)
+        counts.completeReached()
+        val g = (groups.create("G", null, 10, null, setOf(a)) as Outcome.Success).value
+        assertTrue(counts.observeCount(a).first()!!.isCompleted)
+
+        groups.reset(g)
+
+        val reset = counts.observeCount(a).first()!!
+        assertEquals(0, reset.done)
+        assertFalse(reset.isCompleted)
+        counts.adjust(a, 1)
+        assertEquals(1, counts.observeCount(a).first()!!.done)
     }
 
     @Test
