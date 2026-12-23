@@ -43,11 +43,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.CounterTapControls
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
-import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.counter_add_one
 import com.shivavashi.prana.feature.counter.generated.resources.counter_count_down

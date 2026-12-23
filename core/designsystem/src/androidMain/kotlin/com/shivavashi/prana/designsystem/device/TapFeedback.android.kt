@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.counter.common
+package com.shivavashi.prana.designsystem.device
 
 import android.content.Context
 import android.media.AudioManager

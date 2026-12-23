@@ -100,7 +100,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state) |
-| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `popBackStackSafely` (`navigation/`) |
 | `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
@@ -132,7 +132,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel`, `dayRange` (the days both draw) |
-| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback`, `UiError`, `TestTags` |
+| `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback` (what mutes the app-wide feedback on the counter), `UiError`, `TestTags` |
 | `navigation` | `CounterNavigation`: routes and `counterSection` |
 | `di` | `counterModule` |
 

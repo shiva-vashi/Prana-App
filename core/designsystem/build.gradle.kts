@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.datetime)
+            implementation(libs.jetbrains.navigation.compose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

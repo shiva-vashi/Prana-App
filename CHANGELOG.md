@@ -284,6 +284,8 @@ workflow.
   `CountsRepository`. Saved settings and backup files stay as they are.
 - Code only: pages share one error message effect, number field, section title and hint text from `:core:designsystem`,
   instead of each having a copy.
+- Code only: the tap feedback of the whole app and going back a page moved from `:feature:counter` to
+  `:core:designsystem`.
 
 ### Removed
 - Code only: the analytics tracker and its events, which nothing used. Prana still has no analytics.

@@ -11,10 +11,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.shivavashi.prana.designsystem.device.AppTapFeedback
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.feature.counter.common.AppTapFeedback
 import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.model.ThemeMode
 import org.koin.compose.koinInject

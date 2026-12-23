@@ -32,13 +32,13 @@ import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
+import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
-import com.shivavashi.prana.feature.counter.common.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset

@@ -8,13 +8,13 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsFields
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
-import com.shivavashi.prana.feature.counter.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
 import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.reminder.navigation.ReminderRoute
