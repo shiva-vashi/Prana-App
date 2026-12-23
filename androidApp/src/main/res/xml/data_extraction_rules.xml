@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own backup (Android 12 and newer). No include or exclude: all of the app's data is kept, both in the
+     Google account backup and when moving to a new phone, as the privacy policy says. -->
+<data-extraction-rules>
+    <cloud-backup />
+    <device-transfer />
+</data-extraction-rules>

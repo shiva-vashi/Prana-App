@@ -3,7 +3,7 @@
 > **Planned.** You need a developer account and, for a personal account, a 14-day closed test with 12+ testers.
 >
 > **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
-> - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one.
+> - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one, and back it up first: GitHub's `KEYSTORE_BASE64` secret can't be read back.
 > - In Step 7, **Use Google-generated key** signs the Play app differently from the GitHub app. People who have the GitHub app then can't update to the Play one: they must back up, uninstall and restore. To avoid that, give Play App Signing the existing key instead. This is hard to change after the first release.
 
 Everything from "I have the app on my phone" to "anyone can install it from the Play Store", in order. Plan on **an afternoon of work**, then **about 2–3 weeks of waiting** (Google requires a 14-day test for new personal accounts, see Step 7).
@@ -16,13 +16,13 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 
 | Item | Where | Status |
 |---|---|---|
-| App version 1.0.0 | `gradle/libs.versions.toml` | ✅ |
+| App version 1.1.0 | `gradle/libs.versions.toml` | ✅ |
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
-| Privacy policy text | `docs/privacy-policy.md` | ✅ needs hosting (Step 2) |
+| Privacy policy text | `docs/privacy-policy.md` | ✅ online; the newest text goes live once it is on `main` |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
-| Screenshots + feature graphic | — | ❌ you'll make these (Step 5) |
-| Upload key | — | ❌ you'll make this (Step 3) |
+| Screenshots + feature graphic | `docs/release/google-play/` | ✅ |
+| Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
 
 ---
 
@@ -36,7 +36,9 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 
 > A personal account shows your **legal name** as the developer on the Play Store.
 
-## Step 2 — Put the privacy policy online (free, ~2 minutes)
+## Step 2 — Put the privacy policy online (done)
+
+This is already set up. Only check that the page opens; the steps are here in case it ever has to be redone.
 
 Google needs a public web link. This repo is public, so GitHub Pages can serve it straight from the `docs` folder:
 
@@ -48,7 +50,7 @@ The same site also hosts **`docs/g.html`**, the page group share links open (**h
 
 Both links are built into the app: `PRIVACY_URL` in `feature/settings/src/commonMain/kotlin/com/shivavashi/prana/feature/settings/AppInfo.kt` and `WEB_PAGE` in `core/model/src/commonMain/kotlin/com/shivavashi/prana/model/GroupShare.kt`. If you ever rename the repo, change both.
 
-## Step 3 — Create your upload key (one time, keep it safe!)
+## Step 3 — Create your upload key (only if the 1.0.0 key is lost)
 
 The upload key proves future updates come from you.
 
@@ -72,22 +74,19 @@ The upload key proves future updates come from you.
 
 ## Step 4 — Build the release file (.aab)
 
-```powershell
-cd "D:\Work\Orgs\shiva-vashi\Prana App"
-```
-```powershell
-.\gradlew.bat :androidApp:bundleRelease
-```
+1. Merge the work into `main`.
+2. On GitHub, open **Actions → App Release → Run workflow**. Enter version `1.1.0`, type **stable**, branch **main**, and tick **draft**.
+3. When it is done, open **Releases**, then the draft, and download `androidApp-release.aab`.
 
-Your file is here:
-`androidApp\build\outputs\bundle\release\androidApp-release.aab`
+Keep the release a draft until the Play listing is live: the app's **Share Prana** and **Check for updates** open the Play page.
+
+> Always upload the file from App Release. It is signed with the upload key, and its version code is above 1000. A file built on your PC has version code 1, which Play refuses after a higher one.
 
 Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
 
-## Step 5 — Make screenshots and the feature graphic
+## Step 5 — Screenshots and the feature graphic (done)
 
-- **Screenshots (2–8):** on your phone, press **Power + Volume down**. Good shots: the count list with a group, Big Plus, Big Minus, a group with days left, and night mode.
-- **Feature graphic (1024 × 500):** make it free on canva.com. Use a saffron (#FF9933) background, `docs/release/google-play/play-icon-512.png`, and the text "Prana – Japa Counter".
+These are ready, and listed in [store-listing.md](store-listing.md#graphics-checklist). Retake the screenshots when the screens change.
 
 ## Step 6 — Create the app in Play Console
 
@@ -110,7 +109,7 @@ Optional but recommended: also install the release version on your phone to chec
 | **Data safety** | See the table below |
 | **Government app** | No |
 | **Financial features** | None |
-| **Health** | No health features |
+| **Health apps** | **Stress Management, Relaxation, Mental Acuity**, for Breathe and Silence. No medical advice, no Health Connect. |
 | **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots |
 | **App category** | Lifestyle; contact email shiva.vashi.hari@gmail.com |
 
@@ -127,8 +126,8 @@ Google requires new personal developer accounts to run a **closed test with at l
 2. **Testers:** create an email list of **12 or more** friends/family. They need Gmail or Google accounts, on Android phones.
 3. **Create new release → upload** `androidApp-release.aab`.
    - When asked about **Play App Signing**, choose **Use Google-generated key** (recommended).
-   - Release name: `1.0.0`
-   - Release notes: `First release.`
+   - Release name: `1.1.0`
+   - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500).
 4. **Review → Start rollout.** Google reviews it, usually within 1–3 days.
 5. Share the **opt-in link** from the track page with your testers. Each must open it, tap **Become a tester**, and install the app.
 6. Testers keep it installed for **14 days**. Ask them for feedback (they can use **More → Send feedback**).
@@ -148,17 +147,18 @@ After 14 days, Play Console unlocks **Apply for production**.
 ## Releasing an update later
 
 1. Make your changes, then raise the version in `gradle/libs.versions.toml`:
-   - `appVersionName` → e.g. `1.0.1`
-   - `appVersionCode` → **always +1** (e.g. `2`). Play rejects a file with a code it has seen before.
+   - `appVersionName` → e.g. `1.1.1`
+   - Leave `appVersionCode` alone. App Release sets a higher one by itself.
 2. Add a line to `CHANGELOG.md`.
-3. Build: `.\gradlew.bat :androidApp:bundleRelease`
+3. Merge to `main`, run App Release and download the `.aab` (Step 4).
 4. **Play Console → Production → Create new release**, upload, then roll out.
 
 ## Common problems
 
 | Problem | Fix |
 |---|---|
-| *"Version code 1 has already been used"* | Increase `appVersionCode` (Updating, step 1). |
+| *"Version code … has already been used"* | Run App Release again and upload its new `.aab`. |
+| *"The release bundle needs the upload key"* | `bundleRelease` found no `keystore.properties`. Use App Release, or see Step 3. |
 | *"The Android App Bundle was signed with the wrong key"* | You built without `keystore.properties`, or with a different `.jks`. Check Step 3. |
 | *"Privacy policy URL is invalid"* | Open the link in a private browser window. It must load without logging in. |
 | App rejected for metadata | Avoid words like "best" or "#1", and don't use other apps' names in the listing. |

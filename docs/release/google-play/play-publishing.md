@@ -28,12 +28,12 @@ upload.
    keyPassword=…
    ```
 
-   Without it, release builds fall back to the debug key (fine for local smoke
-   tests, not for Play).
+   Without it, `assembleRelease` falls back to the debug key (fine for local smoke
+   tests) and `bundleRelease` stops with an error, because Play refuses that key.
 
 ## Per-release upload (internal track first)
 
-**Manual (start here):** download the `.aab` from the GitHub Release and upload
+**Manual (start here):** run App Release as a **draft**, download the `.aab` from the draft release and upload
 it to the Play Console **Internal testing** track. Promote to Closed → Production
 with a staged rollout.
 
@@ -59,9 +59,13 @@ asset:
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.
 
+## Health apps declaration
+
+Every app must fill in this form. Prana has guided breathing and timed silent sitting, so choose
+**Stress Management, Relaxation, Mental Acuity**. It gives no medical advice and uses no Health Connect data.
+See [Google's help page](https://support.google.com/googleplay/android-developer/answer/14738291).
+
 ## Crash symbols
 
-Upload the R8 `mapping.txt`
-(`composeApp/build/outputs/mapping/release/mapping.txt`) for every version so
-crash reports de-obfuscate. The Play Console accepts it per release; a crash
-vendor (Crashlytics/Sentry) can ingest it directly once wired.
+Nothing to upload: the App Bundle holds the R8 mapping, so Play de-obfuscates crash reports by itself.
+For an APK's crash, the file is `androidApp/build/outputs/mapping/release/mapping.txt` of that same build.

@@ -21,16 +21,14 @@ which does the rest.
 - [ ] Changelog updated
 - [ ] Release `.aab` built with R8 and signed with the upload key
 - [ ] Smoke-tested on a physical device (install, core flow, no crash)
-- [ ] Play Data Safety form + store listing current (see `play-publishing.md`)
-- [ ] R8 mapping file archived for this version (crash de-obfuscation)
+- [ ] Play Data Safety form, health apps declaration and store listing current (see `play-publishing.md`)
 - [ ] Rolled out to the internal track first, then staged to production
 
 ## Rollout discipline
 
 Use Play's staged rollout (10% → 50% → 100%), watching the crash-free rate
-before widening. Keep the ability to halt. Upload the R8 `mapping.txt`
-(`composeApp/build/outputs/mapping/release/mapping.txt`) every release or crash
-reports are unreadable.
+before widening. Keep the ability to halt. The App Bundle holds the R8 mapping, so
+Play shows readable crash reports without an upload.
 
 ## Secrets (GitHub Actions encrypted secrets — never in VCS)
 

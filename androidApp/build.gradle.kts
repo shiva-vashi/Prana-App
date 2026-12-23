@@ -71,6 +71,20 @@ android {
     }
 }
 
+// Google Play refuses a bundle signed with the debug key, so don't build one. The APK may still use that key.
+val checkUploadKey = tasks.register("checkUploadKey") {
+    val hasUploadKey = hasReleaseKeystore
+    doLast {
+        if (!hasUploadKey) {
+            throw GradleException(
+                "The release bundle needs the upload key: add keystore.properties " +
+                    "(docs/release/google-play/play-publishing.md), or run the App Release workflow.",
+            )
+        }
+    }
+}
+tasks.matching { it.name == "buildReleasePreBundle" }.configureEach { dependsOn(checkUploadKey) }
+
 dependencies {
     implementation(projects.composeApp)
     implementation(projects.core.domain)

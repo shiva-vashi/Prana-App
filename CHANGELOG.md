@@ -8,6 +8,8 @@ workflow.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 - **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
   minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
@@ -219,6 +221,11 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- Android's own backup now has explicit rules for Android 12 and newer (`data_extraction_rules.xml`). What it
+  backs up is the same as before: all of the app's data.
+- Google Play: a feature graphic, phone screenshots and a 32-bit icon are ready in `docs/release/google-play/`.
+  The guide uses the App Bundle that App Release builds, and its answer to the health apps form now names
+  meditation and relaxation.
 - On Android, **Check for updates** and **Share Prana** open Google Play instead of GitHub. The
   iPhone app still opens GitHub.
 - **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
@@ -303,6 +310,9 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- `bundleRelease` stops with an explanation when `keystore.properties` is missing. Before, it signed the bundle with
+  the debug key, which Google Play refuses. `assembleRelease` still falls back to that key for local testing.
+- The privacy policy online says, like the one in the app, that reminders never name your sankalpas either.
 - What you typed in a form is still there when Android closes the app in the background and you come back: a new
   sankalpa, the form after a silence and its minutes, and **New group** and **Edit group**. An open dialog on a
   count's page opens again too.
@@ -493,5 +503,6 @@ First public release.
 - Release hardening: R8/ProGuard, signed App Bundle, vendor-neutral
   crash/analytics interfaces, baseline profile, and secret scanning.
 
-[Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...main
+[Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.1.0...main
+[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/shiva-vashi/Prana-App/releases/tag/v1.0.0

@@ -29,7 +29,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | Debug (Android) | `com.shivavashi.prana.dev` | Debug key | `./gradlew assembleDebug` |
 | Release (Android) | `com.shivavashi.prana` | Upload keystore (`keystore.properties`) | App Release workflow (manual) |
-| Local release smoke test | `com.shivavashi.prana` | Falls back to debug key | `./gradlew assembleRelease` without `keystore.properties` |
+| Local release smoke test | `com.shivavashi.prana` | Falls back to debug key (`bundleRelease` stops instead) | `./gradlew assembleRelease` without `keystore.properties` |
 | iOS | Xcode `iosApp` target | Personal Team (`Signing.local.xcconfig`) | Run from Xcode on a Mac |
 
 Debug and release use different application IDs, so both can be installed side by side.
