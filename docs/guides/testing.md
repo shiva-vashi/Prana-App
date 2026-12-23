@@ -64,16 +64,17 @@ reads the screen and checks the expected texts.
   (from `JAVA_HOME`, or else the PATH) and the newest SDK platform and build tools, into
   `deployments/emulator/out/reader/`, and runs it on the emulator. Nothing is installed.
 - It turns the emulator's animations off, except while Breathe runs, and sets them back at the
-  end. A run stopped with Ctrl+C leaves them off: check them in Developer options.
+  end, also after Ctrl+C. A run that was killed leaves them off: check them in Developer options.
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is
   on screen, saves a screenshot to `deployments/emulator/out/` (gitignored) and
   skips the rest. The crash log (`logcat -b crash`) must be empty at the end.
   The script exits 1 on any failure.
-- It creates "Smoke Count", "Smoke Two" and "Smoke Group" and deletes them, so the
-  emulator keeps its data. A run that stops early can leave them behind:
-  delete them by hand.
+- It sets up its own data, so it doesn't matter what is in the debug app: it puts the app's data aside, starts every
+  part with an empty app, and puts the data back at the end, also after a failed step or Ctrl+C. The data waits in
+  `before-smoke.tar` in the app's own folder. If the run was killed, the next one says so and puts it back. Until then
+  the app holds test data, and what you add to it is lost.
 - `type` taps a field, waits until the keyboard is fully open (keys sent
   earlier can be lost), clears the field and types, and tries again (up to 3
   times) if the field doesn't hold exactly the typed text. It leaves the
@@ -84,7 +85,7 @@ reads the screen and checks the expected texts.
 - **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
   alarm is set, fires it with the app open, which must show nothing, then with the app left, reads the
   notification and taps it to open the app,
-  then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
+  then removes the reminder and checks the alarm is gone. Each run first takes
   the debug app's notification permission back, so that the app asks for it.
   - Only the system may fire the alarm, so that step briefly runs adb as root.
     This works on the `google_apis` image the setup scripts install, not on a
@@ -103,9 +104,7 @@ reads the screen and checks the expected texts.
   and leaves once by holding and once with Back. Vibrations can't be checked there.
 - **Back up and restore:** it saves a backup through Android's file picker, adds
   one japa, restores the backup and checks that the old count is back. It then
-  damages the file and checks that it is refused. The restore replaces the debug
-  app's data with the backup taken moments before, so the emulator's own counts
-  come back. The run deletes the file it made and no other.
+  damages the file and checks that it is refused. The run deletes the file it made and no other.
   - The picker must be showing Downloads. It opens in the folder last used.
 - **Settings page:** it changes the click sound and the theme, starts the app again, and
   checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
@@ -117,7 +116,6 @@ reads the screen and checks the expected texts.
   checks that the choices and Home's shortcut to the last count come back.
 - **Sankalpa:** one with two actions, one of them removed and added again: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
-  It needs a debug app without sankalpas and reminders.
 - **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
   out again. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
@@ -139,15 +137,14 @@ reads the screen and checks the expected texts.
   Add the debug app's widget to the launcher's first page by hand once; without it this part fails and says so.
 - **Shortcuts:** it touches and holds one, checks that the groups start closed, opens and closes one, changes the
   order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.
-- **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
-  the widget's buttons and size, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
+- **Home's shortcuts:** every part starts with the first ones, as in a new app. The widget's size is put back at the end.
 - **Groups from the counter:** it makes a group from the counter's settings, closes the app the way the system does while
   its form is open, and checks that the form comes back with what was typed. Then the counter shows the group, until the
   count is taken out of it.
 - **Silence:** it refuses 0 minutes, starts a sitting, taps for a thought and ends early. It changes the form with the
   − and + buttons and a note, closes the app the way the system does, and checks that the form comes back. It saves the
   form, checks that the next sitting starts with an empty one and discards that, and deletes the saved sitting in the
-  insights. It needs a debug app without an unfinished silence. The bell is only in the unit tests.
+  insights. The bell is only in the unit tests.
 - To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`

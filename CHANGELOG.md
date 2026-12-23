@@ -55,6 +55,8 @@ workflow.
   where nearly all of it is. Layout and drawing code and tests stay out.
 - Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
   system closed the app.
+- Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
+  comes back at the end, also after a failed step or Ctrl+C.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has

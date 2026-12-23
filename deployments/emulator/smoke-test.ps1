@@ -9,28 +9,24 @@
   description, back, type text) and then waits for its expected texts, read with
   `uiautomator dump`. A failing step prints the missing texts and saves a
   screenshot to deployments/emulator/out/ (gitignored). After the steps the
-  crash log must be empty. The test creates counts ('Smoke Count', 'Smoke Two')
-  and a group ('Smoke Group') and deletes them, so the emulator keeps its data.
+  crash log must be empty.
 
-  The steps come in parts that don't need each other. Each starts on Home and
-  removes what it made, so -Part can run only the ones a change touches.
+  It sets up its own data: it puts the app's data aside, starts every part with
+  an empty app, and puts the data back at the end, also after a failed step or
+  Ctrl+C. If the run was killed, the next one puts it back.
+
+  The steps come in parts that don't need each other, so -Part can run only the
+  ones a change touches.
 
   It also adds a reminder, fires its alarm and removes it again. Only the
   system may fire the alarm, so that step runs adb as root, which needs a
   'google_apis' image, not a Play Store one.
 
   It backs up to a file in Downloads, restores it, tries it again damaged, and
-  deletes it. The restore replaces the app's data with the backup taken moments
-  before, so the emulator's own counts come back. It leaves 'Keep screen on
-  while counting' on and 'Count with volume keys' off, their defaults, and also
-  puts 'Click sound' on, the theme on 'Phone setting' and the lotus pond on
-  the recorded japa, without an edited total.
+  deletes it.
 
-  Home has its first shortcuts during the test; those chosen before, and the
-  buttons and the size of the widget, are put back at the end.
-
-  The debug app must have no reminders, no sankalpas and no unfinished silence of its own. The Widget
-  part needs the debug app's widget on the launcher's first page: add it by hand once.
+  The Widget part needs the debug app's widget on the launcher's first page: add
+  it by hand once. Its size is put back at the end.
 
 .PARAMETER Part
   The parts to run; all of them if left out.
@@ -472,7 +468,7 @@ function Invoke-Taps([string[]]$labels) { foreach ($l in $labels) { Invoke-Tap (
 # The same, where '<' is Back.
 function Invoke-Path([string[]]$path) {
     foreach ($l in $path) {
-        if ($l -eq '<') { Adb shell input keyevent 4; Start-Sleep -Milliseconds 400 } else { Invoke-Taps $l }
+        if ($l -eq '<') { Invoke-Action @{ Do = 'back' }; Start-Sleep -Milliseconds 400 } else { Invoke-Taps $l }
     }
 }
 
@@ -577,7 +573,7 @@ function Get-PondJapa {
     [long]($node.Text -replace '\D')
 }
 
-# The emulator's own japa grows the pond too, so compare with what there was before.
+# Earlier steps can have grown the pond, so compare with what there was before.
 function Test-PondJapa([long]$expected) {
     $null = Wait-For "$expected japa in the pond" { (Get-PondJapa) -eq $expected }
 }
@@ -590,40 +586,40 @@ function Set-PondJapa([long]$total) {
     Test-PondJapa $total
 }
 
-# --- Home's shortcuts and the widget ------------------------------------------
-# As the app's own user, so that the files stay the app's.
-function Invoke-AppSql([string]$sql) {
-    # The emulator's shell gets it in single quotes.
-    $quoted = $sql -replace "'", "'\''"
-    "$(Adb shell "run-as $pkg sqlite3 databases/prana.db '$quoted'")".Trim()
+# --- The app's data -----------------------------------------------------------
+# All of it: its database, its settings with the widget's buttons, its files, and a waiting crash report.
+$dataDirs = 'databases shared_prefs files cache/crash'
+$savedData = 'before-smoke.tar'
+function Invoke-AsApp([string]$command) {
+    Adb shell "run-as $pkg sh -c '$command'"
+    if ($LASTEXITCODE -ne 0) { throw "the app's data: '$command' failed" }
 }
 
-# Home's first shortcuts for the whole run, because the steps look for them.
-function Save-Choices {
-    $script:hadShortcuts = (Invoke-AppSql 'SELECT count(*) FROM shortcutsEntity') -eq '1'
-    $script:shortcutsBefore = Invoke-AppSql 'SELECT chosen FROM shortcutsEntity'
+# Puts the emulator's own data aside, inside the app's folder. The archive gets its name only once it is complete.
+function Save-AppData {
     Adb shell am force-stop $pkg
-    $null = Invoke-AppSql 'DELETE FROM shortcutsEntity'
-    Adb shell "run-as $pkg cp shared_prefs/widget_shortcuts.xml cache/widget_before.xml" *> $null
-    $script:hadWidgetChoice = $LASTEXITCODE -eq 0
+    Adb shell "run-as $pkg ls $savedData" *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "The last run was stopped before it put the app's data back. This run keeps that data and puts it back."
+        return
+    }
+    Invoke-AsApp "mkdir -p $dataDirs && tar cf $savedData.new $dataDirs && mv $savedData.new $savedData"
 }
 
-function Restore-Choices {
+# As after a new install, so that the steps find what they were written for. Stopping the app also removes its alarms.
+function Clear-AppData {
     Adb shell am force-stop $pkg
-    $null = Invoke-AppSql 'DELETE FROM shortcutsEntity'
-    if ($script:hadShortcuts) {
-        $null = Invoke-AppSql "INSERT INTO shortcutsEntity(id, chosen) VALUES (0, '$($script:shortcutsBefore)')"
-    }
-    if ($script:hadWidgetChoice) {
-        Adb shell "run-as $pkg cp cache/widget_before.xml shared_prefs/widget_shortcuts.xml"
-        Adb shell "run-as $pkg rm cache/widget_before.xml"
-    } else {
-        Adb shell "run-as $pkg rm -f shared_prefs/widget_shortcuts.xml"
-    }
-    # It draws the widget again.
+    Invoke-AsApp "test -f $savedData && rm -rf $dataDirs"
+}
+
+function Restore-AppData {
+    Clear-AppData
+    Invoke-AsApp "tar xf $savedData && rm $savedData"
+    # It draws the widget and sets the reminders' alarms again.
     Open-App
 }
 
+# --- Home's shortcuts and the widget ------------------------------------------
 function Get-WidgetId {
     $widget = "id=(\d+)\s*\n\s*host=[^\n]*\n\s*provider=[^\n]*\{$([regex]::Escape($pkg))/"
     if ((Adb shell dumpsys appwidget | Out-String) -notmatch $widget) {
@@ -653,7 +649,7 @@ function Find-ShortcutChoice([string]$name) {
         Where-Object { $n = $_; $rows | Where-Object { $_.Y1 -le $n.Y1 -and $_.Y2 -ge $n.Y2 } } | Select-Object -First 1
 }
 
-# Scrolls the Edit shortcuts page down until $find finds something; how far depends on the user's own counts.
+# Scrolls the Edit shortcuts page down until $find finds something.
 function Find-ShortcutBelow([string]$what, [scriptblock]$find) {
     for ($try = 1; $try -le 15; $try++) {
         $found = & $find
@@ -780,7 +776,11 @@ function Test-WidgetRow([string]$first, [string]$second, $nodes = @(Get-WidgetNo
 function Invoke-Action($step) {
     switch ($step.Do) {
         'tap'  { Invoke-Tap (Wait-Node $step.Arg) }
-        'back' { Adb shell input keyevent 4 }
+        'back' {
+            # A dialog that is still closing would take it, so wait until the screen stands still, as for a tap.
+            $null = Get-Screen
+            Adb shell input keyevent 4
+        }
         'key'  { Adb shell input keyevent $step.Arg }
         'type' {
             # Arg = @(field label, text): focus the field, clear it, type.
@@ -841,6 +841,7 @@ $eyes = 'Counting with eyes closed.'
 $signs = '←', '📊', '↺', '=⚙', '=≡', '⋮', '✕'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $core = @(
+    # The runner has just started the empty app.
     @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
     @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add', '=Settings' }
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }
@@ -993,7 +994,8 @@ $core = @(
     @{ Name = 'Clean up: confirm delete'; Do = 'tap'; Arg = 'Delete'; Expect = "Deleted $lq$count$rq" }
 )
 
-$start = @{ Name = 'Start on Home'; Do = 'run'; Arg = { Restart-App }; Expect = '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
+# Every part starts with an empty app, whatever the one before it left.
+$start = @{ Name = 'Start on Home'; Do = 'run'; Arg = { Clear-AppData; Restart-App }; Expect = '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
 $allow = @{ Name = 'Allow notifications'; Do = 'run'; Arg = { Adb shell pm grant $pkg $notifications } }
 
 $settingsPage = @(
@@ -1287,52 +1289,55 @@ $script:isRoot = $false
 $script:widgetBefore = $null
 # Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
 $null = Get-Nodes
-Set-Animations $false
-Save-Choices
-Restart-App
-foreach ($step in $steps) {
-    $i++
-    if ($failed) { Write-Host ("SKIP {0,2}. {1}" -f $i, $step.Name) -ForegroundColor Yellow; continue }
-    $label = '{0,2}. {1}' -f $i, $step.Name
-    $missing = @(); $present = @(); $err = $null
-    $began = Get-Date
-    try {
-        Invoke-Action $step
-        $wait = if ($step.Timeout) { $step.Timeout } else { $TimeoutSeconds }
-        $deadline = (Get-Date).AddSeconds($wait)
-        do {
-            Start-Sleep -Milliseconds 200
-            $nodes = @(Get-Nodes)
-            $missing = @(Get-Unmet $step $nodes)
-            $present = @($step.Absent | Where-Object { $_ -and (Test-Expect $nodes $_) })
-        } while (($missing.Count -or $present.Count) -and (Get-Date) -lt $deadline)
-    } catch { $err = $_.Exception.Message }
+Save-AppData
+try {
+    Clear-AppData
+    Set-Animations $false
+    Restart-App
+    foreach ($step in $steps) {
+        $i++
+        if ($failed) { Write-Host ("SKIP {0,2}. {1}" -f $i, $step.Name) -ForegroundColor Yellow; continue }
+        $label = '{0,2}. {1}' -f $i, $step.Name
+        $missing = @(); $present = @(); $err = $null
+        $began = Get-Date
+        try {
+            Invoke-Action $step
+            $wait = if ($step.Timeout) { $step.Timeout } else { $TimeoutSeconds }
+            $deadline = (Get-Date).AddSeconds($wait)
+            do {
+                Start-Sleep -Milliseconds 200
+                $nodes = @(Get-Nodes)
+                $missing = @(Get-Unmet $step $nodes)
+                $present = @($step.Absent | Where-Object { $_ -and (Test-Expect $nodes $_) })
+            } while (($missing.Count -or $present.Count) -and (Get-Date) -lt $deadline)
+        } catch { $err = $_.Exception.Message }
 
-    if (-not $err -and -not $missing.Count -and -not $present.Count) {
-        Write-Host ('PASS {0} ({1:0.0} s)' -f $label, ((Get-Date) - $began).TotalSeconds) -ForegroundColor Green
-        continue
+        if (-not $err -and -not $missing.Count -and -not $present.Count) {
+            Write-Host ('PASS {0} ({1:0.0} s)' -f $label, ((Get-Date) - $began).TotalSeconds) -ForegroundColor Green
+            continue
+        }
+        $failed++
+        Write-Host "FAIL $label" -ForegroundColor Red
+        if ($err) { Write-Host "     error: $err" }
+        if ($missing.Count) { Write-Host "     missing: $($missing -join ' | ')" }
+        if ($present.Count) { Write-Host "     should be gone: $($present -join ' | ')" }
+        New-Item -ItemType Directory -Force $outDir | Out-Null
+        $shot = Join-Path $outDir ('{0:yyyyMMdd-HHmmss}-step{1:00}.png' -f (Get-Date), $i)
+        Adb shell screencap -p /sdcard/prana-smoke.png
+        Adb pull /sdcard/prana-smoke.png $shot *> $null
+        Write-Host "     screenshot: $shot"
+        $seen = @(Get-Nodes | ForEach-Object { if ($_.Text) { $_.Text } elseif ($_.Desc) { "[$($_.Desc)]" } })
+        Write-Host "     on screen: $($seen -join ' | ')"
     }
-    $failed++
-    Write-Host "FAIL $label" -ForegroundColor Red
-    if ($err) { Write-Host "     error: $err" }
-    if ($missing.Count) { Write-Host "     missing: $($missing -join ' | ')" }
-    if ($present.Count) { Write-Host "     should be gone: $($present -join ' | ')" }
-    New-Item -ItemType Directory -Force $outDir | Out-Null
-    $shot = Join-Path $outDir ('{0:yyyyMMdd-HHmmss}-step{1:00}.png' -f (Get-Date), $i)
-    Adb shell screencap -p /sdcard/prana-smoke.png
-    Adb pull /sdcard/prana-smoke.png $shot *> $null
-    Write-Host "     screenshot: $shot"
-    $seen = @(Get-Nodes | ForEach-Object { if ($_.Text) { $_.Text } elseif ($_.Desc) { "[$($_.Desc)]" } })
-    Write-Host "     on screen: $($seen -join ' | ')"
+} finally {
+    # Also after a failed step or Ctrl+C. Only ever the files this run made.
+    foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
+    try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
+    Restore-Animations
+    Restore-AppData
+    Exit-Root
+    Stop-Reader
 }
-
-# Also after a failed step; only ever the files this run made.
-foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
-try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
-Restore-Animations
-Restore-Choices
-Exit-Root
-Stop-Reader
 
 $crash = (Adb logcat -b crash -d | Out-String).Trim()
 if ($crash) {
@@ -1345,9 +1350,6 @@ if ($crash) {
 
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
-    Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count", "Smoke Two", "Smoke Group",'
-    Write-Host 'its reminder, its sankalpa or its silence) by hand, and set "Count with volume keys", "Click sound", the theme and'
-    Write-Host 'the lotus back if they changed.'
     exit 1
 }
 Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green
