@@ -33,6 +33,9 @@ android {
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
+    // The app is in English only. Without this, the libraries' translations make Google Play list 80 languages.
+    androidResources.localeFilters += "en"
+
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
         // Robolectric unit tests read the app's texts and the bell.

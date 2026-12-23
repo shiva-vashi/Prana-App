@@ -72,6 +72,9 @@ Questions or ideas? Use “Send feedback” in the app.
 | App icon | 512 × 512, 32-bit PNG | `docs/release/google-play/play-icon-512.png` ✅ |
 | Feature graphic | 1024 × 500, 24-bit PNG | `docs/release/google-play/feature-graphic.png` ✅ |
 | Phone screenshots | 1080 × 1920, 24-bit PNG (Play takes 2–8) | `docs/release/google-play/screenshots/`, in the order of their numbers ✅ |
+| Foldable screenshots | 4:3 landscape, 10:16 portrait and 1:1, 24-bit PNG (Play takes 3–8) | `docs/release/google-play/screenshots/foldable/`, in the order of their numbers ✅ |
+
+Google asks for foldable screenshots from April 2027, and takes them now. It wants at least one of each of the three shapes.
 
 Keep the status bar of a screenshot clean: full Wi-Fi and battery, and no notification icons. Google asks for this.
 
@@ -90,6 +93,10 @@ Play Console asks for it next to each picture. Google recommends it, for people 
 | `6_silence_insights.png` | `Silence insights: a chart of thoughts per 10 minutes over 360 days, with streaks.` |
 | `7_breathe.png` | `Breathing timer with a choice of even breath, box breath or Om chant, and its length.` |
 | `8_home.png` | `Home page with tiles for Japa, Sankalpa, Breathe, Silence, Lotus and More.` |
+| `foldable/1_lotus.png` | `Lotus pond on a wide screen, with the flowers of each colour counted beside it.` |
+| `foldable/2_counter.png` | `Japa counter on a folded screen: 23,787 of 54,000 japa above one large plus button.` |
+| `foldable/3_insights.png` | `Insights on a square screen: total, streaks, best day and a bar chart of daily japa.` |
+| `foldable/4_japa.png` | `List of japa counts and a group on a wide screen, each with a progress bar.` |
 
 ## Release notes (max 500)
 

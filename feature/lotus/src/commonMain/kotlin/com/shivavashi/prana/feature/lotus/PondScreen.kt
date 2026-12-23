@@ -12,11 +12,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -103,13 +108,29 @@ fun PondScreen(
                 onOpened()
             }
         }
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+        val pond: @Composable (Modifier) -> Unit = { modifier ->
+            Box(modifier) {
                 GrowingPond(lotus, view, onSeen = { onIntent(LotusIntent.Seen(it)) })
                 WayBack(view, Modifier.align(Alignment.BottomEnd).padding(12.dp))
             }
-            SectionRow(lotus.growth, view)
-            Details(lotus.growth, view.only)
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            // Side by side when wide: below the pond, the words would leave it only a strip.
+            if (maxWidth > maxHeight) {
+                Row(Modifier.fillMaxSize()) {
+                    pond(Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.width(PANEL_WIDTH).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                        SectionRow(lotus.growth, view)
+                        Details(lotus.growth, view.only)
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    pond(Modifier.weight(1f).fillMaxWidth())
+                    SectionRow(lotus.growth, view)
+                    Details(lotus.growth, view.only)
+                }
+            }
         }
     }
 }
@@ -288,6 +309,8 @@ private fun PondButton(text: String, onClick: () -> Unit) = Button(
     ),
 ) { Text(text) }
 
+/** Beside the pond, wide enough for the four colours. */
+private val PANEL_WIDTH = 320.dp
 private const val BUTTON_ALPHA = 0.92f
 private const val ZOOM_STEP = 1.6f
 private const val GLIDE_MS = 450
