@@ -17,9 +17,16 @@ import kotlin.random.Random
 
 /**
  * Bushes and grass under water, and how many clumps there are of each. `tools/pond_litter.py` made the pictures. A
- * clump is two layers of its picture, the upper one turned [apart] degrees further.
+ * clump is two layers of its picture, the upper one turned [apart] degrees further. The clump itself can lie any way
+ * around, unless it [isUpright].
  */
-internal enum class WeedKind(val picture: DrawableResource, val count: Int, val apart: Float, val isBush: Boolean) {
+internal enum class WeedKind(
+    val picture: DrawableResource,
+    val count: Int,
+    val apart: Float,
+    val isBush: Boolean,
+    val isUpright: Boolean = false,
+) {
     ROUND_GREEN(Res.drawable.bush_round_green, count = 4, apart = 75f, isBush = true),
     ROUND_OLIVE(Res.drawable.bush_round_olive, count = 4, apart = 40f, isBush = true),
     LONG_GREEN(Res.drawable.bush_long_green, count = 4, apart = 8f, isBush = true),
@@ -27,7 +34,7 @@ internal enum class WeedKind(val picture: DrawableResource, val count: Int, val 
     LOOSE_GREEN(Res.drawable.bush_loose_green, count = 4, apart = 60f, isBush = true),
     LOOSE_RED(Res.drawable.bush_loose_red, count = 3, apart = 60f, isBush = true),
     TUFT(Res.drawable.weed_tuft, count = 5, apart = 140f, isBush = false),
-    FLOWING(Res.drawable.weed_flowing, count = 5, apart = 14f, isBush = false),
+    FLOWING(Res.drawable.weed_flowing, count = 5, apart = 6f, isBush = false, isUpright = true),
 }
 
 /** A clump of water weed that grows at [place]. Koi swim under it to hide. */
@@ -44,7 +51,9 @@ internal val weeds: List<Weed> by lazy {
     // The bushes stand out most, so they get the pond to themselves first, and the grass grows in between.
     kinds.sortedByDescending { it.isBush }.map { kind ->
         val radius = SMALL + random.nextFloat() * (LARGE - SMALL)
-        Weed(kind, random.gap(taken) { room(it, taken) }, radius, random.nextFloat() * FULL_TURN)
+        val place = random.gap(taken) { room(it, taken) }
+        val turn = random.nextFloat() * FULL_TURN
+        Weed(kind, place, radius, if (kind.isUpright) 0f else turn)
     }
 }
 

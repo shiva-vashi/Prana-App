@@ -17,6 +17,7 @@ workflow.
 - **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
   the water is turquoise. Touch
   the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.
+- **Lotus pond:** some of the water grass has a new picture and always stands upright.
 - **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
   below it, where they left the pond only a strip.
 - The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.

@@ -1,6 +1,6 @@
-"""Makes what lies about in the pond: fallen leaves, twigs and water weed, the light that moves over its bottom, and the bottom.
+"""Makes what lies about in the pond: fallen leaves, twigs and water weed, the light on its bottom, the bottom and grass.
 
-Usage: python pond_litter.py <drawable folder> [<photo of the bottom>]   (needs numpy and Pillow)
+Usage: python pond_litter.py <drawable folder> [<photo of the bottom> [<photo of grass>]]   (needs numpy and Pillow)
 """
 import sys
 from pathlib import Path
@@ -179,6 +179,31 @@ def weed(path, seed, blades, length, thick, colors, root=(0, 0), turns=(0, 2 * n
     result.save(path, quality=80, method=6)
 
 
+def grass(photo, path):
+    """The blades of a clump from its [photo] on white, without the roots."""
+    picture = np.asarray(Image.open(photo).convert("RGB")).astype(float)
+    cover = step(255 - picture.min(2), 25, 150)
+    color = (picture - 255 * (1 - cover[..., None])) / np.maximum(cover, 0.05)[..., None]
+    height, width = cover.shape
+    down, across = np.mgrid[0:height, 0:width] / np.array((height, width))[:, None, None]
+    # Roots are brown or black. Below where the blades start, only what is green stays, and nothing in the middle.
+    green = step(color[..., 1] - np.maximum(color[..., 0], color[..., 2]), 25, 55)
+    cover *= 1 - (1 - green) * step(down, 0.46, 0.53)
+    cover *= step(np.hypot((across - 0.495) / 0.15, (down - 0.61) / 0.08), 0.8, 1.35) * step(0.66 - down, 0, 0.03)
+    color = np.clip(color, 0, 255) * 0.84 + np.array((14, 100, 96)) * 0.16  # seen through some water
+    blades = Image.fromarray(np.dstack([color, cover * 255]).astype("uint8"))
+    blades = blades.crop(blades.getchannel("A").point(lambda a: 255 * (a > 40)).getbbox())
+    size = 660 / max(blades.size)
+    blades = blades.resize((round(blades.width * size), round(blades.height * size)), Image.BICUBIC)
+    clump = Image.new("RGBA", (720, 720), (3, 40, 34, 0))
+    corner = ((720 - blades.width) // 2, (720 - blades.height) // 2)
+    shade = Image.new("L", clump.size)
+    shade.paste(blades.getchannel("A"), (corner[0] + 8, corner[1] + 12))
+    clump.putalpha(shade.filter(ImageFilter.GaussianBlur(6)).point(lambda a: int(a * 0.35)))
+    clump.alpha_composite(blades, corner)
+    clump.save(path, quality=80, method=6)
+
+
 def bottom(photo, path):
     """The middle of the [photo] of the stones, upright and a little taller than the pond."""
     picture = Image.open(photo).convert("RGB").transpose(Image.ROTATE_90)
@@ -233,7 +258,6 @@ twig(folder / "litter_twig_long.webp", 5, (112, 84, 60), ((0.45, -0.7, 0.42, 0.0
 twig(folder / "litter_twig_forked.webp", 14, (98, 78, 62), ((0.35, 0.75, 0.6, 0.034), (0.6, -0.6, 0.45, 0.027)))
 greens = ((86, 164, 74), (66, 142, 70), (116, 180, 86))
 weed(folder / "weed_tuft.webp", 4, 150, 0.90, 0.016, greens)
-weed(folder / "weed_flowing.webp", 9, 120, 1.62, 0.017, greens, (-0.78, 0), (-0.42, 0.42))
 green = ((20, 66, 36), (14, 52, 32), (32, 82, 42))
 olive = ((88, 96, 36), (70, 80, 30), (110, 114, 48))
 blue = ((22, 84, 78), (16, 66, 66), (40, 108, 94))
@@ -253,3 +277,5 @@ weed(folder / "bush_loose_red.webp", 23, 560, 0.19, 0.034, red, bush=7)
 sunlight(folder)
 if len(sys.argv) > 2:
     bottom(sys.argv[2], folder / "pond_bottom.webp")
+if len(sys.argv) > 3:
+    grass(sys.argv[3], folder / "weed_flowing.webp")

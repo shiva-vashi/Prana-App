@@ -30,6 +30,13 @@ class WeedTest {
     }
 
     @Test
+    fun onlyUprightClumps_allStandTheSameWay() {
+        val (upright, others) = weeds.partition { it.kind.isUpright }
+        assertTrue(upright.isNotEmpty() && upright.all { it.turn == 0f })
+        assertEquals(others.size, others.map { it.turn }.toSet().size)
+    }
+
+    @Test
     fun someClumps_areSeenAtFirst() {
         val seen = weeds.count {
             val away = it.place - POND_SIZE.center
