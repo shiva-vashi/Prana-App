@@ -19,7 +19,7 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App version 1.1.0 | `gradle/libs.versions.toml` | ✅ |
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
-| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but without the newest sections until `improvements` is merged into `main`. Merge before you submit |
+| Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Phone and foldable screenshots + feature graphic | `docs/release/google-play/` | ✅ |
 | Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
