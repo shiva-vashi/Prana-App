@@ -200,6 +200,7 @@ workflow.
 - The privacy policy, in the app and online, says how long data is kept and how it is protected. Google Play asks for both.
 - The **About** page and the Google Play text say that Prana is not a medical device, and to consult a healthcare
   professional for medical advice, as Google's health policy asks. The page scrolls when its text doesn't fit.
+- Screen readers say what each switch in **Settings** is for, and a tap anywhere on its row turns it on or off.
 - Android's own backup now has explicit rules for Android 12 and newer (`data_extraction_rules.xml`). What it
   backs up is the same as before: all of the app's data.
 - Google Play: a feature graphic, phone screenshots and a 32-bit icon are ready in `docs/release/google-play/`.

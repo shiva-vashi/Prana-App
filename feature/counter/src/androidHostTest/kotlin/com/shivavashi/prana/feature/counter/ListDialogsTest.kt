@@ -8,6 +8,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -115,6 +117,17 @@ class ListDialogsTest {
             ),
             intents.last(),
         )
+    }
+
+    // One node with the label and the state, so TalkBack doesn't read a switch without a name.
+    @Test
+    @Config(qualifiers = "h900dp")
+    fun globalSettings_switchHasItsLabelAndTurnsOffFromIt() = runComposeUiTest {
+        showList(listState.copy(dialog = ListDialog.GlobalSettings))
+        val sound = onNode(hasTestTag(TestTags.SOUND_SWITCH) and hasText("Click sound"))
+        sound.assertIsOn()
+        clickInDialog("Click sound")
+        sound.assertIsOff()
     }
 
     @Test
