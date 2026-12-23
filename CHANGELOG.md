@@ -47,6 +47,8 @@ workflow.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
   for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
   the package name to enter when you create the app. The store name is now just Prana, in all three languages.
+- Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
+  reports, and no longer says that data never leaves the phone, since you can share it or back it up.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 

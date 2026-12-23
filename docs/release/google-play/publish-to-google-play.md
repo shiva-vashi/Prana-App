@@ -107,7 +107,8 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 ## Step 6 — Create the app in Play Console
 
 1. **Play Console → Create app.**
-   - App name: `Prana – Japa Counter`
+   - App name: `Prana`
+   - Package name: `com.shivavashi.prana` Check every letter: it can't be changed later, and it must match the `.aab`. Not `com.shivavashi.prana.dev`, which is the debug build. See the note on it at the end of this step.
    - Default language: English
    - App or game: **App**
    - Free or paid: **Free**
