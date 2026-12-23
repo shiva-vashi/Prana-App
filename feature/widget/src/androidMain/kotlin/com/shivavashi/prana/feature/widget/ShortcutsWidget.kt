@@ -6,19 +6,36 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.os.LocaleList
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
+import androidx.core.os.BundleCompat
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.math.min
 
 /**
  * The home screen widget: a button for each section chosen in [WidgetSettingsActivity], and Home's shortcuts if the
  * user wants them there, without the sections that these already open. Only Home's can show the user's own words.
+ * [widgetGrid] divides them over rows for the size of the widget.
  */
 class ShortcutsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         draw(context, manager, appWidgetIds)
+    }
+
+    /** The user resized the widget, or the launcher gives it another size. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        draw(context, manager, intArrayOf(appWidgetId))
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -50,47 +67,67 @@ class ShortcutsWidget : AppWidgetProvider() {
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val choices = WidgetChoices(context)
             val home = WidgetHomeShortcuts(context).buttons
-            ids.forEach { manager.updateAppWidget(it, views(context, choices[it], home)) }
+            ids.forEach { id ->
+                val sizes = widgetSizes(manager.getAppWidgetOptions(id))
+                manager.updateAppWidget(id, views(context, choices[id], home, sizes))
+            }
         }
 
         // The texts are set here too: the launcher doesn't know a language chosen for Prana alone.
-        internal fun views(context: Context, choice: WidgetChoice, home: List<HomeButton>): RemoteViews {
+        internal fun views(
+            context: Context,
+            choice: WidgetChoice,
+            home: List<HomeButton>,
+            sizes: List<SizeF>,
+        ): RemoteViews {
             val shown = if (choice.hasHomeShortcuts) home else emptyList()
             // Home can have no shortcuts, and a widget without a button would be of no use.
             val isBlank = shown.isEmpty() && choice.sections.isEmpty()
             val chosen = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
             val homeIds = shown.map { it.id }.toSet()
             val sections = chosen.filterNot { it.isCoveredBy(homeIds) }
-            val homeRow = shown.map {
-                button(context, R.layout.widget_shortcut_small, it.icon, it.name, HomeShortcut(it.id)).apply {
-                    // Two rows leave no room for a second line.
-                    if (sections.isEmpty()) setInt(R.id.widget_label, "setMaxLines", 2)
+            val buttons = shown.map { WidgetButton(it.icon, it.name, HomeShortcut(it.id)) } +
+                sections.map { WidgetButton(it.emoji, context.getString(it.label), it) }
+            // The launcher takes the one for the size it gives the widget, also when the phone is turned.
+            return RemoteViews(sizes.associateWith { grid(context, buttons, it) })
+        }
+
+        private fun grid(context: Context, buttons: List<WidgetButton>, size: SizeF): RemoteViews {
+            val grid = widgetGrid(
+                buttons.size,
+                size.width - 2 * WIDGET_PADDING,
+                size.height - 2 * WIDGET_PADDING,
+                context.resources.configuration.fontScale,
+            )
+            val left = buttons.iterator()
+            val rows = grid.rows.map { count ->
+                RemoteViews(context.packageName, R.layout.widget_row)
+                    .fill(R.id.widget_row, List(count) { button(context, left.next(), grid) })
+            }
+            return RemoteViews(context.packageName, R.layout.widget_shortcuts).fill(android.R.id.background, rows)
+        }
+
+        private fun RemoteViews.fill(parent: Int, children: List<RemoteViews>) = apply {
+            removeAllViews(parent)
+            children.forEach { addView(parent, it) }
+        }
+
+        private fun button(context: Context, button: WidgetButton, grid: WidgetGrid): RemoteViews {
+            val isRoomy = grid.look == ButtonLook.ROOMY
+            val layout = if (isRoomy) R.layout.widget_shortcut else R.layout.widget_shortcut_small
+            return RemoteViews(context.packageName, layout).apply {
+                setTextViewText(R.id.widget_emoji, button.icon)
+                setTextViewText(R.id.widget_label, button.name)
+                setInt(R.id.widget_label, "setMaxLines", grid.labelLines)
+                if (grid.look == ButtonLook.ICON_ONLY) {
+                    val iconSize = min(MAX_ICON_SIZE, ICON_SHARE * min(grid.cellWidth, grid.cellHeight))
+                    setTextViewTextSize(R.id.widget_emoji, TypedValue.COMPLEX_UNIT_DIP, iconSize)
+                    setViewVisibility(R.id.widget_label, View.GONE)
+                    setContentDescription(R.id.widget_button, button.name)
                 }
-            }
-            val sectionLayout = if (shown.isEmpty()) R.layout.widget_shortcut else R.layout.widget_shortcut_small
-            val sectionRow = sections
-                .map { button(context, sectionLayout, it.emoji, context.getString(it.label), it) }
-            val rows = listOf(homeRow, sectionRow).filter { it.isNotEmpty() }
-            return if (rows.size == 1) {
-                RemoteViews(context.packageName, R.layout.widget_shortcuts).fill(android.R.id.background, rows.single())
-            } else {
-                RemoteViews(context.packageName, R.layout.widget_two_rows)
-                    .fill(R.id.widget_first_row, rows.first())
-                    .fill(R.id.widget_second_row, rows.last())
+                setOnClickPendingIntent(R.id.widget_button, openIntent(context, button.target))
             }
         }
-
-        private fun RemoteViews.fill(row: Int, buttons: List<RemoteViews>) = apply {
-            removeAllViews(row)
-            buttons.forEach { addView(row, it) }
-        }
-
-        private fun button(context: Context, layout: Int, icon: String, name: String, target: WidgetTarget) =
-            RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.widget_emoji, icon)
-                setTextViewText(R.id.widget_label, name)
-                setOnClickPendingIntent(R.id.widget_button, openIntent(context, target))
-            }
 
         private fun openIntent(context: Context, target: WidgetTarget) = PendingIntent.getActivity(
             context,
@@ -103,6 +140,40 @@ class ShortcutsWidget : AppWidgetProvider() {
         )
     }
 }
+
+private class WidgetButton(val icon: String, val name: String, val target: WidgetTarget)
+
+/** The sizes in dp that the launcher gives the widget, such as one upright and one on its side. Never empty. */
+internal fun widgetSizes(options: Bundle): List<SizeF> {
+    val exact = BundleCompat
+        .getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java).orEmpty()
+    // An older launcher tells only the range: narrow and high upright, wide and low on its side.
+    val range = listOf(
+        SizeF(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat(),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat(),
+        ),
+        SizeF(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).toFloat(),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).toFloat(),
+        ),
+    )
+    return listOf(exact, range).map { sizes -> sizes.filter { it.width > 0 && it.height > 0 }.distinct() }
+        .firstOrNull { it.isNotEmpty() }?.take(MAX_SIZES) ?: listOf(NEW_WIDGET_SIZE)
+}
+
+/** RemoteViews refuses more. */
+private const val MAX_SIZES = 16
+
+/** About 3 by 1 cells, as in shortcuts_widget_info.xml, for a launcher that tells no size. */
+private val NEW_WIDGET_SIZE = SizeF(200f, 100f)
+
+/** On each side, in dp, as in widget_shortcuts.xml. */
+private const val WIDGET_PADDING = 4f
+
+/** The text size of an icon without a name, in dp, and its share of the button. */
+private const val MAX_ICON_SIZE = 22f
+private const val ICON_SHARE = 0.7f
 
 private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
 

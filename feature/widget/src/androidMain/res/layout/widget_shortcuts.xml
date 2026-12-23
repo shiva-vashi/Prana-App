@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The shortcuts widget (ShortcutsWidget). Only views that a widget may use.
-     The buttons here are the default ones, for the widget picker; ShortcutsWidget replaces them. -->
+     The buttons here are the default ones, for the widget picker; ShortcutsWidget replaces the row. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -8,42 +8,45 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="4dp">
 
-    <LinearLayout style="@style/WidgetButton">
+    <LinearLayout style="@style/WidgetRow">
 
-        <TextView
-            style="@style/WidgetEmoji"
-            android:text="📿"
-            tools:ignore="HardcodedText" />
+        <LinearLayout style="@style/WidgetButton">
 
-        <TextView
-            style="@style/WidgetLabel"
-            android:text="@string/widget_japa" />
-    </LinearLayout>
+            <TextView
+                style="@style/WidgetEmoji"
+                android:text="📿"
+                tools:ignore="HardcodedText" />
 
-    <LinearLayout style="@style/WidgetButton">
+            <TextView
+                style="@style/WidgetLabel"
+                android:text="@string/widget_japa" />
+        </LinearLayout>
 
-        <TextView
-            style="@style/WidgetEmoji"
-            android:text="🌬️"
-            tools:ignore="HardcodedText" />
+        <LinearLayout style="@style/WidgetButton">
 
-        <TextView
-            style="@style/WidgetLabel"
-            android:text="@string/widget_breathe" />
-    </LinearLayout>
+            <TextView
+                style="@style/WidgetEmoji"
+                android:text="🌬️"
+                tools:ignore="HardcodedText" />
 
-    <LinearLayout style="@style/WidgetButton">
+            <TextView
+                style="@style/WidgetLabel"
+                android:text="@string/widget_breathe" />
+        </LinearLayout>
 
-        <TextView
-            style="@style/WidgetEmoji"
-            android:text="🤫"
-            tools:ignore="HardcodedText" />
+        <LinearLayout style="@style/WidgetButton">
 
-        <TextView
-            style="@style/WidgetLabel"
-            android:text="@string/widget_silence" />
+            <TextView
+                style="@style/WidgetEmoji"
+                android:text="🤫"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                style="@style/WidgetLabel"
+                android:text="@string/widget_silence" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

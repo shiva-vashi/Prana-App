@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * What one widget shows: a button for each of [sections], in their order, and a row with Home's shortcuts if it
- * [hasHomeShortcuts].
+ * What one widget shows: Home's shortcuts if it [hasHomeShortcuts], and then a button for each of [sections], in
+ * their order.
  */
 internal data class WidgetChoice(val sections: List<Shortcut>, val hasHomeShortcuts: Boolean = false) {
     val isEmpty: Boolean get() = sections.isEmpty() && !hasHomeShortcuts

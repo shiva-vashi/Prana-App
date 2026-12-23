@@ -27,7 +27,7 @@
   the recorded japa, without an edited total.
 
   Home has its first shortcuts during the test; those chosen before, and the
-  buttons of the widget, are put back at the end.
+  buttons and the size of the widget, are put back at the end.
 
   The debug app must have no reminders and no sankalpas of its own. The Widget
   part needs the debug app's widget on the launcher's first page: add it by hand once.
@@ -685,7 +685,7 @@ function Move-ByDragging([string]$name, [string]$to) {
     }
 }
 
-# Whether a row on Home or on the widget has the first one to the left of the second.
+# Whether a row on Home has the first one to the left of the second.
 function Test-ShortcutOrder([string]$first, [string]$second, $nodes = @(Get-Nodes)) {
     $a = Find-Node $nodes $first
     $b = Find-Node $nodes $second
@@ -698,10 +698,14 @@ function Invoke-LongPress([string]$label) {
     Adb shell input swipe $x $y $x $y 1200
 }
 
+function Get-WidgetFrame($nodes = @(Get-Nodes)) {
+    $nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and -not $_.Text } | Select-Object -First 1
+}
+
 # What the debug app's widget shows. The release app's widget can be on the same page, with the same names.
 function Get-WidgetNodes {
     $nodes = @(Get-Nodes)
-    $frame = $nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and -not $_.Text } | Select-Object -First 1
+    $frame = Get-WidgetFrame $nodes
     if ($frame) {
         $nodes | Where-Object { $_.X1 -ge $frame.X1 -and $_.X2 -le $frame.X2 -and $_.Y1 -ge $frame.Y1 -and $_.Y2 -le $frame.Y2 }
     }
@@ -711,6 +715,55 @@ function Get-WidgetNodes {
 function Save-Widget {
     Invoke-Taps 'Save'
     Exit-App
+}
+
+# Touches and holds the widget, and drags the handle in the middle of its right or lower edge to x or y. The launcher
+# rounds that to whole cells, at least one.
+function Move-WidgetEdge([ValidateSet('X2', 'Y2')][string]$edge, [int]$to) {
+    $null = Wait-For "the widget's edge to move" {
+        $frame = Wait-For 'the widget' { Get-WidgetFrame }
+        if (-not $script:widgetBefore) { $script:widgetBefore = $frame }
+        $x = [int](($frame.X1 + $frame.X2) / 2); $y = [int](($frame.Y1 + $frame.Y2) / 2)
+        Adb shell input swipe $x $y $x $y 1200
+        Start-Sleep -Milliseconds 800
+        if ($edge -eq 'X2') { Adb shell input swipe $frame.X2 $y $to $y 700 }
+        else { Adb shell input swipe $x $frame.Y2 $x $to 700 }
+        Start-Sleep -Milliseconds 500
+        # Takes the handles away.
+        Adb shell input keyevent 3
+        $now = Wait-For 'the widget' { Get-WidgetFrame }
+        # Near enough: the launcher has nothing smaller, or rounded it to a cell. If not, the drag missed the handle.
+        [math]::Abs($now.$edge - $to) -lt ($now.$edge - $now.($edge -replace '2', '1')) * 0.75
+    } -Seconds 25
+}
+
+# The size it had before the first drag.
+function Restore-WidgetSize {
+    $before = $script:widgetBefore
+    if (-not $before) { return }
+    Adb shell input keyevent 3
+    $null = Wait-For 'the old size of the widget' {
+        $frame = Wait-For 'the widget' { Get-WidgetFrame }
+        if ($frame.X2 -ne $before.X2) { Move-WidgetEdge 'X2' $before.X2 }
+        if ($frame.Y2 -ne $before.Y2) { Move-WidgetEdge 'Y2' $before.Y2 }
+        $frame = Get-WidgetFrame
+        $frame.X2 -eq $before.X2 -and $frame.Y2 -eq $before.Y2
+    } -Seconds 40
+    $script:widgetBefore = $null
+}
+
+# Whether the widget has the first one above the second, in one column.
+function Test-WidgetColumn([string]$first, [string]$second, $nodes = @(Get-WidgetNodes)) {
+    $a = Find-Node $nodes $first
+    $b = Find-Node $nodes $second
+    $a -and $b -and $a.Y2 -le $b.Y1 -and $a.X1 -lt $b.X2 -and $b.X1 -lt $a.X2
+}
+
+# Whether the widget has the first one beside the second, in one row.
+function Test-WidgetRow([string]$first, [string]$second, $nodes = @(Get-WidgetNodes)) {
+    $a = Find-Node $nodes $first
+    $b = Find-Node $nodes $second
+    $a -and $b -and $a.X2 -le $b.X1 -and $a.Y1 -lt $b.Y2 -and $b.Y1 -lt $a.Y2
 }
 
 # --- Actions -----------------------------------------------------------------
@@ -1141,8 +1194,14 @@ $widget = @(
     @{ Name = 'It is not there twice'; Do = 'run'; Arg = { Exit-App; $null = Wait-For 'the shortcut to replace its section' { $nodes = @(Get-WidgetNodes); (Find-Node $nodes 'Lotus pond') -and (Find-Node $nodes 'Sankalpa') -and -not (Find-Node $nodes 'Lotus') } } }
     @{ Name = "The widget's page says so"; Do = 'run'; Arg = { Open-WidgetSettings }; Expect = "=Already in Home's shortcuts", "=What is already in Home's shortcuts shows only there."; Checked = 'Lotus' }
     @{ Name = "Not without Home's shortcuts"; Do = 'switch'; Arg = "Home's shortcuts", $false; Absent = "already in Home's shortcuts", "Already in Home's shortcuts"; Checked = 'Lotus' }
-    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); (Test-ShortcutOrder 'Sankalpa' 'Lotus' $nodes) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
-    @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { Test-ShortcutOrder 'Lotus' 'Sankalpa' @(Get-WidgetNodes) } } }
+    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); ((Test-WidgetRow 'Sankalpa' 'Lotus' $nodes) -or (Test-WidgetColumn 'Sankalpa' 'Lotus' $nodes)) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
+    @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { (Test-WidgetRow 'Lotus' 'Sankalpa') -or (Test-WidgetColumn 'Lotus' 'Sankalpa') } } }
+
+    # Another size: one cell has room for the two only above each other, two cells beside each other
+    @{ Name = 'Made small: one column'; Do = 'run'; Arg = { $frame = Get-WidgetFrame; Move-WidgetEdge 'Y2' ($frame.Y1 + 100); Move-WidgetEdge 'X2' ($frame.X1 + 100); $null = Wait-For 'one column' { Test-WidgetColumn 'Lotus' 'Sankalpa' } } }
+    @{ Name = 'Made wider: one row'; Do = 'run'; Arg = { $frame = Get-WidgetFrame; Move-WidgetEdge 'X2' ($frame.X2 + ($frame.X2 - $frame.X1) * 1.2); $null = Wait-For 'one row' { Test-WidgetRow 'Lotus' 'Sankalpa' } } }
+    @{ Name = 'They open their page there'; Do = 'run'; Arg = { Invoke-Tap (Find-Node @(Get-WidgetNodes) 'Sankalpa') }; Expect = '=Sankalpa'; Absent = '=Lotus' }
+    @{ Name = 'Back to its old size'; Do = 'run'; Arg = { Exit-App; Restore-WidgetSize } }
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 
@@ -1159,6 +1218,7 @@ $i = 0
 $script:backupFile = $null
 $script:madeFiles = @()
 $script:isRoot = $false
+$script:widgetBefore = $null
 # Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
 $null = Get-Nodes
 Set-Animations $false
@@ -1202,6 +1262,7 @@ foreach ($step in $steps) {
 
 # Also after a failed step; only ever the files this run made.
 foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
+try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
 Restore-Animations
 Restore-Choices
 Exit-Root

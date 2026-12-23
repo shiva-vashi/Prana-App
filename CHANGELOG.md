@@ -24,11 +24,12 @@ workflow.
 - **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
   Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them and,
   by dragging or with arrows, their order. Each widget keeps its own choice,
-  which is not in backup files. **Home's shortcuts**, off at first, adds a row with the same shortcuts as on Home, which
-  opens the same pages and changes with them. A section whose page is already among them is not on the widget twice: the
+  which is not in backup files. **Home's shortcuts**, off at first, puts the same shortcuts as on Home before the sections. They
+  open the same pages and change with Home. A section whose page is already among them is not on the widget twice: the
   page to choose the buttons says "Already in Home's shortcuts" under it, and it comes back when that shortcut leaves
   Home. The names of your counts, groups and sankalpas can then be read on the
-  phone's home screen. The widget can be resized, follows the phone's light or dark mode and is in the app's language.
+  phone's home screen. The widget can be resized: its buttons then form more or fewer rows
+  and columns, and where there is no room for names it shows only the icons. It follows the phone's light or dark mode and is in the app's language.
   A tap never ends a silence or a breathing session.
 - **Crash reports, sent only by you:** after a crash the app asks once whether to send a report. Sending opens the email
   app with the report attached (the share menu without an email app, and on iPhone). More → Send crash report shows it,

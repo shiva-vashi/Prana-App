@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- As widget_shortcut, for Home's shortcuts, whose names are longer, and for two rows in a widget one cell high. -->
+<!-- As widget_shortcut, where there is less room. Without room for its name, ShortcutsWidget leaves only the icon. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_button"
     style="@style/WidgetButton">

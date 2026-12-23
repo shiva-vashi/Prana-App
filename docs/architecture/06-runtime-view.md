@@ -350,8 +350,15 @@ Breathe never is, because each of its shortcuts opens one rhythm. The saved choi
 back when the shortcut leaves Home. `WidgetSettingsActivity` marks such sections as soon as Home's shortcuts are ticked.
 The copy is still empty then, so it reads them from `HomeShortcutsSource`, which `PranaApplication` binds.
 
-The widget has no regular updates. It is drawn again when its buttons are chosen, when the language changes and when the
-app opens, because the launcher doesn't know a language chosen for Prana alone.
+The widget has no regular updates. It is drawn again when its buttons are chosen, when it is resized, when the language
+changes and when the app opens, because the launcher doesn't know a language chosen for Prana alone.
+
+`widgetGrid` divides the buttons over rows for the size of the widget: Home's shortcuts first, then the sections. It takes
+the roomiest look that fits every button, down to the icon alone, with the name for screen readers. Of the rows with that
+look it takes those that leave a button the most room on its shorter side. A button stands alone below fuller rows only where
+no more even split has room for the names. The launcher tells the sizes it gives the widget, usually one upright and one on
+its side, and `ShortcutsWidget` gives it views for each, at most 16. So turning the phone needs no new drawing. A launcher
+that tells only a range of sizes gets views for its two ends, and one that tells nothing gets views for 3 by 1 cells.
 
 A new widget starts with Japa, Breathe and Silence. The launcher opens `WidgetSettingsActivity` when the user edits the
 widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice,
