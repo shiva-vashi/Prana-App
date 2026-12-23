@@ -126,10 +126,11 @@ class AppNavigationTest {
     fun app_startsOnHomeAndReportsLightTheme() = runComposeUiTest {
         var dark: Boolean? = null
         setContent { App(onDarkThemeChange = { dark = it }) }
-        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.ROW) }
         onNodeWithTag(HomeTags.GRID).assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
-        onNodeWithTag(HomeTags.TILE_PREFIX + "breath").assertExists()
+        // The shortcuts load after the first frame and can push this tile off a small screen.
+        onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + "breath"))
         assertEquals(false, dark)
     }
 
