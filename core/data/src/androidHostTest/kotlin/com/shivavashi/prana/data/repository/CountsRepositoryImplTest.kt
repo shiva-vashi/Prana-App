@@ -99,6 +99,44 @@ class CountsRepositoryImplTest {
         assertEquals(0L, dated.observeTotalOf(LocalDate(2026, 12, 20)).first())
     }
 
+    private suspend fun recorded(id: Long) = repository.observeDailyTotals(id).first().sumOf { it.amount }
+
+    @Test
+    fun correctingDone_recordsTheDifference_alsoDownTo0() = runTest {
+        val id = newCount(goal = null)
+        repository.setDone(id, 5000)
+        assertEquals(5000, recorded(id))
+        repository.setDone(id, 1)
+        assertEquals(1, recorded(id))
+        repository.setDone(id, 0)
+        assertEquals(0, recorded(id))
+    }
+
+    @Test
+    fun resetAndItsUndo_leaveTheHistoryAsItIs() = runTest {
+        val id = newCount(goal = null)
+        repository.setDone(id, 5000)
+
+        repository.reset(id)
+        assertEquals(0, repository.observeCount(id).first()!!.done)
+        assertEquals(5000, recorded(id))
+
+        // What was counted before Undo was tapped stays.
+        repository.adjust(id, 2)
+        repository.undoReset(id, 5000)
+        assertEquals(5002, repository.observeCount(id).first()!!.done)
+        assertEquals(5002, recorded(id))
+    }
+
+    @Test
+    fun aLockedCount_isNotReset() = runTest {
+        val id = newCount(goal = 3)
+        repository.setDone(id, 3)
+        repository.completeReached()
+        repository.reset(id)
+        assertEquals(3, repository.observeCount(id).first()!!.done)
+    }
+
     @Test
     fun overridesRoundTripAndClear() = runTest {
         val id = newCount()

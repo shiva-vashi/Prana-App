@@ -41,6 +41,7 @@
     <string name="count_field_done">Japa done</string>
     <string name="count_reset_title">Reset “%1$s” to 0?</string>
     <string name="count_reset_body">The count goes back to zero. Its goal and settings stay.</string>
+    <string name="count_reset_done">Reset “%1$s” to 0</string>
     <string name="action_reset">Reset</string>
     <string name="count_delete_title">Delete “%1$s”?</string>
     <string name="count_delete_body">The count and its total are removed, including from its groups.</string>

@@ -9,6 +9,8 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Undo for a reset:** after a count is reset to 0, a message offers to bring its number back, without counting it as
+  new japa.
 - **Home shows today:** the Japa tile shows today's japa and malas over all counts, and the Sankalpa tile the actions left
   today.
 - **Shortcuts on Home** (new `:feature:shortcuts` module): a row of up to 5 small icons above the tiles. **More →
@@ -61,6 +63,8 @@ workflow.
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Fixed
+- Correcting **Japa done** to 0 now takes the japa out of today's total, the insights and the lotus pond, as any other
+  correction does. Before, a number typed by mistake stayed there.
 - The privacy policy's website no longer shows the internal guides, architecture and reference pages.
 - The setup scripts install only on the `prana_pixel` emulator, never on a phone that is connected, and install the
   current app instead of an old file. They also repair an emulator recorded as `android-0`, whose graphics crash.

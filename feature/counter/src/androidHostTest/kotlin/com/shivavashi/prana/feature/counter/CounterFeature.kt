@@ -23,6 +23,7 @@ import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
@@ -51,6 +52,7 @@ internal class CounterFeature(
         CreateCountUseCase(repository),
         RenameCountUseCase(repository),
         ResetCountUseCase(repository),
+        UndoResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
         DeleteCountUseCase(repository),
         RestoreCountUseCase(repository),
@@ -93,6 +95,7 @@ internal class CounterFeature(
         AdjustCountUseCase(repository),
         SetDoneUseCase(repository),
         ResetCountUseCase(repository),
+        UndoResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
         ObserveGroupProgressUseCase(repository, groups, currentDay),
         SetGroupsForCountUseCase(groups),

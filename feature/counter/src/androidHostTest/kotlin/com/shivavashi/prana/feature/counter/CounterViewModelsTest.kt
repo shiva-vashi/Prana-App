@@ -5,6 +5,7 @@ import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.list.CountListIntent
@@ -86,7 +87,7 @@ class CounterViewModelsTest {
 
         list.onIntent(CountListIntent.Shown)
         counter.onIntent(CounterIntent.Increment)
-        list.onIntent(CountListIntent.ConfirmReset(1))
+        list.onIntent(CountListIntent.ConfirmReset(repository.counts.first { it.id == 1L }))
 
         val done = repository.counts.first { it.id == 1L }
         assertTrue(done.isCompleted)
@@ -280,10 +281,10 @@ class CounterViewModelsTest {
         val count = vm.state.value.counts.single()
         vm.onIntent(CountListIntent.Delete(count))
         assertTrue(vm.state.value.counts.isEmpty())
-        assertEquals(count, vm.state.value.lastDeleted)
-        vm.onIntent(CountListIntent.UndoDelete)
+        assertEquals(Undoable.Deleted(count), vm.state.value.undoable)
+        vm.onIntent(CountListIntent.Undo)
         assertEquals(listOf(count), vm.state.value.counts)
-        assertNull(vm.state.value.lastDeleted)
+        assertNull(vm.state.value.undoable)
     }
 
     @Test
@@ -291,8 +292,53 @@ class CounterViewModelsTest {
         val vm = listVm()
         repository.create("Gayatri", null)
         repository.setDone(1, 40)
-        vm.onIntent(CountListIntent.ConfirmReset(1))
+        vm.onIntent(CountListIntent.ConfirmReset(repository.counts.first { it.id == 1L }))
         assertEquals(0, vm.state.value.counts.single().done)
+    }
+
+    @Test
+    fun resetFromList_canBeUndone_keepingWhatWasCountedSince() = runTest {
+        val vm = listVm()
+        repository.create("Gayatri", null)
+        repository.setDone(1, 40)
+        vm.onIntent(CountListIntent.ConfirmReset(repository.counts.single()))
+        repository.adjust(1, 2)
+        vm.onIntent(CountListIntent.Undo)
+        assertEquals(42, repository.counts.single().done)
+        assertNull(vm.state.value.undoable)
+    }
+
+    @Test
+    fun resetFromCounter_canBeUndoneOnce() = runTest {
+        repository.create("Gayatri", null)
+        repository.setDone(1, 108)
+        val counter = counterVm(1)
+        counter.onIntent(CounterIntent.ConfirmReset)
+        assertEquals(0, repository.counts.single().done)
+        repeat(2) { counter.onIntent(CounterIntent.UndoReset) }
+        assertEquals(108, repository.counts.single().done)
+        assertNull(counter.state.value.undoable)
+        // It is no counting, so nothing vibrates for it.
+        assertEquals(0, counter.state.value.malaPulses)
+    }
+
+    @Test
+    fun reset_offersNoUndo_whenItFailedOrHadNothingToReset() = runTest {
+        val vm = listVm()
+        repository.create("Gayatri", null)
+        val counter = counterVm(1)
+        vm.onIntent(CountListIntent.ConfirmReset(repository.counts.single()))
+        counter.onIntent(CounterIntent.ConfirmReset)
+        assertNull(vm.state.value.undoable)
+        assertNull(counter.state.value.undoable)
+
+        repository.setDone(1, 40)
+        repository.failWrites = true
+        vm.onIntent(CountListIntent.ConfirmReset(repository.counts.single()))
+        counter.onIntent(CounterIntent.ConfirmReset)
+        assertNull(vm.state.value.undoable)
+        assertNull(counter.state.value.undoable)
+        assertEquals(UiError.Storage, counter.state.value.error)
     }
 
     @Test

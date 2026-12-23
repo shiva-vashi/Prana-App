@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.GroupIntent
 import com.shivavashi.prana.feature.counter.list.GroupViewModel
@@ -92,11 +93,11 @@ class GroupViewModelTest {
         vm.onIntent(CountListIntent.Delete(gayatri))
         assertNull(vm.state.value.dialog)
         assertEquals(listOf("Arunachala"), vm.titles)
-        assertEquals(gayatri, vm.state.value.lastDeleted)
+        assertEquals(Undoable.Deleted(gayatri), vm.state.value.undoable)
 
-        vm.onIntent(CountListIntent.UndoDelete)
+        vm.onIntent(CountListIntent.Undo)
         assertEquals(setOf("Gayatri", "Arunachala"), vm.titles?.toSet())
-        assertNull(vm.state.value.lastDeleted)
+        assertNull(vm.state.value.undoable)
     }
 
     @Test

@@ -162,7 +162,7 @@ on purpose, so Undo restores them; reads join against existing counts.
 | Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
-| Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
+| Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
 | A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |

@@ -37,6 +37,7 @@
     <string name="count_field_done">చేసిన జపం</string>
     <string name="count_reset_title">“%1$s”ను 0 చేయాలా?</string>
     <string name="count_reset_body">లెక్క సున్నాకు వెళ్తుంది. దాని లక్ష్యం, సెట్టింగ్‌లు అలాగే ఉంటాయి.</string>
+    <string name="count_reset_done">“%1$s” 0 చేయబడింది</string>
     <string name="action_reset">0 చేయండి</string>
     <string name="count_delete_title">“%1$s”ను తొలగించాలా?</string>
     <string name="count_delete_body">ఈ లెక్క, దాని మొత్తం తొలగిపోతాయి, దాని సమూహాల నుండి కూడా.</string>

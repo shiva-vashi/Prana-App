@@ -63,7 +63,7 @@ fun GroupScreen(
     val snackbar = remember { SnackbarHostState() }
     var showActive by rememberSaveable { mutableStateOf(true) }
     var showCompleted by rememberSaveable { mutableStateOf(false) }
-    PageEffects(state.lastDeleted, state.error, onIntent, snackbar)
+    PageEffects(state.undoable, state.error, onIntent, snackbar)
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
 
     Scaffold(

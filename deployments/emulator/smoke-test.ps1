@@ -795,6 +795,10 @@ $core = @(
     @{ Name = 'Delete dialog'; Do = 'tap'; Arg = 'Delete'; Expect = $count, '=Cancel' }
     @{ Name = 'Confirm delete'; Do = 'tap'; Arg = 'Delete'; Expect = "Deleted $lq$count$rq", '=Undo' }
     @{ Name = 'Snackbar Undo restores'; Do = 'tap'; Arg = 'Undo'; Expect = "=$count" }
+    @{ Name = 'Row menu for reset'; Do = 'menuFor'; Arg = $count, 'More options'; Expect = '=Reset to 0' }
+    @{ Name = 'Reset dialog'; Do = 'tap'; Arg = 'Reset to 0'; Expect = "Reset $lq$count$rq to 0?", '=Cancel' }
+    @{ Name = 'Confirm reset'; Do = 'tap'; Arg = 'Reset'; Expect = "=Reset $lq$count$rq to 0", '=Undo' }
+    @{ Name = 'Undo brings the number back'; Do = 'tap'; Arg = 'Undo'; Expect = '^108 · Started'; Absent = '=Undo' }
     @{ Name = 'Sort menu'; Do = 'tap'; Arg = '⇅ Sort'; Expect = '=Japa count', 'Started date', '=Title' }
     @{ Name = 'Close sort menu'; Do = 'back'; Expect = '=Japa'; Absent = '=Japa count' }
     @{ Name = 'Global settings'; Do = 'tap'; Arg = 'Settings'; Expect = "=Defaults for every count that doesn't set its own.", '=Theme', '=Phone setting', '=Light', '=Night'; Absent = "doesn\'t" }

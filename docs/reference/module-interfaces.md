@@ -44,7 +44,9 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
-| `setDone(id, done)` | `Outcome<Unit>` | Clamped at 0 |
+| `setDone(id, done)` | `Outcome<Unit>` | A correction. Clamped at 0; records the difference in the daily total |
+| `reset(id)` | `Outcome<Unit>` | Sets 0; the daily total keeps the japa |
+| `undoReset(id, done)` | `Outcome<Unit>` | Adds back what `reset` took; the daily total doesn't change |
 | `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
@@ -128,7 +130,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | --- | --- |
 | `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
-| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
+| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase`, `UndoResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 

@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter.list
 
 import com.shivavashi.prana.domain.usecase.CountListOverview
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CountSettings
@@ -41,8 +42,8 @@ data class CountListState(
     val settings: CounterSettings = CounterSettings(),
     val isLoading: Boolean = true,
     val dialog: ListDialog? = null,
-    /** Just-deleted count, kept so the snackbar can undo it. */
-    val lastDeleted: Count? = null,
+    /** The last delete or reset, kept so the snackbar can undo it. */
+    val undoable: Undoable? = null,
     val error: UiError? = null,
     /** A just-created count to open; cleared once opened. */
     val openCountId: Long? = null,
@@ -88,15 +89,15 @@ sealed interface CountListIntent {
     data class AddSharedGroup(val group: SharedGroup) : CountListIntent
     data object NoticeShown : CountListIntent
     data class Rename(val id: Long, val title: String) : CountChange
-    data class ConfirmReset(val id: Long) : CountChange
+    data class ConfirmReset(val count: Count) : PageIntent
     data class SaveCountSettings(val id: Long, val settings: CountSettings) : CountChange
 
     /** Saves everything in [settings] except the sort, which the list changes itself. */
     data class SaveGlobalSettings(val settings: CounterSettings) : CountListIntent
     data class SetSort(val sort: SortOption) : CountListIntent
     data class Delete(val count: Count) : PageIntent
-    data object UndoDelete : PageIntent
-    data object ClearDeleted : PageIntent
+    data object Undo : PageIntent
+    data object ClearUndo : PageIntent
     data object DismissError : PageIntent
 
     /** Create when [id] is null, otherwise edit. */

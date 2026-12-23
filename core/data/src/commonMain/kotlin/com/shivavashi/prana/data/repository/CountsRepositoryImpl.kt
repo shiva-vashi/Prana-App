@@ -54,24 +54,28 @@ class CountsRepositoryImpl(
     override suspend fun rename(id: Long, title: String): Outcome<Unit> = storage.catching { counts.rename(title, id) }
 
     override suspend fun adjust(id: Long, delta: Int) = storage.catching {
-        recordingDaily(id, record = true) {
+        recordingDaily(id) {
             counts.adjust(delta.toLong(), id)
             // Undoing isn't counting on.
             if (delta > 0) counts.setLastCounted(id)
         }
     }
 
-    // A reset to 0 isn't japa done that day, so it doesn't touch the daily history.
     override suspend fun setDone(id: Long, done: Int) = storage.catching {
-        recordingDaily(id, record = done > 0) { counts.setDone(done.toLong(), id) }
+        recordingDaily(id) { counts.setDone(done.toLong(), id) }
     }
 
+    override suspend fun reset(id: Long): Outcome<Unit> = storage.catching { counts.setDone(0, id) }
+
+    override suspend fun undoReset(id: Long, done: Int): Outcome<Unit> =
+        storage.catching { counts.adjust(done.toLong(), id) }
+
     /** Runs [write] and adds the change in done to today's total for the count. */
-    private fun recordingDaily(id: Long, record: Boolean, write: () -> Unit) = counts.transaction {
+    private fun recordingDaily(id: Long, write: () -> Unit) = counts.transaction {
         val before = counts.doneOf(id).executeAsOneOrNull()
         write()
         val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
-        if (record && change != 0L) {
+        if (change != 0L) {
             val day = clock.now().toLocalDateTime(timeZone.current()).date.toString()
             counts.ensureDaily(id, day)
             counts.addDaily(change, id, day)

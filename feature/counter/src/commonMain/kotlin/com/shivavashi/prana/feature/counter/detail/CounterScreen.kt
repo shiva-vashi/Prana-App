@@ -37,6 +37,7 @@ import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.UndoEffect
 import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -66,6 +67,9 @@ fun CounterScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     MessageEffect(state.error?.message, snackbar) { onIntent(CounterIntent.DismissError) }
+    UndoEffect(state.undoable, snackbar) { isUndone ->
+        onIntent(if (isUndone) CounterIntent.UndoReset else CounterIntent.ClearUndo)
+    }
     val count = state.count
     if (count != null) {
         val feedback = rememberTapFeedback(state.sound, state.haptics)

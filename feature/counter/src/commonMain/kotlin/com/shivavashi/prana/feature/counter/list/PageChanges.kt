@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.counter.list
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.toUiError
 import com.shivavashi.prana.model.Count
 import kotlinx.coroutines.CoroutineScope
@@ -15,13 +16,13 @@ import kotlinx.coroutines.launch
 /** What isn't stored of the list or a group's page. */
 internal data class PageState(
     val dialog: ListDialog? = null,
-    val lastDeleted: Count? = null,
+    val undoable: Undoable? = null,
     val error: UiError? = null,
 )
 
 /**
  * What the ViewModels of the list and of a group's page have in common: the open dialog, the changes, undo after a
- * delete, and errors. [CountActions] and [GroupActions] do the saving.
+ * delete or a reset, and errors. [CountActions] and [GroupActions] do the saving.
  */
 internal class PageChanges(
     private val scope: CoroutineScope,
@@ -46,17 +47,30 @@ internal class PageChanges(
             }
             is CountListIntent.Delete -> {
                 show(null)
-                _state.update { it.copy(lastDeleted = intent.count) }
+                _state.update { it.copy(undoable = Undoable.Deleted(intent.count)) }
                 write { counts.delete(intent.count) }
             }
-            CountListIntent.UndoDelete -> {
-                val deleted = _state.value.lastDeleted ?: return
-                _state.update { it.copy(lastDeleted = null) }
-                write { counts.restore(deleted) }
+            is CountListIntent.ConfirmReset -> {
+                show(null)
+                write { reset(intent.count) }
             }
-            CountListIntent.ClearDeleted -> _state.update { it.copy(lastDeleted = null) }
+            CountListIntent.Undo -> {
+                val undoable = _state.value.undoable ?: return
+                _state.update { it.copy(undoable = null) }
+                write { counts.undo(undoable) }
+            }
+            CountListIntent.ClearUndo -> _state.update { it.copy(undoable = null) }
             CountListIntent.DismissError -> _state.update { it.copy(error = null) }
         }
+    }
+
+    /** Offers Undo only once it is saved: undoing a reset that failed would add the japa a second time. */
+    private suspend fun reset(count: Count): Outcome<Unit> {
+        val outcome = counts.reset(count)
+        if (outcome is Outcome.Success && count.done > 0) {
+            _state.update { it.copy(undoable = Undoable.Reset(count)) }
+        }
+        return outcome
     }
 
     fun show(dialog: ListDialog?) {

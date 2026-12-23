@@ -35,8 +35,14 @@ interface CountsRepository {
     /** Adds [delta] to done, never going below zero. */
     suspend fun adjust(id: Long, delta: Int): Outcome<Unit>
 
-    /** Sets done directly (clamped at zero). */
+    /** Corrects done (clamped at zero). The difference counts as today's japa, so it can lower that too. */
     suspend fun setDone(id: Long, done: Int): Outcome<Unit>
+
+    /** Starts the count again from 0. The japa was done all the same, so the daily history keeps it. */
+    suspend fun reset(id: Long): Outcome<Unit>
+
+    /** Gives back the [done] that [reset] took, on top of what was counted since. It is no new japa. */
+    suspend fun undoReset(id: Long, done: Int): Outcome<Unit>
 
     /** Replaces the count's goal and overrides. */
     suspend fun updateCountSettings(id: Long, settings: CountSettings): Outcome<Unit>

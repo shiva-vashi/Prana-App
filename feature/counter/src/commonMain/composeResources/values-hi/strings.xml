@@ -37,6 +37,7 @@
     <string name="count_field_done">किया हुआ जप</string>
     <string name="count_reset_title">“%1$s” को 0 करें?</string>
     <string name="count_reset_body">गिनती शून्य हो जाएगी। इसका लक्ष्य और सेटिंग बनी रहेंगी।</string>
+    <string name="count_reset_done">“%1$s” को 0 किया गया</string>
     <string name="action_reset">0 करें</string>
     <string name="count_delete_title">“%1$s” हटाएँ?</string>
     <string name="count_delete_body">यह गिनती और इसका कुल जप हट जाएगा, इसके समूहों से भी।</string>

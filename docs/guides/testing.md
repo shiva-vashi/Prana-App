@@ -92,6 +92,7 @@ reads the screen and checks the expected texts.
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
+- **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
   real volume keys on the counter, and checks in `dumpsys window` that the app
   keeps the screen on there and lets go after leaving. It leaves "Keep screen on

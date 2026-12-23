@@ -46,6 +46,13 @@ first that applies:
 
 Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
 
+### Correcting, resetting and undoing
+
+An edit of the number is a correction: the difference goes into today's japa, so typing 0 after a mistake takes the
+mistake out of the history and the pond. A reset starts the count again; the japa was done, so the history keeps it.
+Its snackbar offers **Undo**, on the list, a group's page and the counter. Undo adds back what the reset took, on top of
+what was counted since, and records nothing. It is offered only once the reset is saved. A group's reset has no Undo.
+
 Nothing vibrates for what changed while the page was closed. `CounterState.visits` grows when the page starts reading
 again, and `CountingPulses` then compares with nothing from before.
 
