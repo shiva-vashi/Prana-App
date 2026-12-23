@@ -2,13 +2,17 @@ package com.shivavashi.prana.feature.widget
 
 import android.content.Context
 import androidx.core.content.edit
+import com.shivavashi.prana.common.flow.retryLater
+import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.load
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
 import org.json.JSONArray
 
 /** One of Home's shortcuts as a widget shows it, its name in the app's language. */
@@ -41,18 +45,22 @@ internal class WidgetHomeShortcuts(context: Context) {
 
 /**
  * Keeps the widgets the same as Home's [shortcuts] until it is cancelled. Reads them only while a widget shows them,
- * so that counting costs nothing more without one.
+ * so that counting costs nothing more without one. A failure goes to the [logger], and it starts again a little later.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-suspend fun ShortcutsWidget.Companion.followHomeShortcuts(context: Context, shortcuts: Flow<List<AppShortcut>>) {
+suspend fun ShortcutsWidget.Companion.followHomeShortcuts(
+    context: Context,
+    shortcuts: Flow<List<AppShortcut>>,
+    logger: AppLogger,
+) {
     val copy = WidgetHomeShortcuts(context)
     val shown = WidgetChoices(context).observeHomeShortcutsShown()
         .flatMapLatest { if (it) shortcuts else flowOf(emptyList()) }
-    combine(shown, languages) { now, _ -> now }.collect { now ->
+    combine(shown, languages) { now, _ -> now }.onEach { now ->
         val buttons = now.map { HomeButton(it.id, it.icon, it.homeName.load()) }
         if (buttons != copy.buttons) {
             copy.buttons = buttons
             refresh(context)
         }
-    }
+    }.retryLater { error -> logger.error("Widget", "Keeping the widget in step failed", error) }.collect()
 }
