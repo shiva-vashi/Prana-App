@@ -4,9 +4,9 @@
     android:id="@+id/widget_button"
     style="@style/WidgetButton">
 
-    <TextView
-        android:id="@+id/widget_emoji"
-        style="@style/WidgetEmoji" />
+    <ImageView
+        android:id="@+id/widget_icon"
+        style="@style/WidgetIcon" />
 
     <TextView
         android:id="@+id/widget_label"

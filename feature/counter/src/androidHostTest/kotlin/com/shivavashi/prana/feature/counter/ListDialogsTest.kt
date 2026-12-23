@@ -3,9 +3,12 @@ package com.shivavashi.prana.feature.counter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -324,7 +327,7 @@ class ListDialogsTest {
         onNodeWithText("Title").performClick()
         assertEquals(CountListIntent.SetSort(SortOption(SortField.TITLE, false)), intents.last())
         onNodeWithTag(TestTags.SORT).performClick()
-        onNodeWithText("Started date  ↓").performClick()
+        onNodeWithText("Started date").assertContentDescriptionEquals("Descending").performClick()
         assertEquals(CountListIntent.SetSort(SortOption(SortField.STARTED, false)), intents.last())
     }
 
@@ -332,7 +335,9 @@ class ListDialogsTest {
     fun completedSection_showsFinishedGroupsAndCounts() = runComposeUiTest {
         showList(listState)
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasTestTag(TestTags.COMPLETED))
-        onNodeWithText("▸ Completed (2)").performClick()
+        val heading = onNodeWithText("Completed (2)")
+        heading.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)).performClick()
+        heading.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("Kartik Deepam"))
         onNodeWithTag(TestTags.LIST).performScrollToNode(hasText("Vishnu Sahasranama"))
     }

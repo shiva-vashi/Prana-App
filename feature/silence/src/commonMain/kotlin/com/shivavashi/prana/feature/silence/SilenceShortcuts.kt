@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.silence
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -20,10 +21,10 @@ class SilenceShortcuts : ShortcutSource {
 
     override fun observe(): Flow<List<AppShortcut>> = flowOf(
         listOf(
-            AppShortcut("silence", "🤫", ShortcutName.Text(Res.string.silence_title), SilenceRoute),
+            AppShortcut("silence", PageIcons.Silence, ShortcutName.Text(Res.string.silence_title), SilenceRoute),
             AppShortcut(
                 "silence.insights",
-                "📊",
+                PageIcons.Insights,
                 ShortcutName.Text(Res.string.silence_shortcut_insights),
                 SilenceInsightsRoute,
                 isDefault = true,

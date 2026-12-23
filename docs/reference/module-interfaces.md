@@ -280,8 +280,8 @@ opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
 page as the section, or null; the widget doesn't show both.
 
 To add a section, add it to `Shortcut`
-in the order of Home's tiles, with its `homeShortcutId`, its emoji and label in `ShortcutsWidget.kt` and its route in
-`AppNavHost`. `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages,
+in the order of Home's tiles, with its `homeShortcutId`, its icon and label in `ShortcutsWidget.kt` and its route in
+`AppNavHost`. `AppNavigationTest` fails if a name or the order differs from Home, in any of the three languages,
 or if a `homeShortcutId` opens another page.
 
 ## App start page (`:composeApp`)
@@ -368,6 +368,7 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | Function | Does |
 | --- | --- |
 | `PranaIcons` | The icons on controls, such as `PranaIcons.Settings`. Draw them with Material's `Icon`, which gives them the colour of the text around them, and `contentDescription = null`: the control says its name. `Back` and `ChevronRight` turn around in right-to-left layouts |
+| `PageIcons`, `TileIcons`, `PageIcon(icon, modifier)` | The colourful icons for the app's pages: `PageIcons` on Home's shortcuts, the widget and the More page, `TileIcons` larger on Home's tiles. `PageIcon` draws one in its own colours; screen readers skip it. The widget saves their names, so a renamed icon shows as a star there until the app next starts |
 | `BackButton(onClick, modifier)` | The back arrow of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
 | `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |

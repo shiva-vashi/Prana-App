@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -21,9 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.generated.resources.Res
 import com.shivavashi.prana.generated.resources.home_title
 import org.jetbrains.compose.resources.StringResource
@@ -36,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 data class HomeTile(
     /** Stable id, also the tile's test tag suffix. */
     val key: String,
-    val icon: String,
+    val icon: ImageVector,
     val title: StringResource,
     val subtitle: StringResource,
     /** How it stands today, shown instead of [subtitle]; null when there is nothing to say. */
@@ -73,7 +76,7 @@ private fun Tile(tile: HomeTile) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp).testTag(HomeTags.TILE_PREFIX + tile.key),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(16.dp)) {
-            Text(tile.icon, style = MaterialTheme.typography.headlineMedium)
+            PageIcon(tile.icon, Modifier.size(40.dp))
             Text(stringResource(tile.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 tile.status ?: stringResource(tile.subtitle),

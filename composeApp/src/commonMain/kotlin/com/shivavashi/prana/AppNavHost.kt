@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.shivavashi.prana.designsystem.TileIcons
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
@@ -212,29 +213,33 @@ private fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
 /** Home's tiles, in order. New sections add a tile here. */
 private fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
     add(
-        HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub, japa) {
+        HomeTile("japa", TileIcons.Japa, Res.string.home_japa, Res.string.home_japa_sub, japa) {
             navController.navigateOnce(CountListRoute)
         },
     )
     add(
-        HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub, sankalpa) {
+        HomeTile("sankalpa", TileIcons.Sankalpa, Res.string.home_sankalpa, Res.string.home_sankalpa_sub, sankalpa) {
             navController.navigateOnce(SankalpaRoute())
         },
     )
     add(
-        HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
+        HomeTile("breath", TileIcons.Breathe, Res.string.home_breath, Res.string.home_breath_sub) {
             navController.navigateOnce(BreathRoute())
         },
     )
     add(
-        HomeTile("silence", "🤫", Res.string.home_silence, Res.string.home_silence_sub) {
+        HomeTile("silence", TileIcons.Silence, Res.string.home_silence, Res.string.home_silence_sub) {
             navController.navigateOnce(SilenceRoute)
         },
     )
     add(
-        HomeTile("lotus", "🌸", Res.string.home_lotus, Res.string.home_lotus_sub) {
+        HomeTile("lotus", TileIcons.Lotus, Res.string.home_lotus, Res.string.home_lotus_sub) {
             navController.navigateOnce(LotusRoute)
         },
     )
-    add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigateOnce(MoreRoute) })
+    add(
+        HomeTile("more", TileIcons.More, Res.string.home_more, Res.string.home_more_sub) {
+            navController.navigateOnce(MoreRoute)
+        },
+    )
 }

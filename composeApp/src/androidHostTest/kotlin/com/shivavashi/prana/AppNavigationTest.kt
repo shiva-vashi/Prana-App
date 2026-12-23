@@ -53,7 +53,6 @@ import com.shivavashi.prana.feature.silence.SilenceTags
 import com.shivavashi.prana.feature.widget.HomeShortcut
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
-import com.shivavashi.prana.feature.widget.emoji
 import com.shivavashi.prana.feature.widget.homeShortcutId
 import com.shivavashi.prana.feature.widget.label
 import com.shivavashi.prana.home.HomeTags
@@ -258,10 +257,10 @@ class AppNavigationTest {
             it.config.getOrNull(SemanticsProperties.TestTag).orEmpty().startsWith(HomeTags.TILE_PREFIX)
         }
         val tiles = onAllNodes(isTile).fetchSemanticsNodes().map { tile ->
-            tile.config[SemanticsProperties.Text].take(2).map { it.text }
+            tile.config[SemanticsProperties.Text].first().text
         }
         val context = RuntimeEnvironment.getApplication()
-        val buttons = Shortcut.entries.map { listOf(it.emoji, context.getString(it.label)) }
+        val buttons = Shortcut.entries.map { context.getString(it.label) }
         // Home can have tiles that the widget doesn't offer, such as More.
         assertEquals(buttons, tiles.filter { it in buttons }, "Home has $tiles")
     }
@@ -638,7 +637,9 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(TestTags.ROW_MENU).performClick()
         onNodeWithText("Insights").performClick()
-        onNodeWithTag(TestTags.INSIGHTS).assertExists()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasTestTag(TestTags.INSIGHTS)).fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(TestTags.LIST).assertExists()
     }

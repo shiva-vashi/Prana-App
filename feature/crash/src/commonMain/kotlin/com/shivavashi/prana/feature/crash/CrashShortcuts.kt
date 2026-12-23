@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.crash
 
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -26,7 +27,9 @@ class CrashShortcuts(private val reports: CrashReports, private val dispatchers:
         emitAll(reports.latest)
     }.map { report ->
         listOfNotNull(
-            report?.let { AppShortcut("crash", "🐞", ShortcutName.Text(Res.string.crash_title), CrashReportRoute) },
+            report?.let {
+                AppShortcut("crash", PageIcons.CrashReport, ShortcutName.Text(Res.string.crash_title), CrashReportRoute)
+            },
         )
     }
 }

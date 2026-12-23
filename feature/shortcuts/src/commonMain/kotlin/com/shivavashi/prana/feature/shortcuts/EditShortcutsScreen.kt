@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -35,6 +34,7 @@ import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.OrderItem
 import com.shivavashi.prana.designsystem.OrderList
+import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.SectionHeader
@@ -143,7 +143,7 @@ private fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boole
             .heightIn(min = 48.dp)
             .testTag(ShortcutsTags.CHOICE_PREFIX + shortcut.id),
     ) {
-        Text(shortcut.icon, Modifier.clearAndSetSemantics {})
+        PageIcon(shortcut.icon)
         Text(shortcut.name.text(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Checkbox(checked = isChosen, onCheckedChange = null, enabled = isEnabled)
     }

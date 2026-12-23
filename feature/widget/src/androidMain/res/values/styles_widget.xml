@@ -16,12 +16,10 @@
         <item name="android:orientation">vertical</item>
     </style>
 
-    <style name="WidgetEmoji">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
+    <style name="WidgetIcon">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="android:textColor">@color/widget_text</item>
-        <item name="android:textSize">22sp</item>
     </style>
 
     <style name="WidgetLabel">
@@ -35,9 +33,9 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="WidgetEmoji.Small">
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:textSize">18sp</item>
+    <style name="WidgetIcon.Small">
+        <item name="android:layout_width">18dp</item>
+        <item name="android:layout_height">18dp</item>
     </style>
 
     <style name="WidgetLabel.Small">

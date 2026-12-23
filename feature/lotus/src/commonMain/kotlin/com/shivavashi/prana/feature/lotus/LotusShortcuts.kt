@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.lotus
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -20,8 +21,13 @@ class LotusShortcuts : ShortcutSource {
 
     override fun observe(): Flow<List<AppShortcut>> = flowOf(
         listOf(
-            AppShortcut("lotus", "🌸", ShortcutName.Text(Res.string.lotus_title), LotusRoute),
-            AppShortcut("lotus.summary", "📊", ShortcutName.Text(Res.string.lotus_shortcut_summary), LotusSummaryRoute),
+            AppShortcut("lotus", PageIcons.Lotus, ShortcutName.Text(Res.string.lotus_title), LotusRoute),
+            AppShortcut(
+                "lotus.summary",
+                PageIcons.Insights,
+                ShortcutName.Text(Res.string.lotus_shortcut_summary),
+                LotusSummaryRoute,
+            ),
         ),
     )
 }

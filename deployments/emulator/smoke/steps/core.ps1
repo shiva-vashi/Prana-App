@@ -32,7 +32,7 @@ $core = @(
     @{ Name = 'Reset dialog'; Do = 'tap'; Arg = 'Reset to 0'; Expect = "Reset $lq$count$rq to 0?", '=Cancel' }
     @{ Name = 'Confirm reset'; Do = 'tap'; Arg = 'Reset'; Expect = "=Reset $lq$count$rq to 0", '=Undo' }
     @{ Name = 'Undo brings the number back'; Do = 'tap'; Arg = 'Undo'; Expect = '108 · Started'; Absent = '=Undo' }
-    @{ Name = 'Sort menu'; Do = 'tap'; Arg = '⇅ Sort'; Expect = '=Japa count', 'Started date', '=Title' }
+    @{ Name = 'Sort menu'; Do = 'tap'; Arg = 'Sort'; Expect = '=Japa count', 'Started date', '=Descending', '=Title'; Absent = $signs }
     @{ Name = 'Close sort menu'; Do = 'back'; Expect = '=Japa'; Absent = '=Japa count' }
     @{ Name = 'Global settings'; Do = 'tap'; Arg = 'Settings'; Expect = "=Defaults for every count that doesn't set its own.", '=Theme', '=Phone setting', '=Light', '=Night'; Absent = "doesn\'t" }
     @{ Name = 'Back from settings'; Do = 'back'; Expect = '=Japa', '=Add' }
@@ -116,7 +116,7 @@ $core = @(
     @{ Name = 'Back to the group'; Do = 'back'; Expect = 'Completed (1)' }
     @{ Name = 'Back to list locks the count'; Do = 'back'; Expect = '=109 / 1,000 japa' }
     @{ Name = 'Open the group again'; Do = 'tap'; Arg = $group; Expect = 'Completed (1)' }
-    @{ Name = 'Show completed counts'; Do = 'tap'; Arg = '^▸ Completed'; Expect = "=$count", '✓ Completed' }
+    @{ Name = 'Show completed counts'; Do = 'tap'; Arg = '^Completed'; Expect = "=$count", '✓ Completed' }
     @{ Name = 'Finished count is locked'; Do = 'tap'; Arg = $count; Expect = 'this count is locked' }
     @{ Name = 'Its settings'; Do = 'tap'; Arg = 'Settings'; Expect = '=Goal (empty = none)' }
     @{ Name = 'Type a higher goal'; Do = 'type'; Arg = 'Goal (empty = none)', '200'; Expect = '=200' }

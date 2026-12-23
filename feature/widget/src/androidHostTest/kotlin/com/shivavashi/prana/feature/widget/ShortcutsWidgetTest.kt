@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Looper
 import android.util.SizeF
@@ -13,10 +14,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.edit
+import androidx.core.graphics.alpha
+import androidx.core.graphics.blue
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.get
+import androidx.core.graphics.green
+import androidx.core.graphics.red
 import androidx.core.view.children
 import com.shivavashi.prana.common.logging.DefaultLogger
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,13 +41,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The shortcuts widget as the launcher draws it. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = Application::class)
 class ShortcutsWidgetTest {
 
@@ -62,8 +76,8 @@ class ShortcutsWidgetTest {
     ): ViewGroup =
         ShortcutsWidget.views(context, choice, home, listOf(size)).apply(context, FrameLayout(context)) as ViewGroup
 
-    private val gayatri = HomeButton("count:7", "📿", "Gayatri")
-    private val om = HomeButton("breathe:OM", "🕉️", "Om")
+    private val gayatri = HomeButton("count:7", PageIcons.Japa, "Gayatri")
+    private val om = HomeButton("breathe:OM", PageIcons.Om, "Om")
 
     private fun buttons(widget: View) =
         (widget as ViewGroup).children.flatMap { row -> (row as ViewGroup).children }.toList()
@@ -99,7 +113,7 @@ class ShortcutsWidgetTest {
         assertEquals(listOf("Om", "Gayatri", "Lotus"), labels(widget))
     }
 
-    private val lotus = HomeButton("lotus", "🌸", "Lotus pond")
+    private val lotus = HomeButton("lotus", PageIcons.Lotus, "Lotus pond")
 
     @Test
     fun aSectionThatHomesShortcutsOpen_isNotThereTwice() {
@@ -152,8 +166,13 @@ class ShortcutsWidgetTest {
         assertEquals(HomeShortcut("count:7"), intent.shortcut())
     }
 
-    private fun onHome(id: String, name: String) =
-        AppShortcut(id, "📿", ShortcutName.Own("On the page to choose"), route = id, homeName = ShortcutName.Own(name))
+    private fun onHome(id: String, name: String) = AppShortcut(
+        id,
+        PageIcons.Japa,
+        ShortcutName.Own("On the page to choose"),
+        route = id,
+        homeName = ShortcutName.Own(name),
+    )
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
@@ -224,14 +243,63 @@ class ShortcutsWidgetTest {
     fun thePickersPreview_showsTheDefaultButtons() {
         val preview = LayoutInflater.from(context).inflate(R.layout.widget_shortcuts, null)
         val buttons = buttons(preview).map { button ->
-            (button as ViewGroup).children.map { (it as TextView).text.toString() }.toList()
+            val (icon, label) = (button as ViewGroup).children.toList()
+            (icon as ImageView).drawable.toBitmap(ICON_SIZE, ICON_SIZE) to (label as TextView).text.toString()
         }
         val expected = Shortcut.entries.filter { it in WidgetChoices.DEFAULT.sections }
-            .map { listOf(it.emoji, context.getString(it.label)) }
-        assertEquals(expected, buttons)
+        assertEquals(expected.map { context.getString(it.label) }, buttons.map { (_, label) -> label })
+        // The picker's drawings are files of their own.
+        expected.zip(buttons).forEach { (section, button) ->
+            assertTrue(isAlike(section.icon.toBitmap(ICON_SIZE), button.first), "$section has another icon")
+        }
+        assertFalse(isAlike(PageIcons.Japa.toBitmap(ICON_SIZE), PageIcons.Breathe.toBitmap(ICON_SIZE)))
     }
 
-    private val fiveOnHome = List(5) { HomeButton("count:$it", "📿", "Count $it") }
+    /** Whether nearly the same pixels are drawn; the edges of a line may be a little lighter or darker. */
+    private fun isAlike(one: Bitmap, other: Bitmap): Boolean {
+        val pixels = (0..<ICON_SIZE).flatMap { x -> (0..<ICON_SIZE).map { y -> x to y } }
+        val different = pixels.count { (x, y) -> difference(one[x, y], other[x, y]) > MAX_DIFFERENCE }
+        assertTrue(pixels.any { (x, y) -> one[x, y].alpha > 0 })
+        return different < pixels.size / 100
+    }
+
+    /** Of the colours as they show, so that a nearly clear pixel counts little. */
+    private fun difference(one: Int, other: Int): Int {
+        val shown = listOf(one, other).map { color ->
+            listOf(255, color.red, color.green, color.blue).map { it * color.alpha / 255 }
+        }
+        return shown[0].zip(shown[1]).maxOf { (a, b) -> abs(a - b) }
+    }
+
+    @Test
+    fun eachButton_showsItsOwnIcon_alsoWithoutItsName() {
+        listOf(SizeF(276f, 96f), SizeF(50f, 50f)).forEach { size ->
+            val drawings = buttons(drawn(size = size)).map { button ->
+                val bitmap = button.findViewById<ImageView>(R.id.widget_icon).drawable.toBitmap()
+                List(bitmap.width * bitmap.height) { bitmap[it % bitmap.width, it / bitmap.width] }
+            }
+            assertEquals(Shortcut.entries.size, drawings.toSet().size)
+        }
+    }
+
+    @Test
+    fun homesShortcuts_areReadBackAsTheyWereSaved() {
+        val copy = WidgetHomeShortcuts(context)
+        copy.buttons = listOf(om, gayatri)
+        assertEquals(listOf(om, gayatri), copy.buttons)
+    }
+
+    @Test
+    fun aShortcutThatAnEarlierVersionSavedWithAnEmoji_keepsItsNameAndGetsAStar() {
+        context.getSharedPreferences("widget_home_shortcuts", Context.MODE_PRIVATE)
+            .edit { putString("buttons", """[["count:7","\uD83D\uDCFF","Gayatri"]]""") }
+        assertEquals(
+            listOf(HomeButton("count:7", PageIcons.Shortcuts, "Gayatri")),
+            WidgetHomeShortcuts(context).buttons,
+        )
+    }
+
+    private val fiveOnHome = List(5) { HomeButton("count:$it", PageIcons.Japa, "Count $it") }
 
     /** The most there can be: a section isn't there if one of Home's shortcuts opens it. */
     @Test
@@ -371,3 +439,6 @@ class ShortcutsWidgetTest {
         assertEquals(listOf("जप", "श्वास", "मौन"), labels(manager.getViewFor(id)))
     }
 }
+
+private const val ICON_SIZE = 96
+private const val MAX_DIFFERENCE = 64

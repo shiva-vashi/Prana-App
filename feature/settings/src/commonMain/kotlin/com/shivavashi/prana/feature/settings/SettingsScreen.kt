@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.feature.settings.generated.resources.Res
@@ -68,20 +69,20 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             if (actions.canChooseLanguage) {
                 MoreRow(
-                    "🌐",
+                    PageIcons.Language,
                     stringResource(Res.string.more_language),
                     stringResource(Res.string.more_language_sub),
                     MoreTags.LANGUAGE,
                 ) { actions.openLanguageSettings() }
             }
             MoreRow(
-                "⏰",
+                PageIcons.Reminder,
                 stringResource(Res.string.reminder_title),
                 stringResource(Res.string.more_reminder_sub),
                 MoreTags.REMINDER,
             ) { onOpen(MoreDestination.Reminder) }
             MoreRow(
-                "💾",
+                PageIcons.Backup,
                 stringResource(Res.string.more_backup),
                 stringResource(Res.string.more_backup_sub),
                 MoreTags.BACKUP,

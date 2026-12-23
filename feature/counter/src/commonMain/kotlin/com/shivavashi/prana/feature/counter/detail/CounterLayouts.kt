@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.CounterTapControls
@@ -101,14 +104,14 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
                         .size(width = 64.dp, height = 48.dp)
                         .testTag(TestTags.SMALL_BUTTON)
                         .semantics { contentDescription = undoLabel },
-                ) { Text(if (minus) "+" else "−", style = MaterialTheme.typography.titleLarge) }
+                ) { Icon(if (minus) PranaIcons.Add else PranaIcons.Remove, contentDescription = null) }
             }
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             CounterTapControls {
                 BigPad(
-                    symbol = if (minus) "−" else "+",
+                    icon = if (minus) PranaIcons.Remove else PranaIcons.Add,
                     description = stringResource(
                         if (minus) Res.string.counter_count_down else Res.string.counter_add_one,
                     ),
@@ -152,7 +155,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                         .height(112.dp)
                         .testTag(TestTags.MINUS)
                         .semantics { contentDescription = removeLabel },
-                ) { Text("−", style = MaterialTheme.typography.displayMedium) }
+                ) { Icon(PranaIcons.Remove, contentDescription = null, Modifier.size(40.dp)) }
                 Button(
                     onClick = {
                         feedback()
@@ -165,7 +168,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                         .height(112.dp)
                         .testTag(TestTags.PLUS)
                         .semantics { contentDescription = addLabel },
-                ) { Text("+", style = MaterialTheme.typography.displayMedium) }
+                ) { Icon(PranaIcons.Add, contentDescription = null, Modifier.size(40.dp)) }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -255,7 +258,7 @@ private const val DISABLED_ALPHA = 0.35f
 
 @Composable
 private fun BigPad(
-    symbol: String,
+    icon: ImageVector,
     description: String,
     reached: Boolean,
     onTap: () -> Unit,
@@ -292,10 +295,11 @@ private fun BigPad(
             .testTag(TestTags.BIG_BUTTON),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                symbol,
-                style = MaterialTheme.typography.displayLarge.let { it.copy(fontSize = it.fontSize * 2) },
-                color = when {
+            Icon(
+                icon,
+                contentDescription = null,
+                Modifier.size(96.dp),
+                tint = when {
                     night -> NightPadText
                     reached -> MaterialTheme.colorScheme.onTertiary
                     else -> MaterialTheme.colorScheme.onPrimary

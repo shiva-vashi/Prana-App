@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 /** One row of an [OrderList]. */
-data class OrderItem(val id: String, val icon: String, val name: String)
+data class OrderItem(val id: String, val icon: ImageVector, val name: String)
 
 /** Stable tags for UI tests, each followed by the item's id. */
 object OrderListTags {
@@ -179,8 +179,12 @@ private fun OrderRow(
     modifier: Modifier,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-            Text(item.icon, Modifier.clearAndSetSemantics {})
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.weight(1f),
+        ) {
+            PageIcon(item.icon)
             Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val up = stringResource(Res.string.order_up, item.name)

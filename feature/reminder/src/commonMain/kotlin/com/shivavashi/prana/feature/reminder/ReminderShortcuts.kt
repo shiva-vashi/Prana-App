@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.reminder
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -20,7 +21,7 @@ class ReminderShortcuts : ShortcutSource {
         listOf(
             AppShortcut(
                 "reminders",
-                "⏰",
+                PageIcons.Reminder,
                 ShortcutName.Text(Res.string.reminder_title),
                 ReminderRoute,
                 isDefault = true,

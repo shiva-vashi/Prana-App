@@ -4,8 +4,11 @@ package com.shivavashi.prana.feature.counter.list
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -25,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +42,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.list_add
 import com.shivavashi.prana.feature.counter.generated.resources.list_group_options
 import com.shivavashi.prana.feature.counter.generated.resources.list_new_group
 import com.shivavashi.prana.feature.counter.generated.resources.list_sort
+import com.shivavashi.prana.feature.counter.generated.resources.sort_ascending
+import com.shivavashi.prana.feature.counter.generated.resources.sort_descending
 import com.shivavashi.prana.feature.counter.generated.resources.sort_japa_count
 import com.shivavashi.prana.feature.counter.generated.resources.sort_started
 import com.shivavashi.prana.feature.counter.generated.resources.sort_title
@@ -89,8 +96,24 @@ internal fun GroupMenu(actions: List<GroupAction> = GroupAction.entries, onMenu:
 
 @Composable
 internal fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Unit, tag: String = TestTags.COMPLETED) {
-    TextButton(onClick = onToggle, modifier = Modifier.testTag(tag)) {
-        Text((if (expanded) "▾ " else "▸ ") + label, style = MaterialTheme.typography.titleSmall)
+    // Screen readers say from this action whether the section is open.
+    val action: () -> Boolean = {
+        onToggle()
+        true
+    }
+    TextButton(
+        onClick = onToggle,
+        modifier = Modifier.testTag(tag).semantics {
+            if (expanded) collapse(action = action) else expand(action = action)
+        },
+    ) {
+        Icon(
+            if (expanded) PranaIcons.ChevronDown else PranaIcons.ChevronRight,
+            contentDescription = null,
+            Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(label, style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -127,20 +150,19 @@ internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
 internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = {
-            open = true
-        }, modifier = Modifier.testTag(TestTags.SORT)) { Text(stringResource(Res.string.list_sort)) }
+        TextButton(onClick = { open = true }, modifier = Modifier.testTag(TestTags.SORT)) {
+            Icon(PranaIcons.Sort, contentDescription = null, Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(Res.string.list_sort))
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SortField.entries.forEach { field ->
                 val isCurrent = field == sort.field
-                val arrow = if (isCurrent) (if (sort.descending) "  ↓" else "  ↑") else ""
                 DropdownMenuItem(
                     text = {
-                        Text(
-                            field.label + arrow,
-                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        )
+                        Text(field.label, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal)
                     },
+                    trailingIcon = if (isCurrent) ({ DirectionIcon(sort.descending) }) else null,
                     onClick = {
                         // Picking the current field flips direction; a new field starts at its natural order.
                         onSort(
@@ -160,6 +182,13 @@ internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
         }
     }
 }
+
+@Composable
+private fun DirectionIcon(isDescending: Boolean) = Icon(
+    if (isDescending) PranaIcons.ArrowDown else PranaIcons.ArrowUp,
+    contentDescription = stringResource(if (isDescending) Res.string.sort_descending else Res.string.sort_ascending),
+    Modifier.size(18.dp),
+)
 
 private val SortField.label: String
     @Composable get() = stringResource(

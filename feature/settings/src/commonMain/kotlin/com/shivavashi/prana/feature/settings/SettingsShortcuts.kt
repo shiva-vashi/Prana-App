@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.settings
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -25,7 +26,9 @@ class SettingsShortcuts : ShortcutSource {
     override val order = 11
 
     override fun observe(): Flow<List<AppShortcut>> = flowOf(
-        listOf(AppShortcut("settings", "⚙️", ShortcutName.Text(Res.string.settings_title), SettingsRoute)),
+        listOf(
+            AppShortcut("settings", PageIcons.Settings, ShortcutName.Text(Res.string.settings_title), SettingsRoute),
+        ),
     )
 }
 
@@ -37,10 +40,10 @@ class AboutAppShortcuts : ShortcutSource {
 
     override fun observe(): Flow<List<AppShortcut>> = flowOf(
         listOf(
-            AppShortcut("privacy", "🔒", ShortcutName.Text(Res.string.more_privacy), PrivacyRoute),
-            AppShortcut("about", "ℹ️", ShortcutName.Text(Res.string.more_about), AboutRoute),
-            AppShortcut("licences", "📄", ShortcutName.Text(Res.string.more_licences), LicensesRoute),
-            AppShortcut("more", "≡", ShortcutName.Text(Res.string.more_title), MoreRoute),
+            AppShortcut("privacy", PageIcons.Privacy, ShortcutName.Text(Res.string.more_privacy), PrivacyRoute),
+            AppShortcut("about", PageIcons.About, ShortcutName.Text(Res.string.more_about), AboutRoute),
+            AppShortcut("licences", PageIcons.Licences, ShortcutName.Text(Res.string.more_licences), LicensesRoute),
+            AppShortcut("more", PageIcons.More, ShortcutName.Text(Res.string.more_title), MoreRoute),
         ),
     )
 }

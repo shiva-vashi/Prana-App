@@ -153,7 +153,7 @@ them keep their own. An app can't place widgets, so what is left over waits unde
 line, until the user adds a widget. That widget keeps it from its first update on. The next restore that has widgets
 replaces what is left. A file without widgets changes nothing here. A backup doesn't hold what is still waiting.
 
-`WidgetHomeShortcuts` keeps the id, icon and name of those shortcuts in the
+`WidgetHomeShortcuts` keeps the id, icon name and name of those shortcuts in the
 `widget_home_shortcuts` preferences, only while a widget shows them.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count

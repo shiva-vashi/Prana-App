@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.counter
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -33,12 +34,22 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val l
         val groups = overview.groups.map { it.group }
         buildList {
             add(lastCountShortcut(last))
-            add(AppShortcut("japa", "📿", ShortcutName.Text(Res.string.shortcut_all_counts), CountListRoute))
+            add(AppShortcut("japa", PageIcons.Japa, ShortcutName.Text(Res.string.shortcut_all_counts), CountListRoute))
             counts.mapTo(this) {
-                AppShortcut(ShortcutTarget.COUNT.idOf(it.id), "📿", ShortcutName.Own(it.title), CounterRoute(it.id))
+                AppShortcut(
+                    ShortcutTarget.COUNT.idOf(it.id),
+                    PageIcons.Japa,
+                    ShortcutName.Own(it.title),
+                    CounterRoute(it.id),
+                )
             }
             groups.mapTo(this) {
-                AppShortcut(ShortcutTarget.GROUP.idOf(it.id), "👥", ShortcutName.Own(it.name), GroupRoute(it.id))
+                AppShortcut(
+                    ShortcutTarget.GROUP.idOf(it.id),
+                    PageIcons.Group,
+                    ShortcutName.Own(it.name),
+                    GroupRoute(it.id),
+                )
             }
             counts.mapTo(this) {
                 insights(ShortcutTarget.COUNT_INSIGHTS.idOf(it.id), it.title, CountInsightsRoute(it.id))
@@ -54,7 +65,7 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val l
         val name = ShortcutName.Text(Res.string.shortcut_last_count)
         return AppShortcut(
             id = "japa.last",
-            icon = "📿",
+            icon = PageIcons.Japa,
             name = name,
             route = last?.let { CounterRoute(it.id) } ?: CountListRoute,
             isDefault = true,
@@ -63,5 +74,5 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val l
     }
 
     private fun insights(id: String, about: String, route: Any) =
-        AppShortcut(id, "📊", ShortcutName.Text(Res.string.shortcut_insights, about), route)
+        AppShortcut(id, PageIcons.Insights, ShortcutName.Text(Res.string.shortcut_insights, about), route)
 }
