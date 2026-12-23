@@ -2,6 +2,7 @@ package com.shivavashi.prana
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.Lifecycle
@@ -74,6 +76,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -139,6 +142,15 @@ class AppNavigationTest {
     fun home_japaTileOpensListAndBackReturnsHome() = runComposeUiTest {
         setContent { App() }
         openJapa()
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun aDoubleTap_opensThePageOnce() = runComposeUiTest {
+        setAppContent()
+        onNodeWithTag(HomeTags.TILE_PREFIX + "japa")
+            .performSemanticsAction(SemanticsActions.OnClick) { tap -> assertTrue(tap() && tap()) }
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
     }

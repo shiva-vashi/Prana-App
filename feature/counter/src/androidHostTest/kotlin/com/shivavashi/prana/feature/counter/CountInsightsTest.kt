@@ -10,8 +10,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CountStats
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.counter.Fixtures.finished
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.listState
@@ -28,16 +28,19 @@ import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.OpenInsights
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,6 +49,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 
 /** A count's insights: the screen, its ViewModel and the two ways in. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -55,6 +59,8 @@ import kotlin.test.assertTrue
 class CountInsightsTest {
 
     private val today = LocalDate(2026, 11, 27)
+    private val clock = FakeClock(today)
+    private val currentDay = CurrentDay(clock) { TimeZone.UTC }
     private val stats = CountStats(
         today = 108,
         currentStreak = 1,
@@ -110,6 +116,28 @@ class CountInsightsTest {
     }
 
     @Test
+    fun viewModel_movesOnAtMidnight() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            val repository = FakeCountsRepository()
+            repository.create("Gayatri", null)
+            repository.dailyTotals.value = mapOf(1L to listOf(DayTotal(today, 5)))
+            val viewModel = CountInsightsViewModel(1, ObserveCountInsightsUseCase(repository), currentDay)
+            assertEquals(5, viewModel.state.first { !it.isLoading }.stats.today)
+
+            clock.time += 1.days
+            backgroundScope.launch { currentDay.follow() }
+
+            val tomorrow = today.plus(DatePeriod(days = 1))
+            val state = viewModel.state.first { it.today == tomorrow }
+            assertEquals(0, state.stats.today)
+            assertEquals(tomorrow, state.days.last().day)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun viewModel_countsTheWholeHistoryButDrawsSixtyDays() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         try {
@@ -118,7 +146,7 @@ class CountInsightsTest {
             val first = LocalDate(2026, 1, 1)
             repository.dailyTotals.value = mapOf(1L to (0..99).map { DayTotal(first.plus(DatePeriod(days = it)), 1) })
             val viewModel =
-                CountInsightsViewModel(1, ObserveCountInsightsUseCase(repository), TodayProvider { today })
+                CountInsightsViewModel(1, ObserveCountInsightsUseCase(repository), currentDay)
 
             val state = viewModel.state.first { !it.isLoading }
 
@@ -144,7 +172,7 @@ class CountInsightsTest {
                 2L to listOf(DayTotal(today, 5), DayTotal(tomorrow, 3)),
             )
             suspend fun lastDrawn(id: Long) =
-                CountInsightsViewModel(id, ObserveCountInsightsUseCase(repository), TodayProvider { today })
+                CountInsightsViewModel(id, ObserveCountInsightsUseCase(repository), currentDay)
                     .state.first { !it.isLoading }.days.last().day
 
             assertEquals(today, lastDrawn(1))
@@ -161,7 +189,7 @@ class CountInsightsTest {
             val viewModel = CountInsightsViewModel(
                 9,
                 ObserveCountInsightsUseCase(FakeCountsRepository()),
-                TodayProvider { today },
+                currentDay,
             )
             val state = viewModel.state.first { !it.isLoading }
             assertTrue(state.isMissing)

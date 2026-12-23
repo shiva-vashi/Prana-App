@@ -12,7 +12,6 @@ import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
@@ -102,11 +101,10 @@ class GroupInsightsTest {
             val counts = FakeCountsRepository()
             val groups = FakeGroupsRepository(counts, now = Instant.parse("2026-11-24T22:00:00Z"))
             groups.create(GroupInput("Navaratri", null, 1_000, null, emptySet()))
-            val day = TodayProvider { today }
             val currentDay = CurrentDay(FakeClock(today)) { TimeZone.UTC }
             val observe = ObserveGroupInsightsUseCase(ObserveGroupProgressUseCase(counts, groups, currentDay), groups)
             suspend fun firstDay(zone: TimeZone) =
-                GroupInsightsViewModel(1, observe, day) { zone }.state.first { !it.isLoading }.days.first().day
+                GroupInsightsViewModel(1, observe, currentDay) { zone }.state.first { !it.isLoading }.days.first().day
 
             assertEquals(LocalDate(2026, 11, 24), firstDay(TimeZone.UTC))
             assertEquals(LocalDate(2026, 11, 25), firstDay(UtcOffset(hours = 5, minutes = 30).asTimeZone()))

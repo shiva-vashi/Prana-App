@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.formatCount
+import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
@@ -86,7 +87,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     // A tapped group link is imported by the Japa list, so take the user there.
     val link by koinInject<IncomingGroupLinks>().pending.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
-        if (link != null) navController.navigate(CountListRoute) { launchSingleTop = true }
+        if (link != null) navController.navigateOnce(CountListRoute)
     }
 
     // A tapped widget button.
@@ -103,7 +104,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         shortcuts.consume(asked)
     }
 
-    val openCrashReport = { navController.navigate(CrashReportRoute) { launchSingleTop = true } }
+    val openCrashReport = { navController.navigateOnce(CrashReportRoute) }
     CrashReportQuestion(AppInfo.SUPPORT_EMAIL, onView = openCrashReport)
 
     NavHost(
@@ -116,14 +117,14 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 tiles = homeTiles(navController, japaStatus(today.japa), sankalpaStatus(today.actionsLeft)),
                 shortcuts = {
                     HomeShortcuts(
-                        onOpen = { navController.navigate(it.route) },
-                        onEdit = { navController.navigate(EditShortcutsRoute) { launchSingleTop = true } },
+                        onOpen = { navController.navigateOnce(it.route) },
+                        onEdit = { navController.navigateOnce(EditShortcutsRoute) },
                     )
                 },
             )
         }
-        counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
-        sankalpaSection(onBack = back, onNewVow = { navController.navigate(NewVowRoute) })
+        counterSection(navController, onOpenMore = { navController.navigateOnce(MoreRoute) }, onBackFromList = back)
+        sankalpaSection(onBack = back, onNewVow = { navController.navigateOnce(NewVowRoute) })
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
         silenceSection(navController, onBack = back)
@@ -131,8 +132,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         settingsSection(
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
-            onEditShortcuts = { navController.navigate(EditShortcutsRoute) },
-            onOpenReminders = { navController.navigate(ReminderRoute) },
+            onEditShortcuts = { navController.navigateOnce(EditShortcutsRoute) },
+            onOpenReminders = { navController.navigateOnce(ReminderRoute) },
             hasCrashReport = { hasCrashReport() },
             onOpenCrashReport = openCrashReport,
             onBack = back,
@@ -208,28 +209,28 @@ private fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
 private fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
     add(
         HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub, japa) {
-            navController.navigate(CountListRoute)
+            navController.navigateOnce(CountListRoute)
         },
     )
     add(
         HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub, sankalpa) {
-            navController.navigate(SankalpaRoute())
+            navController.navigateOnce(SankalpaRoute())
         },
     )
     add(
         HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
-            navController.navigate(BreathRoute())
+            navController.navigateOnce(BreathRoute())
         },
     )
     add(
         HomeTile("silence", "🤫", Res.string.home_silence, Res.string.home_silence_sub) {
-            navController.navigate(SilenceRoute)
+            navController.navigateOnce(SilenceRoute)
         },
     )
     add(
         HomeTile("lotus", "🌸", Res.string.home_lotus, Res.string.home_lotus_sub) {
-            navController.navigate(LotusRoute)
+            navController.navigateOnce(LotusRoute)
         },
     )
-    add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
+    add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigateOnce(MoreRoute) })
 }

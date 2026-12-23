@@ -5,9 +5,13 @@ import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -18,6 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /** When the next reminder is due, and the reminder use cases. */
@@ -144,10 +149,13 @@ class ReminderUseCasesTest {
     private var today = start
     private val vows = FakeVowsRepository()
 
+    private val clock = FakeClock(start)
+    private val currentDay = CurrentDay(clock) { TimeZone.UTC }
+
     /** The state of a reminder for vow [vowId]; every use case takes part. */
     private suspend fun itemFor(vowId: Long?): ReminderItem {
         val repository = FakeReminderRepository()
-        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows)) { today }
+        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows), currentDay) { today }
         assertEquals(Outcome.Success(1L), SaveReminderUseCase(repository)(Reminder(vowId = vowId)))
         val item = observe().first().single()
         DeleteReminderUseCase(repository)(1)
@@ -171,6 +179,23 @@ class ReminderUseCasesTest {
         vows.setDone(1, start, position = 0, isDone = true)
         assertTrue(itemFor(vowId = 1).isActive)
         assertTrue(itemFor(vowId = 1).isKeptToday)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aNewDay_showsTodaysStateByItself() = runTest(UnconfinedTestDispatcher()) {
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false))
+        vows.setDone(1, start, position = 0, isDone = true)
+        val reminders = FakeReminderRepository()
+        reminders.save(Reminder(vowId = 1))
+        val seen = mutableListOf<Boolean>()
+        val observe = ObserveRemindersUseCase(reminders, ObserveVowsUseCase(vows), currentDay) { today }
+        backgroundScope.launch { observe().collect { seen += it.single().isKeptToday } }
+
+        today = LocalDate(2026, 12, 2)
+        clock.time += 1.days
+        backgroundScope.launch { currentDay.follow() }
+        assertEquals(listOf(true, false), seen)
     }
 
     @Test

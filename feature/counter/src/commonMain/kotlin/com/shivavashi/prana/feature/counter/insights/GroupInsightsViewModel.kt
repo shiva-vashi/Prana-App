@@ -3,13 +3,13 @@ package com.shivavashi.prana.feature.counter.insights
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
@@ -28,13 +28,12 @@ data class GroupInsightsState(
 class GroupInsightsViewModel(
     groupId: Long,
     observe: ObserveGroupInsightsUseCase,
-    today: TodayProvider,
+    currentDay: CurrentDay,
     timeZone: TimeZoneProvider,
 ) : ViewModel() {
 
-    val state: StateFlow<GroupInsightsState> = observe(groupId)
-        .map { insights ->
-            val date = today.today()
+    val state: StateFlow<GroupInsightsState> =
+        combine(observe(groupId), currentDay.day) { insights, date ->
             val group = insights.progress?.group
             GroupInsightsState(
                 isLoading = false,
@@ -52,5 +51,5 @@ class GroupInsightsViewModel(
                 today = date,
             )
         }
-        .stateIn(viewModelScope, WhilePageIsOpen, GroupInsightsState())
+            .stateIn(viewModelScope, WhilePageIsOpen, GroupInsightsState())
 }
