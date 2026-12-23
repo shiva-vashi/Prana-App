@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.breath
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
@@ -12,9 +13,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -93,8 +93,12 @@ class BreathViewModel(
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(BreathState())
-    val state: StateFlow<BreathState> = _state.asStateFlow()
+    /** The session and its choices, which don't need a page to go on. The haptics setting is only in [state]. */
+    private val session = MutableStateFlow(BreathState())
+
+    val state: StateFlow<BreathState> = combine(session, observeSettings()) { session, settings ->
+        session.copy(haptics = settings.haptics)
+    }.stateIn(viewModelScope, WhilePageIsOpen, BreathState())
 
     private var ticker: Job? = null
 
@@ -103,9 +107,6 @@ class BreathViewModel(
     private var elapsedBefore = Duration.ZERO
 
     init {
-        observeSettings()
-            .onEach { settings -> _state.update { it.copy(haptics = settings.haptics) } }
-            .launchIn(viewModelScope)
         viewModelScope.launch { rememberChoices() }
     }
 
@@ -114,12 +115,12 @@ class BreathViewModel(
         val untouched = BreathState().choices(last = null)
         var last = getChoices()
         last?.let { remembered ->
-            _state.update {
+            session.update {
                 val isUntouched = it.status == BreathStatus.SETUP && it.choices(last = null) == untouched
                 if (isUntouched) it.with(remembered) else it
             }
         }
-        _state.collect {
+        session.collect {
             val now = it.choices(last)
             if (now != (last ?: untouched)) {
                 last = now
@@ -129,7 +130,7 @@ class BreathViewModel(
     }
 
     fun onIntent(intent: BreathIntent) {
-        val now = _state.value
+        val now = session.value
         when (intent) {
             is BreathIntent.ChoosePattern -> choose { it.copy(pattern = intent.pattern) }
             is BreathIntent.ChangeMinutes -> choose { it.copy(typedMinutes = typedDecimal(intent.text, MAX_DIGITS)) }
@@ -141,23 +142,23 @@ class BreathViewModel(
             BreathIntent.Pause -> if (now.status == BreathStatus.RUNNING) pause()
             BreathIntent.Stop -> {
                 ticker?.cancel()
-                _state.update { it.copy(status = BreathStatus.SETUP, elapsed = Duration.ZERO) }
+                session.update { it.copy(status = BreathStatus.SETUP, elapsed = Duration.ZERO) }
             }
         }
     }
 
     private fun choose(change: (BreathState) -> BreathState) =
-        _state.update { if (it.status == BreathStatus.SETUP) change(it) else it }
+        session.update { if (it.status == BreathStatus.SETUP) change(it) else it }
 
     private fun run() {
-        _state.update {
+        session.update {
             val isNew = it.status == BreathStatus.SETUP
             it.copy(status = BreathStatus.RUNNING, cues = it.cues + if (isNew) 1 else 0)
         }
-        elapsedBefore = _state.value.elapsed
+        elapsedBefore = session.value.elapsed
         startedAt = timeSource.markNow()
         ticker = viewModelScope.launch {
-            while (_state.value.status == BreathStatus.RUNNING) {
+            while (session.value.status == BreathStatus.RUNNING) {
                 delay(TICK_MS)
                 advance()
             }
@@ -167,12 +168,12 @@ class BreathViewModel(
     private fun pause() {
         ticker?.cancel()
         advance()
-        _state.update { if (it.status == BreathStatus.RUNNING) it.copy(status = BreathStatus.PAUSED) else it }
+        session.update { if (it.status == BreathStatus.RUNNING) it.copy(status = BreathStatus.PAUSED) else it }
     }
 
     private fun advance() {
         val elapsed = elapsedBefore + startedAt.elapsedNow()
-        _state.update {
+        session.update {
             if (elapsed >= it.length) {
                 it.copy(status = BreathStatus.FINISHED, elapsed = it.length, cues = it.cues + 1)
             } else {

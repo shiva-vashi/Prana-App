@@ -93,6 +93,18 @@ class WidgetSettingsScreenTest {
     }
 
     @Test
+    fun aFailedSave_showsTheUsualMessage() = runComposeUiTest {
+        setContent {
+            WidgetSettingsScreen(
+                state = WidgetSettingsState(verse = verse, isLoadingVerse = false, saveFailed = true),
+                onIntent = {},
+                onBack = {},
+            )
+        }
+        onNodeWithText("Couldn't save — please try again.").assertExists()
+    }
+
+    @Test
     fun launcherWithoutPinning_showsHowToAddByHand() = runComposeUiTest {
         setContent {
             WidgetSettingsScreen(

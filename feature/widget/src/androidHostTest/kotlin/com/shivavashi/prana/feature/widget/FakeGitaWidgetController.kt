@@ -16,6 +16,9 @@ class FakeGitaWidgetController(
 
     private val state = MutableStateFlow(GitaWidgetSettings())
     private var index = 0
+
+    /** Thrown by every read and save while set. */
+    var failure: Exception? = null
     var addRequests = 0
         private set
 
@@ -23,11 +26,16 @@ class FakeGitaWidgetController(
 
     override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) {
         state.value = change(state.value)
+        failure?.let { throw it }
     }
 
-    override suspend fun currentVerse(): GitaVerse? = verses.getOrNull(index)
+    override suspend fun currentVerse(): GitaVerse? {
+        failure?.let { throw it }
+        return verses.getOrNull(index)
+    }
 
     override suspend fun nextVerse(): GitaVerse? {
+        failure?.let { throw it }
         index = (index + 1) % verses.size
         return verses.getOrNull(index)
     }

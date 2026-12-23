@@ -46,6 +46,9 @@ first that applies:
 
 Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
 
+Nothing vibrates for what changed while the page was closed. `CounterState.visits` grows when the page starts reading
+again, and `CountingPulses` then compares with nothing from before.
+
 ### Eyes-closed counting
 
 `CounterState.isEyesClosed` swaps the counter for `EyesClosedCounter`, on the same

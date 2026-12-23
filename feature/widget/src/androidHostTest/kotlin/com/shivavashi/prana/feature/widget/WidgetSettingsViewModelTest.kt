@@ -1,5 +1,7 @@
 package com.shivavashi.prana.feature.widget
 
+import com.shivavashi.prana.testing.RecordingLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +15,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -26,7 +29,9 @@ class WidgetSettingsViewModelTest {
 
     /** A view model whose state is collected for the length of the test. */
     private fun viewModel(scope: CoroutineScope, controller: FakeGitaWidgetController = FakeGitaWidgetController()) =
-        WidgetSettingsViewModel(controller).also { it.state.launchIn(scope) }
+        WidgetSettingsViewModel(controller, logger).also { it.state.launchIn(scope) }
+
+    private val logger = RecordingLogger()
 
     @Test
     fun init_loadsTheVerseShowingNow() = runTest(UnconfinedTestDispatcher()) {
@@ -58,6 +63,45 @@ class WidgetSettingsViewModelTest {
         )
         assertEquals(expected, controller.settings.value)
         assertEquals(expected, vm.state.value.settings)
+    }
+
+    @Test
+    fun aFailedSaveOrNewVerse_isLoggedAndSaidUntilDismissed() = runTest(UnconfinedTestDispatcher()) {
+        val controller = FakeGitaWidgetController()
+        val vm = viewModel(backgroundScope, controller)
+        val failure = IllegalStateException("no widget service").also { controller.failure = it }
+        listOf(WidgetSettingsIntent.SetTheme(WidgetTheme.DARK), WidgetSettingsIntent.NextVerse).forEach {
+            vm.onIntent(it)
+            assertTrue(vm.state.value.saveFailed, "$it")
+            vm.onIntent(WidgetSettingsIntent.DismissMessage)
+            assertFalse(vm.state.value.saveFailed)
+        }
+        assertEquals(listOf<Throwable?>(failure, failure), logger.errors)
+
+        // The page goes on: the verse is still there, and the next try works.
+        assertEquals("2.47", vm.state.value.verse?.reference)
+        controller.failure = null
+        vm.onIntent(WidgetSettingsIntent.NextVerse)
+        assertEquals("18.66", vm.state.value.verse?.reference)
+        assertFalse(vm.state.value.saveFailed)
+    }
+
+    @Test
+    fun aVerseThatCannotBeRead_isLoggedAndThePageSaysThereIsNone() = runTest(UnconfinedTestDispatcher()) {
+        val vm = viewModel(backgroundScope, FakeGitaWidgetController().apply { failure = IllegalStateException() })
+        assertFalse(vm.state.value.isLoadingVerse)
+        assertNull(vm.state.value.verse)
+        assertEquals(1, logger.errors.size)
+    }
+
+    @Test
+    fun leavingDuringASave_isNoFailure() = runTest(UnconfinedTestDispatcher()) {
+        val controller = FakeGitaWidgetController()
+        val vm = viewModel(backgroundScope, controller)
+        controller.failure = CancellationException("the page was closed")
+        vm.onIntent(WidgetSettingsIntent.SetTheme(WidgetTheme.DARK))
+        assertFalse(vm.state.value.saveFailed)
+        assertTrue(logger.errors.isEmpty())
     }
 
     @Test

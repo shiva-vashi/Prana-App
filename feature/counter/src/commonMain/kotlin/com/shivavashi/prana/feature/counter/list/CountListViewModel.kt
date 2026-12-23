@@ -1,32 +1,26 @@
 package com.shivavashi.prana.feature.counter.list
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.GroupLinkResult
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
-import com.shivavashi.prana.feature.counter.common.defaultCountTitle
-import com.shivavashi.prana.feature.counter.common.toUiError
 import com.shivavashi.prana.model.SharedGroup
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-/**
- * MVI holder for the count list and for each group page: sorted counts and groups, dialogs, delete + undo.
- * It owns what is on screen; [CountActions] and [GroupActions] do the saving.
- */
-@Suppress("CyclomaticComplexMethod")
+/** MVI holder for the count list: sorted counts and groups. What it shares with a group's page is in [PageChanges]. */
 class CountListViewModel(
     observeList: ObserveCountListUseCase,
     observeSettings: ObserveCounterSettingsUseCase,
@@ -35,91 +29,73 @@ class CountListViewModel(
     private val groups: GroupActions,
     private val clock: Clock,
     private val timeZone: TimeZoneProvider,
+    saved: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CountListState())
-    val state: StateFlow<CountListState> = _state.asStateFlow()
+    /** What isn't stored and only the list has. */
+    private data class Local(val openCountId: Long? = null, val notice: ListNotice? = null)
 
-    init {
-        combine(observeList(), observeSettings()) { overview, settings -> overview to settings }
-            .onEach { (overview, settings) ->
-                _state.update { it.copy(overview = overview, settings = settings, isLoading = false) }
-            }
-            .launchIn(viewModelScope)
-    }
+    private val local = MutableStateFlow(Local())
+    private val page = PageChanges(viewModelScope, counts, groups, saved)
+
+    val state: StateFlow<CountListState> = combine(observeList(), observeSettings(), page.state, local) {
+            overview,
+            settings,
+            page,
+            local,
+        ->
+        CountListState(
+            overview = overview,
+            settings = settings,
+            isLoading = false,
+            dialog = page.dialog,
+            lastDeleted = page.lastDeleted,
+            error = page.error,
+            openCountId = local.openCountId,
+            notice = local.notice,
+        )
+    }.stateIn(viewModelScope, WhilePageIsOpen, CountListState())
 
     fun onIntent(intent: CountListIntent) {
         when (intent) {
-            is CountListIntent.OpenDialog -> _state.update { it.copy(dialog = intent.dialog) }
-            CountListIntent.DismissDialog -> closeDialog()
-            CountListIntent.Shown -> runWrite { counts.completeReached() }
-            is CountListIntent.NewCount -> runWrite { createCount(intent.groupId, intent.open) }
-            CountListIntent.CountOpened -> _state.update { it.copy(openCountId = null) }
+            is PageIntent -> page.onIntent(intent)
+            CountListIntent.Shown -> page.write { counts.completeReached() }
+            is CountListIntent.NewCount -> page.write { createCount(intent.groupId) }
+            CountListIntent.CountOpened -> local.update { it.copy(openCountId = null) }
             is CountListIntent.OpenGroupLink -> viewModelScope.launch { openLink(intent.text) }
             is CountListIntent.AddSharedGroup -> {
-                closeDialog()
-                runWrite { addShared(intent.group) }
+                page.show(null)
+                page.write { addShared(intent.group) }
             }
-            CountListIntent.NoticeShown -> _state.update { it.copy(notice = null) }
-            is CountChange -> {
-                closeDialog()
-                runWrite { counts.apply(intent) }
-            }
-            is GroupChange -> {
-                closeDialog()
-                runWrite { groups.apply(intent) }
-            }
+            CountListIntent.NoticeShown -> local.update { it.copy(notice = null) }
             is CountListIntent.SaveGlobalSettings -> {
-                closeDialog()
-                runWrite { updateSettings { saved -> intent.settings.copy(sort = saved.sort) } }
+                page.show(null)
+                page.write { updateSettings { saved -> intent.settings.copy(sort = saved.sort) } }
             }
-            is CountListIntent.SetSort -> runWrite { updateSettings { it.copy(sort = intent.sort) } }
-            is CountListIntent.Delete -> {
-                _state.update { it.copy(lastDeleted = intent.count, dialog = null) }
-                runWrite { counts.delete(intent.count) }
-            }
-            CountListIntent.UndoDelete -> {
-                val deleted = _state.value.lastDeleted ?: return
-                _state.update { it.copy(lastDeleted = null) }
-                runWrite { counts.restore(deleted) }
-            }
-            CountListIntent.ClearDeleted -> _state.update { it.copy(lastDeleted = null) }
-            CountListIntent.DismissError -> _state.update { it.copy(error = null) }
+            is CountListIntent.SetSort -> page.write { updateSettings { it.copy(sort = intent.sort) } }
         }
     }
 
-    /** Creates the count with defaults, in the group it was made from, then opens it if asked. */
-    private suspend fun createCount(groupId: Long?, open: Boolean): Outcome<*> {
-        val current = _state.value
-        val title = defaultCountTitle(
-            clock.now().toLocalDateTime(timeZone.current()),
-            current.counts.map { it.title },
-        )
-        val created = counts.create(title, goal = groupId?.let { current.group(it)?.dailyPace }, groupId = groupId)
-        if (open && created is Outcome.Success) _state.update { it.copy(openCountId = created.value) }
+    /** Creates the count, in the group it was made from, and opens it. Asked for on the page, so [state] is current. */
+    private suspend fun createCount(groupId: Long?): Outcome<*> {
+        val current = state.value
+        val now = clock.now().toLocalDateTime(timeZone.current())
+        val created = counts.create(now, current.counts, groupId?.let(current::group))
+        if (created is Outcome.Success) local.update { it.copy(openCountId = created.value) }
         return created
     }
 
     private suspend fun openLink(text: String) {
         when (val link = groups.readLink(text)) {
-            is GroupLinkResult.New -> _state.update { it.copy(dialog = ListDialog.AddSharedGroup(link.group)) }
-            is GroupLinkResult.AlreadyExists -> _state.update { it.copy(notice = ListNotice.GroupExists(link.name)) }
-            GroupLinkResult.NotALink -> _state.update { it.copy(notice = ListNotice.NotALink) }
+            is GroupLinkResult.New -> page.show(ListDialog.AddSharedGroup(link.group))
+            is GroupLinkResult.AlreadyExists -> local.update { it.copy(notice = ListNotice.GroupExists(link.name)) }
+            GroupLinkResult.NotALink -> local.update { it.copy(notice = ListNotice.NotALink) }
         }
     }
 
     private suspend fun addShared(group: SharedGroup): Outcome<*> {
         val saved = groups.addShared(group)
-        if (saved is Outcome.Success) _state.update { it.copy(notice = ListNotice.GroupAdded(group.name)) }
+        if (saved is Outcome.Success) local.update { it.copy(notice = ListNotice.GroupAdded(group.name)) }
         return saved
-    }
-
-    private fun closeDialog() = _state.update { it.copy(dialog = null) }
-
-    private fun runWrite(action: suspend () -> Outcome<*>) {
-        viewModelScope.launch {
-            val outcome = action()
-            if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
-        }
     }
 }

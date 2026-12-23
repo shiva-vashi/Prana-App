@@ -28,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,7 +92,7 @@ import kotlin.time.Instant
 
 /**
  * Create (group == null) or edit a group, including which counts it holds.
- * A new group can't take one of the [existingNames], in any case.
+ * A new group can't take one of the [existingNames], in any case. What is typed survives the activity being made anew.
  */
 @Composable
 internal fun GroupDialog(
@@ -102,12 +104,12 @@ internal fun GroupDialog(
     onDismiss: () -> Unit,
     readClipboard: () -> String? = rememberClipboardReader(),
 ) {
-    var name by remember { mutableStateOf(group?.name.orEmpty()) }
-    var description by remember { mutableStateOf(group?.description.orEmpty()) }
-    var target by remember { mutableStateOf(group?.target?.toString().orEmpty()) }
-    var date by remember { mutableStateOf(group?.targetDate) }
-    var members by remember { mutableStateOf(memberIds) }
-    var pickingDate by remember { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf(group?.name.orEmpty()) }
+    var description by rememberSaveable { mutableStateOf(group?.description.orEmpty()) }
+    var target by rememberSaveable { mutableStateOf(group?.target?.toString().orEmpty()) }
+    var date by rememberSaveable(stateSaver = dateSaver) { mutableStateOf(group?.targetDate) }
+    var members by rememberSaveable(stateSaver = idsSaver) { mutableStateOf(memberIds) }
+    var pickingDate by rememberSaveable { mutableStateOf(false) }
     val targetValue = target.toIntOrNull()?.takeIf { it > 0 }
 
     AlertDialog(
@@ -208,6 +210,14 @@ internal fun GroupDialog(
         )
     }
 }
+
+/** No date is saved as an empty text: a null would mean that nothing was saved. */
+private val dateSaver = Saver<LocalDate?, String>(
+    save = { it?.toString().orEmpty() },
+    restore = { text -> text.takeIf { it.isNotEmpty() }?.let(LocalDate::parse) },
+)
+
+private val idsSaver = Saver<Set<Long>, LongArray>(save = { it.toLongArray() }, restore = { it.toSet() })
 
 @Composable
 private fun TargetDatePicker(initial: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {

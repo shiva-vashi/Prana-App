@@ -7,13 +7,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -28,7 +31,9 @@ import com.shivavashi.prana.feature.counter.groups.GroupDialog
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
+import com.shivavashi.prana.feature.counter.list.GroupIntent
 import com.shivavashi.prana.feature.counter.list.GroupScreen
+import com.shivavashi.prana.feature.counter.list.GroupState
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.feature.counter.list.OpenInsights
@@ -139,6 +144,60 @@ class CounterScreensTest {
     }
 
     @Test
+    fun groupDialog_keepsWhatWasTypedWhenThePhoneMakesThePageAnew() = runComposeUiTest {
+        val saved = mutableListOf<GroupInput>()
+        val phone = StateRestorationTester(this)
+        phone.setContent {
+            PranaTheme {
+                GroupDialog(
+                    group = navaratri.group,
+                    memberIds = setOf(shiva.id, over.id),
+                    allCounts = listOf(shiva, gayatri, over),
+                    existingNames = emptyList(),
+                    onSave = { saved += it },
+                    onDismiss = {},
+                    readClipboard = { null },
+                )
+            }
+        }
+        onNodeWithTag(TestTags.GROUP_NAME).performTextReplacement("Ekadashi")
+        onNodeWithText("For family well-being").performTextReplacement("Twice a month")
+        onNodeWithTag(TestTags.GROUP_TARGET).performTextReplacement("1008")
+        onNodeWithText("Clear").performScrollTo().performClick()
+        onNodeWithText("Gayatri").performScrollTo().performClick()
+
+        phone.emulateSaveAndRestore()
+
+        onNodeWithText("Target date (optional)").performScrollTo().assertExists()
+        onNodeWithTag(TestTags.CONFIRM).performClick()
+        assertEquals(GroupInput("Ekadashi", "Twice a month", 1008, null, setOf(1, 2, 3)), saved.single())
+    }
+
+    @Test
+    fun groupDialog_keepsItsDate() = runComposeUiTest {
+        val saved = mutableListOf<GroupInput>()
+        var date = LocalDate(2026, 12, 20)
+        val phone = StateRestorationTester(this)
+        phone.setContent {
+            PranaTheme {
+                GroupDialog(
+                    group = navaratri.group.copy(targetDate = date),
+                    memberIds = emptySet(),
+                    allCounts = emptyList(),
+                    existingNames = emptyList(),
+                    onSave = { saved += it },
+                    onDismiss = {},
+                    readClipboard = { null },
+                )
+            }
+        }
+        date = LocalDate(2027, 1, 1) // to tell the kept date from the group's own
+        phone.emulateSaveAndRestore()
+        onNodeWithTag(TestTags.CONFIRM).performClick()
+        assertEquals(LocalDate(2026, 12, 20), saved.single().targetDate)
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h900dp")
     fun counterTitle_isShownInFullAtNormalAndLargeFontSizes() = runComposeUiTest {
         var fontScale by mutableStateOf(1f)
@@ -245,14 +304,14 @@ class CounterScreensTest {
 
     @Test
     fun groupPageAddsCountWithoutOpening() = runComposeUiTest {
-        val intents = mutableListOf<CountListIntent>()
+        val intents = mutableListOf<GroupIntent>()
         setContent {
             PranaTheme {
-                GroupScreen(navaratri.group.id, listState, { intents += it }, {}, OpenInsights(), {})
+                GroupScreen(GroupState(navaratri, isLoading = false), { intents += it }, {}, OpenInsights(), {})
             }
         }
         onNodeWithTag(TestTags.GROUP_NEW_COUNT).performClick()
-        assertEquals(CountListIntent.NewCount(navaratri.group.id, open = false), intents.last())
+        assertEquals(GroupIntent.NewCount, intents.last())
     }
 
     @Test

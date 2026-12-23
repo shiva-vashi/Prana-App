@@ -19,6 +19,11 @@ data class CounterState(
     /** Every group (by name); the ones holding this count are [memberGroups]. */
     val groups: List<GroupProgress> = emptyList(),
     val dialog: CounterDialog? = null,
+    /**
+     * Grows each time the page starts to follow what is stored again. What changed in between is no milestone, so
+     * nothing vibrates for it.
+     */
+    val visits: Int = 0,
     /** Grows each time counting up completes a mala; the screen vibrates when it does. */
     val malaPulses: Int = 0,
     /** Grows each time counting up reaches 27, 54 or 81 in a mala; felt only with eyes closed. */

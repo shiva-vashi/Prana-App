@@ -99,7 +99,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
-| `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` (how ViewModels share their state) |
+| `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state) |
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, and the phone's controls that features share (`device/`: `Haptics`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`) |
 | `:core:analytics` | `prana.kmp.library` | `AnalyticsTracker`, `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
@@ -128,7 +128,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 
 | Package | Contents |
 | --- | --- |
-| `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel` (what is on screen, for both pages) with `CountActions` and `GroupActions` (what it saves), `CountListContract` |
+| `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel` and `GroupViewModel` (what is on screen, one for each page), `PageChanges` (what both do: dialogs, changes, undo, errors) with `CountActions` and `GroupActions` (what is saved), `CountListContract`, `GroupContract` |
 | `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel`, `dayRange` (the days both draw) |
@@ -144,8 +144,10 @@ C4Component
 
     Container_Boundary(f, ":feature:counter") {
         Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights, CountInsights")
-        Component(listVm, "CountListViewModel", "ViewModel", "List and group page state; dialogs; undo")
-        Component(actions, "CountActions, GroupActions", "class", "What the list and group page save")
+        Component(listVm, "CountListViewModel", "ViewModel", "The list; group links, sort order")
+        Component(groupVm, "GroupViewModel", "ViewModel", "One group's page")
+        Component(changes, "PageChanges", "class", "Dialogs, changes, undo and errors of both pages")
+        Component(actions, "CountActions, GroupActions", "class", "What both pages save")
         Component(counterVm, "CounterViewModel", "ViewModel", "One count; tap, edit, settings")
         Component(insVm, "Insights ViewModels", "ViewModel", "Daily totals chart, count streaks")
         Component(links, "IncomingGroupLinks", "Koin single", "Holds a link the app was opened with")
@@ -153,11 +155,15 @@ C4Component
     Component(uc, "Use cases", ":core:domain")
 
     Rel(nav, listVm, "koinViewModel()")
+    Rel(nav, groupVm, "koinViewModel(groupId)")
     Rel(nav, counterVm, "koinViewModel()")
     Rel(nav, insVm, "koinViewModel(groupId)")
     Rel(links, listVm, "OpenGroupLink intent")
-    Rel(listVm, actions, "CountChange, GroupChange")
+    Rel(listVm, changes, "PageIntent")
+    Rel(groupVm, changes, "PageIntent")
+    Rel(changes, actions, "CountChange, GroupChange")
     Rel(listVm, uc, "Observes")
+    Rel(groupVm, uc, "Observes")
     Rel(actions, uc, "Calls")
     Rel(counterVm, uc, "Calls")
     Rel(insVm, uc, "Calls")

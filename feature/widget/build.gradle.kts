@@ -18,6 +18,7 @@ kotlin {
         }
         androidHostTest.dependencies {
             implementation(kotlin("test"))
+            implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
 
             implementation(libs.compose.ui.test)

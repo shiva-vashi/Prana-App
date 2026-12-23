@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.counter.detail
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,11 +23,13 @@ internal fun CountingPulses(count: Count, state: CounterState) {
     val haptics = rememberHaptics()
     val target = remember(count.id) { TargetPulse() }
     LaunchedEffect(target, count.done) { target.onDone(count.done) }
-    GoalReachedPulse(count) { if (state.haptics && target.isFirstAt(count.done)) haptics.celebrate() }
-    GroupsCompletedPulse(state.memberGroups) { completed ->
-        // The group may be updated before the count, so take the total it was completed with.
-        val done = completed.counts.firstOrNull { it.id == count.id }?.done ?: count.done
-        if (state.haptics && target.isFirstAt(done)) haptics.celebrate()
+    key(state.visits) {
+        GoalReachedPulse(count) { if (state.haptics && target.isFirstAt(count.done)) haptics.celebrate() }
+        GroupsCompletedPulse(state.memberGroups) { completed ->
+            // The group may be updated before the count, so take the total it was completed with.
+            val done = completed.counts.firstOrNull { it.id == count.id }?.done ?: count.done
+            if (state.haptics && target.isFirstAt(done)) haptics.celebrate()
+        }
     }
     PulseOnGrowth(state.malaPulses) { if (state.haptics) haptics.longPulse() }
     PulseOnGrowth(state.quarterPulses) { if (state.haptics && state.isEyesClosed) haptics.shortPulse() }

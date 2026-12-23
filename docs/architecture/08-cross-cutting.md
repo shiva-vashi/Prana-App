@@ -28,6 +28,8 @@ last_updated: 2026-12-22
   widget asked for it.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
   the Reminders page gives up a change after 5 seconds and says that it couldn't save.
+- `WidgetSettingsViewModel` has no `Outcome` to look at, because `GitaWidgetController` can throw. It logs the exception
+  and shows the same message, except for a cancellation, which goes on.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
 
 ## Dependency injection
@@ -49,12 +51,26 @@ Each screen has a `*Contract.kt` with an immutable `State` and a sealed `Intent`
 The ViewModel exposes `StateFlow<State>` and one `onIntent(intent)` entry point. The
 composable is stateless and receives `state` and `onIntent`.
 A `when` over intents, dialogs or menu actions has no `else`, so the compiler points out a new one that nothing handles.
-Where there are many, related intents share a sealed sub-interface that a collaborator handles, as `CountChange` and
-`GroupChange` do for `CountListViewModel`.
+Where there are many, related intents share a sealed sub-interface that a collaborator handles. `PageIntent` is what the
+list and a group's page have in common, and `PageChanges` handles it for both ViewModels. Of these, `CountChange` and
+`GroupChange` go on to `CountActions` and `GroupActions`.
 
-State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. A state made
-with `stateIn(viewModelScope, WhilePageIsOpen, …)` (`:core:common`) then also stops its work after 5 seconds, such as the ticking of the silence page. Work
-that must go on without a page, such as `SilenceKeeper` and its bell, runs in a `LaunchedEffect` of `App` instead.
+State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. ViewModels
+stop their work too, 5 seconds after the page is gone (`:core:common`). Turning the phone is quicker, so it stops nothing.
+There are two ways:
+
+- `combine(stored, local) { … }.stateIn(viewModelScope, WhilePageIsOpen, …)`, the usual one. What isn't stored, such as an
+  open dialog or an error, is in the `local` `MutableStateFlow`, so it outlasts the page.
+- `_state.whilePageIsOpen(viewModelScope, updates)`, where the next state depends on the last one, as in
+  `CounterViewModel` and `SettingsViewModel`. `updates` changes `_state`, and only runs while the page is open.
+
+A ViewModel's `state.value` is only current while something collects it, so its own logic reads `state.value` only for
+what the user does on the page. Work that must go on without a page, such as `SilenceKeeper` and its bell, runs in a
+`LaunchedEffect` of `App` instead.
+
+What the user typed survives the system closing the app. A form held by a ViewModel is saved in its `SavedStateHandle`,
+which Koin supplies (`NewVowViewModel`, `SilenceViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
+and the ViewModel saves that the dialog is open. Dialogs that ask little, such as Rename, aren't kept.
 
 The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
 `:core:designsystem`, with their own strings. A dialog with other content is built where it is used.

@@ -296,6 +296,13 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- What you typed in a form is still there when Android closes the app in the background and you come back: a new
+  sankalpa, the form after a silence and its minutes, and **New group** and **Edit group**. An open dialog on a
+  count's page opens again too.
+- The Gita widget page says so when a change couldn't be saved or a new verse couldn't be shown, and the error is
+  logged. Before, such an error could close the app.
+- Pages you can't see no longer read the database in the background: the Japa list, a count, a group, Reminders, Breathe
+  and Settings stop 5 seconds after you leave them. A count that changed meanwhile doesn't vibrate when you return.
 - A count deleted from a group's page can be brought back with **Undo**, as on the Japa page. Before, the page
   didn't offer it.
 - "Days left", the pace per day and "Ended" of a group move on at midnight and when you return to the app. Before,

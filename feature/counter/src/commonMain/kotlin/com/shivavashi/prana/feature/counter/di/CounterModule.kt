@@ -7,6 +7,7 @@ import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
 import com.shivavashi.prana.feature.counter.list.CountActions
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import com.shivavashi.prana.feature.counter.list.GroupActions
+import com.shivavashi.prana.feature.counter.list.GroupViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -17,7 +18,8 @@ val counterModule = module {
     factoryOf(::CountActions)
     factoryOf(::GroupActions)
     viewModelOf(::CountListViewModel)
-    // countId is passed with parametersOf(...) from the nav entry.
+    // The id of the count or group is passed with parametersOf(...) from the nav entry.
+    viewModelOf(::GroupViewModel)
     viewModelOf(::CounterViewModel)
     viewModelOf(::GroupInsightsViewModel)
     viewModelOf(::CountInsightsViewModel)

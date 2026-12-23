@@ -307,6 +307,16 @@ class EyesClosedCounterTest {
     }
 
     @Test
+    fun goalOrGroupReachedWhileThePageWasClosed_staysStill() = runComposeUiTest {
+        val before = gayatri.copy(goal = 325)
+        val after = before.copy(done = 325)
+        show(buzzing.copy(count = before, groups = listOf(counted(before)), visits = 1))
+        vibrateMarker()
+        update(buzzing.copy(count = after, groups = listOf(counted(after)), visits = 2))
+        assertTrue(isMarkerLast())
+    }
+
+    @Test
     fun goalReachedAgainAfterAnUndo_vibratesAgain() = runComposeUiTest {
         val before = gayatri.copy(goal = 325)
         val reached = buzzing.copy(count = before.copy(done = 325))

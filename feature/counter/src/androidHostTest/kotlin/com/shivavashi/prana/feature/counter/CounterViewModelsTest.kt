@@ -2,34 +2,12 @@ package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
-import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
-import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
-import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
-import com.shivavashi.prana.domain.usecase.ReadGroupLinkUseCase
-import com.shivavashi.prana.domain.usecase.RenameCountUseCase
-import com.shivavashi.prana.domain.usecase.ResetCountUseCase
-import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
-import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
-import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
-import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
-import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
-import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
-import com.shivavashi.prana.feature.counter.detail.CounterViewModel
-import com.shivavashi.prana.feature.counter.list.CountActions
 import com.shivavashi.prana.feature.counter.list.CountListIntent
-import com.shivavashi.prana.feature.counter.list.CountListViewModel
-import com.shivavashi.prana.feature.counter.list.GroupActions
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.model.CountSettings
@@ -42,9 +20,12 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -53,8 +34,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.UtcOffset
-import kotlinx.datetime.asTimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -63,9 +42,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterViewModelsTest {
@@ -79,47 +56,19 @@ class CounterViewModelsTest {
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
-
-    private val nearMidnight = object : Clock {
-        override fun now() = Instant.parse("2026-11-27T22:05:00Z")
+    fun tearDown() {
+        pages.cancel()
+        Dispatchers.resetMain()
     }
 
-    private fun listVm(settings: CountsRepository = repository) = CountListViewModel(
-        ObserveCountListUseCase(repository, groups, currentDay),
-        ObserveCounterSettingsUseCase(repository),
-        UpdateCounterSettingsUseCase(settings),
-        CountActions(
-            CreateCountUseCase(repository),
-            RenameCountUseCase(repository),
-            ResetCountUseCase(repository),
-            UpdateCountSettingsUseCase(repository),
-            DeleteCountUseCase(repository),
-            RestoreCountUseCase(repository),
-            CompleteReachedCountsUseCase(repository),
-        ),
-        GroupActions(
-            SaveGroupUseCase(groups),
-            ResetGroupUseCase(groups),
-            DeleteGroupUseCase(groups),
-            SetGroupsForCountUseCase(groups),
-            ReadGroupLinkUseCase(groups),
-        ),
-        nearMidnight,
-    ) { UtcOffset(hours = 5, minutes = 30).asTimeZone() }
+    /** Every page is open for the whole test. */
+    private val pages = CoroutineScope(Dispatchers.Unconfined)
+    private val feature = CounterFeature(repository, groups, currentDay)
 
-    private fun counterVm(id: Long) = CounterViewModel(
-        id,
-        ObserveCountUseCase(repository),
-        ObserveCounterSettingsUseCase(repository),
-        AdjustCountUseCase(repository),
-        SetDoneUseCase(repository),
-        ResetCountUseCase(repository),
-        UpdateCountSettingsUseCase(repository),
-        ObserveGroupProgressUseCase(repository, groups, currentDay),
-        SetGroupsForCountUseCase(groups),
-        SaveGroupUseCase(groups),
-    )
+    private fun listVm(settings: CountsRepository = repository) =
+        feature.list(settings = settings).also { it.state.launchIn(pages) }
+
+    private fun counterVm(id: Long) = feature.counter(id).also { it.state.launchIn(pages) }
 
     private fun input(name: String, target: Int, date: LocalDate? = null, counts: Set<Long> = emptySet()) =
         GroupInput(name, description = null, target = target, targetDate = date, countIds = counts)
@@ -249,10 +198,6 @@ class CounterViewModelsTest {
         assertEquals("2026-11-28T03:35_1", inGroup.title)
         assertEquals(inGroup.id, list.state.value.openCountId)
         list.onIntent(CountListIntent.CountOpened)
-        assertNull(list.state.value.openCountId)
-        // From the group page: added to the group, but not opened.
-        list.onIntent(CountListIntent.NewCount(groupId = 1, open = false))
-        assertEquals(3, repository.counts.size)
         assertNull(list.state.value.openCountId)
     }
 

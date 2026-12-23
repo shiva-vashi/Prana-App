@@ -1,15 +1,18 @@
 package com.shivavashi.prana.feature.breath
 
+import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.testing.FakeBreathRepository
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.Readers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -34,7 +37,8 @@ import kotlin.time.TimeSource
 @OptIn(ExperimentalCoroutinesApi::class)
 class BreathViewModelTest {
 
-    private val dispatcher = StandardTestDispatcher()
+    private val dispatcher = UnconfinedTestDispatcher()
+    private val readers = Readers()
     private val counts = FakeCountsRepository()
     private val breath = FakeBreathRepository()
 
@@ -44,12 +48,20 @@ class BreathViewModelTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(clock: TimeSource = testTimeSource) = BreathViewModel(
-        ObserveCounterSettingsUseCase(counts),
+    private fun TestScope.closedPage(clock: TimeSource = testTimeSource) = BreathViewModel(
+        ObserveCounterSettingsUseCase(
+            object : CountsRepository by counts {
+                override fun observeSettings() = readers.count(counts.observeSettings())
+            },
+        ),
         GetBreathChoicesUseCase(breath),
         SaveBreathChoicesUseCase(breath),
         clock,
-    ).also { runCurrent() }
+    )
+
+    /** With its page open for the whole test. */
+    private fun TestScope.viewModel(clock: TimeSource = testTimeSource) =
+        closedPage(clock).also { it.state.launchIn(backgroundScope) }
 
     private fun TestScope.pass(time: Duration) {
         advanceTimeBy(time)
@@ -298,7 +310,34 @@ class BreathViewModelTest {
     }
 
     @Test
-    fun hindiDigits_countAsTheSameNumbers() = runTest {
+    fun aPausedSession_waitsForThePageWithoutReadingAnything() = runTest(dispatcher) {
+        val vm = closedPage()
+        assertEquals(0, readers.now)
+        val page = vm.state.launchIn(backgroundScope)
+        vm.onIntent(BreathIntent.Start)
+        pass(5.seconds)
+        // As the page does when the app is left.
+        page.cancel()
+        vm.onIntent(BreathIntent.Pause)
+        pass(1.hours)
+        assertEquals(0, readers.now)
+        counts.updateSettings { it.copy(haptics = false) }
+
+        vm.state.launchIn(backgroundScope)
+        assertEquals(1, readers.now)
+        assertEquals(BreathStatus.PAUSED, vm.state.value.status)
+        assertEquals(5.seconds, vm.state.value.elapsed)
+        assertFalse(vm.state.value.haptics)
+        val cues = vm.state.value.cues
+        vm.onIntent(BreathIntent.Start)
+        pass(2.seconds)
+        assertEquals(7.seconds, vm.state.value.elapsed)
+        assertEquals(cues, vm.state.value.cues)
+        vm.onIntent(BreathIntent.Stop)
+    }
+
+    @Test
+    fun hindiDigits_countAsTheSameNumbers() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onIntent(BreathIntent.ChangeMinutes("१२.५"))
         assertEquals("12.5", vm.state.value.typedMinutes)

@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.silence
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -82,7 +84,7 @@ sealed interface SilenceIntent {
 
 /**
  * The open sitting is in the database and follows the phone's clock, so it goes on while the app is closed.
- * [SilenceKeeper] rings the bell.
+ * [SilenceKeeper] rings the bell. What was typed comes back after the system closed the app.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList")
@@ -96,6 +98,7 @@ class SilenceViewModel(
     private val delete: DeleteSilenceUseCase,
     private val alarm: SilenceAlarm,
     clock: Clock,
+    private val saved: SavedStateHandle,
 ) : ViewModel() {
 
     /** What isn't stored. */
@@ -109,7 +112,9 @@ class SilenceViewModel(
         val hasError: Boolean = false,
     )
 
-    private val local = MutableStateFlow(Local())
+    private val local = MutableStateFlow(
+        Local(typedMinutes = saved[MINUTES], form = saved.get<String>(FORM)?.let(Json::decodeFromString)),
+    )
 
     private val ticking = observe().flatMapLatest { sessions ->
         flow {
@@ -154,15 +159,17 @@ class SilenceViewModel(
                 val isAllowed = alarm.isAllowed()
                 local.update { it.copy(isAllowed = isAllowed, isExact = alarm.isExact()) }
             }
-            is SilenceIntent.ChangeMinutes -> local.update {
-                it.copy(typedMinutes = typedDecimal(intent.text, MINUTES_DIGITS))
+            is SilenceIntent.ChangeMinutes -> {
+                val typed = typedDecimal(intent.text, MINUTES_DIGITS)
+                saved[MINUTES] = typed
+                local.update { it.copy(typedMinutes = typed) }
             }
             SilenceIntent.Start -> now.seconds?.takeIf { now.status == SilenceStatus.SETUP }?.let { seconds ->
                 write { start(seconds) }
             }
             SilenceIntent.CountThought -> tapThought(now)
             SilenceIntent.End -> now.session?.takeIf { it.isRunning }?.let { write { end(it) } }
-            is SilenceIntent.ChangeForm -> local.update { it.copy(form = intent.form) }
+            is SilenceIntent.ChangeForm -> changeForm(intent.form)
             SilenceIntent.Save -> saveForm(now)
             SilenceIntent.Discard -> now.session?.let { write(clearsForm = true) { delete(it.id) } }
             SilenceIntent.OpenExactSettings -> alarm.openExactSettings()
@@ -184,15 +191,22 @@ class SilenceViewModel(
         write(clearsForm = true) { save(session.id, thoughts, attempts, now.form.note) }
     }
 
+    private fun changeForm(form: SilenceForm?) {
+        saved[FORM] = form?.let(Json::encodeToString)
+        local.update { it.copy(form = form) }
+    }
+
     private fun write(clearsForm: Boolean = false, block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             val hasFailed = block() is Outcome.Failure
-            local.update {
-                it.copy(hasError = hasFailed, form = if (clearsForm && !hasFailed) null else it.form)
-            }
+            local.update { it.copy(hasError = hasFailed) }
+            if (clearsForm && !hasFailed) changeForm(null)
         }
     }
 }
+
+private const val MINUTES = "minutes"
+private const val FORM = "form"
 
 private const val DEFAULT_MINUTES = 10
 internal const val SECONDS_PER_MINUTE = 60

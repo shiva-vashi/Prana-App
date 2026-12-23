@@ -8,7 +8,10 @@ import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
+import com.shivavashi.prana.feature.counter.common.defaultCountTitle
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.GroupProgress
+import kotlinx.datetime.LocalDateTime
 
 /** What the list and the group page can do to counts. */
 class CountActions(
@@ -26,8 +29,12 @@ class CountActions(
         is CountListIntent.SaveCountSettings -> updateSettings(change.id, change.settings)
     }
 
-    /** Creates a count, in the group [groupId] if given, and returns its id. */
-    suspend fun create(title: String, goal: Int?, groupId: Long?): Outcome<Long> = createCount(title, goal, groupId)
+    /**
+     * Creates a count named after [now], unlike any of the [others], and returns its id. If it is for a [group], it is
+     * put there and gets the group's daily pace as its goal.
+     */
+    suspend fun create(now: LocalDateTime, others: List<Count>, group: GroupProgress?): Outcome<Long> =
+        createCount(defaultCountTitle(now, others.map { it.title }), group?.dailyPace, group?.group?.id)
 
     suspend fun delete(count: Count): Outcome<Unit> = deleteCount(count.id)
 

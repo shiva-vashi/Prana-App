@@ -201,7 +201,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Model (`GroupProgress`, `GroupShare`, `vowProgress`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
-| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
+| ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`). `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
 | Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
 | Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, its broadcasts, the controller |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |

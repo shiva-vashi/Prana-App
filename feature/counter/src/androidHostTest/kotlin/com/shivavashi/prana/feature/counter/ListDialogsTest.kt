@@ -1,5 +1,8 @@
 package com.shivavashi.prana.feature.counter
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,7 +34,9 @@ import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
+import com.shivavashi.prana.feature.counter.list.GroupIntent
 import com.shivavashi.prana.feature.counter.list.GroupScreen
+import com.shivavashi.prana.feature.counter.list.GroupState
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.feature.counter.list.OpenInsights
@@ -58,6 +63,13 @@ import kotlin.test.assertTrue
 class ListDialogsTest {
 
     private val intents = mutableListOf<CountListIntent>()
+    private val groupIntents = mutableListOf<GroupIntent>()
+    private val groupState = GroupState(
+        progress = navaratri,
+        counts = listState.counts,
+        groups = listState.allGroups,
+        isLoading = false,
+    )
     private val inDialog: SemanticsMatcher = hasAnyAncestor(isDialog())
 
     private fun ComposeUiTest.showList(
@@ -205,7 +217,7 @@ class ListDialogsTest {
 
     @Test
     fun editGroup_keepsPickedDateAndCanClearIt() = runComposeUiTest {
-        showList(listState.copy(dialog = ListDialog.EditGroup(navaratri)))
+        showList(listState.copy(dialog = ListDialog.EditGroup(navaratriGroup.id)))
         clickInDialog(
             "Target date: ${formatDay(navaratriGroup.targetDate!!)}",
         )
@@ -272,7 +284,7 @@ class ListDialogsTest {
         pick("New count")
         assertEquals(CountListIntent.NewCount(navaratriGroup.id), intents.last())
         pick("Edit")
-        assertEquals(CountListIntent.OpenDialog(ListDialog.EditGroup(navaratri)), intents.last())
+        assertEquals(CountListIntent.OpenDialog(ListDialog.EditGroup(navaratriGroup.id)), intents.last())
         pick("Reset all to 0")
         assertEquals(CountListIntent.OpenDialog(ListDialog.ResetGroup(navaratriGroup)), intents.last())
         pick("Delete")
@@ -349,25 +361,48 @@ class ListDialogsTest {
 
     @Test
     fun groupScreen_deletedCount_undoRestoresIt() = runComposeUiTest {
-        showGroup(listState.copy(lastDeleted = gayatri))
+        showGroup(groupState.copy(lastDeleted = gayatri))
         onNodeWithText("Deleted “Gayatri”").assertExists()
         onNodeWithText("Undo").performClick()
-        waitUntil(timeoutMillis = 10_000) { CountListIntent.UndoDelete in intents }
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.UndoDelete in groupIntents }
     }
 
     @Test
     fun groupScreen_showsErrorThenClearsIt() = runComposeUiTest {
-        showGroup(listState.copy(error = UiError.Storage))
-        waitUntil(timeoutMillis = 10_000) { CountListIntent.DismissError in intents }
+        showGroup(groupState.copy(error = UiError.Storage))
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.DismissError in groupIntents }
     }
 
-    private fun ComposeUiTest.showGroup(state: CountListState) {
+    @Test
+    fun groupScreen_opensAndAnswersItsDialogs() = runComposeUiTest {
+        showGroup(groupState.copy(dialog = ListDialog.EditGroup(navaratriGroup.id)))
+        clickInDialog("Gayatri")
+        onNodeWithTag(TestTags.CONFIRM).performClick()
+        val expected = with(navaratriGroup) { GroupInput(name, description, target, targetDate, setOf(1L, 2L, 3L)) }
+        assertEquals(CountListIntent.SaveGroup(navaratriGroup.id, expected), groupIntents.last())
+    }
+
+    @Test
+    fun groupScreen_leavesOnceTheGroupIsGoneButNotWhileItLoads() = runComposeUiTest {
+        var state by mutableStateOf(GroupState())
+        var backs = 0
+        setContent { PranaTheme { GroupScreen(state, {}, {}, OpenInsights(), { backs++ }) } }
+        waitForIdle()
+        assertEquals(0, backs)
+        state = groupState
+        waitForIdle()
+        assertEquals(0, backs)
+        state = groupState.copy(progress = null)
+        waitForIdle()
+        assertEquals(1, backs)
+    }
+
+    private fun ComposeUiTest.showGroup(state: GroupState) {
         setContent {
             PranaTheme {
                 GroupScreen(
-                    groupId = navaratriGroup.id,
                     state = state,
-                    onIntent = { intents += it },
+                    onIntent = { groupIntents += it },
                     onOpenCount = {},
                     onOpenInsights = OpenInsights(),
                     onBack = {},

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_undo
@@ -74,12 +75,20 @@ fun CountListScreen(
     var showCompleted by rememberSaveable { mutableStateOf(false) }
     // Each time the list comes back on screen, lock counts that reached their goal.
     LaunchedEffect(Unit) { onIntent(CountListIntent.Shown) }
-    OneOffEffects(state, onIntent, onOpenCount, snackbar)
-    val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
-    LaunchedEffect(state.error) {
-        val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(error.message))
-        onIntent(CountListIntent.DismissError)
+    LaunchedEffect(state.openCountId) {
+        val id = state.openCountId ?: return@LaunchedEffect
+        onIntent(CountListIntent.CountOpened)
+        onOpenCount(id)
+    }
+    PageEffects(state.lastDeleted, state.error, onIntent, snackbar)
+    LaunchedEffect(state.notice) {
+        val notice = state.notice ?: return@LaunchedEffect
+        // Clear only after it's shown: clearing first restarts this effect and cancels the snackbar.
+        snackbar.showSnackbar(notice.text())
+        onIntent(CountListIntent.NoticeShown)
+    }
+    val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share) {
+        onIntent(CountListIntent.NewCount(it))
     }
 
     Scaffold(
@@ -172,21 +181,16 @@ fun CountListScreen(
     ListDialogs(state, onIntent)
 }
 
-/** Opens a just-created count, offers to undo a delete and shows one-off notices. */
+/** Offers to undo a delete and shows errors, on the list and on a group's page. */
 @Composable
-internal fun OneOffEffects(
-    state: CountListState,
-    onIntent: (CountListIntent) -> Unit,
-    onOpenCount: (Long) -> Unit,
+internal fun PageEffects(
+    lastDeleted: Count?,
+    error: UiError?,
+    onIntent: (PageIntent) -> Unit,
     snackbar: SnackbarHostState,
 ) {
-    LaunchedEffect(state.openCountId) {
-        val id = state.openCountId ?: return@LaunchedEffect
-        onIntent(CountListIntent.CountOpened)
-        onOpenCount(id)
-    }
-    LaunchedEffect(state.lastDeleted) {
-        val deleted = state.lastDeleted ?: return@LaunchedEffect
+    LaunchedEffect(lastDeleted) {
+        val deleted = lastDeleted ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(
             message = getString(Res.string.list_deleted, deleted.title),
             actionLabel = getString(Res.string.action_undo),
@@ -195,11 +199,10 @@ internal fun OneOffEffects(
         val undo = result == SnackbarResult.ActionPerformed
         onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
     }
-    LaunchedEffect(state.notice) {
-        val notice = state.notice ?: return@LaunchedEffect
-        // Clear only after it's shown: clearing first restarts this effect and cancels the snackbar.
-        snackbar.showSnackbar(notice.text())
-        onIntent(CountListIntent.NoticeShown)
+    LaunchedEffect(error) {
+        if (error == null) return@LaunchedEffect
+        snackbar.showSnackbar(getString(error.message))
+        onIntent(CountListIntent.DismissError)
     }
 }
 

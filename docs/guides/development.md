@@ -45,6 +45,7 @@ last_updated: 2026-12-22
 
 1. `FooContract.kt`: `data class FooState`, `sealed interface FooIntent`.
 2. `FooViewModel`: `StateFlow<FooState>` and `fun onIntent(intent: FooIntent)`. Map `Outcome.Failure` to `UiError`.
+   Share the state with `WhilePageIsOpen` and save what the user types, as in [Presentation pattern](../architecture/08-cross-cutting.md#presentation-pattern).
 3. `FooScreen(state, onIntent)`: stateless composable.
 4. Register the ViewModel in the feature's Koin module and add a `@Serializable` route.
 

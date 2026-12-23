@@ -24,7 +24,9 @@ import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
 import com.shivavashi.prana.feature.counter.groups.DeleteGroupDialog
 import com.shivavashi.prana.feature.counter.groups.GroupDialog
 import com.shivavashi.prana.feature.counter.groups.ResetGroupDialog
+import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
@@ -49,6 +51,25 @@ internal fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> U
             onSave = { onIntent(CountListIntent.SaveGlobalSettings(it)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
         )
+        is ListDialog.AddSharedGroup -> AddSharedGroupDialog(
+            group = dialog.group,
+            onConfirm = { onIntent(CountListIntent.AddSharedGroup(dialog.group)) },
+            onDismiss = { onIntent(CountListIntent.DismissDialog) },
+        )
+        is PageDialog -> PageDialogs(dialog, state.counts, state.allGroups, state.settings, onIntent)
+    }
+}
+
+/** The dialogs that both the list and a group's page open, about one of the [counts] or [groups]. */
+@Composable
+internal fun PageDialogs(
+    dialog: PageDialog,
+    counts: List<Count>,
+    groups: List<GroupProgress>,
+    settings: CounterSettings,
+    onIntent: (PageIntent) -> Unit,
+) {
+    when (dialog) {
         is ListDialog.Rename -> RenameDialog(
             current = dialog.count.title,
             onRename = { onIntent(CountListIntent.Rename(dialog.count.id, it)) },
@@ -66,22 +87,27 @@ internal fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> U
         )
         is ListDialog.CountSettings -> CountSettingsDialog(
             count = dialog.count,
-            globals = state.settings,
+            globals = settings,
             onSave = { onIntent(CountListIntent.SaveCountSettings(dialog.count.id, it)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
             onOpenGroups = { onIntent(CountListIntent.OpenDialog(ListDialog.CountGroups(dialog.count))) },
         )
-        is GroupListDialog -> GroupDialogs(dialog, state, onIntent)
+        is GroupListDialog -> GroupDialogs(dialog, counts, groups, onIntent)
     }
 }
 
 @Composable
-private fun GroupDialogs(dialog: GroupListDialog, state: CountListState, onIntent: (CountListIntent) -> Unit) {
+private fun GroupDialogs(
+    dialog: GroupListDialog,
+    counts: List<Count>,
+    groups: List<GroupProgress>,
+    onIntent: (PageIntent) -> Unit,
+) {
     val dismiss = { onIntent(CountListIntent.DismissDialog) }
     when (dialog) {
         is ListDialog.CountGroups -> CountGroupsDialog(
             count = dialog.count,
-            groups = state.allGroups,
+            groups = groups,
             onSave = { onIntent(CountListIntent.SaveCountGroups(dialog.count.id, it)) },
             onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup(setOf(dialog.count.id)))) },
             onDismiss = dismiss,
@@ -89,19 +115,22 @@ private fun GroupDialogs(dialog: GroupListDialog, state: CountListState, onInten
         is ListDialog.NewGroup -> GroupDialog(
             group = null,
             memberIds = dialog.countIds,
-            allCounts = state.counts,
-            existingNames = state.allGroups.map { it.group.name },
+            allCounts = counts,
+            existingNames = groups.map { it.group.name },
             onSave = { onIntent(CountListIntent.SaveGroup(null, it)) },
             onDismiss = dismiss,
         )
-        is ListDialog.EditGroup -> GroupDialog(
-            group = dialog.progress.group,
-            memberIds = dialog.progress.counts.map { it.id }.toSet(),
-            allCounts = state.counts,
-            existingNames = state.allGroups.map { it.group.name },
-            onSave = { onIntent(CountListIntent.SaveGroup(dialog.progress.group.id, it)) },
-            onDismiss = dismiss,
-        )
+        // Nothing until the groups have loaded, when the form comes back after the system closed the app.
+        is ListDialog.EditGroup -> groups.find { it.group.id == dialog.groupId }?.let { edited ->
+            GroupDialog(
+                group = edited.group,
+                memberIds = edited.counts.map { it.id }.toSet(),
+                allCounts = counts,
+                existingNames = groups.map { it.group.name },
+                onSave = { onIntent(CountListIntent.SaveGroup(dialog.groupId, it)) },
+                onDismiss = dismiss,
+            )
+        }
         is ListDialog.ResetGroup -> ResetGroupDialog(
             group = dialog.group,
             onConfirm = { onIntent(CountListIntent.ConfirmResetGroup(dialog.group.id)) },
@@ -112,27 +141,24 @@ private fun GroupDialogs(dialog: GroupListDialog, state: CountListState, onInten
             onDelete = { onIntent(CountListIntent.DeleteGroup(dialog.group.id, it)) },
             onDismiss = dismiss,
         )
-        is ListDialog.AddSharedGroup -> AddSharedGroupDialog(
-            group = dialog.group,
-            onConfirm = { onIntent(CountListIntent.AddSharedGroup(dialog.group)) },
-            onDismiss = dismiss,
-        )
     }
 }
 
+/** What a group's menu does. The group page has no New count in it, so it leaves out [onNewCount]. */
 @Composable
 internal fun groupActionHandler(
-    onIntent: (CountListIntent) -> Unit,
+    onIntent: (PageIntent) -> Unit,
     onOpenInsights: (Long) -> Unit,
     share: (String) -> Unit,
+    onNewCount: (Long) -> Unit = {},
 ): (GroupAction, GroupProgress) -> Unit {
     val template = stringResource(Res.string.group_share_message)
     return { action, progress ->
         when (action) {
             GroupAction.Insights -> onOpenInsights(progress.group.id)
             GroupAction.Export -> share(shareMessage(progress.group, template))
-            GroupAction.NewCount -> onIntent(CountListIntent.NewCount(progress.group.id))
-            GroupAction.Edit -> onIntent(CountListIntent.OpenDialog(ListDialog.EditGroup(progress)))
+            GroupAction.NewCount -> onNewCount(progress.group.id)
+            GroupAction.Edit -> onIntent(CountListIntent.OpenDialog(ListDialog.EditGroup(progress.group.id)))
             GroupAction.Reset -> onIntent(CountListIntent.OpenDialog(ListDialog.ResetGroup(progress.group)))
             GroupAction.Delete -> onIntent(CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group)))
         }

@@ -19,6 +19,7 @@ import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
 import com.shivavashi.prana.feature.counter.list.GroupScreen
+import com.shivavashi.prana.feature.counter.list.GroupViewModel
 import com.shivavashi.prana.feature.counter.list.OpenInsights
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -75,10 +76,10 @@ fun NavGraphBuilder.counterSection(
     }
     composable<GroupRoute> { entry ->
         val route = entry.toRoute<GroupRoute>()
-        val viewModel: CountListViewModel = koinViewModel(key = "group-${route.groupId}")
+        val viewModel: GroupViewModel =
+            koinViewModel(key = "group-${route.groupId}") { parametersOf(route.groupId) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         GroupScreen(
-            groupId = route.groupId,
             state = state,
             onIntent = viewModel::onIntent,
             onOpenCount = { navController.navigate(CounterRoute(it)) },

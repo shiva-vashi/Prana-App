@@ -3,6 +3,8 @@ package com.shivavashi.prana.feature.widget
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
+import com.shivavashi.prana.common.logging.AppLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,6 +23,8 @@ data class WidgetSettingsState(
     val addFailed: Boolean = false,
     /** Set when Add was tapped but the widget is already on the home screen; nothing was added. */
     val alreadyAdded: Boolean = false,
+    /** Set when the settings couldn't be saved or the verse changed. */
+    val saveFailed: Boolean = false,
 )
 
 sealed interface WidgetSettingsIntent {
@@ -33,13 +37,15 @@ sealed interface WidgetSettingsIntent {
 }
 
 /** The Gita widget page: preview, add to home screen, theme, what to show, how often it changes. */
-class WidgetSettingsViewModel(private val controller: GitaWidgetController) : ViewModel() {
+class WidgetSettingsViewModel(private val controller: GitaWidgetController, private val logger: AppLogger) :
+    ViewModel() {
 
     private data class Local(
         val verse: GitaVerse? = null,
         val isLoadingVerse: Boolean = true,
         val addFailed: Boolean = false,
         val alreadyAdded: Boolean = false,
+        val saveFailed: Boolean = false,
     )
 
     private val local = MutableStateFlow(Local())
@@ -52,6 +58,7 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
             canAddToHomeScreen = controller.canAddToHomeScreen(),
             addFailed = local.addFailed,
             alreadyAdded = local.alreadyAdded,
+            saveFailed = local.saveFailed,
         )
     }.stateIn(
         viewModelScope,
@@ -61,7 +68,8 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
 
     init {
         viewModelScope.launch {
-            val verse = controller.currentVerse()
+            // The preview says so when there is no verse, so a failure needs no message of its own.
+            val verse = logFailure { controller.currentVerse() }.getOrNull()
             local.update { it.copy(verse = verse, isLoadingVerse = false) }
         }
     }
@@ -73,14 +81,18 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
             is WidgetSettingsIntent.SetShown -> save { it.with(intent.field, intent.on) }
             WidgetSettingsIntent.NextVerse -> nextVerse()
             WidgetSettingsIntent.AddToHomeScreen -> addToHomeScreen()
-            WidgetSettingsIntent.DismissMessage -> local.update { it.copy(addFailed = false, alreadyAdded = false) }
+            WidgetSettingsIntent.DismissMessage -> local.update {
+                it.copy(addFailed = false, alreadyAdded = false, saveFailed = false)
+            }
         }
     }
 
     private fun save(change: (GitaWidgetSettings) -> GitaWidgetSettings) {
         val current = controller.settings.value
         if (change(current) == current) return
-        viewModelScope.launch { controller.updateSettings(change) }
+        viewModelScope.launch {
+            logFailure { controller.updateSettings(change) }.onFailure { local.update { it.copy(saveFailed = true) } }
+        }
     }
 
     /** Checked on every tap, since the widget can be added or removed outside the app. */
@@ -97,8 +109,29 @@ class WidgetSettingsViewModel(private val controller: GitaWidgetController) : Vi
         if (local.value.isLoadingVerse) return
         local.update { it.copy(isLoadingVerse = true) }
         viewModelScope.launch {
-            val verse = controller.nextVerse()
-            local.update { it.copy(verse = verse ?: it.verse, isLoadingVerse = false) }
+            val result = logFailure { controller.nextVerse() }
+            local.update {
+                it.copy(
+                    verse = result.getOrNull() ?: it.verse,
+                    isLoadingVerse = false,
+                    saveFailed = it.saveFailed || result.isFailure,
+                )
+            }
         }
+    }
+
+    /** What [work] returns, or its exception, which is logged. The controller reads files and draws the widget. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun <T> logFailure(work: suspend () -> T): Result<T> = try {
+        Result.success(work())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        logger.error(TAG, "The Gita widget page failed", error)
+        Result.failure(error)
+    }
+
+    private companion object {
+        const val TAG = "GitaWidget"
     }
 }

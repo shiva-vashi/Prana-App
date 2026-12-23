@@ -30,14 +30,19 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
+import com.shivavashi.prana.testing.Readers
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
@@ -77,7 +82,13 @@ class ReminderTest {
     private val six = Reminder(id = 1, isOn = true, time = sixAm)
     private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 40, startDay = start, false)
 
-    private fun viewModel(repository: ReminderRepository = this.repository): ReminderViewModel {
+    /** Every page is open for the whole test. */
+    private val pages = CoroutineScope(Dispatchers.Unconfined)
+
+    private fun viewModel(repository: ReminderRepository = this.repository) =
+        closedPage(repository).also { it.state.launchIn(pages) }
+
+    private fun closedPage(repository: ReminderRepository): ReminderViewModel {
         val observeVows = ObserveVowsUseCase(vows)
         return ReminderViewModel(
             ObserveRemindersUseCase(repository, observeVows) { start },
@@ -94,7 +105,10 @@ class ReminderTest {
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        pages.cancel()
+        Dispatchers.resetMain()
+    }
 
     // --- ViewModel ---
 
@@ -245,6 +259,30 @@ class ReminderTest {
         isReadable = true
         vm.onIntent(ReminderIntent.SetOn(six, false))
         assertFalse(repository.saved.value.single().isOn)
+    }
+
+    @Test
+    fun aClosedPage_readsNothingButStillSaves() = runTest {
+        repository.saved.value = listOf(six)
+        val readers = Readers()
+        val vm = closedPage(
+            object : ReminderRepository by repository {
+                override fun observe() = readers.count(repository.observe())
+            },
+        )
+        assertEquals(0, readers.now)
+        val page = vm.state.launchIn(backgroundScope)
+        runCurrent()
+        assertEquals(1, readers.now)
+        page.cancel()
+        advanceTimeBy(6.seconds)
+        assertEquals(0, readers.now)
+
+        vm.onIntent(ReminderIntent.SetOn(six, false))
+        assertFalse(repository.saved.value.single().isOn)
+        vm.state.launchIn(backgroundScope)
+        runCurrent()
+        assertFalse(vm.state.value.isAnyOn)
     }
 
     // --- Page ---
