@@ -66,7 +66,7 @@ class ShortcutsWidget : AppWidgetProvider() {
                 }
             }
             val sectionLayout = if (shown.isEmpty()) R.layout.widget_shortcut else R.layout.widget_shortcut_small
-            val sectionRow = Shortcut.entries.filter { it in sections }
+            val sectionRow = sections
                 .map { button(context, sectionLayout, it.emoji, context.getString(it.label), it) }
             val rows = listOf(homeRow, sectionRow).filter { it.isNotEmpty() }
             return if (rows.size == 1) {

@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.edit
 import androidx.core.view.children
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
@@ -50,7 +51,7 @@ class ShortcutsWidgetTest {
     }
 
     private fun drawn(
-        choice: WidgetChoice = WidgetChoice(Shortcut.entries.toSet()),
+        choice: WidgetChoice = WidgetChoice(Shortcut.entries),
         home: List<HomeButton> = emptyList(),
     ): ViewGroup = ShortcutsWidget.views(context, choice, home).apply(context, FrameLayout(context)) as ViewGroup
 
@@ -73,36 +74,37 @@ class ShortcutsWidgetTest {
     }
 
     @Test
-    fun onlyTheChosenButtonsShow_inTheOrderOfHome() {
-        assertEquals(listOf("Sankalpa", "Lotus"), labels(drawn(WidgetChoice(setOf(Shortcut.LOTUS, Shortcut.SANKALPA)))))
+    fun onlyTheChosenButtonsShow_inTheUsersOrder() {
+        val widget = drawn(WidgetChoice(listOf(Shortcut.LOTUS, Shortcut.SANKALPA)))
+        assertEquals(listOf("Lotus", "Sankalpa"), labels(widget))
     }
 
     @Test
     fun homesShortcuts_areInARowAboveTheSections() {
-        val widget = drawn(WidgetChoice(setOf(Shortcut.LOTUS), hasHomeShortcuts = true), listOf(om, gayatri))
+        val widget = drawn(WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true), listOf(om, gayatri))
         assertEquals(listOf(listOf("Om", "Gayatri"), listOf("Lotus")), widget.children.map(::labels).toList())
     }
 
     @Test
     fun homesShortcutsAlone_areTheOnlyRow() {
-        val widget = drawn(WidgetChoice(emptySet(), hasHomeShortcuts = true), listOf(gayatri))
+        val widget = drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(gayatri))
         assertEquals(listOf("Gayatri"), labels(widget))
     }
 
     @Test
     fun homesShortcuts_stayOffAWidgetThatDidNotAskForThem() {
-        assertEquals(listOf("Lotus"), labels(drawn(WidgetChoice(setOf(Shortcut.LOTUS)), listOf(gayatri))))
+        assertEquals(listOf("Lotus"), labels(drawn(WidgetChoice(listOf(Shortcut.LOTUS)), listOf(gayatri))))
     }
 
     @Test
     fun withoutAnyShortcutOnHome_aWidgetOfThoseAloneShowsTheDefaultSections() {
-        val widget = drawn(WidgetChoice(emptySet(), hasHomeShortcuts = true))
+        val widget = drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true))
         assertEquals(listOf("Japa", "Breathe", "Silence"), labels(widget))
     }
 
     @Test
     fun aHomeShortcut_opensTheAppWithItsId() {
-        drawn(WidgetChoice(emptySet(), hasHomeShortcuts = true), listOf(om, gayatri)).children.last().performClick()
+        drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(om, gayatri)).children.last().performClick()
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(launcher, intent.component)
         assertEquals(HomeShortcut("count:7"), intent.shortcut())
@@ -125,13 +127,13 @@ class ShortcutsWidgetTest {
             }
             assertEquals(0, reads)
 
-            choices[id] = WidgetChoice(emptySet(), hasHomeShortcuts = true)
+            choices[id] = WidgetChoice(emptyList(), hasHomeShortcuts = true)
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf("Gayatri"), labels(manager.getViewFor(id)))
             home.value = listOf(onHome("count:7", "Savitri"))
             assertEquals(listOf("Savitri"), labels(manager.getViewFor(id)))
 
-            choices[id] = WidgetChoice(setOf(Shortcut.LOTUS))
+            choices[id] = WidgetChoice(listOf(Shortcut.LOTUS))
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(emptyList(), WidgetHomeShortcuts(context).buttons)
             assertEquals(1, reads)
@@ -152,16 +154,24 @@ class ShortcutsWidgetTest {
     fun eachPlacedWidget_showsItsOwnChoice() {
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         val (first, second) = manager.createWidgets(ShortcutsWidget::class.java, R.layout.widget_shortcuts, 2)
-        WidgetChoices(context)[second] = WidgetChoice(setOf(Shortcut.LOTUS))
+        WidgetChoices(context)[second] = WidgetChoice(listOf(Shortcut.LOTUS))
         ShortcutsWidget.refresh(context)
         assertEquals(listOf("Japa", "Breathe", "Silence"), labels(manager.getViewFor(first)))
         assertEquals(listOf("Lotus"), labels(manager.getViewFor(second)))
     }
 
     @Test
+    fun aChoiceFromBeforeTheOrder_isInTheOrderOfHome() {
+        val names = setOf("LOTUS", "HOME_SHORTCUTS", "SANKALPA")
+        context.getSharedPreferences("widget_shortcuts", Context.MODE_PRIVATE).edit { putStringSet("7", names) }
+        val expected = WidgetChoice(listOf(Shortcut.SANKALPA, Shortcut.LOTUS), hasHomeShortcuts = true)
+        assertEquals(expected, WidgetChoices(context)[7])
+    }
+
+    @Test
     fun aRemovedWidget_leavesNoChoiceBehind() {
         val choices = WidgetChoices(context)
-        choices[7] = WidgetChoice(setOf(Shortcut.LOTUS))
+        choices[7] = WidgetChoice(listOf(Shortcut.LOTUS))
         ShortcutsWidget().onDeleted(context, intArrayOf(7))
         assertEquals(WidgetChoices.DEFAULT, choices[7])
     }
@@ -169,12 +179,12 @@ class ShortcutsWidgetTest {
     @Test
     fun aRestoredPhone_movesTheChoicesToTheNewIds_evenWhenTheyOverlap() {
         val choices = WidgetChoices(context)
-        choices[1] = WidgetChoice(setOf(Shortcut.JAPA), hasHomeShortcuts = true)
-        choices[2] = WidgetChoice(setOf(Shortcut.LOTUS))
+        choices[1] = WidgetChoice(listOf(Shortcut.JAPA), hasHomeShortcuts = true)
+        choices[2] = WidgetChoice(listOf(Shortcut.LOTUS))
         ShortcutsWidget().onRestored(context, intArrayOf(1, 2), intArrayOf(2, 3))
         assertEquals(WidgetChoices.DEFAULT, choices[1])
-        assertEquals(WidgetChoice(setOf(Shortcut.JAPA), hasHomeShortcuts = true), choices[2])
-        assertEquals(WidgetChoice(setOf(Shortcut.LOTUS)), choices[3])
+        assertEquals(WidgetChoice(listOf(Shortcut.JAPA), hasHomeShortcuts = true), choices[2])
+        assertEquals(WidgetChoice(listOf(Shortcut.LOTUS)), choices[3])
     }
 
     @Test

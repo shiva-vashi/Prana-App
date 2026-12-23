@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-/** What one widget shows: a button for each of [sections], and a row with Home's shortcuts if it [hasHomeShortcuts]. */
-internal data class WidgetChoice(val sections: Set<Shortcut>, val hasHomeShortcuts: Boolean = false) {
+/**
+ * What one widget shows: a button for each of [sections], in their order, and a row with Home's shortcuts if it
+ * [hasHomeShortcuts].
+ */
+internal data class WidgetChoice(val sections: List<Shortcut>, val hasHomeShortcuts: Boolean = false) {
     val isEmpty: Boolean get() = sections.isEmpty() && !hasHomeShortcuts
 }
 
@@ -23,13 +26,14 @@ internal class WidgetChoices(context: Context) {
 
     /** Never empty: [DEFAULT] for a widget that has no choice yet. */
     operator fun get(id: Int): WidgetChoice {
-        val names = preferences.getStringSet(id.toString(), null).orEmpty()
-        val choice = WidgetChoice(Shortcut.entries.filter { it.name in names }.toSet(), HOME_SHORTCUTS in names)
+        val names = namesIn(preferences.all[id.toString()])
+        val sections = names.mapNotNull { name -> Shortcut.entries.find { it.name == name } }
+        val choice = WidgetChoice(sections, HOME_SHORTCUTS in names)
         return if (choice.isEmpty) DEFAULT else choice
     }
 
     operator fun set(id: Int, choice: WidgetChoice) = preferences.edit {
-        putStringSet(id.toString(), choice.names())
+        putString(id.toString(), choice.names())
     }
 
     fun remove(ids: IntArray) = preferences.edit { ids.forEach { remove(it.toString()) } }
@@ -39,13 +43,13 @@ internal class WidgetChoices(context: Context) {
         val moved = newIds.zip(oldIds.map { get(it) })
         preferences.edit {
             oldIds.forEach { remove(it.toString()) }
-            moved.forEach { (id, choice) -> putStringSet(id.toString(), choice.names()) }
+            moved.forEach { (id, choice) -> putString(id.toString(), choice.names()) }
         }
     }
 
     /** Whether any widget shows Home's shortcuts, now and after every change. */
     fun observeHomeShortcutsShown(): Flow<Boolean> = callbackFlow {
-        fun send() = trySend(preferences.all.values.any { it is Set<*> && HOME_SHORTCUTS in it })
+        fun send() = trySend(preferences.all.values.any { HOME_SHORTCUTS in namesIn(it) })
         // Kept in a variable: the preferences hold it only weakly.
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> send() }
         preferences.registerOnSharedPreferenceChangeListener(listener)
@@ -53,11 +57,18 @@ internal class WidgetChoices(context: Context) {
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().distinctUntilChanged()
 
-    private fun WidgetChoice.names() =
-        sections.map { it.name }.toSet() + if (hasHomeShortcuts) setOf(HOME_SHORTCUTS) else emptySet()
+    private fun WidgetChoice.names(): String =
+        (sections.map { it.name } + listOfNotNull(HOME_SHORTCUTS.takeIf { hasHomeShortcuts })).joinToString(" ")
+
+    /** The names in a [saved] value. Before the sections had an order it was a set, shown in the order of Home. */
+    private fun namesIn(saved: Any?): List<String> = when (saved) {
+        is String -> saved.split(' ')
+        is Set<*> -> (Shortcut.entries.map { it.name } + HOME_SHORTCUTS).filter { it in saved }
+        else -> emptyList()
+    }
 
     companion object {
-        val DEFAULT = WidgetChoice(setOf(Shortcut.JAPA, Shortcut.BREATHE, Shortcut.SILENCE))
+        val DEFAULT = WidgetChoice(listOf(Shortcut.JAPA, Shortcut.BREATHE, Shortcut.SILENCE))
 
         /** Beside the names of [Shortcut]. */
         private const val HOME_SHORTCUTS = "HOME_SHORTCUTS"

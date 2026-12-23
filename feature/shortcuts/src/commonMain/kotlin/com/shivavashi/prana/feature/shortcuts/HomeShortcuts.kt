@@ -33,8 +33,6 @@ object ShortcutsTags {
     const val HOME_PREFIX = "shortcuts_home_"
     const val LIST = "shortcuts_list"
     const val CHOICE_PREFIX = "shortcuts_choice_"
-    const val EARLIER_PREFIX = "shortcuts_earlier_"
-    const val LATER_PREFIX = "shortcuts_later_"
 }
 
 /**

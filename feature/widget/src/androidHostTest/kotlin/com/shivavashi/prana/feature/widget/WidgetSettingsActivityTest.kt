@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runEmptyComposeUiTest
+import com.shivavashi.prana.designsystem.OrderListTags
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -62,7 +63,7 @@ class WidgetSettingsActivityTest {
             assertEquals(Activity.RESULT_OK, result(settings).resultCode)
             assertEquals(id, result(settings).resultIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
         }
-        val expected = WidgetChoice(setOf(Shortcut.BREATHE, Shortcut.SILENCE, Shortcut.LOTUS))
+        val expected = WidgetChoice(listOf(Shortcut.BREATHE, Shortcut.SILENCE, Shortcut.LOTUS))
         assertEquals(expected, WidgetChoices(context)[id])
     }
 
@@ -94,7 +95,22 @@ class WidgetSettingsActivityTest {
             WidgetChoices.DEFAULT.sections.forEach { click(WidgetTags.shortcut(it)) }
             click(WidgetTags.SAVE)
         }
-        assertEquals(WidgetChoice(emptySet(), hasHomeShortcuts = true), WidgetChoices(context)[id])
+        assertEquals(WidgetChoice(emptyList(), hasHomeShortcuts = true), WidgetChoices(context)[id])
+    }
+
+    @Test
+    fun theOrder_isKept_andOneSectionAloneHasNone() = runEmptyComposeUiTest {
+        val id = placedWidget()
+        open(id).use {
+            click(OrderListTags.UP_PREFIX + Shortcut.SILENCE.name)
+            click(WidgetTags.SAVE)
+        }
+        assertEquals(listOf(Shortcut.JAPA, Shortcut.SILENCE, Shortcut.BREATHE), WidgetChoices(context)[id].sections)
+        open(id).use {
+            click(WidgetTags.shortcut(Shortcut.JAPA))
+            click(WidgetTags.shortcut(Shortcut.SILENCE))
+            onNodeWithTag(OrderListTags.UP_PREFIX + Shortcut.BREATHE.name).assertDoesNotExist()
+        }
     }
 
     @Test

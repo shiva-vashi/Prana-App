@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.designsystem.OrderListTags
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -100,13 +101,13 @@ class ShortcutsViewModelTest {
     fun moving_stopsAtTheEnds() = runTest(dispatcher) {
         saved.chosen.value = listOf("a", "b", "backup")
         val viewModel = backgroundScope.viewModel()
-        viewModel.onIntent(ShortcutsIntent.Move("backup", isEarlier = true))
+        viewModel.onIntent(ShortcutsIntent.Move("backup", to = 1))
         assertEquals(listOf("a", "backup", "b"), viewModel.ids)
-        viewModel.onIntent(ShortcutsIntent.Move("a", isEarlier = true))
-        viewModel.onIntent(ShortcutsIntent.Move("b", isEarlier = false))
+        viewModel.onIntent(ShortcutsIntent.Move("a", to = -1))
+        viewModel.onIntent(ShortcutsIntent.Move("b", to = 3))
         assertEquals(listOf("a", "backup", "b"), viewModel.ids)
-        viewModel.onIntent(ShortcutsIntent.Move("a", isEarlier = false))
-        assertEquals(listOf("backup", "a", "b"), viewModel.ids)
+        viewModel.onIntent(ShortcutsIntent.Move("a", to = 2))
+        assertEquals(listOf("backup", "b", "a"), viewModel.ids)
     }
 
     @Test
@@ -181,8 +182,8 @@ class ShortcutsScreensTest {
     @Test
     fun withFiveChosen_onlyThoseCanBeChanged() = runComposeUiTest {
         setContent { EditShortcutsScreen(state(all.take(5)), sent::add) {} }
-        onNodeWithTag(ShortcutsTags.EARLIER_PREFIX + "a").assertIsNotEnabled()
-        onNodeWithTag(ShortcutsTags.LATER_PREFIX + "a").performClick()
+        onNodeWithTag(OrderListTags.UP_PREFIX + "a").assertIsNotEnabled()
+        onNodeWithTag(OrderListTags.DOWN_PREFIX + "a").performClick()
         fun scrollTo(id: String) =
             onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(ShortcutsTags.CHOICE_PREFIX + id))
         scrollTo("a")
@@ -190,7 +191,7 @@ class ShortcutsScreensTest {
         scrollTo("f")
         onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "f").assertIsNotEnabled()
         assertEquals<List<Any>>(
-            listOf(ShortcutsIntent.Move("a", isEarlier = false), ShortcutsIntent.Choose("a", isChosen = false)),
+            listOf(ShortcutsIntent.Move("a", to = 1), ShortcutsIntent.Choose("a", isChosen = false)),
             sent,
         )
     }

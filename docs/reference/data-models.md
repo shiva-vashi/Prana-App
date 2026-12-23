@@ -145,8 +145,9 @@ not shown, so new pages need no migration. A backup holds them. Restoring a file
 back, because an id can be another count in the file. Shortcuts to counts, groups or sankalpas that aren't in the file
 are left out.
 
-The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: a set of
-`Shortcut` names for each widget id, with `HOME_SHORTCUTS` among them if it shows Home's shortcuts. They belong to the
+The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: for each
+widget id the `Shortcut` names in the user's order, with a space between them, and `HOME_SHORTCUTS` at the end if it shows
+Home's shortcuts. A choice saved before there was an order is a set, which it still reads, in the order of Home. They belong to the
 phone, so a backup file leaves them out. `WidgetHomeShortcuts` keeps the id, icon and name of those shortcuts in the
 `widget_home_shortcuts` preferences, only while a widget shows them.
 

@@ -7,8 +7,6 @@
     <string name="shortcuts_hint">Choose up to %1$s for Home.</string>
     <string name="shortcuts_order">On Home, in this order</string>
     <string name="shortcuts_none">None chosen yet.</string>
-    <string name="shortcuts_earlier">Move %1$s up</string>
-    <string name="shortcuts_later">Move %1$s down</string>
     <string name="shortcuts_more">More</string>
     <string name="error_storage">Couldn't save — please try again.</string>
 </resources>

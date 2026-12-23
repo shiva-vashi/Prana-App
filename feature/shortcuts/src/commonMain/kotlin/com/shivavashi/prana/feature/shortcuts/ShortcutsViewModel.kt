@@ -6,6 +6,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
+import com.shivavashi.prana.designsystem.withMoved
 import com.shivavashi.prana.domain.usecase.ChangeShortcutsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveShortcutsUseCase
@@ -33,8 +34,8 @@ sealed interface ShortcutsIntent {
     /** Puts a shortcut at the end, or takes it away. */
     data class Choose(val id: String, val isChosen: Boolean) : ShortcutsIntent
 
-    /** Swaps a shortcut with the one before it, or after it. */
-    data class Move(val id: String, val isEarlier: Boolean) : ShortcutsIntent
+    /** Puts a shortcut at the index [to] of those on Home. */
+    data class Move(val id: String, val to: Int) : ShortcutsIntent
     data object DismissError : ShortcutsIntent
 }
 
@@ -62,11 +63,7 @@ class ShortcutsViewModel(
             is ShortcutsIntent.Choose -> update { ids ->
                 if (intent.isChosen) ids + intent.id else ids - intent.id
             }
-            is ShortcutsIntent.Move -> update { ids ->
-                val from = ids.indexOf(intent.id)
-                val to = if (intent.isEarlier) from - 1 else from + 1
-                if (from < 0 || to !in ids.indices) ids else ids.toMutableList().apply { add(to, removeAt(from)) }
-            }
+            is ShortcutsIntent.Move -> update { it.withMoved(intent.id, intent.to) }
             ShortcutsIntent.DismissError -> hasError.value = false
         }
     }

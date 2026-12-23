@@ -11,6 +11,7 @@
     <string name="widget_settings_hint">Choose what the widget opens, at least one.</string>
     <string name="widget_home_shortcuts">Home\'s shortcuts</string>
     <string name="widget_home_shortcuts_hint">The widget then shows what is at the top of Home, also the names of your counts, groups and sankalpas. Anyone who sees the phone\'s home screen can read them.</string>
+    <string name="widget_order">On the widget, in this order</string>
     <string name="widget_save">Save</string>
     <string name="widget_cancel">Cancel</string>
 </resources>

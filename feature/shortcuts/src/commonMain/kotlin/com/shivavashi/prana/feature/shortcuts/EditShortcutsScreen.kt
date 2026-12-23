@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,21 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.OrderItem
+import com.shivavashi.prana.designsystem.OrderList
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.text
 import com.shivavashi.prana.feature.shortcuts.generated.resources.Res
 import com.shivavashi.prana.feature.shortcuts.generated.resources.error_storage
-import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_earlier
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_hint
-import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_later
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_more
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_none
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_order
@@ -59,8 +55,11 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
             item { Hint(stringResource(Res.string.shortcuts_hint, MAX_SHORTCUTS.toString())) }
             item { SectionHeader(stringResource(Res.string.shortcuts_order)) }
             if (state.chosen.isEmpty()) item { Hint(stringResource(Res.string.shortcuts_none)) }
-            itemsIndexed(state.chosen) { index, shortcut ->
-                ChosenRow(shortcut, isFirst = index == 0, isLast = index == state.chosen.lastIndex, onIntent)
+            item {
+                OrderList(
+                    state.chosen.map { OrderItem(it.id, it.icon, it.name.text()) },
+                    onMove = { id, to -> onIntent(ShortcutsIntent.Move(id, to)) },
+                )
             }
             state.groups.forEach { group ->
                 item { SectionHeader(stringResource(group.title ?: Res.string.shortcuts_more)) }
@@ -75,39 +74,6 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
     }
 }
 
-@Composable
-private fun ChosenRow(shortcut: AppShortcut, isFirst: Boolean, isLast: Boolean, onIntent: (ShortcutsIntent) -> Unit) {
-    val name = shortcut.name.text()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        IconAndName(shortcut, name, Modifier.weight(1f))
-        MoveButton(
-            sign = "↑",
-            label = stringResource(Res.string.shortcuts_earlier, name),
-            tag = ShortcutsTags.EARLIER_PREFIX + shortcut.id,
-            isEnabled = !isFirst,
-        ) { onIntent(ShortcutsIntent.Move(shortcut.id, isEarlier = true)) }
-        MoveButton(
-            sign = "↓",
-            label = stringResource(Res.string.shortcuts_later, name),
-            tag = ShortcutsTags.LATER_PREFIX + shortcut.id,
-            isEnabled = !isLast,
-        ) { onIntent(ShortcutsIntent.Move(shortcut.id, isEarlier = false)) }
-    }
-}
-
-@Composable
-private fun MoveButton(sign: String, label: String, tag: String, isEnabled: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        enabled = isEnabled,
-        modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
-    ) { Text(sign, Modifier.clearAndSetSemantics {}) }
-}
-
 /** The whole row is the checkbox, so screen readers say its name. */
 @Composable
 private fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boolean, onChange: (Boolean) -> Unit) {
@@ -120,15 +86,8 @@ private fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boole
             .heightIn(min = 48.dp)
             .testTag(ShortcutsTags.CHOICE_PREFIX + shortcut.id),
     ) {
-        IconAndName(shortcut, shortcut.name.text(), Modifier.weight(1f))
-        Checkbox(checked = isChosen, onCheckedChange = null, enabled = isEnabled)
-    }
-}
-
-@Composable
-private fun IconAndName(shortcut: AppShortcut, name: String, modifier: Modifier) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
         Text(shortcut.icon, Modifier.clearAndSetSemantics {})
-        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(shortcut.name.text(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Checkbox(checked = isChosen, onCheckedChange = null, enabled = isEnabled)
     }
 }

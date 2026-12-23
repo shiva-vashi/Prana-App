@@ -12,14 +12,16 @@ workflow.
 - **Home shows today:** the Japa tile shows today's japa and malas over all counts, and the Sankalpa tile the actions left
   today.
 - **Shortcuts on Home** (new `:feature:shortcuts` module): a row of up to 5 small icons above the tiles. **More →
-  Edit shortcuts**, or touching and holding a shortcut, chooses them and their order from every page of the app, each
+  Edit shortcuts**, or touching and holding a shortcut, chooses them, and puts them in order by dragging or
+  with arrows, from every page of the app, each
   of your counts, groups and active sankalpas, and each breathing rhythm, such as Om or Box breath, which opens ready to start. At first they are the
   last count, the silence insights and the reminders. A shortcut goes away with its count, group or sankalpa. The last count is in `lastCountedEntity`
   (migration `18.sqm`, schema version 19), the choice in `shortcutsEntity` (migration `19.sqm`, schema version 20), and
   both are in backup files. **Settings → Shortcuts on Home** hides the row and keeps the choice (`showShortcuts`,
   migration `20.sqm`, schema version 21).
 - **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
-  Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them. Each widget keeps its own choice,
+  Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them and,
+  by dragging or with arrows, their order. Each widget keeps its own choice,
   which is not in backup files. **Home's shortcuts**, off at first, adds a row with the same shortcuts as on Home, which
   opens the same pages and changes with them; the names of your counts, groups and sankalpas can then be read on the
   phone's home screen. The widget can be resized, follows the phone's light or dark mode and is in the app's language.

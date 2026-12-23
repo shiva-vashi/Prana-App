@@ -341,8 +341,9 @@ The widget has no regular updates. It is drawn again when its buttons are chosen
 app opens, because the launcher doesn't know a language chosen for Prana alone.
 
 A new widget starts with Japa, Breathe and Silence. The launcher opens `WidgetSettingsActivity` when the user edits the
-widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice
-is kept for each widget id, removed with the widget, and moved to the new ids when Android restores the phone.
+widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice,
+with the order of the sections, is kept for each widget id, removed with the widget, and moved to the new ids when
+Android restores the phone.
 
 ## Reporting a crash
 

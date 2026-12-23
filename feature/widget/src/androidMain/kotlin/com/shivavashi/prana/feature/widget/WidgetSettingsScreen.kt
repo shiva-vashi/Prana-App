@@ -25,8 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.OrderItem
+import com.shivavashi.prana.designsystem.OrderList
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.SmallHint
+import com.shivavashi.prana.designsystem.withMoved
 
 internal object WidgetTags {
     const val SAVE = "widget_save"
@@ -35,12 +39,15 @@ internal object WidgetTags {
     fun shortcut(shortcut: Shortcut) = "widget_shortcut_${shortcut.name}"
 }
 
-/** A checkbox for Home's shortcuts and one for each section. At least one must stay ticked to save. */
+/**
+ * A checkbox for Home's shortcuts and one for each section, above the order of the sections. At least one must stay
+ * ticked to save.
+ */
 @Composable
 internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) -> Unit, onCancel: () -> Unit) {
-    var chosen by rememberSaveable { mutableStateOf(initial.sections.toList()) }
+    var chosen by rememberSaveable { mutableStateOf(initial.sections) }
     var hasHomeShortcuts by rememberSaveable { mutableStateOf(initial.hasHomeShortcuts) }
-    val choice = WidgetChoice(chosen.toSet(), hasHomeShortcuts)
+    val choice = WidgetChoice(chosen, hasHomeShortcuts)
     PageScaffold(stringResource(R.string.widget_settings_title), onBack = onCancel) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
@@ -52,6 +59,13 @@ internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) 
                 ChoiceRow(shortcut.emoji, stringResource(shortcut.label), tag, shortcut in chosen) { checked ->
                     chosen = if (checked) chosen + shortcut else chosen - shortcut
                 }
+            }
+            if (chosen.size > 1) {
+                SectionHeader(stringResource(R.string.widget_order))
+                OrderList(
+                    chosen.map { OrderItem(it.name, it.emoji, stringResource(it.label)) },
+                    onMove = { name, to -> chosen = chosen.withMoved(Shortcut.valueOf(name), to) },
+                )
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
