@@ -131,8 +131,10 @@ fun AppNavHost() {
 private fun NavController.open(shortcut: Shortcut) {
     val (route, type) = when (shortcut) {
         Shortcut.JAPA -> CountListRoute to CountListRoute::class
-        Shortcut.SILENCE -> SilenceRoute to SilenceRoute::class
+        Shortcut.SANKALPA -> SankalpaRoute to SankalpaRoute::class
         Shortcut.BREATHE -> BreathRoute to BreathRoute::class
+        Shortcut.SILENCE -> SilenceRoute to SilenceRoute::class
+        Shortcut.LOTUS -> LotusRoute to LotusRoute::class
     }
     if (currentDestination?.hasRoute(type) == true) return
     if (shortcut == Shortcut.BREATHE && popBackStack(BreathRoute, inclusive = false)) return

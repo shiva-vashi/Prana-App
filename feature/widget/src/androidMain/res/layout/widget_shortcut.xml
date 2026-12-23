@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button of the shortcuts widget. ShortcutsWidget adds one for each chosen section. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_button"
+    style="@style/WidgetButton">
+
+    <TextView
+        android:id="@+id/widget_emoji"
+        style="@style/WidgetEmoji" />
+
+    <TextView
+        android:id="@+id/widget_label"
+        style="@style/WidgetLabel" />
+</LinearLayout>

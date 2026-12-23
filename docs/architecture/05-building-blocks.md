@@ -72,6 +72,7 @@ flowchart TD
     crash --> common
     crash --> designsystem
     widget --> common
+    widget --> designsystem
     testing[":core:testing"] -. fakes .-> domain
 ```
 
@@ -102,7 +103,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state) |
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `popBackStackSafely` (`navigation/`) |
 | `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
-| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layout, texts and manifest entry; `IncomingShortcuts` (the section a button asks for) and `widgetModule` |
+| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `WidgetSettingsActivity`, where its buttons are chosen, and `WidgetChoices`, which keeps them; `IncomingShortcuts` (the section a button asks for) and `widgetModule` |
 | `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |

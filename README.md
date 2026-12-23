@@ -57,7 +57,7 @@
   came on a ring of beads, and your calm over 30, 90 or 360 days
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
 - **Crash reports** that stay on the phone unless you send them
-- **Android widget** that opens Japa, Silence or Breathe with one tap
+- **Android widget** that opens the sections you choose with one tap
 - **In English, Hindi and Telugu**
 - **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account

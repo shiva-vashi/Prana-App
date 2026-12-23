@@ -13,8 +13,10 @@ workflow.
   malas over all counts, and the Sankalpa tile the actions left today. The card is there after the next japa, and not
   while that count is locked or deleted. Stored in `lastCountedEntity` (migration `18.sqm`, schema version 19), not in
   backup files.
-- **Home screen widget (Android):** three buttons that open Japa, Silence and Breathe. It can be resized, follows the
-  phone's light or dark mode and is in the app's language. A tap never ends a silence or a breathing session.
+- **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
+  Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them. Each widget keeps its own choice,
+  which is not in backup files. It can be resized, follows the phone's light or dark mode and is in the app's language.
+  A tap never ends a silence or a breathing session.
 - **Crash reports, sent only by you:** after a crash the app asks once whether to send a report. Sending opens the email
   app with the report attached (the share menu without an email app, and on iPhone). More → Send crash report shows it,
   sends it or deletes it. It holds the version, phone, time and place in the code, never error messages or anything

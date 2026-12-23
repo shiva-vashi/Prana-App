@@ -7,8 +7,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.children
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -37,24 +39,56 @@ class ShortcutsWidgetTest {
         }
     }
 
-    private fun drawn(): View = ShortcutsWidget.views(context).apply(context, FrameLayout(context))
+    private fun drawn(shortcuts: Set<Shortcut> = Shortcut.entries.toSet()): ViewGroup =
+        ShortcutsWidget.views(context, shortcuts).apply(context, FrameLayout(context)) as ViewGroup
 
-    private fun label(view: View, id: Int) = view.findViewById<TextView>(id).text.toString()
+    private fun labels(widget: View) =
+        (widget as ViewGroup).children.map { it.findViewById<TextView>(R.id.widget_label).text.toString() }.toList()
 
     @Test
     fun eachButton_opensTheAppAtItsSection() {
-        val view = drawn()
-        val buttons = mapOf(
-            R.id.widget_japa to Shortcut.JAPA,
-            R.id.widget_silence to Shortcut.SILENCE,
-            R.id.widget_breathe to Shortcut.BREATHE,
-        )
-        buttons.forEach { (id, shortcut) ->
-            view.findViewById<View>(id).performClick()
+        val buttons = drawn().children.toList()
+        assertEquals(Shortcut.entries.size, buttons.size)
+        buttons.zip(Shortcut.entries).forEach { (button, shortcut) ->
+            button.performClick()
             val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
             assertEquals(launcher, intent.component)
             assertEquals(shortcut, intent.shortcut())
         }
+    }
+
+    @Test
+    fun onlyTheChosenButtonsShow_inTheOrderOfHome() {
+        assertEquals(listOf("Sankalpa", "Lotus"), labels(drawn(setOf(Shortcut.LOTUS, Shortcut.SANKALPA))))
+    }
+
+    @Test
+    fun eachPlacedWidget_showsItsOwnChoice() {
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val (first, second) = manager.createWidgets(ShortcutsWidget::class.java, R.layout.widget_shortcuts, 2)
+        WidgetChoices(context)[second] = setOf(Shortcut.LOTUS)
+        ShortcutsWidget.refresh(context)
+        assertEquals(listOf("Japa", "Breathe", "Silence"), labels(manager.getViewFor(first)))
+        assertEquals(listOf("Lotus"), labels(manager.getViewFor(second)))
+    }
+
+    @Test
+    fun aRemovedWidget_leavesNoChoiceBehind() {
+        val choices = WidgetChoices(context)
+        choices[7] = setOf(Shortcut.LOTUS)
+        ShortcutsWidget().onDeleted(context, intArrayOf(7))
+        assertEquals(WidgetChoices.DEFAULT, choices[7])
+    }
+
+    @Test
+    fun aRestoredPhone_movesTheChoicesToTheNewIds_evenWhenTheyOverlap() {
+        val choices = WidgetChoices(context)
+        choices[1] = setOf(Shortcut.JAPA)
+        choices[2] = setOf(Shortcut.LOTUS)
+        ShortcutsWidget().onRestored(context, intArrayOf(1, 2), intArrayOf(2, 3))
+        assertEquals(WidgetChoices.DEFAULT, choices[1])
+        assertEquals(setOf(Shortcut.JAPA), choices[2])
+        assertEquals(setOf(Shortcut.LOTUS), choices[3])
     }
 
     @Test
@@ -66,9 +100,7 @@ class ShortcutsWidgetTest {
     @Test
     @Config(qualifiers = "hi")
     fun texts_areInTheAppsLanguage() {
-        val view = drawn()
-        assertEquals("जप", label(view, R.id.widget_japa_label))
-        assertEquals("मौन", label(view, R.id.widget_silence_label))
+        assertEquals(listOf("जप", "संकल्प", "श्वास", "मौन", "कमल"), labels(drawn()))
     }
 
     @Test
@@ -77,6 +109,6 @@ class ShortcutsWidgetTest {
         val id = manager.createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
         RuntimeEnvironment.setQualifiers("+hi")
         ShortcutsWidget().onReceive(context, Intent(Intent.ACTION_LOCALE_CHANGED))
-        assertEquals("मौन", label(manager.getViewFor(id), R.id.widget_silence_label))
+        assertEquals(listOf("जप", "श्वास", "मौन"), labels(manager.getViewFor(id)))
     }
 }

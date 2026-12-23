@@ -161,6 +161,11 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.BACK).performClick()
         waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
         onNodeWithTag(SilenceTags.START).assertDoesNotExist()
+
+        runOnIdle { shortcuts.offer(Shortcut.SANKALPA) }
+        waitUntil(timeoutMillis = 5_000) { exists(SankalpaTags.LIST) }
+        runOnIdle { shortcuts.offer(Shortcut.LOTUS) }
+        waitUntil(timeoutMillis = 5_000) { exists(LotusTags.POND) }
     }
 
     @Test

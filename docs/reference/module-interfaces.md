@@ -228,7 +228,9 @@ Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNa
 ## Entry points of the widget (`:feature:widget`)
 
 `Intent.shortcut()` reads which section a widget button asks for, `IncomingShortcuts` hands it to `AppNavHost`, and
-`ShortcutsWidget.refresh(context)` draws the widget again. It opens the app's launcher activity.
+`ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
+opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons. To add a section, add it to `Shortcut`
+in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
 
 ## App start page (`:composeApp`)
 

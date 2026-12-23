@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
-    <string name="widget_description">ఒక్క ట్యాప్‌తో జపం, మౌనం లేదా శ్వాస తెరవండి.</string>
+    <string name="widget_description">మీరు ఎంచుకున్న ప్రాణ విభాగాలను ఒక్క ట్యాప్‌తో తెరవండి.</string>
     <string name="widget_japa">జపం</string>
-    <string name="widget_silence">మౌనం</string>
+    <string name="widget_sankalpa">సంకల్పం</string>
     <string name="widget_breathe">శ్వాస</string>
+    <string name="widget_silence">మౌనం</string>
+    <string name="widget_lotus">కమలం</string>
+    <string name="widget_settings_title">విడ్జెట్ బటన్లు</string>
+    <string name="widget_settings_hint">విడ్జెట్ ఏమి తెరవాలో ఎంచుకోండి, కనీసం ఒకటి.</string>
+    <string name="widget_save">సేవ్ చేయండి</string>
+    <string name="widget_cancel">రద్దు చేయండి</string>
 </resources>

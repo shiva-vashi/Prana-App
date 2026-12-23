@@ -132,6 +132,9 @@ choice. A backup leaves it out and a restore doesn't change it.
 total or resetting doesn't change it. `selectLastCounted` finds nothing once that count is deleted or locked.
 A backup leaves it out, and a restore clears it because its id can be another count in the file.
 
+The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: a set of
+`Shortcut` names for each widget id. They belong to the phone, so a backup file leaves them out.
+
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.
 

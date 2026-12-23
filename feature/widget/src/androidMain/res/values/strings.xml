@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The names are those on Home, in composeApp's strings.xml. -->
 <resources>
-    <string name="widget_description">Open Japa, Silence or Breathe with one tap.</string>
+    <string name="widget_description">Open the parts of Prana you choose with one tap.</string>
     <string name="widget_japa">Japa</string>
-    <string name="widget_silence">Silence</string>
+    <string name="widget_sankalpa">Sankalpa</string>
     <string name="widget_breathe">Breathe</string>
+    <string name="widget_silence">Silence</string>
+    <string name="widget_lotus">Lotus</string>
+    <string name="widget_settings_title">Widget buttons</string>
+    <string name="widget_settings_hint">Choose what the widget opens, at least one.</string>
+    <string name="widget_save">Save</string>
+    <string name="widget_cancel">Cancel</string>
 </resources>
