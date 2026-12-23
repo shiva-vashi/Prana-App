@@ -194,7 +194,7 @@ private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
 /** Followed by the shortcut's id. No section has such a name. */
 private const val HOME_ACTION_PREFIX = "com.shivavashi.prana.OPEN_SHORTCUT:"
 
-/** The same as on Home, as is [label]; `AppNavigationTest` compares them. */
+/** The same as its shortcut's on Home, and [label] the same as its tile's; `AppNavigationTest` compares them. */
 val Shortcut.icon: ImageVector
     get() = when (this) {
         Shortcut.JAPA -> PageIcons.Japa

@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.domain.repository.CountsRepository
@@ -54,6 +55,7 @@ import com.shivavashi.prana.feature.widget.HomeShortcut
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.feature.widget.homeShortcutId
+import com.shivavashi.prana.feature.widget.icon
 import com.shivavashi.prana.feature.widget.label
 import com.shivavashi.prana.home.HomeTags
 import com.shivavashi.prana.model.GroupInput
@@ -76,6 +78,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -230,6 +233,8 @@ class AppNavigationTest {
         val offered = runBlocking {
             val count = (koin.get<CountsRepository>().create("Gayatri", goal = null) as Outcome.Success).value
             koin.get<GroupsRepository>().create(GroupInput("Family", null, 108, null, setOf(count)))
+            val vow = Vow(0, "Diwali", "", listOf("Lamp"), 21, koin.get<TodayProvider>().today(), false)
+            koin.get<VowsRepository>().create(vow)
             koin.getAll<ShortcutSource>().flatMap { it.observe().first() }
         }
         lateinit var navController: NavHostController
@@ -247,6 +252,8 @@ class AppNavigationTest {
         assertEquals(ids.distinct(), ids)
         // What a backup file accepts.
         assertEquals(emptyList(), ids.filterNot(Regex("[A-Za-z0-9.:_-]{1,100}")::matches))
+        // The widget saves an icon's name and finds it again in PageIcons.
+        assertEquals(emptyList(), offered.filterNot { PageIcons.named(it.icon.name) === it.icon }.map { it.id })
     }
 
     /** The widget has its own copy of the names, because a launcher can't read those of Home. */
@@ -326,6 +333,9 @@ class AppNavigationTest {
                 offered.filter { runCatching { navController.getBackStackEntry(it.route) }.getOrNull() == page }
             }
             assertEquals(listOfNotNull(section.homeShortcutId), samePage.map { it.id }, "$section")
+            // Breathe has a shortcut for each rhythm instead of one for its page.
+            val matching = section.homeShortcutId ?: "breathe:EVEN"
+            assertSame(offered.single { it.id == matching }.icon, section.icon, "$section")
         }
     }
 

@@ -282,7 +282,7 @@ page as the section, or null; the widget doesn't show both.
 To add a section, add it to `Shortcut`
 in the order of Home's tiles, with its `homeShortcutId`, its icon and label in `ShortcutsWidget.kt` and its route in
 `AppNavHost`. `AppNavigationTest` fails if a name or the order differs from Home, in any of the three languages,
-or if a `homeShortcutId` opens another page.
+if a `homeShortcutId` opens another page, or if a section's icon isn't that of its shortcut on Home.
 
 ## App start page (`:composeApp`)
 
@@ -313,7 +313,8 @@ To offer a new page, add an `AppShortcut` to its feature's source, such as `Sile
 source and binds it: `singleOf(::MyShortcuts) bind ShortcutSource::class`. Home, the Edit page, the database and
 backup files need no change. Only a new kind of the user's own things, with ids from the database, also needs a
 `ShortcutTarget`, so that a restore drops shortcuts to deleted ones. `AppNavigationTest` fails for a page that is
-neither offered nor left out on purpose.
+neither offered nor left out on purpose, and for a shortcut whose `icon` is not one of `PageIcons`, because the widget
+saves only the icon's name.
 
 ## Feature entry point (`:feature:breath`)
 
