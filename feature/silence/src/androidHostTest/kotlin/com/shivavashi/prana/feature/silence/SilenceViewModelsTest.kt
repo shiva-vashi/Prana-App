@@ -9,7 +9,6 @@ import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeCountsRepository
@@ -50,7 +49,7 @@ class SilenceViewModelsTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(): SilenceViewModel {
+    private fun TestScope.viewModel(isWatched: Boolean = true): SilenceViewModel {
         val clock = testClock()
         val vm = SilenceViewModel(
             ObserveSilenceUseCase(repository),
@@ -63,7 +62,7 @@ class SilenceViewModelsTest {
             alarm,
             clock,
         )
-        backgroundScope.launch { vm.state.collect {} }
+        if (isWatched) backgroundScope.launch { vm.state.collect {} }
         runCurrent()
         return vm
     }
@@ -92,6 +91,28 @@ class SilenceViewModelsTest {
             send(vm, SilenceIntent.ChangeMinutes(typed))
             assertEquals(seconds, vm.state.value.seconds, "typed $typed")
         }
+    }
+
+    @Test
+    fun hindiDigits_countAsTheSameNumbers() = runTest(dispatcher) {
+        val vm = viewModel()
+        send(vm, SilenceIntent.ChangeMinutes("१२.५"))
+        assertEquals("12.5", vm.state.value.typedMinutes)
+        assertEquals(750, vm.state.value.seconds)
+    }
+
+    @Test
+    fun aHiddenPage_stopsTickingAndIsRightAtOnceWhenItReturns() = runTest(dispatcher) {
+        val vm = viewModel(isWatched = false)
+        val page = backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        send(vm, SilenceIntent.Start)
+        page.cancel()
+        advanceTimeBy(1.minutes)
+        assertTrue(vm.state.value.remaining > 9.minutes + 50.seconds)
+        backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        assertEquals(9.minutes, vm.state.value.remaining)
     }
 
     @Test
@@ -165,7 +186,7 @@ class SilenceViewModelsTest {
     fun haptics_followTheSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings(CounterSettings(haptics = false))
+        counts.updateSettings { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }

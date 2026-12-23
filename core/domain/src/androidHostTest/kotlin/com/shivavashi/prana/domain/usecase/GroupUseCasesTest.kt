@@ -3,7 +3,11 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
+import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION
+import com.shivavashi.prana.model.MAX_GROUP_NAME
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
@@ -16,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class GroupUseCasesTest {
@@ -47,13 +50,6 @@ class GroupUseCasesTest {
     }
 
     @Test
-    fun setCollapsed_storesTheFlag() = runTest {
-        val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
-        SetGroupCollapsedUseCase(groups)(id, true)
-        assertTrue(groups.groups.single().collapsed)
-    }
-
-    @Test
     fun insights_combineProgressAndDailyTotals() = runTest {
         val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
         val days = listOf(DayTotal(today, 108))
@@ -62,6 +58,13 @@ class GroupUseCasesTest {
         assertEquals("Navaratri", insights.progress?.group?.name)
         assertEquals(days, insights.days)
         assertNull(ObserveGroupInsightsUseCase(progress, groups)(99).first().progress)
+    }
+
+    @Test
+    fun link_cutsTextsLongerThanTheDialogTakes() {
+        val link = GroupShare.webLink(SharedGroup("n".repeat(61), "s".repeat(200), 1008, null))
+        val expected = SharedGroup("n".repeat(MAX_GROUP_NAME), "s".repeat(MAX_GROUP_DESCRIPTION), 1008, null)
+        assertEquals(expected, GroupShare.parse(link))
     }
 
     @Test

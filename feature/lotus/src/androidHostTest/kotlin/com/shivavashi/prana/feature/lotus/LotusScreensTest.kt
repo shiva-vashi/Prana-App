@@ -184,7 +184,7 @@ class LotusScreensTest {
             field.performTextReplacement(it)
             onNodeWithText("Save").assertIsNotEnabled()
         }
-        field.performTextReplacement("10,800")
+        field.performTextReplacement("10,८00")
         onNodeWithText("Save").performClick()
         assertEquals<List<LotusIntent>>(listOf(LotusIntent.SetTotal(10_800)), sent)
         onNodeWithTag(LotusTags.EDIT_FIELD).assertDoesNotExist()

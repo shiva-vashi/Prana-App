@@ -20,8 +20,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.designsystem.theme.PranaTheme
-import com.shivavashi.prana.domain.usecase.GroupInput
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.listState
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
@@ -35,8 +35,10 @@ import com.shivavashi.prana.feature.counter.list.GroupScreen
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.feature.counter.list.OpenInsights
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
@@ -144,7 +146,7 @@ class ListDialogsTest {
         onNodeWithTag(TestTags.GOAL_FIELD).performTextReplacement("1o8")
         onNodeWithTag(TestTags.CONFIRM).assertIsEnabled().performClick()
         assertEquals(
-            CountListIntent.SaveCountSettings(gayatri.id, 18, CounterViewMode.BIG_MINUS, null, null),
+            CountListIntent.SaveCountSettings(gayatri.id, CountSettings(18, CounterViewMode.BIG_MINUS, null, null)),
             intents.last(),
         )
     }
@@ -205,7 +207,7 @@ class ListDialogsTest {
     fun editGroup_keepsPickedDateAndCanClearIt() = runComposeUiTest {
         showList(listState.copy(dialog = ListDialog.EditGroup(navaratri)))
         clickInDialog(
-            "Target date: ${com.shivavashi.prana.feature.counter.groups.formatDate(navaratriGroup.targetDate!!)}",
+            "Target date: ${formatDay(navaratriGroup.targetDate!!)}",
         )
         onNode(hasText("OK")).performClick()
         clickInDialog("Clear")

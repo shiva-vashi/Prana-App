@@ -4,8 +4,8 @@ import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
-import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +14,9 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 /**
- * In-memory [CountsRepository] for tests — a real fake, not a mock (Section 9).
+ * In-memory [CountsRepository] for tests — a real fake, not a mock.
  * Set [failWrites] to exercise error paths.
  */
-@Suppress("TooManyFunctions") // one function per repository operation
 class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseconds(1_764_201_600_000)) :
     CountsRepository {
 
@@ -40,10 +39,14 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[countId].orEmpty() }
 
-    override suspend fun create(title: String, goal: Int?): Outcome<Long> {
+    /** Puts a new count in a group; set by [FakeGroupsRepository], which holds the memberships. */
+    internal var enroll: (groupId: Long, countId: Long) -> Unit = { _, _ -> error("No groups repository") }
+
+    override suspend fun create(title: String, goal: Int?, groupId: Long?): Outcome<Long> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         val id = nextId++
         countsState.value += Count(id, title, done = 0, goal = goal, startedAt = now)
+        if (groupId != null) enroll(groupId, id)
         return Outcome.Success(id)
     }
 
@@ -64,13 +67,9 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
         }
     }
 
-    override suspend fun updateCountSettings(
-        id: Long,
-        goal: Int?,
-        view: CounterViewMode?,
-        sound: Boolean?,
-        haptics: Boolean?,
-    ) = update(id) { it.copy(goal = goal, view = view, sound = sound, haptics = haptics) }
+    override suspend fun updateCountSettings(id: Long, settings: CountSettings) = update(id) {
+        it.copy(goal = settings.goal, view = settings.view, sound = settings.sound, haptics = settings.haptics)
+    }
 
     override suspend fun delete(id: Long): Outcome<Unit> = write {
         countsState.value = countsState.value.filterNot { it.id == id }
@@ -80,8 +79,8 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
         countsState.value = countsState.value.filterNot { it.id == count.id } + count
     }
 
-    override suspend fun updateSettings(settings: CounterSettings): Outcome<Unit> = write {
-        settingsState.value = settings
+    override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> = write {
+        settingsState.value = change(settingsState.value)
     }
 
     private fun update(id: Long, transform: (Count) -> Count): Outcome<Unit> = write {

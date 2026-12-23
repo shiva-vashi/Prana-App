@@ -10,5 +10,16 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
         }
+        androidHostTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.compose.ui.test)
+            implementation(libs.androidx.ui.test.manifest)
+            implementation(libs.robolectric)
+        }
     }
+}
+
+// The strings of the shared pieces live in src/commonMain/composeResources/values/strings.xml.
+compose.resources {
+    packageOfResClass = "com.shivavashi.prana.designsystem.generated.resources"
 }

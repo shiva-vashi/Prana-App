@@ -1,4 +1,4 @@
-# R8 keep rules for release (Section 13). Most libraries ship consumer rules;
+# R8 keep rules for release. Most libraries ship consumer rules;
 # these cover the reflection/serialization seams that R8 can't infer.
 
 # --- Keep line numbers for readable crash reports (mapping file is uploaded) ---

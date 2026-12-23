@@ -1,9 +1,8 @@
 package com.shivavashi.prana.common.logging
 
 /**
- * Leveled logging behind an interface (Section 6). Features inject this instead
- * of calling println/Log directly. Never log PII or user content. A Logcat /
- * crash-reporter-backed implementation is wired per build type in later phases.
+ * Leveled logging behind an interface. Features inject this instead
+ * of calling println/Log directly. Never log PII or user content.
  */
 interface AppLogger {
     fun debug(tag: String, message: String)
@@ -12,7 +11,7 @@ interface AppLogger {
     fun error(tag: String, message: String, throwable: Throwable? = null)
 }
 
-/** Simple multiplatform default. Replaced by a Logcat impl in release phases. */
+/** Simple multiplatform default. */
 class DefaultLogger : AppLogger {
     override fun debug(tag: String, message: String) = log("DEBUG", tag, message, null)
     override fun info(tag: String, message: String) = log("INFO", tag, message, null)

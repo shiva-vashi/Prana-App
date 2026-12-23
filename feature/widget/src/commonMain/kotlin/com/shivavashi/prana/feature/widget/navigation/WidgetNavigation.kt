@@ -1,7 +1,7 @@
 package com.shivavashi.prana.feature.widget.navigation
 
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.shivavashi.prana.feature.widget.WidgetSettingsScreen
@@ -20,7 +20,7 @@ data object WidgetSettingsRoute
 fun NavGraphBuilder.widgetSection(onBack: () -> Unit) {
     composable<WidgetSettingsRoute> {
         val viewModel: WidgetSettingsViewModel = koinViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         WidgetSettingsScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack)
     }
 }

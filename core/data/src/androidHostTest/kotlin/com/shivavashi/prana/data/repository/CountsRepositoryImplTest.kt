@@ -4,20 +4,29 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.asTimeZone
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -27,14 +36,8 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** Exercises the real SQLDelight queries against an in-memory database. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class CountsRepositoryImplTest {
-
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
 
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var repository: CountsRepositoryImpl
@@ -43,7 +46,7 @@ class CountsRepositoryImplTest {
     fun setUp() {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PranaDatabase.Schema.create(driver)
-        repository = CountsRepositoryImpl(PranaDatabase(driver), dispatchers)
+        repository = CountsRepositoryImpl(PranaDatabase(driver), testStorage(), Clock.System, TimeZoneProvider.System)
     }
 
     @AfterTest
@@ -74,7 +77,10 @@ class CountsRepositoryImplTest {
     @Test
     fun overridesRoundTripAndClear() = runTest {
         val id = newCount()
-        repository.updateCountSettings(id, goal = null, view = CounterViewMode.BIG_MINUS, sound = false, haptics = null)
+        repository.updateCountSettings(
+            id,
+            CountSettings(null, CounterViewMode.BIG_MINUS, sound = false, haptics = null),
+        )
         val count = repository.observeCount(id).first()!!
         assertNull(count.goal)
         assertEquals(CounterViewMode.BIG_MINUS, count.view)
@@ -100,10 +106,10 @@ class CountsRepositoryImplTest {
         }
         var zone: TimeZone = TimeZone.UTC
         val database = PranaDatabase(driver)
-        val travelling = CountsRepositoryImpl(database, dispatchers, nearMidnight) { zone }
+        val travelling = CountsRepositoryImpl(database, testStorage(), nearMidnight) { zone }
         val id = (travelling.create("Gayatri", null) as Outcome.Success).value
-        val groups = GroupsRepositoryImpl(database, dispatchers)
-        val group = (groups.create("G", null, 100, null, setOf(id)) as Outcome.Success).value
+        val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
+        val group = (groups.create(GroupInput("G", null, 100, null, setOf(id))) as Outcome.Success).value
 
         travelling.adjust(id, 1)
         zone = UtcOffset(hours = 5, minutes = 30).asTimeZone()
@@ -120,7 +126,7 @@ class CountsRepositoryImplTest {
         var now = Instant.parse("2026-12-21T12:00:00Z")
         val dated = CountsRepositoryImpl(
             PranaDatabase(driver),
-            dispatchers,
+            testStorage(),
             clock = object : Clock {
                 override fun now() = now
             },
@@ -149,7 +155,62 @@ class CountsRepositoryImplTest {
             keepScreenOn = false,
             volumeKeys = true,
         )
-        repository.updateSettings(custom)
+        repository.updateSettings { custom }
         assertEquals(custom, repository.observeSettings().first())
+    }
+
+    /** IO threads can finish in any order. This one starts the newest work first, when [runAll] is called. */
+    private class NewestFirst : CoroutineDispatcher() {
+        private val waiting = mutableListOf<Runnable>()
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            waiting += block
+        }
+
+        fun runAll(scope: TestScope) {
+            while (waiting.isNotEmpty()) {
+                waiting.removeAt(waiting.lastIndex).run()
+                scope.runCurrent()
+            }
+        }
+    }
+
+    private fun repositoryOn(io: CoroutineDispatcher): CountsRepositoryImpl {
+        val dispatchers = object : DispatcherProvider by testDispatchers {
+            override val io = io
+        }
+        val storage = StorageAccess(dispatchers, RecordingLogger())
+        return CountsRepositoryImpl(PranaDatabase(driver), storage, Clock.System, TimeZoneProvider.System)
+    }
+
+    @Test
+    fun quickSettingsChanges_allTakeEffectInOrder() = runTest {
+        val io = NewestFirst()
+        val slow = repositoryOn(io)
+        launch { slow.updateSettings { it.copy(theme = ThemeMode.DARK) } }
+        launch { slow.updateSettings { it.copy(sound = false) } }
+        launch { slow.updateSettings { it.copy(theme = ThemeMode.LIGHT) } }
+        runCurrent()
+        io.runAll(this)
+        assertEquals(
+            CounterSettings(sound = false, theme = ThemeMode.LIGHT),
+            repository.observeSettings().first(),
+        )
+    }
+
+    @Test
+    fun aSettingsChangeThatWaits_isSavedEvenIfThePageCloses() = runTest {
+        val io = NewestFirst()
+        val slow = repositoryOn(io)
+        val page = launch {
+            launch { slow.updateSettings { it.copy(sound = false) } }
+            launch { slow.updateSettings { it.copy(haptics = false) } }
+        }
+        runCurrent()
+        val closing = launch { page.cancelAndJoin() }
+        runCurrent()
+        io.runAll(this)
+        closing.join()
+        assertEquals(CounterSettings(sound = false, haptics = false), repository.observeSettings().first())
     }
 }

@@ -17,10 +17,10 @@ import android.provider.Settings
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceKeeper
+import com.shivavashi.prana.openAppIntent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -41,7 +41,6 @@ val androidSilenceModule = module {
  * stops the app, and mutes it on silent. The app vibrates by itself, because on silent Android would
  * leave a notification's vibration out too.
  */
-@Suppress("TooManyFunctions") // one per thing Android needs for a bell
 class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
 
     private val context = context.applicationContext
@@ -135,7 +134,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
             .setContentText(context.getString(R.string.silence_alarm_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(openAppIntent())
+            .setContentIntent(openAppIntent(context))
             .setDeleteIntent(receiverIntent(SilenceAlarmReceiver.ACTION_DISMISSED))
             .setTimeoutAfter(SilenceKeeper.RING_TIME.inWholeMilliseconds)
             .setAutoCancel(true)
@@ -172,15 +171,6 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         context,
         0,
         Intent(context, SilenceAlarmReceiver::class.java).setAction(action),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-
-    /** The same intent as the launcher's, so an open app comes back on the page it was on. */
-    private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

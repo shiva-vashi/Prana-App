@@ -15,7 +15,7 @@ sealed interface AnalyticsEvent {
     }
 }
 
-/** Vendor-neutral analytics (Section 15). Opt-in / anonymous by construction. */
+/** Vendor-neutral analytics. Opt-in / anonymous by construction. */
 interface AnalyticsTracker {
     fun track(event: AnalyticsEvent)
 }

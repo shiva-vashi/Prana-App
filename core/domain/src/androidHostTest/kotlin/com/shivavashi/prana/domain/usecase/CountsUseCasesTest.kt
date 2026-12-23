@@ -1,18 +1,22 @@
 package com.shivavashi.prana.domain.usecase
 
-import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.CountSettings
+import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CountsUseCasesTest {
 
     private val repository = FakeCountsRepository()
-    private val observe = ObserveSortedCountsUseCase(repository)
+    private val groups = FakeGroupsRepository(repository)
+    private val observe = ObserveCountListUseCase(repository, groups) { LocalDate(2026, 12, 21) }
 
     private suspend fun seed() {
         val create = CreateCountUseCase(repository)
@@ -25,8 +29,8 @@ class CountsUseCasesTest {
     }
 
     private suspend fun titles(sort: SortOption): List<String> {
-        repository.updateSettings(CounterSettings(sort = sort))
-        return observe().first().map { it.title }
+        repository.updateSettings { it.copy(sort = sort) }
+        return observe().first().all.map { it.title }
     }
 
     @Test
@@ -53,5 +57,16 @@ class CountsUseCasesTest {
         val count = repository.counts.single()
         assertEquals("Japa", count.title)
         assertEquals(null, count.goal)
+    }
+
+    @Test
+    fun countSettingsDropANonPositiveGoalAndKeepTheRest() = runTest {
+        CreateCountUseCase(repository).invoke("Japa", 108)
+        UpdateCountSettingsUseCase(repository).invoke(1, CountSettings(0, CounterViewMode.CLASSIC, true, false))
+        val count = repository.counts.single()
+        assertEquals(
+            CountSettings(null, CounterViewMode.CLASSIC, true, false),
+            CountSettings(count.goal, count.view, count.sound, count.haptics),
+        )
     }
 }

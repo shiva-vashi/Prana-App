@@ -16,7 +16,7 @@ captures/
 # KMP / Native
 .konan/
 
-# Secrets — never commit (Section 13)
+# Secrets — never commit
 *.keystore
 *.jks
 secrets.*

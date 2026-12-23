@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -39,12 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.feature.widget.generated.resources.Res
-import com.shivavashi.prana.feature.widget.generated.resources.action_back
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add_already
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add_failed
@@ -121,16 +118,11 @@ fun WidgetSettingsScreen(state: WidgetSettingsState, onIntent: (WidgetSettingsIn
         snackbar.showSnackbar(getString(message))
         onIntent(WidgetSettingsIntent.DismissMessage)
     }
-    val backLabel = stringResource(Res.string.action_back)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.widget_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

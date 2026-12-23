@@ -7,6 +7,7 @@ import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,6 +35,7 @@ import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
 import com.shivavashi.prana.feature.counter.Fixtures.started
+import com.shivavashi.prana.feature.counter.common.LocalVolumeKeys
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.VolumeKeys
@@ -60,6 +62,7 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], application = Application::class)
 class EyesClosedCounterTest {
 
+    private val volumeKeys = VolumeKeys()
     private val intents = mutableListOf<CounterIntent>()
     private val normal = CounterState(
         count = gayatri,
@@ -79,7 +82,9 @@ class EyesClosedCounterTest {
             view = LocalView.current
             val dispatcher = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             pressBack = dispatcher::onBackPressed
-            PranaTheme { CounterScreen(state, { intents += it }, onBack = { backs++ }) }
+            CompositionLocalProvider(LocalVolumeKeys provides volumeKeys) {
+                PranaTheme { CounterScreen(state, { intents += it }, onBack = { backs++ }) }
+            }
         }
         waitForIdle()
     }
@@ -238,8 +243,8 @@ class EyesClosedCounterTest {
         show(open)
         assertTrue(view.keepScreenOn)
         listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN).forEach {
-            assertTrue(VolumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, it)))
-            assertTrue(VolumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_UP, it)))
+            assertTrue(volumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, it)))
+            assertTrue(volumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_UP, it)))
         }
         assertEquals(listOf<CounterIntent>(CounterIntent.Increment, CounterIntent.Decrement), intents)
     }

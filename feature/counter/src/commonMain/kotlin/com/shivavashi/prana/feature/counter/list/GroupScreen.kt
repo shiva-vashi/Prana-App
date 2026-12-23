@@ -33,11 +33,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.group_page_new_count
 import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
@@ -76,15 +76,10 @@ fun GroupScreen(
 
     Scaffold(
         topBar = {
-            val backLabel = stringResource(Res.string.action_back)
             val insightsLabel = stringResource(Res.string.group_action_insights)
             TopAppBar(
                 title = { Text(progress?.group?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
                 actions = {
                     if (progress != null) {
                         IconButton(

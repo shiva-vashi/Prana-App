@@ -22,8 +22,8 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** every rule matches a class in the release build, and startup
     is measured before and after.
 - [ ] **Clean up unused code and old docs.**
-  - `:core:analytics` and `AppError.Network` have no real use. Removing the module
-    also means updating `settings.gradle.kts`, `build.gradle.kts`,
+  - `:core:analytics` has no real vendor behind it. Removing the module also means moving the
+    `AppLogger` binding back to `commonModule` and updating `settings.gradle.kts`, `build.gradle.kts`,
     `composeApp/build.gradle.kts` and the architecture pages.
   - `groupMemberEntity.baseline` is always 0. Removing it needs a migration, and
     backup files contain it, so files made before the change must still restore.
@@ -87,8 +87,8 @@ in the commit that finishes it, and delete this file when nothing is left.
 
 ## 4. Later
 
-- [ ] Japa master page and group page:
-  [designed, not built](japa-master-and-group-view.md).
+- [x] Japa master page and group page: built, see the
+  [design](japa-master-and-group-view.md).
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
   ([known issue](../architecture/11-risks.md#known-issues)).

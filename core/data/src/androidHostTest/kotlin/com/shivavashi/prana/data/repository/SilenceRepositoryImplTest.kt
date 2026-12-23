@@ -1,11 +1,9 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.SilenceSession
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -20,11 +18,6 @@ import kotlin.time.Instant
 class SilenceRepositoryImplTest {
 
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-    private val dispatchers = object : DispatcherProvider {
-        override val io = Dispatchers.Unconfined
-        override val default = Dispatchers.Unconfined
-        override val main = Dispatchers.Unconfined
-    }
     private val at = Instant.fromEpochMilliseconds(1_000)
     private val day = LocalDate(2026, 12, 22)
     private lateinit var repository: SilenceRepositoryImpl
@@ -32,7 +25,7 @@ class SilenceRepositoryImplTest {
     @BeforeTest
     fun setUp() {
         PranaDatabase.Schema.create(driver)
-        repository = SilenceRepositoryImpl(PranaDatabase(driver), dispatchers)
+        repository = SilenceRepositoryImpl(PranaDatabase(driver), testStorage())
     }
 
     @AfterTest

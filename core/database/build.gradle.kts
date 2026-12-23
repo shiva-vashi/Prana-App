@@ -27,7 +27,7 @@ sqldelight {
     databases {
         create("PranaDatabase") {
             packageName.set("com.shivavashi.prana.database")
-            // Schema snapshots for migration diffing (Section 8). Migration
+            // Schema snapshots for migration diffing. Migration
             // correctness is asserted by PranaDatabaseSchemaTest, which runs in
             // the test JVM (the gradle verify task's worker JVM can't load the
             // sqlite-jdbc native lib on some Windows setups).

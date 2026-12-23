@@ -3,13 +3,13 @@ package com.shivavashi.prana.feature.lotus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.Lotus
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -44,7 +44,7 @@ class LotusViewModel(
     private val hasError = MutableStateFlow(false)
 
     val state: StateFlow<LotusState> = combine(observe(), hasError, ::LotusState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LotusState())
+        .stateIn(viewModelScope, WhilePageIsOpen, LotusState())
 
     fun onIntent(intent: LotusIntent) {
         when (intent) {
@@ -56,9 +56,5 @@ class LotusViewModel(
                 viewModelScope.launch { if (edit(intent.total) is Outcome.Failure) hasError.value = true }
             LotusIntent.DismissError -> hasError.value = false
         }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

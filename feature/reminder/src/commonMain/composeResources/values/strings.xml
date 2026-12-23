@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="error_storage">Couldn't save — please try again.</string>
+
+    <!-- Reminders page -->
+    <string name="reminder_title">Reminders</string>
+    <string name="reminder_intro">Get a gentle reminder at the times and on the days you choose. Tap it to open the app.</string>
+    <string name="reminder_add">Add a reminder</string>
+    <!-- %1$s is a number. -->
+    <string name="reminder_max">You can have up to %1$s reminders.</string>
+    <!-- For screen readers: the switch of one reminder. %1$s is a time. -->
+    <string name="reminder_switch">Reminder at %1$s</string>
+    <string name="reminder_change_time">Change the time</string>
+    <string name="reminder_repeat">Repeat during the day</string>
+    <!-- Label of a number field, followed by a choice of min or hours. -->
+    <string name="reminder_every">Every</string>
+    <string name="reminder_minutes">min</string>
+    <string name="reminder_hours">hours</string>
+    <string name="reminder_every_error">Choose from 10 minutes to 12 hours.</string>
+    <string name="reminder_until">Until</string>
+    <string name="reminder_until_error">Choose a time after %1$s.</string>
+    <!-- %1$s is a number, %2$s and %3$s are times. -->
+    <string name="reminder_times">Times a day: %1$s, only from %2$s to %3$s</string>
+    <string name="reminder_repeat_limited">The phone holds only the next reminders, 64 at most. Open Prana now and then to keep them coming.</string>
+    <string name="reminder_remove">Remove</string>
+    <string name="day_1">Monday</string>
+    <string name="day_2">Tuesday</string>
+    <string name="day_3">Wednesday</string>
+    <string name="day_4">Thursday</string>
+    <string name="day_5">Friday</string>
+    <string name="day_6">Saturday</string>
+    <string name="day_7">Sunday</string>
+    <!-- What a reminder is for: %1$s is "Any japa" or a sankalpa's name. -->
+    <string name="reminder_for">For: %1$s</string>
+    <string name="reminder_for_title">Remind me of</string>
+    <string name="reminder_for_any">Any japa</string>
+    <string name="reminder_for_ended">a sankalpa that has ended</string>
+    <string name="reminder_vow_skips">A reminder for a sankalpa is left out once that day is all ticked, and stops when the sankalpa ends.</string>
+    <string name="reminder_vow_repeats">A reminder for a sankalpa stops when the sankalpa ends. It also comes on days when you have ticked everything.</string>
+    <string name="reminder_over">This reminder doesn’t come any more. Choose something else to be reminded of, or remove it.</string>
+    <string name="reminder_time_title">Reminder time</string>
+    <string name="reminder_late">Reminders may arrive a little late, at times by up to an hour: the phone picks the moment, to save battery.</string>
+    <string name="reminder_refused">The reminder is off, because Prana isn’t allowed to show notifications. To use reminders, allow notifications in the phone’s settings, then turn them on here.</string>
+    <string name="reminder_blocked">Your reminders are on, but they can’t be shown, because Prana isn’t allowed to show notifications. Allow them in the phone’s settings.</string>
+    <string name="reminder_open_settings">Open settings</string>
+    <!-- iOS notification; Android's is in androidApp/src/main/res/values/strings.xml. Never name a count or a sankalpa: it can show on the lock screen. -->
+    <string name="reminder_notification_title">Time for japa</string>
+    <string name="reminder_notification_text">A quiet moment for your practice today.</string>
+    <string name="reminder_notification_vow_title">Your sankalpa today</string>
+    <string name="reminder_notification_vow_text">Your practice for today is waiting for you.</string>
+</resources>

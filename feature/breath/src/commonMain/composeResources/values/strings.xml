@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="breath_title">Breathe</string>
-    <string name="action_back">Back</string>
 
     <!-- Choosing -->
     <string name="breath_pattern_header">Rhythm</string>

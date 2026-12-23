@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.counter.list
 
@@ -68,18 +67,16 @@ internal fun ListDialogs(state: CountListState, onIntent: (CountListIntent) -> U
         is ListDialog.CountSettings -> CountSettingsDialog(
             count = dialog.count,
             globals = state.settings,
-            onSave = { goal, view, sound, haptics ->
-                onIntent(CountListIntent.SaveCountSettings(dialog.count.id, goal, view, sound, haptics))
-            },
+            onSave = { onIntent(CountListIntent.SaveCountSettings(dialog.count.id, it)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
             onOpenGroups = { onIntent(CountListIntent.OpenDialog(ListDialog.CountGroups(dialog.count))) },
         )
-        else -> GroupDialogs(dialog, state, onIntent)
+        is GroupListDialog -> GroupDialogs(dialog, state, onIntent)
     }
 }
 
 @Composable
-private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (CountListIntent) -> Unit) {
+private fun GroupDialogs(dialog: GroupListDialog, state: CountListState, onIntent: (CountListIntent) -> Unit) {
     val dismiss = { onIntent(CountListIntent.DismissDialog) }
     when (dialog) {
         is ListDialog.CountGroups -> CountGroupsDialog(
@@ -119,7 +116,6 @@ private fun GroupDialogs(dialog: ListDialog, state: CountListState, onIntent: (C
             onConfirm = { onIntent(CountListIntent.AddSharedGroup(dialog.group)) },
             onDismiss = dismiss,
         )
-        else -> Unit
     }
 }
 
@@ -134,16 +130,12 @@ internal fun groupActionHandler(
         when (action) {
             GroupAction.Insights -> onOpenInsights(progress.group.id)
             GroupAction.Export -> share(shareMessage(progress.group, template))
-            else -> onIntent(action.toIntent(progress))
+            GroupAction.NewCount -> onIntent(CountListIntent.NewCount(progress.group.id))
+            GroupAction.Edit -> onIntent(CountListIntent.OpenDialog(ListDialog.EditGroup(progress)))
+            GroupAction.Reset -> onIntent(CountListIntent.OpenDialog(ListDialog.ResetGroup(progress.group)))
+            GroupAction.Delete -> onIntent(CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group)))
         }
     }
-}
-
-internal fun GroupAction.toIntent(progress: GroupProgress): CountListIntent = when (this) {
-    GroupAction.NewCount -> CountListIntent.NewCount(progress.group.id)
-    GroupAction.Edit -> CountListIntent.OpenDialog(ListDialog.EditGroup(progress))
-    GroupAction.Reset -> CountListIntent.OpenDialog(ListDialog.ResetGroup(progress.group))
-    else -> CountListIntent.OpenDialog(ListDialog.DeleteGroup(progress.group))
 }
 
 internal enum class GroupAction(val label: StringResource) {

@@ -1,28 +1,21 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.PondJapa
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.BackupReadResult
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
 
 /** The lotus's total against the real queries, and that a backup neither loses nor doubles any of it. */
 class LotusRepositoryImplTest {
 
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
     private val drivers = mutableListOf<JdbcSqliteDriver>()
 
     private inner class Phone {
@@ -32,11 +25,11 @@ class LotusRepositoryImplTest {
                 PranaDatabase.Schema.create(it)
             },
         )
-        val counts = CountsRepositoryImpl(database, dispatchers)
-        val vows = VowsRepositoryImpl(database, dispatchers)
-        val groups = GroupsRepositoryImpl(database, dispatchers)
-        val lotus = LotusRepositoryImpl(database, dispatchers)
-        private val backups = BackupRepositoryImpl(database, dispatchers)
+        val counts = CountsRepositoryImpl(database, testStorage(), Clock.System, TimeZoneProvider.System)
+        val vows = VowsRepositoryImpl(database, testStorage())
+        val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
+        val lotus = LotusRepositoryImpl(database, testStorage())
+        private val backups = BackupRepositoryImpl(database, testStorage(), testDispatchers, Clock.System)
 
         suspend fun japa() = lotus.observeJapa().first()
         suspend fun total() = japa().total

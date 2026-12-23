@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.silence_beads
 import com.shivavashi.prana.feature.silence.generated.resources.silence_beads_hint
@@ -38,7 +39,7 @@ import kotlin.time.Duration.Companion.seconds
 internal fun ThoughtBeads(session: SilenceSession, modifier: Modifier = Modifier) {
     if (session.taps.isEmpty()) return
     val beads = remember(session) { session.tapsPerBead() }
-    val times = session.taps.joinToString { formatTime(it.seconds) }
+    val times = session.taps.joinToString { formatClock(it.seconds) }
     val description = stringResource(Res.string.silence_beads, times)
     val quiet = MaterialTheme.colorScheme.outlineVariant
     val lit = MaterialTheme.colorScheme.primary
@@ -71,7 +72,7 @@ internal fun ThoughtBeads(session: SilenceSession, modifier: Modifier = Modifier
                     }
                 }
             }
-            Text(formatTime((session.actualSeconds ?: session.plannedSeconds).seconds))
+            Text(formatClock((session.actualSeconds ?: session.plannedSeconds).seconds))
         }
         Hint(stringResource(Res.string.silence_beads_hint))
     }

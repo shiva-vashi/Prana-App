@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -35,18 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.SilenceStats
 import com.shivavashi.prana.feature.silence.generated.resources.Res
-import com.shivavashi.prana.feature.silence.generated.resources.action_back
 import com.shivavashi.prana.feature.silence.generated.resources.action_delete
 import com.shivavashi.prana.feature.silence.generated.resources.action_save
 import com.shivavashi.prana.feature.silence.generated.resources.silence_days
@@ -94,16 +94,11 @@ fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsight
             onIntent(SilenceInsightsIntent.DismissError)
         }
     }
-    val backLabel = stringResource(Res.string.action_back)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.silence_insights)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -205,8 +200,8 @@ private fun SessionRow(session: SilenceSession, onClick: () -> Unit) {
                 Text(
                     stringResource(
                         Res.string.silence_row_time,
-                        formatTime((session.actualSeconds ?: 0).seconds),
-                        formatTime(session.plannedSeconds.seconds),
+                        formatClock((session.actualSeconds ?: 0).seconds),
+                        formatClock(session.plannedSeconds.seconds),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -233,6 +228,7 @@ private fun EditDialog(session: SilenceSession, onIntent: (SilenceInsightsIntent
             title = stringResource(Res.string.silence_delete_title),
             body = stringResource(Res.string.silence_delete_body),
             confirm = stringResource(Res.string.action_delete),
+            confirmTag = SilenceTags.CONFIRM,
             onConfirm = {
                 onIntent(SilenceInsightsIntent.Delete(session.id))
                 onClose()

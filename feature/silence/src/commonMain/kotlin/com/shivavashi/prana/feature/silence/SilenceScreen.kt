@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.silence
 
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -55,11 +53,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
+import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.feature.silence.generated.resources.Res
-import com.shivavashi.prana.feature.silence.generated.resources.action_back
-import com.shivavashi.prana.feature.silence.generated.resources.action_cancel
 import com.shivavashi.prana.feature.silence.generated.resources.action_save
 import com.shivavashi.prana.feature.silence.generated.resources.silence_allow
 import com.shivavashi.prana.feature.silence.generated.resources.silence_close
@@ -90,8 +89,6 @@ import com.shivavashi.prana.feature.silence.generated.resources.silence_title
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.SILENCE_MINUTES
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.ceil
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** Stable tags for UI tests. */
@@ -174,15 +171,10 @@ fun SilenceScreen(state: SilenceState, onIntent: (SilenceIntent) -> Unit, action
 
 @Composable
 private fun TopBar(actions: SilenceActions) {
-    val backLabel = stringResource(Res.string.action_back)
     val insightsLabel = stringResource(Res.string.silence_insights)
     TopAppBar(
         title = { Text(stringResource(Res.string.silence_title)) },
-        navigationIcon = {
-            IconButton(onClick = actions.onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                Text("←", style = MaterialTheme.typography.titleLarge)
-            }
-        },
+        navigationIcon = { BackButton(actions.onBack) },
         actions = {
             IconButton(
                 onClick = actions.onInsights,
@@ -311,7 +303,7 @@ private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Uni
         } else {
             Text(stringResource(Res.string.silence_time_left), color = DimText)
             Text(
-                formatTime(state.remaining),
+                formatClock(state.remaining),
                 style = MaterialTheme.typography.displayLarge,
                 color = DimText,
                 modifier = Modifier.testTag(SilenceTags.TIME_LEFT),
@@ -359,7 +351,7 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
-        Hint(stringResource(Res.string.silence_form_sat, formatTime((state.session?.actualSeconds ?: 0).seconds)))
+        Hint(stringResource(Res.string.silence_form_sat, formatClock((state.session?.actualSeconds ?: 0).seconds)))
         state.session?.let { ThoughtBeads(it) }
         SilenceFormFields(state.form, onChange = { onIntent(SilenceIntent.ChangeForm(it)) })
     }
@@ -377,6 +369,7 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             title = stringResource(Res.string.silence_discard_title),
             body = stringResource(Res.string.silence_discard_body),
             confirm = stringResource(Res.string.silence_discard_confirm),
+            confirmTag = SilenceTags.CONFIRM,
             onConfirm = {
                 isDiscarding = false
                 onIntent(SilenceIntent.Discard)
@@ -384,31 +377,6 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             onDismiss = { isDiscarding = false },
         )
     }
-}
-
-@Composable
-internal fun ConfirmDialog(
-    title: String,
-    body: String,
-    confirm: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(body) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(SilenceTags.CONFIRM)) { Text(confirm) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
-}
-
-/** "4:05", rounded up so it reaches 0:00 only at the end. */
-internal fun formatTime(time: Duration): String {
-    val total = ceil(time / 1.seconds).toInt()
-    return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
 }
 
 private val DarkRoom = Color(0xFF050505)

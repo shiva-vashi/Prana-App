@@ -3,23 +3,11 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
-import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.sortedBy
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 
-/**
- * One action per use case (Section 7): presentation depends on intentions,
- * not on the repository directly.
- */
-class ObserveSortedCountsUseCase(private val repository: CountsRepository) {
-    /** Counts ordered by the remembered sort option. */
-    operator fun invoke(): Flow<List<Count>> =
-        combine(repository.observeCounts(), repository.observeSettings()) { counts, settings ->
-            counts.sortedBy(settings.sort)
-        }
-}
+// One action per use case: presentation depends on intentions, not on the repository directly.
 
 class ObserveCountUseCase(private val repository: CountsRepository) {
     operator fun invoke(id: Long): Flow<Count?> = repository.observeCount(id)
@@ -30,8 +18,9 @@ class ObserveCounterSettingsUseCase(private val repository: CountsRepository) {
 }
 
 class CreateCountUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(title: String, goal: Int?): Outcome<Long> =
-        repository.create(title.trim(), goal?.takeIf { it > 0 })
+    /** With [groupId] the count is in that group from the start. */
+    suspend operator fun invoke(title: String, goal: Int?, groupId: Long? = null): Outcome<Long> =
+        repository.create(title.trim(), goal?.takeIf { it > 0 }, groupId)
 }
 
 class RenameCountUseCase(private val repository: CountsRepository) {
@@ -51,13 +40,8 @@ class ResetCountUseCase(private val repository: CountsRepository) {
 }
 
 class UpdateCountSettingsUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(
-        id: Long,
-        goal: Int?,
-        view: CounterViewMode?,
-        sound: Boolean?,
-        haptics: Boolean?,
-    ): Outcome<Unit> = repository.updateCountSettings(id, goal?.takeIf { it > 0 }, view, sound, haptics)
+    suspend operator fun invoke(id: Long, settings: CountSettings): Outcome<Unit> =
+        repository.updateCountSettings(id, settings.copy(goal = settings.goal?.takeIf { it > 0 }))
 }
 
 /** Run when the user is back on the list: counts that reached their goal become completed (locked). */
@@ -74,5 +58,6 @@ class RestoreCountUseCase(private val repository: CountsRepository) {
 }
 
 class UpdateCounterSettingsUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(settings: CounterSettings): Outcome<Unit> = repository.updateSettings(settings)
+    suspend operator fun invoke(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
+        repository.updateSettings(change)
 }

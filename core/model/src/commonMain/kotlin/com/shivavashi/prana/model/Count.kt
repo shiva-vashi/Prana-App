@@ -50,6 +50,9 @@ data class Count(
     fun effectiveHaptics(settings: CounterSettings): Boolean = haptics ?: settings.haptics
 }
 
+/** What one count sets for itself. A null [goal] is no goal; any other null means "use the global default". */
+data class CountSettings(val goal: Int?, val view: CounterViewMode?, val sound: Boolean?, val haptics: Boolean?)
+
 enum class SortField { COUNT, STARTED, TITLE }
 
 /** App appearance: follow the phone, or force light / night mode. */

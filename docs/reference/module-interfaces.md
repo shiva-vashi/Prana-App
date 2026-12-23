@@ -18,15 +18,18 @@ sealed interface Outcome<out T> {
     data class Failure(val error: AppError) : Outcome<Nothing>
 }
 
-sealed interface AppError { Storage, Network, Validation(message), Unknown }
+sealed interface AppError {
+    val cause: Throwable?
+
+    data class Storage(override val cause: Throwable? = null) : AppError
+}
 ```
 
 Usage:
 
 ```kotlin
-renameCount(id, "Gayatri 108")
-    .onSuccess { closeDialog() }
-    .onFailure { error -> _state.update { it.copy(error = error.toUiError()) } }
+val outcome = renameCount(id, "Gayatri 108")
+if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
 ```
 
 ## `CountsRepository` (`:core:domain`)
@@ -37,14 +40,14 @@ renameCount(id, "Gayatri 108")
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
-| `create(title, goal)` | `Outcome<Long>` | New id; starts at 0 |
+| `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
 | `setDone(id, done)` | `Outcome<Unit>` | Clamped at 0 |
-| `updateCountSettings(id, goal, view, sound, haptics)` | `Outcome<Unit>` | Null = use default |
+| `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
-| `updateSettings(settings)` | `Outcome<Unit>` | Global defaults |
+| `updateSettings(change)` | `Outcome<Unit>` | Global defaults; applies `change` to the stored ones, in the order of the calls |
 
 ## `GroupsRepository` (`:core:domain`)
 
@@ -53,9 +56,8 @@ renameCount(id, "Gayatri 108")
 | `observeGroups()` | `Flow<List<CountGroup>>` | |
 | `observeMembers()` | `Flow<List<GroupMember>>` | Only existing counts |
 | `observeDailyTotals(groupId)` | `Flow<List<DayTotal>>` | Oldest first |
-| `create(name, description, target, targetDate, countIds)` | `Outcome<Long>` | |
-| `update(id, …, countIds)` | `Outcome<Unit>` | Syncs membership |
-| `setCollapsed(id, collapsed)` | `Outcome<Unit>` | |
+| `create(input: GroupInput)` | `Outcome<Long>` | Name, description, target, target date and the ids of its counts |
+| `update(id, input: GroupInput)` | `Outcome<Unit>` | Syncs membership |
 | `setGroupsForCount(countId, groupIds)` | `Outcome<Unit>` | |
 | `reset(id)` | `Outcome<Unit>` | Sets every member count to 0 and unlocks finished ones |
 | `delete(id, deleteCounts)` | `Outcome<Unit>` | Optionally deletes member counts |
@@ -68,7 +70,7 @@ renameCount(id, "Gayatri 108")
 | `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
 | `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
 
-`BackupScreen` (`:feature:counter`) picks files through `BackupFilePicker`:
+`BackupScreen` (`:feature:settings`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
 
 ## `ReminderRepository` (`:core:domain`)
@@ -108,11 +110,14 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveSortedCountsUseCase`, `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
-| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupCollapsedUseCase`, `SetGroupsForCountUseCase` |
+| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+Time comes from three injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
+zone now, which can change while the app runs) and `TodayProvider`.
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`
@@ -155,9 +160,16 @@ Routes: `CountListRoute` (the Japa page; `onBackFromList` gives it a back arrow)
 `CounterRoute(countId)`, `GroupRoute(groupId)`, `GroupInsightsRoute(groupId)`,
 `CountInsightsRoute(countId)`.
 
-### Reminders
+`GlobalSettingsFields(settings, showVolumeKeys, onChange)` draws the app-wide settings. The ⚙ dialog of the
+Japa page uses it, and `AppNavHost` passes it to the Settings page.
 
-`ReminderScreen` needs a platform `ReminderController`:
+## Feature entry point (`:feature:reminder`)
+
+```kotlin
+fun NavGraphBuilder.reminderSection(onBack: () -> Unit)
+```
+
+Route: `ReminderRoute`. The page needs a platform `ReminderController`:
 
 ```kotlin
 interface ReminderController {
@@ -169,10 +181,27 @@ interface ReminderController {
 }
 ```
 
-Android binds `AndroidReminderController` in `PranaApplication` (`reminderModule`);
+Android binds `AndroidReminderController` in `PranaApplication` (`androidReminderModule`);
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
+Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app runs.
 `isAllowed()` can change at any time in the phone's settings, so the page checks it
 whenever it is shown.
+
+## Feature entry point (`:feature:settings`)
+
+```kotlin
+fun NavGraphBuilder.settingsSection(
+    navController: NavController,
+    settingsFields: SettingsFields,
+    onOpenReminders: () -> Unit,
+    onOpenWidget: (() -> Unit)?,
+    onBack: () -> Unit,
+)
+```
+
+Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
+`settingsFields` are the fields on the Settings page, which saves each change at once. Without `onOpenWidget`
+the row of the Gita widget is left out.
 
 ## App start page (`:composeApp`)
 
@@ -192,7 +221,7 @@ Route: `WidgetSettingsRoute`. The page needs a platform `GitaWidgetController`:
 ```kotlin
 interface GitaWidgetController {
     val settings: StateFlow<GitaWidgetSettings>
-    suspend fun updateSettings(settings: GitaWidgetSettings)
+    suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings)
     suspend fun currentVerse(): GitaVerse?
     suspend fun nextVerse(): GitaVerse?
     fun canAddToHomeScreen(): Boolean
@@ -206,7 +235,8 @@ interface GitaWidgetController {
 page says the widget is already there.
 
 Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + reminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile.
+(`appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
+`GitaWidgetSupport.isAvailable`, which `AppNavHost` injects, tells whether there is one.
 `RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
 widget wake-up shows a new verse.
 
@@ -258,6 +288,16 @@ interface SilenceAlarm {
 Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAlarm`
 (`iosSilenceModule`).
 
+## Shared UI pieces (`:core:designsystem`)
+
+| Function | Does |
+| --- | --- |
+| `BackButton(onClick, modifier)` | The "←" of a page's top bar, read out as "Back" |
+| `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
+| `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
+| `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off |
+| `formatCount`, `formatDay`, `formatTime`, `formatClock` | "1,080", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
+
 ## Phone controls for features (`:core:designsystem`, `device/`)
 
 | Function | Does |
@@ -273,4 +313,3 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | `UiError` | Message |
 | --- | --- |
 | `Storage` | Couldn't save — please try again. |
-| `Unknown` | Something went wrong. |

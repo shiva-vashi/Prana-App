@@ -210,7 +210,8 @@ class SankalpaViewModelsTest {
         }
         vm.onIntent(NewVowIntent.ChangeLength("36-5"))
         assertEquals(365, vm.state.value.lengthDays)
-        vm.onIntent(NewVowIntent.ChangeLength("11"))
+        vm.onIntent(NewVowIntent.ChangeLength("११"))
+        assertEquals("11", vm.state.value.length)
         vm.onIntent(NewVowIntent.Begin)
         assertEquals(11, vows.vows.value.single().lengthDays)
     }

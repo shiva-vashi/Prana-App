@@ -52,6 +52,7 @@ import com.shivavashi.prana.feature.lotus.generated.resources.summary_title
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.MAX_POND_JAPA
 import com.shivavashi.prana.model.PondSection
+import com.shivavashi.prana.model.typedDigits
 import org.jetbrains.compose.resources.stringResource
 
 /** The pond in numbers: for each section its flowers, and how far the next one is. */
@@ -153,7 +154,7 @@ private fun EditTotalDialog(lotus: Lotus, onSet: (Long?) -> Unit, onDismiss: () 
                 Text(stringResource(Res.string.edit_body))
                 OutlinedTextField(
                     value = text,
-                    onValueChange = { typed -> text = typed.filter { it in '0'..'9' }.take(MAX_DIGITS) },
+                    onValueChange = { typed -> text = typedDigits(typed, MAX_DIGITS) },
                     label = { Text(stringResource(Res.string.edit_label)) },
                     isError = total == null,
                     singleLine = true,

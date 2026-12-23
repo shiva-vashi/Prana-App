@@ -1,6 +1,6 @@
 ---
 title: 11. Risks and technical debt
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # 11. Risks and technical debt
@@ -20,7 +20,9 @@ last_updated: 2026-12-21
 ## Technical debt
 
 - `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
-- `AppError.Network` and the analytics/crash interfaces exist but have no real use.
+- `AnalyticsTracker` and `CrashReporter` have no real vendor, and nothing sends analytics events yet.
+- `japaGroupEntity.collapsed` is only stored and backed up; nothing sets it any more. Removing it needs a migration,
+  and backup files contain it.
 - iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so
   how it behaves is checked by hand on a Mac or iPhone.
 
@@ -35,5 +37,4 @@ last_updated: 2026-12-21
 
 | Item | Status | Design |
 | --- | --- | --- |
-| Japa master page and group page (Active / Completed) | Designed, not built | [japa-master-and-group-view.md](../plan/japa-master-and-group-view.md) |
 | Reader and panchang features | Not started | New `:feature:*` modules, see the [development guide](../guides/development.md#adding-a-feature-module) |

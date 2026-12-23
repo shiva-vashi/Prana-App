@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Migration/schema test (Section 8): current version, and that the v1 -> v3
+ * Migration/schema test: current version, and that the v1 -> v3
  * path carries the old daily counter over as a "My Japa" count.
  */
 class PranaDatabaseSchemaTest {

@@ -38,11 +38,6 @@ UPDATE japaGroupEntity
 SET name = :name, description = :description, target = :target, targetDate = :targetDate
 WHERE id = :id;
 
-setCollapsed:
-UPDATE japaGroupEntity
-SET collapsed = :collapsed
-WHERE id = :id;
-
 deleteGroup:
 DELETE FROM japaGroupEntity
 WHERE id = :id;

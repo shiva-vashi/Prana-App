@@ -1,9 +1,9 @@
 package com.shivavashi.prana.feature.sankalpa.navigation
 
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.shivavashi.prana.feature.sankalpa.NewVowScreen
@@ -26,7 +26,7 @@ data object NewVowRoute
 fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
     composable<SankalpaRoute> {
         val viewModel: SankalpaViewModel = koinViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         LifecycleResumeEffect(viewModel) {
             viewModel.onIntent(SankalpaIntent.Shown)
             onPauseOrDispose {}
@@ -35,7 +35,7 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
     }
     composable<NewVowRoute> {
         val viewModel: NewVowViewModel = koinViewModel()
-        val state by viewModel.state.collectAsState()
+        val state by viewModel.state.collectAsStateWithLifecycle()
         LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
         NewVowScreen(state, viewModel::onIntent, onBack = onBack)
     }

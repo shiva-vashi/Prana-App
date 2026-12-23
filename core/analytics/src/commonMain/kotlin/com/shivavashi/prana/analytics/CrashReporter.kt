@@ -1,7 +1,7 @@
 package com.shivavashi.prana.analytics
 
 /**
- * Vendor-neutral crash reporting (Section 15). Features depend on this, never on
+ * Vendor-neutral crash reporting. Features depend on this, never on
  * a vendor SDK, so swapping Crashlytics/Sentry is a one-module change.
  */
 interface CrashReporter {

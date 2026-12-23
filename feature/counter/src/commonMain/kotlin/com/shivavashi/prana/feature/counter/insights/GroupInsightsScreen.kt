@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,10 +45,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
 import com.shivavashi.prana.feature.counter.generated.resources.days_count
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
@@ -77,7 +76,6 @@ import org.jetbrains.compose.resources.stringResource
 fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            val backLabel = stringResource(Res.string.action_back)
             TopAppBar(
                 title = {
                     Text(
@@ -86,11 +84,7 @@ fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
     ) { padding ->

@@ -1,6 +1,6 @@
 ---
 title: Contributing
-last_updated: 2026-12-15
+last_updated: 2026-12-22
 ---
 
 # Contributing to Prana
@@ -24,7 +24,7 @@ command installs the toolchain and builds the app.
 4. Run the same gate CI runs:
 
    ```powershell
-   .\gradlew.bat ktlintCheck detekt test verifyRoborazziAndroidHostTest :androidApp:lintDebug
+   .\gradlew.bat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest :androidApp:lintDebug
    ```
 
 5. Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and update any doc whose behavior changed, including its `last_updated` date.

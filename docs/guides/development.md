@@ -1,6 +1,6 @@
 ---
 title: Development guide
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Development guide
@@ -14,7 +14,7 @@ last_updated: 2026-12-21
 3. Run the local gate:
 
    ```powershell
-   .\gradlew.bat ktlintFormat ktlintCheck detekt test verifyRoborazziAndroidHostTest
+   .\gradlew.bat ktlintFormat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest
    ```
 
 4. Update `CHANGELOG.md` under `[Unreleased]` and any affected doc.
@@ -29,14 +29,16 @@ last_updated: 2026-12-21
 | A table or query | `core/database/src/commonMain/sqldelight/.../*.sq` |
 | Business rule | A use case in `:core:domain` |
 | A screen | Contract, ViewModel and screen in a `:feature:*` module |
+| A UI piece that several features use | `:core:designsystem`, with its texts |
 | A platform API | `expect` in `commonMain`, `actual` in `androidMain` and `iosMain` |
 
 ## Adding a feature module
 
 1. Create `feature/<name>/build.gradle.kts` with `plugins { id("prana.kmp.feature") }`.
-2. Add `include(":feature:<name>")` to `settings.gradle.kts`.
+2. Add `include(":feature:<name>")` to `settings.gradle.kts` and the module to the Kover list in the root `build.gradle.kts`.
 3. Add a Koin module and a `NavGraphBuilder.<name>Section()` extension.
 4. In `:composeApp`, add the dependency, append the Koin module to `appModules`, call the section in `AppNavHost`, and add a `HomeTile` for it in `homeTiles` so it shows on Home.
+   Features never depend on each other: a way to another feature, or a piece of it, is a parameter that `AppNavHost` fills in, as in `settingsSection`.
 5. Mirror the counter's tests: ViewModel tests with fakes, a screen test and screenshots.
 
 ## Adding a screen (MVI)
@@ -68,7 +70,7 @@ build.
   unescape `\'` the way Android's own resources do, so a backslash shows on screen.
 - **Not translated:** test tags, log messages, analytics event names, URLs, the app
   name and library names stay in Kotlin (`AppInfo`, `TestTags`).
-- **Privacy policy:** its text is in `strings.xml` (`privacy_*`). Keep it in sync with
+- **Privacy policy:** its text is in the `strings.xml` of `:feature:settings` (`privacy_*`). Keep it in sync with
   [privacy-policy.md](../privacy-policy.md).
 
 To add a language, create `values-<code>/strings.xml` (for example `values-hi`) with
@@ -83,7 +85,7 @@ numbered migration (`10.sqm` after `9.sqm`) in the same folder. Then add a case 
 
 ## Code review checklist
 
-- Layers respected (features do not import `:core:data`).
+- Layers respected (features do not import `:core:data` or other features).
 - Writes return `Outcome`; failures reach the UI.
 - No user-facing string literals in Kotlin; new text goes in `strings.xml`.
 - Tests added or updated; screenshots re-recorded on purpose only.

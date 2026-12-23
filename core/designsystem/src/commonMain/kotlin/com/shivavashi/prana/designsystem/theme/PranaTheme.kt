@@ -5,7 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 
 /**
- * The single theming entry point for the whole app (Section 14/24). Every screen
+ * The single theming entry point for the whole app. Every screen
  * is wrapped in this so light/dark and the brand palette stay consistent.
  */
 @Composable

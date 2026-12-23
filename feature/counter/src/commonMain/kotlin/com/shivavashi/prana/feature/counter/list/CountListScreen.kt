@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.counter.list
 
@@ -33,11 +32,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_back
 import com.shivavashi.prana.feature.counter.generated.resources.action_undo
 import com.shivavashi.prana.feature.counter.generated.resources.list_deleted
 import com.shivavashi.prana.feature.counter.generated.resources.list_empty
@@ -98,15 +97,11 @@ fun CountListScreen(
         topBar = {
             val settingsLabel = stringResource(Res.string.settings_title)
             val moreLabel = stringResource(Res.string.list_more)
-            val backLabel = stringResource(Res.string.action_back)
             TopAppBar(
                 title = { Text(stringResource(Res.string.list_title)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.testTag(TestTags.BACK).semantics { contentDescription = backLabel },
-                        ) { Text("←", style = MaterialTheme.typography.titleLarge) }
+                        BackButton(onBack, Modifier.testTag(TestTags.BACK))
                     }
                 },
                 actions = {

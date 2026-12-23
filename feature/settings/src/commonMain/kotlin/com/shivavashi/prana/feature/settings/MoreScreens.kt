@@ -1,0 +1,314 @@
+package com.shivavashi.prana.feature.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.feature.settings.generated.resources.Res
+import com.shivavashi.prana.feature.settings.generated.resources.about_description
+import com.shivavashi.prana.feature.settings.generated.resources.about_made_by
+import com.shivavashi.prana.feature.settings.generated.resources.about_tagline
+import com.shivavashi.prana.feature.settings.generated.resources.feedback_details
+import com.shivavashi.prana.feature.settings.generated.resources.library_line
+import com.shivavashi.prana.feature.settings.generated.resources.licences_apache
+import com.shivavashi.prana.feature.settings.generated.resources.licences_intro
+import com.shivavashi.prana.feature.settings.generated.resources.more_about
+import com.shivavashi.prana.feature.settings.generated.resources.more_backup
+import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_feedback
+import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_subject
+import com.shivavashi.prana.feature.settings.generated.resources.more_licences
+import com.shivavashi.prana.feature.settings.generated.resources.more_no_email
+import com.shivavashi.prana.feature.settings.generated.resources.more_privacy
+import com.shivavashi.prana.feature.settings.generated.resources.more_privacy_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_reminder_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_settings_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_share
+import com.shivavashi.prana.feature.settings.generated.resources.more_share_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_share_text
+import com.shivavashi.prana.feature.settings.generated.resources.more_title
+import com.shivavashi.prana.feature.settings.generated.resources.more_updates
+import com.shivavashi.prana.feature.settings.generated.resources.more_updates_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_version
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_read_online
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_updated
+import com.shivavashi.prana.feature.settings.generated.resources.reminder_title
+import com.shivavashi.prana.feature.settings.generated.resources.settings_title
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+
+/** Where each More row leads. */
+enum class MoreDestination { Settings, Reminder, Widget, Backup, Privacy, About, Licenses }
+
+/** The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. */
+@Composable
+fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
+    val actions = rememberPlatformActions()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val feedbackSubject = stringResource(Res.string.more_feedback_subject, AppInfo.NAME, actions.appVersion)
+    val feedbackDetails =
+        stringResource(Res.string.feedback_details, AppInfo.NAME, actions.appVersion, actions.deviceInfo)
+    val shareText =
+        stringResource(
+            Res.string.more_share_text,
+            AppInfo.NAME,
+            stringResource(Res.string.about_tagline),
+            actions.downloadUrl,
+        )
+    PageScaffold(title = stringResource(Res.string.more_title), onBack = onBack, snackbar = snackbar) {
+        LazyColumn(Modifier.fillMaxSize().testTag(MoreTags.LIST)) {
+            item {
+                MoreRow(
+                    "✉",
+                    stringResource(Res.string.more_feedback),
+                    stringResource(Res.string.more_feedback_sub),
+                    MoreTags.FEEDBACK,
+                ) {
+                    val sent = actions.sendEmail(
+                        to = AppInfo.SUPPORT_EMAIL,
+                        subject = feedbackSubject,
+                        body = feedbackBody(feedbackDetails),
+                    )
+                    if (!sent) {
+                        scope.launch {
+                            snackbar.showSnackbar(getString(Res.string.more_no_email, AppInfo.SUPPORT_EMAIL))
+                        }
+                    }
+                }
+            }
+            item {
+                MoreRow("⇩", stringResource(Res.string.more_updates), stringResource(Res.string.more_updates_sub)) {
+                    actions.openStoreListing()
+                }
+            }
+            item {
+                MoreRow(
+                    "↗",
+                    stringResource(Res.string.more_share, AppInfo.NAME),
+                    stringResource(Res.string.more_share_sub),
+                ) {
+                    actions.shareText(shareText)
+                }
+            }
+            item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+            item {
+                MoreRow(
+                    "⚙",
+                    stringResource(Res.string.settings_title),
+                    stringResource(Res.string.more_settings_sub),
+                    MoreTags.SETTINGS,
+                ) {
+                    onOpen(MoreDestination.Settings)
+                }
+            }
+            item {
+                MoreRow(
+                    "⏰",
+                    stringResource(Res.string.reminder_title),
+                    stringResource(Res.string.more_reminder_sub),
+                    MoreTags.REMINDER,
+                ) {
+                    onOpen(MoreDestination.Reminder)
+                }
+            }
+            item {
+                MoreRow(
+                    "💾",
+                    stringResource(Res.string.more_backup),
+                    stringResource(Res.string.more_backup_sub),
+                    MoreTags.BACKUP,
+                ) {
+                    onOpen(MoreDestination.Backup)
+                }
+            }
+            item {
+                MoreRow(
+                    "🔒",
+                    stringResource(Res.string.more_privacy),
+                    stringResource(Res.string.more_privacy_sub),
+                    MoreTags.PRIVACY,
+                ) {
+                    onOpen(MoreDestination.Privacy)
+                }
+            }
+            item {
+                MoreRow(
+                    "ⓘ",
+                    stringResource(Res.string.more_about),
+                    stringResource(Res.string.more_version, actions.appVersion),
+                    MoreTags.ABOUT,
+                ) { onOpen(MoreDestination.About) }
+            }
+            item { MoreRow("⚖", stringResource(Res.string.more_licences), null) { onOpen(MoreDestination.Licenses) } }
+        }
+    }
+}
+
+/** Blank lines to write in, then the app/device [details] (the `feedback_details` string). */
+internal fun feedbackBody(details: String): String = "\n\n\n—\n$details"
+
+@Composable
+fun PrivacyScreen(onBack: () -> Unit) {
+    val actions = rememberPlatformActions()
+    PageScaffold(title = stringResource(Res.string.more_privacy), onBack = onBack) {
+        LazyColumn(
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxSize().testTag(MoreTags.PRIVACY_TEXT),
+        ) {
+            item {
+                Text(
+                    stringResource(Res.string.privacy_updated, AppInfo.PRIVACY_UPDATED),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(privacyPolicy) { section ->
+                val body = section.arg?.let { stringResource(section.body, it) } ?: stringResource(section.body)
+                Section(stringResource(section.title), body)
+            }
+            item {
+                Text(
+                    stringResource(Res.string.privacy_read_online),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clickable { actions.openUrl(AppInfo.PRIVACY_URL) }.padding(vertical = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val actions = rememberPlatformActions()
+    PageScaffold(title = stringResource(Res.string.more_about), onBack = onBack) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize().padding(32.dp),
+        ) {
+            Spacer(Modifier.height(24.dp))
+            Text("🪷", style = MaterialTheme.typography.displayMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(AppInfo.NAME, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(Res.string.more_version, actions.appVersion),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag(MoreTags.VERSION),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(Res.string.about_tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(Res.string.about_description),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(Res.string.about_made_by, AppInfo.DEVELOPER),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                AppInfo.SUPPORT_EMAIL,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+fun LicensesScreen(onBack: () -> Unit) {
+    PageScaffold(title = stringResource(Res.string.more_licences), onBack = onBack) {
+        LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Text(
+                    stringResource(Res.string.licences_intro, AppInfo.NAME),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            items(libraries) { lib ->
+                Section(lib.name, stringResource(Res.string.library_line, lib.owner, lib.license))
+            }
+            item {
+                Text(
+                    stringResource(Res.string.licences_apache),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MoreRow(icon: String, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp)
+            .testTag(tag),
+    ) {
+        Text(icon, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(40.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            subtitle?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, body: String) {
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+object MoreTags {
+    const val LIST = "more_list"
+    const val FEEDBACK = "more_feedback"
+    const val PRIVACY = "more_privacy"
+    const val BACKUP = "more_backup"
+    const val SETTINGS = "more_settings"
+    const val WIDGET = "more_widget"
+    const val REMINDER = "more_reminder"
+    const val ABOUT = "more_about"
+    const val PRIVACY_TEXT = "privacy_text"
+    const val VERSION = "about_version"
+}

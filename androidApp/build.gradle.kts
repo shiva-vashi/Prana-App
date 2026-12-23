@@ -6,7 +6,7 @@ plugins {
 
 // Release signing reads from keystore.properties (gitignored) or the CI secret
 // store. Falls back to the debug key so release builds work locally for smoke
-// testing without the real upload key (Section 13).
+// testing without the real upload key.
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -22,7 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.shivavashi.prana"
         // Version is single-sourced in the catalog; CI can override versionCode
-        // with a monotonic build number via -PversionCode=<n> (Section 16).
+        // with a monotonic build number via -PversionCode=<n>.
         versionName = libs.versions.appVersionName.get()
         versionCode = (project.findProperty("versionCode") as String?)?.toInt()
             ?: libs.versions.appVersionCode.get().toInt()
@@ -75,6 +75,7 @@ dependencies {
     implementation(projects.composeApp)
     implementation(projects.core.domain)
     implementation(projects.feature.counter)
+    implementation(projects.feature.reminder)
     implementation(projects.feature.widget)
     implementation(projects.feature.silence)
     implementation(libs.androidx.activity.compose)
@@ -88,6 +89,7 @@ dependencies {
 
     androidTestImplementation(projects.feature.breath)
     androidTestImplementation(projects.feature.lotus)
+    androidTestImplementation(projects.feature.settings)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)

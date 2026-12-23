@@ -9,14 +9,16 @@ import com.shivavashi.prana.domain.di.domainModule
 import com.shivavashi.prana.feature.breath.di.breathModule
 import com.shivavashi.prana.feature.counter.di.counterModule
 import com.shivavashi.prana.feature.lotus.di.lotusModule
+import com.shivavashi.prana.feature.reminder.di.reminderModule
 import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
+import com.shivavashi.prana.feature.settings.di.settingsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
 import com.shivavashi.prana.feature.widget.di.widgetModule
 import org.koin.core.module.Module
 
 /**
  * The aggregated Koin graph. Each module contributes its own Koin module; the
- * app assembles them here and starts Koin once at launch (Section 6). Feature
+ * app assembles them here and starts Koin once at launch. Feature
  * modules append their modules to this list as they are added.
  */
 val appModules: List<Module> = listOf(
@@ -27,6 +29,8 @@ val appModules: List<Module> = listOf(
     dataModule,
     domainModule,
     counterModule,
+    reminderModule,
+    settingsModule,
     widgetModule,
     breathModule,
     sankalpaModule,

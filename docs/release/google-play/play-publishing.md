@@ -4,7 +4,7 @@
 
 How Prana reaches the Play Store. The App Release workflow produces a signed `.aab`
 and a GitHub Release; this doc covers the one-time Play setup and the per-release
-upload (Section 12/13/16).
+upload.
 
 ## One-time: upload key + Play App Signing
 

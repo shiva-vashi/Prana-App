@@ -289,7 +289,7 @@ instead. Restore then replaces every table except `reminderEntity` in one transa
 | `n` | name | Yes | 60 chars |
 | `t` | target | Yes | 1 to 99,999,999 |
 | `d` | target date `yyyy-MM-dd` | No | Years 1 to 9999; any other date is left out |
-| `s` | description | No | 200 chars |
+| `s` | description | No | 120 chars |
 
 Example:
 
@@ -297,5 +297,9 @@ Example:
 prana://group?n=Navaratri%20japa&t=108000&d=2026-10-20&s=Family%20goal
 https://shiva-vashi.github.io/Prana-App/g.html?n=Navaratri%20japa&t=108000&d=2026-10-20
 ```
+
+The limits are those of the group dialog (`MAX_GROUP_NAME`, `MAX_GROUP_DESCRIPTION` and `MAX_GROUP_TARGET` in
+`CountGroup.kt`), and `docs/g.html` shows the same. A longer name or description is cut, so links made by older versions,
+which took 200 characters, still work. Groups already saved with a longer description, and backups of them, keep it.
 
 `parse` finds a link anywhere in pasted text, so a whole shared message works.

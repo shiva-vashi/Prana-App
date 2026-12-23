@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="time_am">%1$s AM</string>
+    <string name="time_pm">%1$s PM</string>
+</resources>

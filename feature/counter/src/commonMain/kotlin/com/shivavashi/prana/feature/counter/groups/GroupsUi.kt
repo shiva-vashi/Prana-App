@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for the group UI
 
 package com.shivavashi.prana.feature.counter.groups
 
@@ -28,22 +27,8 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_ended_shor
 import com.shivavashi.prana.feature.counter.generated.resources.group_japa_line
 import com.shivavashi.prana.feature.counter.generated.resources.group_last_day
 import com.shivavashi.prana.model.GroupProgress
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.format
-import kotlinx.datetime.format.MonthNames
-import kotlinx.datetime.format.Padding
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val dateFormat = LocalDate.Format {
-    day(Padding.NONE)
-    chars(" ")
-    monthName(MonthNames.ENGLISH_ABBREVIATED)
-    chars(" ")
-    year()
-}
-
-internal fun formatDate(date: LocalDate): String = date.format(dateFormat)
 
 /** "2,700 / 10,000 japa". */
 @Composable

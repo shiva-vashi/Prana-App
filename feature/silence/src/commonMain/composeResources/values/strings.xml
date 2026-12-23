@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="silence_title">Silence</string>
-    <string name="action_back">Back</string>
-    <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
     <string name="silence_error">That could not be saved. Please try again.</string>

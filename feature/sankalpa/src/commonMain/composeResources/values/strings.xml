@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sankalpa_title">Sankalpa</string>
-    <string name="action_back">Back</string>
-    <string name="action_cancel">Cancel</string>
     <string name="error_storage">Couldn't save — please try again.</string>
 
     <!-- The list -->

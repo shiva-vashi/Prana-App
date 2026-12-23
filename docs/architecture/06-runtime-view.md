@@ -216,10 +216,10 @@ A bar is a day in the 30-day view and a week in the others; an average is weight
 flowchart TD
     A([User intent]) --> B[ViewModel runWrite]
     B --> C[Use case]
-    C --> D[Repository storageCatching on IO dispatcher]
+    C --> D[Repository StorageAccess.catching on IO dispatcher]
     D --> E{Exception?}
     E -- No --> F[Outcome.Success]
-    E -- Yes --> G[Outcome.Failure AppError.Storage]
+    E -- Yes --> G[Logged; Outcome.Failure AppError.Storage]
     F --> H([Flow re-emits; UI updates])
     G --> I[toUiError → state.error]
     I --> J([Snackbar: Couldn't save — please try again.])
@@ -243,15 +243,27 @@ flowchart TD
     B -- Yes --> F[Save it, then schedule]
     D -- Yes --> F
     F --> G[Its own inexact alarm at nextReminder]
-    G --> H{ReminderReceiver: still on, and its sankalpa not over?}
-    H -- No --> L([Nothing more comes])
+    G --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    P -- Can't be read --> Q([The spare alarm tries again])
+    P --> H{Still on, and its sankalpa not over?}
+    H -- No --> L([No alarm, until it is active again])
     H -- Yes --> M[Set its next alarm]
     M --> N{Today's actions of its sankalpa all ticked, past its hours, or not allowed?}
     N -- No --> I([Show the notification])
     N -- Yes --> O([Leave this one out])
-    J([Restart, app update, clock or zone change, app opened]) --> K[For each reminder that is on and not over]
+    J([Restart, app update, clock or zone change, app process started]) --> K[For each reminder that is on and not over]
     K --> G
+    R([Reminders or sankalpas change while the app runs]) --> S[keepInStep: set what is new or changed, remove what is over or gone]
+    S --> G
 ```
+
+`PranaApplication` starts `AndroidReminderController.keepInStep()` with the process. It follows the saved
+reminders and sankalpas, so a restored backup or an unticked action brings an alarm back. It leaves an alarm that is
+already right alone: Android may be holding it back, and setting it again would skip it.
+
+A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the
+`reminder_alarms` preferences. If that was within the last hour, or is the second try after a failed read, the alarm
+is set for that same time again, and the reminder comes late instead of not at all.
 
 `nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
 at one of its local times on one of its days. A time skipped when clocks go forward moves
@@ -288,6 +300,13 @@ flowchart TD
 ```
 
 Any web page can open a `prana://group` link, so nothing is added before the user agrees.
+`IncomingGroupLinks` is one instance in the Koin graph. On iOS a link can come before the view exists, so whichever
+of `openGroupLink` and `MainViewController` runs first starts Koin.
+
+## Creating a count inside a group
+
+`CountsRepository.create` writes the count and its membership in one transaction. If either fails, neither is
+saved, and the page says that it couldn't save.
 
 ## Group progress
 

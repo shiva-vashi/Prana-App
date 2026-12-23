@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Prana</string>
 
-    <!-- Reminders. iOS's copy is in feature/counter's strings.xml. Never name a count: it can show on the lock screen. -->
+    <!-- Reminders. iOS's copy is in feature/reminder's strings.xml. Never name a count: it can show on the lock screen. -->
     <string name="reminder_channel_name">Reminders</string>
     <string name="reminder_channel_description">At the times and on the days you choose in the app.</string>
     <string name="reminder_title">Time for japa</string>

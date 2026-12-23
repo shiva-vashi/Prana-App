@@ -1,6 +1,6 @@
 # Release Checklist
 
-Gate every release on this list (Section 16). Cutting a release is: bump the
+Gate every release on this list. Cutting a release is: bump the
 version and run the [App Release workflow](../../../.github/workflows/app-release.yml),
 which does the rest.
 

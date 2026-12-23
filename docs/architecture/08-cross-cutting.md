@@ -9,28 +9,61 @@ last_updated: 2026-12-22
 
 ## Error handling
 
-- `AppError` (`Storage`, `Network`, `Validation`, `Unknown`) is the only error type that crosses layers.
+- `AppError` is the only error type that crosses layers. `Storage` is its only case, since the app has no network.
 - Repository writes return `Outcome<T>` (`Success` / `Failure`); they never throw across a boundary.
-- `storageCatching` runs each write on the IO dispatcher and maps any exception to `AppError.Storage`.
-- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." or "Something went wrong."
+- Every repository uses the database through `StorageAccess` in `:core:data`:
+  - `catching` runs each write on the IO dispatcher, logs an exception and maps it to `AppError.Storage`.
+  - `observeList` and `observeOne` turn a query into a flow. A read that fails is logged and tried again after 1, 2, 3…
+    and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
+    does the same for a flow made of several queries.
+- Settings are changed with a function, not a whole new value: `updateSettings { it.copy(sound = false) }`. It is applied
+  to what is stored at that moment, one call at a time, so quick changes can't undo each other. This holds for
+  `CountsRepository` and `GitaWidgetController`.
+- A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
+- `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
+- `PranaApplication` keeps the reminders' alarms in step while the process lives, and logs a failure of that.
+- A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
+  the Reminders page gives up a change after 5 seconds and says that it couldn't save.
+- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
 
 ## Dependency injection
 
 Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
 (`commonModule`, `analyticsModule`, `driverModule`, `databaseModule`, `dataModule`,
-`domainModule`, `counterModule`). Android starts Koin in `PranaApplication`; iOS
+`domainModule`, and one for each feature, such as `counterModule`, `reminderModule` and `settingsModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
+
+What only some platforms have is asked for with `getOrNull` in the feature's own module and wrapped in a small type, as
+`GitaWidgetSupport` does. Screens never look into Koin themselves.
+
+`VolumeKeys` isn't in Koin: only an activity gets key presses, so each `MainActivity` has its own and hands it to the
+screens as `LocalVolumeKeys`.
 
 ## Presentation pattern
 
 Each screen has a `*Contract.kt` with an immutable `State` and a sealed `Intent`.
 The ViewModel exposes `StateFlow<State>` and one `onIntent(intent)` entry point. The
 composable is stateless and receives `state` and `onIntent`.
+A `when` over intents, dialogs or menu actions has no `else`, so the compiler points out a new one that nothing handles.
+Where there are many, related intents share a sealed sub-interface that a collaborator handles, as `CountChange` and
+`GroupChange` do for `CountListViewModel`.
+
+State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. A state made
+with `stateIn(viewModelScope, WhilePageIsOpen, …)` (`:core:common`) then also stops its work after 5 seconds, such as the ticking of the silence page. Work
+that must go on without a page, such as `SilenceKeeper` and its bell, runs in a `LaunchedEffect` of `App` instead.
+
+The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
+`:core:designsystem`, with their own strings. A dialog with other content is built where it is used.
+
+Number fields clean what is typed with `typedDigits` or `typedDecimal` from `:core:model`, each with its own limit. Digits
+of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal point.
 
 ## Concurrency
 
 `DispatcherProvider` supplies `main`, `io` and `default`. Tests replace it with a
 test dispatcher. SQLDelight flows map on `io`.
+
+`Clock` and `TimeZoneProvider` are injected too, so tests choose the moment and the place.
 
 ## Platform-specific code
 
@@ -44,16 +77,18 @@ test dispatcher. SQLDelight flows map on `io`.
 | Vibration | `Haptics.android.kt` in `:core:designsystem` | `Haptics.ios.kt` |
 | Keep screen on, reduced motion, sharing text | `DeviceControls.android.kt` in `:core:designsystem` | `DeviceControls.ios.kt` |
 | Volume keys, system back | `DeviceControls.android.kt` in `:feature:counter` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
-| Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` (`UNUserNotificationCenter` requests, 64 at most) |
+| Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` in `:feature:reminder` (`UNUserNotificationCenter` requests, 64 at most) |
 | Notification permission | `NotificationPermission.android.kt` | `NotificationPermission.ios.kt` |
-| Email, rate, open link | `PlatformActions.android.kt` | `PlatformActions.ios.kt` |
+| Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
+| Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 
 ## Logging, analytics and crash reporting
 
-`AppLogger` is the logging interface. `AnalyticsTracker` and `CrashReporter` are
+`AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `PranaApplication` log failures with it: the exception
+only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
 vendor-neutral and wired to no-op implementations, which keeps the app fully
-offline. `CrashReportingLogger` is ready to forward error logs if a vendor is ever
-added, which would need a privacy policy change first.
+offline. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
+so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
 
 ## Security and privacy
 

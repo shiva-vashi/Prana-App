@@ -5,7 +5,7 @@ import kotlinx.coroutines.Dispatchers
 
 /**
  * Injected everywhere work is scheduled, so tests can swap in a test dispatcher
- * and nothing hard-codes [Dispatchers] (Section 6).
+ * and nothing hard-codes [Dispatchers].
  */
 interface DispatcherProvider {
     val io: CoroutineDispatcher

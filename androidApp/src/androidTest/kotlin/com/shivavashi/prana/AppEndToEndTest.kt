@@ -28,9 +28,9 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
-import com.shivavashi.prana.feature.counter.more.MoreTags
-import com.shivavashi.prana.feature.counter.reminder.ReminderTags
 import com.shivavashi.prana.feature.lotus.LotusTags
+import com.shivavashi.prana.feature.reminder.ReminderTags
+import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import org.junit.Before

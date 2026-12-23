@@ -7,6 +7,7 @@ import com.shivavashi.prana.data.repository.GroupsRepositoryImpl
 import com.shivavashi.prana.data.repository.LotusRepositoryImpl
 import com.shivavashi.prana.data.repository.ReminderRepositoryImpl
 import com.shivavashi.prana.data.repository.SilenceRepositoryImpl
+import com.shivavashi.prana.data.repository.StorageAccess
 import com.shivavashi.prana.data.repository.VowsRepositoryImpl
 import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.domain.repository.BreathRepository
@@ -19,9 +20,10 @@ import com.shivavashi.prana.domain.repository.VowsRepository
 import org.koin.dsl.module
 
 val dataModule = module {
-    single<CountsRepository> { CountsRepositoryImpl(get(), get()) }
-    single<GroupsRepository> { GroupsRepositoryImpl(get(), get()) }
-    single<BackupRepository> { BackupRepositoryImpl(get(), get()) }
+    single { StorageAccess(get(), get()) }
+    single<CountsRepository> { CountsRepositoryImpl(get(), get(), get(), get()) }
+    single<GroupsRepository> { GroupsRepositoryImpl(get(), get(), get()) }
+    single<BackupRepository> { BackupRepositoryImpl(get(), get(), get(), get()) }
     single<ReminderRepository> { ReminderRepositoryImpl(get(), get()) }
     single<LotusRepository> { LotusRepositoryImpl(get(), get()) }
     single<VowsRepository> { VowsRepositoryImpl(get(), get()) }

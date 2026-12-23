@@ -21,7 +21,7 @@ object GroupShare {
 
     /**
      * Finds a group link anywhere in [text] (e.g. a whole shared message) and reads it. Anyone can write
-     * a link, so what the New group dialog wouldn't take is left out or refused.
+     * a link, so what the New group dialog wouldn't take is cut, left out or refused.
      */
     @Suppress("ReturnCount") // one early return per required field
     fun parse(text: String): SharedGroup? {
@@ -36,8 +36,8 @@ object GroupShare {
         val target = params["t"]?.toIntOrNull()?.takeIf { it in 1..MAX_GROUP_TARGET } ?: return null
         val date = params["d"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { it.isGroupTargetDate }
         return SharedGroup(
-            name = name.take(MAX_NAME),
-            description = params["s"]?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
+            name = name.take(MAX_GROUP_NAME),
+            description = params["s"]?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_GROUP_DESCRIPTION),
             target = target,
             targetDate = date,
         )
@@ -51,8 +51,6 @@ object GroupShare {
     }.joinToString("&")
 
     private val LINK = Regex("""(prana://group|https://shiva-vashi\.github\.io/Prana-App/g(\.html)?)\?\S+""")
-    private const val MAX_NAME = 60
-    private const val MAX_DESCRIPTION = 200
     private const val UNRESERVED = "-_.~"
     private const val HEX = "0123456789ABCDEF"
 

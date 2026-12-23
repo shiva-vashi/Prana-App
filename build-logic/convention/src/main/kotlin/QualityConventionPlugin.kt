@@ -10,7 +10,7 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 /**
  * `prana.quality` — wires Detekt, ktlint, and Kover into a module uniformly.
  * Applied automatically by the base conventions, so every module is covered
- * without repeating config (Section 11 of the plan).
+ * without repeating config.
  */
 class QualityConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -38,6 +38,7 @@ class QualityConventionPlugin : Plugin<Project> {
                 "src/androidHostTest/kotlin",
                 "src/main/kotlin",
                 "src/test/kotlin",
+                "src/androidTest/kotlin",
             )
         }
 

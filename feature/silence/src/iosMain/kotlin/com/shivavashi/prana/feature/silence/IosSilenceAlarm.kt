@@ -46,7 +46,7 @@ import kotlin.time.Instant
 
 /** Binds the iOS bell; the iOS entry point adds it to the graph. */
 val iosSilenceModule = module {
-    single { IosSilenceAlarm() } bind SilenceAlarm::class
+    single { IosSilenceAlarm(get()) } bind SilenceAlarm::class
 }
 
 /**
@@ -54,7 +54,7 @@ val iosSilenceModule = module {
  * notification carries the bell, for the 30 seconds iOS allows. Both follow the silent switch, and then
  * the phone only vibrates.
  */
-class IosSilenceAlarm : SilenceAlarm {
+class IosSilenceAlarm(private val clock: Clock) : SilenceAlarm {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private val scope = MainScope()
@@ -76,7 +76,7 @@ class IosSilenceAlarm : SilenceAlarm {
     override fun openExactSettings() = Unit
 
     override suspend fun schedule(at: Instant) {
-        val seconds = (at - Clock.System.now()).toDouble(DurationUnit.SECONDS)
+        val seconds = (at - clock.now()).toDouble(DurationUnit.SECONDS)
         if (seconds <= 0) return
         bellFile()
         val content = UNMutableNotificationContent().apply {

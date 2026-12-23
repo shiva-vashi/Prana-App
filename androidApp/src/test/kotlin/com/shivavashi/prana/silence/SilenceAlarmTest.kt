@@ -10,6 +10,9 @@ import android.media.AudioAttributes
 import android.os.Looper
 import android.os.VibratorManager
 import android.provider.Settings
+import com.shivavashi.prana.common.di.commonModule
+import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.common.logging.DefaultLogger
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.model.SilenceSession
@@ -64,7 +67,9 @@ class SilenceAlarmTest {
         repository.sessions.value = listOf(SilenceSession(1, end, LocalDate(2026, 12, 22), 600))
         startKoin {
             modules(
+                commonModule,
                 module {
+                    single<AppLogger> { DefaultLogger() }
                     single { alarm }
                     single { ObserveSilenceUseCase(repository) }
                     single<Clock> { clock }

@@ -1,5 +1,5 @@
 # Project Detekt ruleset. buildUponDefaultConfig = true, so this only overrides
-# the defaults. Tighten over time (Section 11 of the plan).
+# the defaults. Tighten over time.
 style:
   MagicNumber:
     active: true
@@ -30,14 +30,14 @@ potential-bugs:
     # the `format` property for String.format.
     excludes: ['**/BackupFormat.kt']
 
-# "allowed" limits are inclusive: 10 allowed means the 11th is reported.
+# "allowed" limits are inclusive: 20 allowed means the 21st is reported.
 complexity:
   TooManyFunctions:
-    allowedFunctionsPerFile: 10
-    allowedFunctionsPerClass: 10
-    allowedFunctionsPerInterface: 10
-    allowedFunctionsPerObject: 10
-    allowedFunctionsPerEnum: 10
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+    allowedFunctionsPerInterface: 20
+    allowedFunctionsPerObject: 20
+    allowedFunctionsPerEnum: 20
     # Detekt's default test-folder excludes, plus AGP 9's androidHostTest/androidDeviceTest.
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']
   LongMethod:

@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for the group UI
 
 package com.shivavashi.prana.feature.counter.groups
 
@@ -36,8 +35,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.formatCount
-import com.shivavashi.prana.domain.usecase.GroupInput
+import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -73,9 +73,14 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_target_dat
 import com.shivavashi.prana.feature.counter.generated.resources.group_target_date_value
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
+import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION
+import com.shivavashi.prana.model.MAX_GROUP_NAME
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.SharedGroup
+import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -129,21 +134,21 @@ internal fun GroupDialog(
                 }
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(MAX_NAME) },
+                    onValueChange = { name = it.take(MAX_GROUP_NAME) },
                     singleLine = true,
                     label = { Text(stringResource(Res.string.group_field_name)) },
                     modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_NAME),
                 )
                 OutlinedTextField(
                     value = description,
-                    onValueChange = { description = it.take(MAX_DESCRIPTION) },
+                    onValueChange = { description = it.take(MAX_GROUP_DESCRIPTION) },
                     singleLine = true,
                     label = { Text(stringResource(Res.string.group_field_description)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = target,
-                    onValueChange = { input -> target = input.filter { it.isDigit() }.take(MAX_TARGET_DIGITS) },
+                    onValueChange = { target = typedDigits(it, MAX_TARGET_DIGITS) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text(stringResource(Res.string.group_field_target)) },
@@ -153,7 +158,7 @@ internal fun GroupDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PranaOutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
                         Text(
-                            date?.let { stringResource(Res.string.group_target_date_value, formatDate(it)) }
+                            date?.let { stringResource(Res.string.group_target_date_value, formatDay(it)) }
                                 ?: stringResource(Res.string.group_target_date_optional),
                         )
                     }
@@ -275,16 +280,13 @@ internal fun CountGroupsDialog(
 
 @Composable
 internal fun ResetGroupDialog(group: CountGroup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.group_reset_title, group.name)) },
-        text = { Text(stringResource(Res.string.group_reset_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(TestTags.CONFIRM)) {
-                Text(stringResource(Res.string.group_reset_confirm))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
+    ConfirmDialog(
+        title = stringResource(Res.string.group_reset_title, group.name),
+        body = stringResource(Res.string.group_reset_body),
+        confirm = stringResource(Res.string.group_reset_confirm),
+        confirmTag = TestTags.CONFIRM,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 
@@ -299,7 +301,7 @@ internal fun AddSharedGroupDialog(group: SharedGroup, onConfirm: () -> Unit, onD
                 Text(stringResource(Res.string.group_link_body))
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(Res.string.group_link_target, formatCount(group.target)))
-                group.targetDate?.let { Text(stringResource(Res.string.group_target_date_value, formatDate(it))) }
+                group.targetDate?.let { Text(stringResource(Res.string.group_target_date_value, formatDay(it))) }
                 group.description?.let { Text(it) }
             }
         },
@@ -351,8 +353,7 @@ private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggl
     }
 }
 
-private const val MAX_NAME = 60
-private const val MAX_DESCRIPTION = 120
+/** Those of [MAX_GROUP_TARGET]. */
 private const val MAX_TARGET_DIGITS = 8
 
 /** Reads plain text from the clipboard, if any. */

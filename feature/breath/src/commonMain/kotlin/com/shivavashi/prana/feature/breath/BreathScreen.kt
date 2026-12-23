@@ -1,5 +1,4 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
-@file:Suppress("TooManyFunctions") // small composables for one screen
 
 package com.shivavashi.prana.feature.breath
 
@@ -26,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -49,18 +47,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.designsystem.device.rememberReduceMotion
+import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.feature.breath.generated.resources.Res
-import com.shivavashi.prana.feature.breath.generated.resources.action_back
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box_seconds_label
 import com.shivavashi.prana.feature.breath.generated.resources.breath_box_sub
@@ -96,8 +94,6 @@ import com.shivavashi.prana.feature.breath.generated.resources.breath_time_left
 import com.shivavashi.prana.feature.breath.generated.resources.breath_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.ceil
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** Stable tags for UI tests. */
@@ -154,16 +150,11 @@ internal val BreathPhase.label: StringResource
 fun BreathScreen(state: BreathState, onIntent: (BreathIntent) -> Unit, onBack: () -> Unit) {
     KeepScreenOn(state.status == BreathStatus.RUNNING)
     Cues(state)
-    val backLabel = stringResource(Res.string.action_back)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.breath_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
     ) { padding ->
@@ -436,12 +427,6 @@ private fun ColumnScope.Finished(onDone: () -> Unit) {
         onClick = onDone,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(BreathTags.STOP),
     ) { Text(stringResource(Res.string.breath_done)) }
-}
-
-/** "4:05", rounded up so it reaches 0:00 only at the end. */
-internal fun formatClock(time: Duration): String {
-    val total = ceil(time / 1.seconds).toInt()
-    return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
 }
 
 private const val SMALLEST = 0.4f

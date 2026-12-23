@@ -1,9 +1,9 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
@@ -12,6 +12,7 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.SilenceSession
@@ -20,8 +21,6 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -37,13 +36,6 @@ import kotlin.time.Instant
 
 /** Backup and restore against the real queries, and the checks on a picked file. */
 class BackupRepositoryImplTest {
-
-    private val dispatchers = object : DispatcherProvider {
-        private val immediate: CoroutineDispatcher = Dispatchers.Unconfined
-        override val io = immediate
-        override val default = immediate
-        override val main = immediate
-    }
 
     private val clock = object : Clock {
         override fun now() = Instant.parse("2026-12-21T10:00:00Z")
@@ -153,7 +145,8 @@ class BackupRepositoryImplTest {
         return PranaDatabase(driver)
     }
 
-    private fun repository(database: PranaDatabase) = BackupRepositoryImpl(database, dispatchers, clock)
+    private fun repository(database: PranaDatabase) =
+        BackupRepositoryImpl(database, testStorage(), testDispatchers, clock)
 
     @BeforeTest
     fun setUp() {
@@ -210,11 +203,11 @@ class BackupRepositoryImplTest {
     @Test
     fun restoreReplacesExistingDataAndNewRowsGetNewIds() = runTest {
         val database = newDatabase()
-        val counts = CountsRepositoryImpl(database, dispatchers, clock)
-        val groups = GroupsRepositoryImpl(database, dispatchers, clock)
+        val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
+        val groups = GroupsRepositoryImpl(database, testStorage(), clock)
         val old = (counts.create("Old", null) as Outcome.Success).value
         counts.adjust(old, 5)
-        groups.create("Old group", null, 10, null, setOf(old))
+        groups.create(GroupInput("Old group", null, 10, null, setOf(old)))
         backups = repository(database)
 
         backups.restore(data)
@@ -228,10 +221,10 @@ class BackupRepositoryImplTest {
     @Test
     fun aBackupLeavesOutRowsOfDeletedCounts() = runTest {
         val database = newDatabase()
-        val counts = CountsRepositoryImpl(database, dispatchers, clock)
+        val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
         val id = (counts.create("A", null) as Outcome.Success).value
         counts.adjust(id, 1)
-        GroupsRepositoryImpl(database, dispatchers, clock).create("G", null, 10, null, setOf(id))
+        GroupsRepositoryImpl(database, testStorage(), clock).create(GroupInput("G", null, 10, null, setOf(id)))
         counts.delete(id)
 
         val saved = exported(repository(database))
@@ -454,6 +447,15 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"completedAt\":2000", "\"completedAt\":999999999999999999")
         assertInvalidWith("\"title\":\"Hanuman\"", "\"title\":\"${"x".repeat(10_001)}\"")
         assertInvalidWith("\"description\":\"Family\"", "\"description\":\"${"x".repeat(10_001)}\"")
+    }
+
+    @Test
+    fun aGroupDescriptionLongerThanTheDialogTakes_isRestoredWhole() = runTest {
+        // Older versions took up to 200 characters from a group link.
+        val long = "x".repeat(200)
+        val file = json().replace("\"description\":\"Family\"", "\"description\":\"$long\"")
+        val read = assertIs<BackupReadResult.Ready>(backups.read(file.encodeToByteArray()))
+        assertEquals(long, read.data.groups.first().description)
     }
 
     @Test

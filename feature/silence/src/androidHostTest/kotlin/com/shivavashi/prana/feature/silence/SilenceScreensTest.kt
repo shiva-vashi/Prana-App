@@ -158,7 +158,7 @@ class SilenceScreensTest {
         onNodeWithTag(SilenceTags.THOUGHTS + SilenceTags.LESS).assertIsNotEnabled()
         repeat(3) { onNodeWithTag(SilenceTags.THOUGHTS + SilenceTags.MORE).performClick() }
         onNodeWithTag(SilenceTags.THOUGHTS + SilenceTags.LESS).performClick()
-        onNodeWithTag(SilenceTags.ATTEMPTS).performTextReplacement("1a2")
+        onNodeWithTag(SilenceTags.ATTEMPTS).performTextReplacement("1a२")
         onNodeWithTag(SilenceTags.NOTE).performTextReplacement("calm")
         onNodeWithTag(SilenceTags.SAVE).performClick()
         assertEquals(SilenceForm("2", "12", "calm"), state.form)

@@ -1,7 +1,6 @@
 package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
@@ -9,7 +8,6 @@ import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
@@ -22,15 +20,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.time.Clock
 
 /** The reminders against the real queries, and that backup and restore leave them alone. */
 class ReminderRepositoryImplTest {
-
-    private val dispatchers = object : DispatcherProvider {
-        override val io = Dispatchers.Unconfined
-        override val default = Dispatchers.Unconfined
-        override val main = Dispatchers.Unconfined
-    }
 
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var database: PranaDatabase
@@ -41,7 +34,7 @@ class ReminderRepositoryImplTest {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PranaDatabase.Schema.create(driver)
         database = PranaDatabase(driver)
-        reminders = ReminderRepositoryImpl(database, dispatchers)
+        reminders = ReminderRepositoryImpl(database, testStorage())
     }
 
     @AfterTest
@@ -79,7 +72,7 @@ class ReminderRepositoryImplTest {
         assertIs<AppError.Storage>(assertIs<Outcome.Failure>(reminders.delete(1)).error)
     }
 
-    private val backups by lazy { BackupRepositoryImpl(database, dispatchers) }
+    private val backups by lazy { BackupRepositoryImpl(database, testStorage(), testDispatchers, Clock.System) }
 
     private suspend fun export() = assertIs<Outcome.Success<ByteArray>>(backups.export()).value
 
@@ -99,7 +92,7 @@ class ReminderRepositoryImplTest {
 
     @Test
     fun restore_keepsAReminderOnlyWithTheSameSankalpa() = runTest {
-        val vows = VowsRepositoryImpl(database, dispatchers)
+        val vows = VowsRepositoryImpl(database, testStorage())
         val vow = Vow(0, "Morning", "", listOf("Lamp"), 40, LocalDate(2026, 12, 1), restartOnMiss = false)
         vows.create(vow)
         reminders.save(Reminder(vowId = 1))

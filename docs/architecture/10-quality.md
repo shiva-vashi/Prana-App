@@ -40,7 +40,7 @@ flowchart LR
 | Level | Tool | Where |
 | --- | --- | --- |
 | Model / use case | kotlin.test, coroutines-test | `core/domain/src/androidHostTest` |
-| Repository + SQL | SQLDelight JDBC driver, Turbine | `core/data/src/androidHostTest`, `core/database/src/androidHostTest` |
+| Repository + SQL | SQLDelight JDBC driver | `core/data/src/androidHostTest`, `core/database/src/androidHostTest` |
 | ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` |
 | Compose UI | Robolectric | `CounterScreensTest.kt` |
 | Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |

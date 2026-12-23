@@ -11,14 +11,17 @@ last_updated: 2026-12-22
 
 | What | Command |
 | --- | --- |
-| All unit tests | `.\gradlew.bat test` |
-| One module | `.\gradlew.bat :core:data:testDebugUnitTest` |
+| All unit tests | `.\gradlew.bat testAndroidHostTest :androidApp:testDebugUnitTest` |
+| One module | `.\gradlew.bat :core:data:testAndroidHostTest` |
 | Merged coverage report | `.\gradlew.bat :koverHtmlReport` → `build/reports/kover/html/index.html` |
 | Coverage gate (90% lines) | `.\gradlew.bat :koverVerify` |
 | Verify screenshots | `.\gradlew.bat verifyRoborazziAndroidHostTest` |
 | Re-record screenshots (local preview only) | `.\gradlew.bat recordRoborazziAndroidHostTest` |
 | Instrumented tests (emulator) | `$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:connectedDebugAndroidTest` |
 | Lint and static analysis | `.\gradlew.bat ktlintCheck detekt :androidApp:lintDebug` |
+
+Plain `test` runs only the tests of `:androidApp`: the shared modules have `testAndroidHostTest` instead.
+In CI `koverXmlReport` runs those of every module.
 
 Reports land in each module's `build/reports/`.
 
@@ -199,7 +202,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
 | Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |

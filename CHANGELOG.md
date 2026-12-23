@@ -296,6 +296,16 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- A database error no longer closes the app. A failed read is tried again until it works, a failed read of
+  the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
+  dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
+- Settings changed quickly one after another are all saved. Before, one could be lost, or a switch could jump
+  back for a moment. This covers the Settings page, the Japa page's ⚙ and sort order, and the Gita widget page.
+- Android reminders no longer go quiet when a sankalpa comes back, for example after a backup is restored or an
+  action is unticked: the alarm is set again at once. A reminder that can't be read when it is due is tried
+  again 15 minutes later. One that Android holds back a little still comes if the app is opened in the meantime.
+- A change on the Reminders page that can't be made because the saved reminders can't be read says so after 5
+  seconds. Before, it waited without a word and held up every later change.
 - A group link with a year above 9999 no longer makes every later backup impossible to restore, and
   backups already made that way now restore, without that date. A link's target can be 99,999,999 at
   most, as in the app; a larger one gave a negative daily pace.
@@ -303,7 +313,14 @@ workflow.
   - Swiping it away closes it for good. Before, opening the app within a minute rang it again.
   - Without the notification permission it stops after a minute, even if the app was closed.
   - It still rings after the phone restarts or the app is updated during the silence.
-- Breathe takes digits from Hindi and other keyboards. Before, they showed but Start stayed off.
+- A new count made inside a group is saved together with its place in the group. Before, a storage failure between the
+  two could leave the count outside the group.
+- Every number field takes digits from Hindi and other keyboards and shows them as 0 to 9. Before, Silence and
+  the pond's "Edit total" dropped them, and in Breathe they showed but Start stayed off.
+- Pages stop updating while the app is in the background, to save battery. The silence page no longer ticks four times
+  a second then; its bell still rings.
+- A group link's description is cut at 120 characters, as in the group dialog. Before, a link could bring 200, and
+  editing the group then cut it. Groups already saved keep their whole description.
 - Release builds number themselves above v1.0.0, so Android accepts them as updates.
 - The counter's title no longer gets cut short ("Om Namah Shiva…") by the
   Insights button: it is slightly smaller, can use two lines, and the bar grows
