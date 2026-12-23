@@ -11,7 +11,7 @@ workflow.
 ### Added
 - **Home shows today:** a **Continue** card opens the count you last counted on, the Japa tile shows today's japa and
   malas over all counts, and the Sankalpa tile the actions left today. The card is there after the next japa, and not
-  while that count is locked or deleted. Stored in `lastCountedEntity` (migration `18.sqm`, schema version 19), not in
+  while that count is locked or deleted. Stored in `lastCountedEntity` (migration `18.sqm`, schema version 19) and in
   backup files.
 - **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
   Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them. Each widget keeps its own choice,
@@ -26,6 +26,8 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Backups hold more:** the last choices on the Breathe page and the count on Home's **Continue** card. Backup files are
+  now version 6. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
@@ -148,7 +150,7 @@ workflow.
   - While chanting, a bar under the circle fills through A, U and M, and a faint ॐ is behind
     the letter. The circle and the countdown are dimmer during the rest.
   - The page remembers the rhythm, the seconds and the length you last chose. They are stored
-    in `breathEntity` (migration `16.sqm`, schema version 17), not in backup files.
+    in `breathEntity` (migration `16.sqm`, schema version 17) and in backup files.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when

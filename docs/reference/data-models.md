@@ -126,11 +126,12 @@ erDiagram
 `vowId`: it is cleared when the restored sankalpa with that id isn't the one the reminder was for.
 
 `breathEntity` holds what was last chosen on the Breathe page and has no row before the first
-choice. A backup leaves it out and a restore doesn't change it.
+choice. A backup holds it. Restoring a file without it leaves the phone's own choices.
 
 `lastCountedEntity` is for Home's **Continue** card and has no row before the first tap. Undoing, typing a
 total or resetting doesn't change it. `selectLastCounted` finds nothing once that count is deleted or locked.
-A backup leaves it out, and a restore clears it because its id can be another count in the file.
+A backup holds the id `selectLastCounted` finds. A restore of a file without one clears it, because the old id can
+be another count in the file.
 
 The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: a set of
 `Shortcut` names for each widget id. They belong to the phone, so a backup file leaves them out.
@@ -262,7 +263,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `5` |
+| `format`, `version` | `"prana-backup"`, `6` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
@@ -273,9 +274,12 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 | `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
+| `breath` | Last choices on the Breathe page: `pattern`, `boxSeconds`, `omSeconds`, `minutes`; or `null` |
+| `lastCountedId` | The count that Home's **Continue** card opens, or `null` |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
-nothing was added. `silence` came with version 5; without it there are no sessions. An open session
+nothing was added. `silence` came with version 5; without it there are no sessions. `breath` and
+`lastCountedId` came with version 6 and are `null` without it. An open session
 is never in the file. Its `taps` may be missing (older files). Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
 days on which that was reached, like migration `14.sqm`. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
@@ -286,10 +290,11 @@ included either.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership
-or count's day, points at a missing count or group, or holds a vow or a silence with impossible terms, an unknown enum
+or count's day, points at a missing count or group, or holds a vow, a silence or Breathe choices with impossible terms, an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
 characters. A group's target date outside the years 1 to 9999, which older versions took from a link, is left out
-instead. Restore then replaces every table except `reminderEntity` in one transaction.
+instead. Restore then replaces every table except `reminderEntity` in one transaction; `breathEntity` only
+if the file has `breath`.
 
 ## Group share links
 

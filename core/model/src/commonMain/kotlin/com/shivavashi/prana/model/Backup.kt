@@ -21,6 +21,10 @@ data class BackupData(
     val lotusAdded: Long = 0,
     /** Saved sittings only; one that is running or waits for its form is left out. */
     val silence: List<SilenceSession> = emptyList(),
+    /** What was last chosen on the Breathe page, or null if nothing was. */
+    val breath: BreathChoices? = null,
+    /** The one of [counts] that Home's Continue card opens, if there is one. */
+    val lastCountedId: Long? = null,
 )
 
 /** Why a picked file can't be restored. */

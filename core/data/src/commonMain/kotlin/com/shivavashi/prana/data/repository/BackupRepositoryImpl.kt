@@ -30,6 +30,7 @@ class BackupRepositoryImpl(
     private val lotus = database.lotusQueries
     private val reminders = database.reminderQueries
     private val silence = database.silenceQueries
+    private val breath = database.breathQueries
 
     override suspend fun export(): Outcome<ByteArray> = storage.catching {
         val bytes = BackupFormat.encode(snapshot())
@@ -58,6 +59,8 @@ class BackupRepositoryImpl(
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
             silence = silence.selectSessions().executeAsList().map { it.toDomain() }.filter { it.isSaved },
+            breath = breath.selectChoices().executeAsOneOrNull()?.toDomain(),
+            lastCountedId = counts.selectLastCounted().executeAsOneOrNull()?.id,
         )
     }
 
@@ -81,6 +84,7 @@ class BackupRepositoryImpl(
         silence.deleteAllSessions()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
+        data.lastCountedId?.let(counts::setLastCounted)
         data.groups.forEach { groups.restoreGroup(it.toEntity()) }
         data.members.forEach {
             groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
@@ -96,6 +100,8 @@ class BackupRepositoryImpl(
         lotus.restoreLotus(data.lotusCarried, data.lotusAdded)
         data.silence.forEach { silence.restoreSession(it.toEntity()) }
         settings.save(data.settings)
+        // Older files don't have them; the phone's own choices then stay.
+        data.breath?.let(breath::save)
     }
 
     private fun Vow.isSameVowAs(other: Vow) =
