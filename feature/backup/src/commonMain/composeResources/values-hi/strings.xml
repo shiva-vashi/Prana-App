@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="backup_title">बैकअप और वापसी</string>
+    <string name="backup_intro">बैकअप एक फ़ाइल है, जिसमें आपकी गिनतियाँ, समूह, हर दिन का कुल जप, संकल्प, मौन और सेटिंग होती हैं, साथ में होम के शॉर्टकट और आपके विजेट के बटन भी। इसे किसी सुरक्षित जगह रखें, और ऐप दोबारा इंस्टॉल करने पर या नए फ़ोन में वापस लाएँ। फ़ाइल एन्क्रिप्ट नहीं होती। रिमाइंडर इसमें शामिल नहीं हैं।</string>
+    <string name="backup_save">फ़ाइल में बैकअप लें</string>
+    <string name="backup_restore">फ़ाइल से वापस लाएँ</string>
+    <string name="backup_confirm_title">सब कुछ बदल दें?</string>
+    <string name="backup_confirm_body">इस बैकअप में %1$s और %2$s हैं। इसे वापस लाने पर ऐप में अभी जो कुछ है, वह सब बदल जाएगा। इसे पलटा नहीं जा सकता।</string>
+    <string name="backup_confirm_restore">बदल दें</string>
+    <plurals name="backup_counts">
+        <item quantity="one">%1$d गिनती</item>
+        <item quantity="other">%1$d गिनतियाँ</item>
+    </plurals>
+    <plurals name="backup_groups">
+        <item quantity="one">%1$d समूह</item>
+        <item quantity="other">%1$d समूह</item>
+    </plurals>
+    <string name="backup_saved">बैकअप सहेजा गया।</string>
+    <string name="backup_save_failed">बैकअप सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="backup_restored">बैकअप वापस आ गया।</string>
+    <string name="backup_restore_failed">वापस नहीं लाया जा सका। कुछ नहीं बदला।</string>
+    <string name="backup_read_failed">वह फ़ाइल पढ़ी नहीं जा सकी। कुछ नहीं बदला।</string>
+    <string name="backup_too_large">वह फ़ाइल प्राण का बैकअप होने के लिए बहुत बड़ी है। कुछ नहीं बदला।</string>
+    <string name="backup_invalid">वह प्राण का बैकअप नहीं है, या ख़राब हो गया है। कुछ नहीं बदला।</string>
+    <string name="backup_newer">वह बैकअप प्राण के नए वर्शन में बना है। पहले ऐप अपडेट करें। कुछ नहीं बदला।</string>
+    <string name="backup_no_picker">इस फ़ोन पर फ़ाइल चुनने का ऐप नहीं मिला।</string>
+</resources>

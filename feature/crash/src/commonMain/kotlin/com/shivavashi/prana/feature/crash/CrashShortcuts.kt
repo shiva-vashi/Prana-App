@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.StringResource
 class CrashShortcuts(private val reports: CrashReports, private val dispatchers: DispatcherProvider) : ShortcutSource {
 
     override val title: StringResource? = null
-    override val order = 12
+    override val order = 14
 
     // Loads the report itself: the widget asks before any page has done it.
     override fun observe(): Flow<List<AppShortcut>> = flow {

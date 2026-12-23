@@ -91,7 +91,7 @@ The settings for the whole app (`CounterSettings`): theme, sound, haptics, the l
 `WidgetButtonsRepository` (`:core:domain`) reads and restores the buttons of the placed widgets: `placed()` and
 `restore(saved)`. `:feature:widget` binds it for each platform; on iOS, which has no widgets, it does nothing.
 
-`BackupScreen` (`:feature:settings`) picks files through `BackupFilePicker`:
+`BackupScreen` (`:feature:backup`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
 
 ## `ReminderRepository` (`:core:domain`)
@@ -220,14 +220,23 @@ fun NavGraphBuilder.settingsSection(
     settingsFields: SettingsFields,
     onEditShortcuts: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenBackup: () -> Unit,
     hasCrashReport: @Composable () -> Boolean,
     onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 )
 ```
 
-Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
+Routes: `MoreRoute`, `SettingsRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
 `settingsFields` are the fields on the Settings page, which saves each change at once.
+
+## Feature entry point (`:feature:backup`)
+
+```kotlin
+fun NavGraphBuilder.backupSection(onBack: () -> Unit)
+```
+
+Route: `BackupRoute`.
 
 ## Feature entry point (`:feature:crash`)
 

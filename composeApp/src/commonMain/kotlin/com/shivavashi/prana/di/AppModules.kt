@@ -6,6 +6,7 @@ import com.shivavashi.prana.data.di.dataModule
 import com.shivavashi.prana.database.di.databaseModule
 import com.shivavashi.prana.database.di.driverModule
 import com.shivavashi.prana.domain.di.domainModule
+import com.shivavashi.prana.feature.backup.di.backupModule
 import com.shivavashi.prana.feature.breath.di.breathModule
 import com.shivavashi.prana.feature.counter.di.counterModule
 import com.shivavashi.prana.feature.crash.di.crashModule
@@ -41,6 +42,7 @@ val appModules: List<Module> = listOf(
     counterModule,
     reminderModule,
     settingsModule,
+    backupModule,
     breathModule,
     sankalpaModule,
     lotusModule,

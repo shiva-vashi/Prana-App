@@ -36,32 +36,6 @@
     <string name="more_crash">Send crash report</string>
     <string name="more_crash_sub">Read, send or delete it</string>
 
-    <!-- Backup page -->
-    <string name="backup_title">Back up and restore</string>
-    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Reminders are not included.</string>
-    <string name="backup_save">Back up to a file</string>
-    <string name="backup_restore">Restore from a file</string>
-    <string name="backup_confirm_title">Replace everything?</string>
-    <string name="backup_confirm_body">This backup holds %1$s and %2$s. Restoring it replaces everything now in the app. This can’t be undone.</string>
-    <string name="backup_confirm_restore">Replace</string>
-    <plurals name="backup_counts">
-        <item quantity="one">%1$d count</item>
-        <item quantity="other">%1$d counts</item>
-    </plurals>
-    <plurals name="backup_groups">
-        <item quantity="one">%1$d group</item>
-        <item quantity="other">%1$d groups</item>
-    </plurals>
-    <string name="backup_saved">Backup saved.</string>
-    <string name="backup_save_failed">Couldn’t save the backup. Please try again.</string>
-    <string name="backup_restored">Backup restored.</string>
-    <string name="backup_restore_failed">Couldn’t restore. Nothing was changed.</string>
-    <string name="backup_read_failed">Couldn’t read that file. Nothing was changed.</string>
-    <string name="backup_too_large">That file is too big to be a Prana backup. Nothing was changed.</string>
-    <string name="backup_invalid">That isn’t a Prana backup, or it is damaged. Nothing was changed.</string>
-    <string name="backup_newer">That backup was made by a newer version of Prana. Update the app first. Nothing was changed.</string>
-    <string name="backup_no_picker">No file picker found on this phone.</string>
-
     <string name="privacy_updated">Last updated %1$s</string>
     <string name="privacy_read_online">Read online</string>
     <string name="about_tagline">A simple, private japa counter.</string>

@@ -45,6 +45,8 @@ workflow.
 - **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
   the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
   next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
+  app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
   parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
   It leaves the app before a reminder's alarm, because Prana shows none while it is open.

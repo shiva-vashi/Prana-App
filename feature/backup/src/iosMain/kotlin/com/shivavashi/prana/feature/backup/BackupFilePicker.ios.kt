@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.settings.backup
+package com.shivavashi.prana.feature.backup
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

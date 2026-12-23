@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.settings.backup
+package com.shivavashi.prana.feature.backup
 
 import android.app.Application
 import androidx.compose.ui.test.ExperimentalTestApi

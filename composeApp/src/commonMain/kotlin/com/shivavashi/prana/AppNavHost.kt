@@ -15,6 +15,8 @@ import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
+import com.shivavashi.prana.feature.backup.navigation.BackupRoute
+import com.shivavashi.prana.feature.backup.navigation.backupSection
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsFields
@@ -134,10 +136,12 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
             onEditShortcuts = { navController.navigateOnce(EditShortcutsRoute) },
             onOpenReminders = { navController.navigateOnce(ReminderRoute) },
+            onOpenBackup = { navController.navigateOnce(BackupRoute) },
             hasCrashReport = { hasCrashReport() },
             onOpenCrashReport = openCrashReport,
             onBack = back,
         )
+        backupSection(onBack = back)
         shortcutsSection(onBack = back)
         crashSection(AppInfo.SUPPORT_EMAIL, onBack = back)
     }
