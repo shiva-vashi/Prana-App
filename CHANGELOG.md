@@ -282,6 +282,8 @@ workflow.
   there is one maintainer. Vulnerabilities can be reported privately on GitHub.
 - Code only: the app's settings have a repository of their own, `SettingsRepository`, instead of being part of
   `CountsRepository`. Saved settings and backup files stay as they are.
+- Code only: pages share one error message effect, number field, section title and hint text from `:core:designsystem`,
+  instead of each having a copy.
 
 ### Removed
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and

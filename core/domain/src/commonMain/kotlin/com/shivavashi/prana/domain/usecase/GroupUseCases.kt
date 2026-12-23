@@ -5,8 +5,10 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
@@ -59,11 +61,8 @@ class ObserveCountListUseCase(
     ) { allCounts, settings, allGroups, members, date ->
         val sorted = allCounts.sortedBy(settings.sort)
         val order = sorted.withIndex().associate { (i, c) -> c.id to i }
-        val byId = allCounts.associateBy { it.id }
-        val progress = allGroups
-            .map { GroupProgress.of(it, members, byId, date) }
+        val progress = progressByName(allGroups, members, allCounts, date)
             .map { p -> p.copy(counts = p.counts.sortedBy { order[it.id] ?: Int.MAX_VALUE }) }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
         val grouped = members.map { it.countId }.toSet()
         CountListOverview(
             groups = progress.filterNot { it.isFinished },
@@ -85,11 +84,18 @@ class ObserveGroupProgressUseCase(
         groups.observeGroups(),
         groups.observeMembers(),
         currentDay.day,
-    ) { allCounts, allGroups, members, date ->
-        val byId = allCounts.associateBy { it.id }
-        allGroups.map { GroupProgress.of(it, members, byId, date) }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
-    }
+    ) { allCounts, allGroups, members, date -> progressByName(allGroups, members, allCounts, date) }
+}
+
+private fun progressByName(
+    groups: List<CountGroup>,
+    members: List<GroupMember>,
+    counts: List<Count>,
+    date: LocalDate,
+): List<GroupProgress> {
+    val byId = counts.associateBy { it.id }
+    return groups.map { GroupProgress.of(it, members, byId, date) }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
 }
 
 class SaveGroupUseCase(private val repository: GroupsRepository) {

@@ -60,7 +60,8 @@ build.
 - **In a composable:** `stringResource(Res.string.name)`, or
   `stringResource(Res.string.name, arg)` for `%1$s` placeholders. Use
   `pluralStringResource(Res.plurals.name, n, ...)` for counts ("1 day" / "3 days").
-- **In a suspend block** (snackbars in `LaunchedEffect`): `getString(Res.string.name)`.
+- **In a snackbar:** give the resource to `MessageEffect`. With arguments, or in another suspend block:
+  `getString(Res.string.name)`.
 - **In a ViewModel:** don't build text. Put a typed value in state (for example
   `ListNotice.GroupExists(name)`) and let the screen turn it into a string.
 - **Inside `semantics { }` or click lambdas:** these aren't composable. Read the

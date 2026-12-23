@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -199,11 +200,7 @@ internal fun PageEffects(
         val undo = result == SnackbarResult.ActionPerformed
         onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
     }
-    LaunchedEffect(error) {
-        if (error == null) return@LaunchedEffect
-        snackbar.showSnackbar(getString(error.message))
-        onIntent(CountListIntent.DismissError)
-    }
+    MessageEffect(error?.message, snackbar) { onIntent(CountListIntent.DismissError) }
 }
 
 @Composable

@@ -4,12 +4,10 @@ import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.data.backup.BackupFormat
 import com.shivavashi.prana.database.GroupMemberEntity
-import com.shivavashi.prana.database.JapaGroupEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.Vow
@@ -54,7 +52,7 @@ class BackupRepositoryImpl(
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
             members = groups.selectMembers(::toMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
-            settings = settings.selectSettings().executeAsOneOrNull()?.toDomain() ?: CounterSettings(),
+            settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
             vows = savedVows(),
             // Whatever the days above don't cover, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
@@ -81,19 +79,7 @@ class BackupRepositoryImpl(
         silence.deleteAllSessions()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
-        data.groups.forEach {
-            groups.restoreGroup(
-                JapaGroupEntity(
-                    id = it.id,
-                    name = it.name,
-                    description = it.description,
-                    target = it.target.toLong(),
-                    targetDate = it.targetDate?.toString(),
-                    createdAt = it.createdAt.toEpochMilliseconds(),
-                    collapsed = it.collapsed.toLong(),
-                ),
-            )
-        }
+        data.groups.forEach { groups.restoreGroup(it.toEntity()) }
         data.members.forEach {
             groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
         }
@@ -107,18 +93,7 @@ class BackupRepositoryImpl(
         }
         lotus.restoreLotus(data.lotusCarried, data.lotusAdded)
         data.silence.forEach { silence.restoreSession(it.toEntity()) }
-        with(data.settings) {
-            settings.upsertSettings(
-                defaultView = defaultView.name,
-                sound = sound.toLong(),
-                haptics = haptics.toLong(),
-                sortField = sort.field.name,
-                sortDescending = sort.descending.toLong(),
-                themeMode = theme.name,
-                keepScreenOn = keepScreenOn.toLong(),
-                volumeKeys = volumeKeys.toLong(),
-            )
-        }
+        settings.save(data.settings)
     }
 
     private fun Vow.isSameVowAs(other: Vow) =

@@ -98,4 +98,14 @@ internal fun JapaGroupEntity.toDomain() = CountGroup(
     collapsed = collapsed != 0L,
 )
 
+internal fun CountGroup.toEntity() = JapaGroupEntity(
+    id = id,
+    name = name,
+    description = description,
+    target = target.toLong(),
+    targetDate = targetDate?.toString(),
+    createdAt = createdAt.toEpochMilliseconds(),
+    collapsed = collapsed.toLong(),
+)
+
 internal fun toMember(groupId: Long, countId: Long, baseline: Long) = GroupMember(groupId, countId, baseline.toInt())

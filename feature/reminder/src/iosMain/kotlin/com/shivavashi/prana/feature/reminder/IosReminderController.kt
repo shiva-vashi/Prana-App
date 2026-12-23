@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.reminder
 
 import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.designsystem.device.areNotificationsAllowed
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -16,7 +17,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DayOfWeek
@@ -30,14 +30,11 @@ import platform.Foundation.NSDateComponents
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
-import platform.UserNotifications.UNAuthorizationStatusAuthorized
-import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
-import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -78,14 +75,7 @@ class IosReminderController(
         observe().map { it.active() }.distinctUntilChanged().follow(logger) { sync() }
     }
 
-    override suspend fun isAllowed(): Boolean = suspendCancellableCoroutine { continuation ->
-        center.getNotificationSettingsWithCompletionHandler { settings ->
-            val status = settings?.authorizationStatus
-            continuation.resume(
-                status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,
-            )
-        }
-    }
+    override suspend fun isAllowed(): Boolean = areNotificationsAllowed()
 
     private fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
 

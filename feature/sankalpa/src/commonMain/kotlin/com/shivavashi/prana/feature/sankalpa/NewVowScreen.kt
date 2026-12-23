@@ -30,12 +30,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action
@@ -95,14 +95,6 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
 }
 
 @Composable
-private fun Header(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-)
-
-@Composable
 private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = OutlinedTextField(
     value = state.name,
     onValueChange = { onIntent(NewVowIntent.ChangeName(it)) },
@@ -116,7 +108,7 @@ private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = Ou
 /** One field for each action, and a button for one more. */
 @Composable
 private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    Header(stringResource(Res.string.new_actions_header))
+    SectionHeader(stringResource(Res.string.new_actions_header))
     state.actions.forEachIndexed { index, action ->
         val number = (index + 1).toString()
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,33 +144,10 @@ private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
 
 private val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
 
-@Composable
-private fun NumberField(
-    value: String,
-    label: String,
-    max: Int,
-    isError: Boolean,
-    modifier: Modifier,
-    onChange: (String) -> Unit,
-) = OutlinedTextField(
-    value = value,
-    onValueChange = onChange,
-    label = { Text(label) },
-    isError = isError,
-    supportingText = if (isError) {
-        { Text(stringResource(Res.string.new_number_error, max.toString())) }
-    } else {
-        null
-    },
-    singleLine = true,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    modifier = modifier.fillMaxWidth(),
-)
-
 /** Any number of days, with the traditional lengths one tap away. */
 @Composable
 private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    Header(stringResource(Res.string.new_length_header))
+    SectionHeader(stringResource(Res.string.new_length_header))
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         VOW_LENGTHS.forEachIndexed { index, days ->
             SegmentedButton(
@@ -191,11 +160,12 @@ private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     }
     NumberField(
         value = state.length,
+        onValueChange = { onIntent(NewVowIntent.ChangeLength(it)) },
         label = stringResource(Res.string.new_length),
-        max = MAX_VOW_DAYS,
-        isError = state.lengthDays == null,
+        error = stringResource(Res.string.new_number_error, MAX_VOW_DAYS.toString())
+            .takeIf { state.lengthDays == null },
         modifier = Modifier.testTag(SankalpaTags.LENGTH),
-    ) { onIntent(NewVowIntent.ChangeLength(it)) }
+    )
 }
 
 @Composable

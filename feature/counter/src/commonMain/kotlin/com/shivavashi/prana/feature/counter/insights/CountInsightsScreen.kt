@@ -74,7 +74,7 @@ fun CountInsightsScreen(state: CountInsightsState, onBack: () -> Unit) {
         ) {
             item { Total(count) }
             if (state.stats.since == null) {
-                item { Hint(stringResource(Res.string.insights_no_history)) }
+                item { InsightsHint(stringResource(Res.string.insights_no_history)) }
             } else {
                 item { Stats(state.stats) }
                 item { DailyChart(state.days, state.today, pace = null, showStats = false) }
@@ -124,7 +124,7 @@ private fun Stats(stats: CountStats) {
                 )
             }
             Stat(stringResource(Res.string.insights_day_average), formatCount(stats.activeAverage))
-            stats.since?.let { Hint(stringResource(Res.string.insights_since, formatDay(it))) }
+            stats.since?.let { InsightsHint(stringResource(Res.string.insights_since, formatDay(it))) }
         }
     }
 }

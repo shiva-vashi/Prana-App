@@ -30,7 +30,8 @@ last_updated: 2026-12-22
   the Reminders page gives up a change after 5 seconds and says that it couldn't save.
 - `WidgetSettingsViewModel` has no `Outcome` to look at, because `GitaWidgetController` can throw. It logs the exception
   and shows the same message, except for a cancellation, which goes on.
-- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
+- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." Pages show it with
+  `MessageEffect` from `:core:designsystem`, which tells the ViewModel to clear it once it is gone.
 
 ## Dependency injection
 
@@ -73,7 +74,9 @@ which Koin supplies (`NewVowViewModel`, `SilenceViewModel`); one held by a dialo
 and the ViewModel saves that the dialog is open. Dialogs that ask little, such as Rename, aren't kept.
 
 The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
-`:core:designsystem`, with their own strings. A dialog with other content is built where it is used.
+`:core:designsystem`, with their own strings. A dialog with other content is built where it is used. `NumberField`,
+`SectionHeader`, `Hint` and `SmallHint` come from there too. A page with a look of its own, such as the headers of the
+Gita widget page, keeps its own composable.
 
 Number fields clean what is typed with `typedDigits` or `typedDecimal` from `:core:model`, each with its own limit. Digits
 of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal point.
@@ -99,7 +102,8 @@ test dispatcher. SQLDelight flows map on `io`.
 | Keep screen on, reduced motion, sharing text | `DeviceControls.android.kt` in `:core:designsystem` | `DeviceControls.ios.kt` |
 | Volume keys, system back | `DeviceControls.android.kt` in `:feature:counter` (`MainActivity` passes the keys on) | `DeviceControls.ios.kt` (no volume keys) |
 | Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` in `:feature:reminder` (`UNUserNotificationCenter` requests, 64 at most) |
-| Notification permission | `NotificationPermission.android.kt` | `NotificationPermission.ios.kt` |
+| Asking for notifications | `NotificationPermission.android.kt` in `:core:designsystem` | `NotificationPermission.ios.kt` |
+| Whether notifications are allowed | `canNotify` in `:androidApp` | `areNotificationsAllowed` in `NotificationPermission.ios.kt` |
 | Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
 | Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 

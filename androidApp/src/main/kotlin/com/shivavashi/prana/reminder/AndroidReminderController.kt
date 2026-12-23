@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import com.shivavashi.prana.R
+import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -60,9 +61,7 @@ class AndroidReminderController(
     override val skipsKeptDays: Boolean = true
     override val limitsRepeats: Boolean = false
 
-    /** Notifications can be off for the whole app, or only for the reminders' channel. */
-    override suspend fun isAllowed(): Boolean = notifications.areNotificationsEnabled() &&
-        notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    override suspend fun isAllowed(): Boolean = notifications.canNotify(CHANNEL_ID)
 
     /** Sets the alarm of [reminder], in place of the one set for the same id before. */
     internal fun schedule(reminder: Reminder, at: Instant = next(reminder)) {

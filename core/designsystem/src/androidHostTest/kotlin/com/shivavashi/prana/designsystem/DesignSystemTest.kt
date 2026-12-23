@@ -1,26 +1,39 @@
 package com.shivavashi.prana.designsystem
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.designsystem.generated.resources.Res
+import com.shivavashi.prana.designsystem.generated.resources.action_back
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.StringResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** What features take from the design system: texts, the page, its back button, the switch row, the dialog. */
+/** What features take from the design system: texts, messages, the page and its pieces. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -80,6 +93,62 @@ class DesignSystemTest {
         onNodeWithContentDescription("Back").performClick()
 
         assertEquals(1, clicks)
+    }
+
+    @Test
+    fun numberField_reportsWhatIsTypedAndShowsAnErrorOnlyWhenThereIsOne() = runComposeUiTest {
+        var text by mutableStateOf("5")
+        setContent {
+            PranaTheme {
+                NumberField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = "Minutes",
+                    modifier = Modifier.testTag("minutes"),
+                    error = "Up to 60".takeIf { text == "99" },
+                )
+            }
+        }
+        onNodeWithText("Minutes").assertExists()
+        onNodeWithText("Up to 60").assertDoesNotExist()
+
+        onNodeWithTag("minutes").performTextReplacement("99")
+
+        assertEquals("99", text)
+        onNodeWithText("Up to 60").assertExists()
+    }
+
+    @Test
+    fun sectionHeader_isAHeadingForScreenReaders() = runComposeUiTest {
+        setContent { PranaTheme { SectionHeader("Length") } }
+        onNode(hasText("Length") and isHeading()).assertExists()
+    }
+
+    @Test
+    fun messageEffect_showsEachMessageAndReportsItOnlyWhenItIsGone() = runComposeUiTest {
+        val snackbar = SnackbarHostState()
+        var message by mutableStateOf<StringResource?>(null)
+        var shown = 0
+        setContent {
+            MessageEffect(message, snackbar) {
+                shown++
+                message = null
+            }
+        }
+        waitForIdle()
+        assertNull(snackbar.currentSnackbarData)
+
+        repeat(2) { earlier ->
+            message = Res.string.action_back
+            waitForIdle()
+            assertEquals("Back", snackbar.currentSnackbarData?.visuals?.message)
+            assertEquals(earlier, shown)
+
+            snackbar.currentSnackbarData?.dismiss()
+            waitForIdle()
+            assertEquals(earlier + 1, shown)
+            assertNull(message)
+        }
     }
 
     @Test

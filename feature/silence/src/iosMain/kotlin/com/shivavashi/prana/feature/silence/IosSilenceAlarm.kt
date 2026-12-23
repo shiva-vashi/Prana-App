@@ -2,6 +2,7 @@
 
 package com.shivavashi.prana.feature.silence
 
+import com.shivavashi.prana.designsystem.device.areNotificationsAllowed
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.silence_alarm_text
 import com.shivavashi.prana.feature.silence.generated.resources.silence_alarm_title
@@ -14,7 +15,6 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jetbrains.compose.resources.getString
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -32,14 +32,11 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.create
 import platform.Foundation.writeToFile
-import platform.UserNotifications.UNAuthorizationStatusAuthorized
-import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
-import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
@@ -61,14 +58,7 @@ class IosSilenceAlarm(private val clock: Clock) : SilenceAlarm {
     private var player: AVAudioPlayer? = null
     private var vibration: Job? = null
 
-    override suspend fun isAllowed(): Boolean = suspendCancellableCoroutine { continuation ->
-        center.getNotificationSettingsWithCompletionHandler { settings ->
-            val status = settings?.authorizationStatus
-            continuation.resume(
-                status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,
-            )
-        }
-    }
+    override suspend fun isAllowed(): Boolean = areNotificationsAllowed()
 
     // iOS has no such permission.
     override fun isExact(): Boolean = true

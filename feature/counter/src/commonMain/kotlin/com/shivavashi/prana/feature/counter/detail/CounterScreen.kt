@@ -18,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
 import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
@@ -53,7 +53,6 @@ import com.shivavashi.prana.feature.counter.groups.statusLine
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic). */
@@ -66,11 +65,7 @@ fun CounterScreen(
     onOpenInsights: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.error) {
-        val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(error.message))
-        onIntent(CounterIntent.DismissError)
-    }
+    MessageEffect(state.error?.message, snackbar) { onIntent(CounterIntent.DismissError) }
     val count = state.count
     if (count != null) {
         val feedback = rememberTapFeedback(state.sound, state.haptics)

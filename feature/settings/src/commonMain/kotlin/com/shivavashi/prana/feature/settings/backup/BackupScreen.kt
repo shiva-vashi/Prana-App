@@ -14,7 +14,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.backup_confirm_body
@@ -44,7 +44,6 @@ import com.shivavashi.prana.feature.settings.generated.resources.backup_saved
 import com.shivavashi.prana.feature.settings.generated.resources.backup_title
 import com.shivavashi.prana.feature.settings.generated.resources.backup_too_large
 import com.shivavashi.prana.model.BackupData
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -76,11 +75,7 @@ internal fun BackupContent(
     onIntent: (BackupIntent) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        val message = state.message ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(message.text))
-        onIntent(BackupIntent.MessageShown)
-    }
+    MessageEffect(state.message?.text, snackbar) { onIntent(BackupIntent.MessageShown) }
     PageScaffold(title = stringResource(Res.string.backup_title), onBack = onBack, snackbar = snackbar) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),

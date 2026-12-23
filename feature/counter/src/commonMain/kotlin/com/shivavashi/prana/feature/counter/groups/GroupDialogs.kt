@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -35,9 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
@@ -151,13 +150,11 @@ internal fun GroupDialog(
                     label = { Text(stringResource(Res.string.group_field_description)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                NumberField(
                     value = target,
                     onValueChange = { target = typedDigits(it, MAX_TARGET_DIGITS) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text(stringResource(Res.string.group_field_target)) },
-                    modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_TARGET),
+                    label = stringResource(Res.string.group_field_target),
+                    modifier = Modifier.testTag(TestTags.GROUP_TARGET),
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

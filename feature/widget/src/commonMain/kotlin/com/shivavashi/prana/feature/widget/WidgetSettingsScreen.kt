@@ -31,7 +31,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +40,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.feature.widget.generated.resources.Res
 import com.shivavashi.prana.feature.widget.generated.resources.error_storage
 import com.shivavashi.prana.feature.widget.generated.resources.widget_add
@@ -71,7 +72,6 @@ import com.shivavashi.prana.feature.widget.generated.resources.widget_theme_ligh
 import com.shivavashi.prana.feature.widget.generated.resources.widget_theme_system
 import com.shivavashi.prana.feature.widget.generated.resources.widget_title
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Stable tags for UI tests. */
@@ -110,16 +110,13 @@ private val intervalLabels = mapOf(
 @Composable
 fun WidgetSettingsScreen(state: WidgetSettingsState, onIntent: (WidgetSettingsIntent) -> Unit, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.addFailed, state.alreadyAdded, state.saveFailed) {
-        val message = when {
-            state.saveFailed -> Res.string.error_storage
-            state.addFailed -> Res.string.widget_add_failed
-            state.alreadyAdded -> Res.string.widget_add_already
-            else -> return@LaunchedEffect
-        }
-        snackbar.showSnackbar(getString(message))
-        onIntent(WidgetSettingsIntent.DismissMessage)
+    val message = when {
+        state.saveFailed -> Res.string.error_storage
+        state.addFailed -> Res.string.widget_add_failed
+        state.alreadyAdded -> Res.string.widget_add_already
+        else -> null
     }
+    MessageEffect(message, snackbar) { onIntent(WidgetSettingsIntent.DismissMessage) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -149,7 +146,7 @@ fun WidgetSettingsScreen(state: WidgetSettingsState, onIntent: (WidgetSettingsIn
                     tag = WidgetTags.SHOW_PREFIX + field.name,
                 ) { onIntent(WidgetSettingsIntent.SetShown(field, it)) }
             }
-            item { Hint(stringResource(Res.string.widget_show_hint)) }
+            item { SmallHint(stringResource(Res.string.widget_show_hint)) }
 
             item { Header(Res.string.widget_interval_header) }
             items(RefreshInterval.entries) { interval ->
@@ -245,7 +242,7 @@ private fun PreviewActions(state: WidgetSettingsState, onIntent: (WidgetSettings
                 ) { Text(stringResource(Res.string.widget_add)) }
             }
         }
-        if (!state.canAddToHomeScreen) Hint(stringResource(Res.string.widget_add_manual))
+        if (!state.canAddToHomeScreen) SmallHint(stringResource(Res.string.widget_add_manual))
     }
 }
 
@@ -301,9 +298,4 @@ private fun Header(text: StringResource) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
     )
-}
-
-@Composable
-private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

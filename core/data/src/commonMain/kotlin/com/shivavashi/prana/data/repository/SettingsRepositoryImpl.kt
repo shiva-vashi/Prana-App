@@ -2,6 +2,7 @@ package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.CounterSettingsEntity
+import com.shivavashi.prana.database.CounterSettingsQueries
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.model.CounterSettings
@@ -30,29 +31,18 @@ class SettingsRepositoryImpl(database: PranaDatabase, private val storage: Stora
         withContext(NonCancellable) {
             changes.withLock {
                 storage.catching {
-                    settings.transaction { write(change(settings.selectSettings().executeAsOneOrNull().orDefaults())) }
+                    settings.transaction {
+                        settings.save(change(settings.selectSettings().executeAsOneOrNull().orDefaults()))
+                    }
                 }
             }
         }
-
-    private fun write(changed: CounterSettings) {
-        settings.upsertSettings(
-            defaultView = changed.defaultView.name,
-            sound = changed.sound.toLong(),
-            haptics = changed.haptics.toLong(),
-            sortField = changed.sort.field.name,
-            sortDescending = changed.sort.descending.toLong(),
-            themeMode = changed.theme.name,
-            keepScreenOn = changed.keepScreenOn.toLong(),
-            volumeKeys = changed.volumeKeys.toLong(),
-        )
-    }
 }
 
 /** There is no row until a setting is changed. */
-private fun CounterSettingsEntity?.orDefaults(): CounterSettings = this?.toDomain() ?: CounterSettings()
+internal fun CounterSettingsEntity?.orDefaults(): CounterSettings = this?.toDomain() ?: CounterSettings()
 
-internal fun CounterSettingsEntity.toDomain() = CounterSettings(
+private fun CounterSettingsEntity.toDomain() = CounterSettings(
     defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
     sound = sound != 0L,
     haptics = haptics != 0L,
@@ -64,3 +54,16 @@ internal fun CounterSettingsEntity.toDomain() = CounterSettings(
     keepScreenOn = keepScreenOn != 0L,
     volumeKeys = volumeKeys != 0L,
 )
+
+internal fun CounterSettingsQueries.save(settings: CounterSettings) {
+    upsertSettings(
+        defaultView = settings.defaultView.name,
+        sound = settings.sound.toLong(),
+        haptics = settings.haptics.toLong(),
+        sortField = settings.sort.field.name,
+        sortDescending = settings.sort.descending.toLong(),
+        themeMode = settings.theme.name,
+        keepScreenOn = settings.keepScreenOn.toLong(),
+        volumeKeys = settings.volumeKeys.toLong(),
+    )
+}

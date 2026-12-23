@@ -12,6 +12,9 @@ private val Sand = Color(0xFFFFF4E6)
 private val Charcoal = Color(0xFF1C1B1A)
 private val OffWhite = Color(0xFFF5F0EA)
 
+/** The background of a page for closed eyes, in every theme, so that it doesn't light up a dark room. */
+val DarkRoom = Color(0xFF050505)
+
 internal val LightColors = lightColorScheme(
     primary = Saffron,
     onPrimary = Color.White,

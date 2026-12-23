@@ -21,13 +21,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -47,13 +45,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.designsystem.device.rememberReduceMotion
@@ -196,7 +195,7 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
     ) {
-        Header(Res.string.breath_pattern_header)
+        SectionHeader(stringResource(Res.string.breath_pattern_header))
         Column(Modifier.selectableGroup()) {
             BreathPattern.entries.forEach { pattern ->
                 PatternRow(pattern, pattern.explanation(state), selected = pattern == state.pattern) {
@@ -205,7 +204,7 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
             }
         }
         PatternSeconds(state, onIntent)
-        Header(Res.string.breath_length_header)
+        SectionHeader(stringResource(Res.string.breath_length_header))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SESSION_MINUTES.forEachIndexed { index, minutes ->
                 SegmentedButton(
@@ -218,15 +217,16 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         }
         NumberField(
             value = state.typedMinutes,
+            onValueChange = { onIntent(BreathIntent.ChangeMinutes(it)) },
             label = stringResource(Res.string.breath_minutes_label),
             error = stringResource(
                 Res.string.breath_minutes_error,
                 MIN_SESSION_MINUTES.toString(),
                 MAX_SESSION_MINUTES.toString(),
             ).takeIf { state.minutes == null },
-            tag = BreathTags.MINUTES,
             keyboardType = KeyboardType.Decimal,
-        ) { onIntent(BreathIntent.ChangeMinutes(it)) }
+            modifier = Modifier.testTag(BreathTags.MINUTES),
+        )
         Spacer(Modifier.height(8.dp))
         DizzyNote()
     }
@@ -244,12 +244,13 @@ private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit)
         BreathPattern.EVEN -> Unit
         BreathPattern.BOX -> NumberField(
             value = state.typedBoxSeconds,
+            onValueChange = { onIntent(BreathIntent.ChangeBoxSeconds(it)) },
             label = stringResource(Res.string.breath_box_seconds_label),
             error = secondsError(BOX_SECONDS).takeIf { state.boxSeconds == null },
-            tag = BreathTags.BOX_SECONDS,
-        ) { onIntent(BreathIntent.ChangeBoxSeconds(it)) }
+            modifier = Modifier.testTag(BreathTags.BOX_SECONDS),
+        )
         BreathPattern.OM -> {
-            Header(Res.string.breath_om_seconds_label)
+            SectionHeader(stringResource(Res.string.breath_om_seconds_label))
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 OM_SECONDS.forEachIndexed { index, seconds ->
                     SegmentedButton(
@@ -269,38 +270,6 @@ private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit)
 @Composable
 private fun secondsError(range: IntRange) =
     stringResource(Res.string.breath_seconds_error, range.first.toString(), range.last.toString())
-
-/** Shows [error] below the field when there is one. */
-@Composable
-private fun NumberField(
-    value: String,
-    label: String,
-    error: String?,
-    tag: String,
-    keyboardType: KeyboardType = KeyboardType.Number,
-    onChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        modifier = Modifier.fillMaxWidth().testTag(tag),
-    )
-}
-
-@Composable
-private fun Header(text: StringResource) {
-    Text(
-        stringResource(text),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-    )
-}
 
 @Composable
 private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Boolean, onSelect: () -> Unit) {
