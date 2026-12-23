@@ -7,8 +7,27 @@ import kotlinx.coroutines.flow.asStateFlow
 /** What the app can be asked to open from outside, such as from the widget. */
 sealed interface WidgetTarget
 
-/** The sections that can be opened from outside the app, such as from the widget. In the order of Home's tiles. */
+/**
+ * The sections that can be opened from outside the app, such as from the widget. In the order of Home's tiles.
+ * Backup files hold these names, so they can never change.
+ */
 enum class Shortcut : WidgetTarget { JAPA, SANKALPA, BREATHE, SILENCE, LOTUS }
+
+/**
+ * The id of the shortcut on Home that opens the same page, which `AppNavigationTest` checks. Null for Breathe: each of
+ * its shortcuts opens one rhythm.
+ */
+val Shortcut.homeShortcutId: String?
+    get() = when (this) {
+        Shortcut.JAPA -> "japa"
+        Shortcut.SANKALPA -> "sankalpa"
+        Shortcut.BREATHE -> null
+        Shortcut.SILENCE -> "silence"
+        Shortcut.LOTUS -> "lotus"
+    }
+
+/** Whether one of Home's shortcuts, with these [homeIds], opens the same page. */
+internal fun Shortcut.isCoveredBy(homeIds: Set<String>): Boolean = homeShortcutId in homeIds
 
 /** One of the shortcuts on Home, by its id there. */
 data class HomeShortcut(val id: String) : WidgetTarget

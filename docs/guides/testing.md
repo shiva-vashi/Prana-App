@@ -127,12 +127,18 @@ reads the screen and checks the expected texts.
 - **Group reset:** it finishes a count in the group, checks that it is locked and that a higher goal unlocks it,
   resets the group and checks that it can be counted again.
 - **Widget:** it chooses the widget's buttons, checks them on the launcher, opens a section, Reminders and the last count
-  from there, and takes a shortcut away in the app to see it leave the widget. It also drags a section to the front.
+  from there, and takes a shortcut away in the app to see it leave the widget. It puts the pond on Home and checks that its
+  section leaves the widget and that the widget's page says why. It also drags a section to the front.
+  Last it drags the widget's edges on the launcher: at one cell its two buttons must be above each other, at two cells
+  beside each other. Then the widget gets its old size back. Before these changes it saves a backup; at the end it also
+  changes the order on Home, restores the backup, and checks that the widget's buttons, the order of its sections and
+  that of Home's shortcuts come back. That a widget added after a restore gets the buttons left over is only in the
+  unit tests. Larger grids and a turned phone are only in the unit tests.
   Add the debug app's widget to the launcher's first page by hand once; without it this part fails and says so.
-- **Shortcuts:** it touches and holds one, changes their order with the arrows and by dragging, adds up to the
-  limit of five, opens one, and hides and shows the row in Settings.
+- **Shortcuts:** it touches and holds one, checks that the groups start closed, opens and closes one, changes the
+  order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.
 - **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
-  the widget's buttons, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
+  the widget's buttons and size, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
 - **Silence** isn't in the smoke test yet. Unit tests cover its course, its bell and its pages.
 - To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact

@@ -8,6 +8,7 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.crash.CrashReports
 import com.shivavashi.prana.feature.crash.recordCrashes
 import com.shivavashi.prana.feature.shortcuts.ChosenShortcuts
+import com.shivavashi.prana.feature.widget.HomeShortcutsSource
 import com.shivavashi.prana.feature.widget.ShortcutsWidget
 import com.shivavashi.prana.feature.widget.followHomeShortcuts
 import com.shivavashi.prana.reminder.AndroidReminderController
@@ -19,6 +20,12 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import org.koin.dsl.module
+
+/** The page to choose the widget's buttons and Home's shortcuts are different features. */
+private val widgetSettingsModule = module {
+    single { HomeShortcutsSource(get<ChosenShortcuts>()::observe) }
+}
 
 /** Starts the Koin DI graph once, at process start, and keeps the reminders' alarms right from then on. */
 class PranaApplication : Application() {
@@ -27,7 +34,7 @@ class PranaApplication : Application() {
         val koin = startKoin {
             androidContext(this@PranaApplication)
             // The alarms of reminders and silences are Android code, so they are bound here.
-            modules(appModules + androidReminderModule + androidSilenceModule)
+            modules(appModules + androidReminderModule + androidSilenceModule + widgetSettingsModule)
         }.koin
         koin.get<CrashReports>().recordCrashes()
         registerActivityLifecycleCallbacks(koin.get<AppOnScreen>())

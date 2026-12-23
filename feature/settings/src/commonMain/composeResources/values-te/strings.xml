@@ -32,30 +32,6 @@
     <string name="feedback_details">యాప్: %1$s %2$s\nఫోన్: %3$s\n(పంపే ముందు మీరు ఈ వివరాలను తొలగించవచ్చు.)</string>
     <string name="more_crash">క్రాష్ రిపోర్ట్ పంపండి</string>
     <string name="more_crash_sub">దాన్ని చదవండి, పంపండి లేదా తొలగించండి</string>
-    <string name="backup_title">బ్యాకప్, పునరుద్ధరణ</string>
-    <string name="backup_intro">బ్యాకప్ అంటే మీ లెక్కలు, సమూహాలు, రోజువారీ మొత్తాలు, సంకల్పాలు, మౌనాలు, సెట్టింగ్‌లు ఉన్న ఒక ఫైల్. దాన్ని సురక్షితమైన చోట ఉంచండి, యాప్‌ను మళ్లీ ఇన్‌స్టాల్ చేసినప్పుడు లేదా కొత్త ఫోన్‌లో పునరుద్ధరించండి. ఫైల్ ఎన్‌క్రిప్ట్ చేయబడదు. రిమైండర్లు ఇందులో ఉండవు.</string>
-    <string name="backup_save">ఫైల్‌లోకి బ్యాకప్ చేయండి</string>
-    <string name="backup_restore">ఫైల్ నుండి పునరుద్ధరించండి</string>
-    <string name="backup_confirm_title">అన్నింటినీ మార్చేయాలా?</string>
-    <string name="backup_confirm_body">ఈ బ్యాకప్‌లో %1$s, %2$s ఉన్నాయి. దీన్ని పునరుద్ధరిస్తే ఇప్పుడు యాప్‌లో ఉన్నవన్నీ పోయి, వాటి స్థానంలో ఇది వస్తుంది. దీన్ని వెనక్కి తీసుకోలేరు.</string>
-    <string name="backup_confirm_restore">మార్చేయండి</string>
-    <plurals name="backup_counts">
-        <item quantity="one">%1$d లెక్క</item>
-        <item quantity="other">%1$d లెక్కలు</item>
-    </plurals>
-    <plurals name="backup_groups">
-        <item quantity="one">%1$d సమూహం</item>
-        <item quantity="other">%1$d సమూహాలు</item>
-    </plurals>
-    <string name="backup_saved">బ్యాకప్ సేవ్ అయింది.</string>
-    <string name="backup_save_failed">బ్యాకప్ సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
-    <string name="backup_restored">బ్యాకప్ పునరుద్ధరించబడింది.</string>
-    <string name="backup_restore_failed">పునరుద్ధరించలేకపోయాం. ఏదీ మారలేదు.</string>
-    <string name="backup_read_failed">ఆ ఫైల్‌ను చదవలేకపోయాం. ఏదీ మారలేదు.</string>
-    <string name="backup_too_large">ఆ ఫైల్ చాలా పెద్దది, అది ప్రాణ బ్యాకప్ కాదు. ఏదీ మారలేదు.</string>
-    <string name="backup_invalid">అది ప్రాణ బ్యాకప్ కాదు, లేదా పాడైపోయింది. ఏదీ మారలేదు.</string>
-    <string name="backup_newer">ఆ బ్యాకప్ ప్రాణ కొత్త వెర్షన్‌తో చేసినది. ముందు యాప్‌ను అప్‌డేట్ చేయండి. ఏదీ మారలేదు.</string>
-    <string name="backup_no_picker">ఈ ఫోన్‌లో ఫైల్ ఎంచుకునే యాప్ కనబడలేదు.</string>
     <string name="privacy_updated">చివరిగా మార్చినది: %1$s</string>
     <string name="privacy_read_online">ఆన్‌లైన్‌లో చదవండి</string>
     <string name="about_tagline">ఒక సరళమైన, ప్రైవేట్ జప కౌంటర్.</string>

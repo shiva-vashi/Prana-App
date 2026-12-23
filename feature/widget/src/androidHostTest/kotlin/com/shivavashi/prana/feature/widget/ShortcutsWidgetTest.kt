@@ -6,7 +6,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Bundle
 import android.os.Looper
+import android.util.SizeF
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -56,17 +58,26 @@ class ShortcutsWidgetTest {
     private fun drawn(
         choice: WidgetChoice = WidgetChoice(Shortcut.entries),
         home: List<HomeButton> = emptyList(),
-    ): ViewGroup = ShortcutsWidget.views(context, choice, home).apply(context, FrameLayout(context)) as ViewGroup
+        size: SizeF = SizeF(276f, 96f),
+    ): ViewGroup =
+        ShortcutsWidget.views(context, choice, home, listOf(size)).apply(context, FrameLayout(context)) as ViewGroup
 
     private val gayatri = HomeButton("count:7", "📿", "Gayatri")
     private val om = HomeButton("breathe:OM", "🕉️", "Om")
 
-    private fun labels(widget: View) =
-        (widget as ViewGroup).children.map { it.findViewById<TextView>(R.id.widget_label).text.toString() }.toList()
+    private fun buttons(widget: View) =
+        (widget as ViewGroup).children.flatMap { row -> (row as ViewGroup).children }.toList()
+
+    private fun label(button: View) = button.findViewById<TextView>(R.id.widget_label)
+
+    private fun labels(widget: View) = buttons(widget).map { label(it).text.toString() }
+
+    private fun buttonsPerRow(widget: View) =
+        (widget as ViewGroup).children.map { (it as ViewGroup).childCount }.toList()
 
     @Test
     fun eachButton_opensTheAppAtItsSection() {
-        val buttons = drawn().children.toList()
+        val buttons = buttons(drawn())
         assertEquals(Shortcut.entries.size, buttons.size)
         buttons.zip(Shortcut.entries).forEach { (button, shortcut) ->
             button.performClick()
@@ -83,13 +94,40 @@ class ShortcutsWidgetTest {
     }
 
     @Test
-    fun homesShortcuts_areInARowAboveTheSections() {
+    fun homesShortcuts_comeBeforeTheSections() {
         val widget = drawn(WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true), listOf(om, gayatri))
-        assertEquals(listOf(listOf("Om", "Gayatri"), listOf("Lotus")), widget.children.map(::labels).toList())
+        assertEquals(listOf("Om", "Gayatri", "Lotus"), labels(widget))
+    }
+
+    private val lotus = HomeButton("lotus", "🌸", "Lotus pond")
+
+    @Test
+    fun aSectionThatHomesShortcutsOpen_isNotThereTwice() {
+        val sections = listOf(Shortcut.LOTUS, Shortcut.SANKALPA)
+        val widget = drawn(WidgetChoice(sections, hasHomeShortcuts = true), listOf(om, lotus))
+        assertEquals(listOf("Om", "Lotus pond", "Sankalpa"), labels(widget))
     }
 
     @Test
-    fun homesShortcutsAlone_areTheOnlyRow() {
+    fun whenHomesShortcutsOpenEverySection_theyAreTheOnlyButtons() {
+        val widget = drawn(WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true), listOf(lotus))
+        assertEquals(listOf("Lotus pond"), labels(widget))
+    }
+
+    @Test
+    fun aSectionOnHomeToo_staysOnAWidgetWithoutHomesShortcuts() {
+        assertEquals(listOf("Lotus"), labels(drawn(WidgetChoice(listOf(Shortcut.LOTUS)), listOf(lotus))))
+    }
+
+    @Test
+    fun aShortcutToOnePartOfASection_doesNotReplaceTheSection() {
+        val parts = listOf("breathe:EVEN", "breathe:BOX", "breathe:OM", "japa.last", "sankalpa:7")
+        val covered = Shortcut.entries.filter { it.isCoveredBy(parts.toSet()) }
+        assertEquals(emptyList(), covered)
+    }
+
+    @Test
+    fun homesShortcutsAlone_areTheOnlyButtons() {
         val widget = drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(gayatri))
         assertEquals(listOf("Gayatri"), labels(widget))
     }
@@ -107,7 +145,8 @@ class ShortcutsWidgetTest {
 
     @Test
     fun aHomeShortcut_opensTheAppWithItsId() {
-        drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(om, gayatri)).children.last().performClick()
+        val widget = drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(om, gayatri))
+        buttons(widget).last().performClick()
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(launcher, intent.component)
         assertEquals(HomeShortcut("count:7"), intent.shortcut())
@@ -144,6 +183,24 @@ class ShortcutsWidgetTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
+    fun aSection_comesBackWhenItsShortcutLeavesHome() = runTest(UnconfinedTestDispatcher()) {
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
+        val choice = WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true)
+        WidgetChoices(context)[id] = choice
+        val home = MutableStateFlow(listOf(onHome("count:7", "Gayatri"), onHome("lotus", "Lotus pond")))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            ShortcutsWidget.followHomeShortcuts(context, home, DefaultLogger())
+        }
+        assertEquals(listOf("Gayatri", "Lotus pond"), labels(manager.getViewFor(id)))
+
+        home.value = home.value.take(1)
+        assertEquals(listOf("Gayatri", "Lotus"), labels(manager.getViewFor(id)))
+        assertEquals(choice, WidgetChoices(context)[id])
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
     fun aPlacedWidget_followsAgainAfterAFailure() = runTest(UnconfinedTestDispatcher()) {
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         val id = manager.createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
@@ -165,13 +222,95 @@ class ShortcutsWidgetTest {
 
     @Test
     fun thePickersPreview_showsTheDefaultButtons() {
-        val preview = LayoutInflater.from(context).inflate(R.layout.widget_shortcuts, null) as ViewGroup
-        val buttons = preview.children.map { button ->
+        val preview = LayoutInflater.from(context).inflate(R.layout.widget_shortcuts, null)
+        val buttons = buttons(preview).map { button ->
             (button as ViewGroup).children.map { (it as TextView).text.toString() }.toList()
         }
         val expected = Shortcut.entries.filter { it in WidgetChoices.DEFAULT.sections }
             .map { listOf(it.emoji, context.getString(it.label)) }
-        assertEquals(expected, buttons.toList())
+        assertEquals(expected, buttons)
+    }
+
+    private val fiveOnHome = List(5) { HomeButton("count:$it", "📿", "Count $it") }
+
+    /** The most there can be: a section isn't there if one of Home's shortcuts opens it. */
+    @Test
+    fun inTheSmallestWidget_tenButtonsAreIcons_thatStillSayTheirNameAndOpenTheirPage() {
+        val everything = WidgetChoice(Shortcut.entries, hasHomeShortcuts = true)
+        val buttons = buttons(drawn(everything, fiveOnHome, SizeF(50f, 50f)))
+        val names = fiveOnHome.map { it.name } + Shortcut.entries.map { context.getString(it.label) }
+        assertEquals(names, buttons.map { it.contentDescription })
+        assertEquals(setOf(View.GONE), buttons.map { label(it).visibility }.toSet())
+        val opened = buttons.map {
+            it.performClick()
+            shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity.shortcut()
+        }
+        assertEquals(fiveOnHome.map { HomeShortcut(it.id) } + Shortcut.entries, opened)
+    }
+
+    @Test
+    fun aButtonWithItsName_hasNoDescriptionThatRepeatsIt() {
+        val button = buttons(drawn()).first()
+        assertEquals(View.VISIBLE, label(button).visibility)
+        assertNull(button.contentDescription)
+    }
+
+    @Test
+    fun aName_hasTwoLinesOnlyInAButtonThatIsHighEnough() {
+        val sections = WidgetChoice(listOf(Shortcut.LOTUS))
+        assertEquals(2, label(buttons(drawn(sections, size = SizeF(276f, 96f))).single()).maxLines)
+        assertEquals(1, label(buttons(drawn(sections, size = SizeF(276f, 60f))).single()).maxLines)
+    }
+
+    private fun options(vararg sizes: SizeF) =
+        Bundle().apply { putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(*sizes)) }
+
+    @Test
+    fun aResize_redrawsThePlacedWidget() {
+        val manager = AppWidgetManager.getInstance(context)
+        val id = shadowOf(manager).createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
+        assertEquals(listOf(3), buttonsPerRow(shadowOf(manager).getViewFor(id)))
+
+        val narrow = options(SizeF(84f, 416f))
+        manager.updateAppWidgetOptions(id, narrow)
+        ShortcutsWidget().onAppWidgetOptionsChanged(context, manager, id, narrow)
+
+        val widget = shadowOf(manager).getViewFor(id)
+        assertEquals(listOf(1, 1, 1), buttonsPerRow(widget))
+        assertEquals(listOf("Japa", "Breathe", "Silence"), labels(widget))
+    }
+
+    @Test
+    fun theSizes_areThoseOfTheLauncher_eachOnce() {
+        val upright = SizeF(179f, 416f)
+        val turned = SizeF(320f, 180f)
+        assertEquals(listOf(upright, turned), widgetSizes(options(upright, turned, upright)))
+    }
+
+    @Test
+    fun moreSizesThanAWidgetCanHave_areCutOff() {
+        val sizes = widgetSizes(options(*Array(20) { SizeF(100f + it, 100f) }))
+        assertEquals(16, sizes.size)
+        ShortcutsWidget.views(context, WidgetChoices.DEFAULT, emptyList(), sizes)
+    }
+
+    @Test
+    fun aLauncherThatTellsOnlyTheRange_givesOneSizeUprightAndOneOnItsSide() {
+        val range = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100)
+        }
+        assertEquals(listOf(SizeF(180f, 100f), SizeF(320f, 60f)), widgetSizes(range))
+    }
+
+    @Test
+    fun aLauncherThatTellsNoSize_getsTheDefaultButtonsInARow() {
+        assertEquals(1, widgetSizes(Bundle()).size)
+        assertEquals(widgetSizes(Bundle()), widgetSizes(options()))
+        val widget = drawn(WidgetChoices.DEFAULT, size = widgetSizes(Bundle()).single())
+        assertEquals(listOf(3), buttonsPerRow(widget))
     }
 
     @Test

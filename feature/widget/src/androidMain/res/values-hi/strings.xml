@@ -11,7 +11,9 @@
     <string name="widget_settings_hint">चुनें कि विजेट क्या खोले, कम से कम एक।</string>
     <string name="widget_home_shortcuts">होम के शॉर्टकट</string>
     <string name="widget_home_shortcuts_hint">विजेट तब वही दिखाता है जो होम पर सबसे ऊपर है, आपकी गिनतियों, समूहों और संकल्पों के नाम भी। फ़ोन की होम स्क्रीन देखने वाला कोई भी उन्हें पढ़ सकता है।</string>
+    <string name="widget_already_in_home">होम के शॉर्टकट में पहले से है</string>
     <string name="widget_order">विजेट पर, इसी क्रम में</string>
+    <string name="widget_order_covered">जो होम के शॉर्टकट में पहले से है, वह केवल वहीं दिखता है।</string>
     <string name="widget_save">सहेजें</string>
     <string name="widget_cancel">रद्द करें</string>
 </resources>

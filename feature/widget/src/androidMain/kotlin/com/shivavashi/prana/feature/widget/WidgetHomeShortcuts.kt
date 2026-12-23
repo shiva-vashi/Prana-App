@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import org.json.JSONArray
 
+/** Home's shortcuts now, for [WidgetSettingsActivity]. The app binds it, because features don't know each other. */
+fun interface HomeShortcutsSource {
+    fun observe(): Flow<List<AppShortcut>>
+}
+
 /** One of Home's shortcuts as a widget shows it, its name in the app's language. */
 internal data class HomeButton(val id: String, val icon: String, val name: String)
 

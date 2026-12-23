@@ -60,6 +60,7 @@
         ":feature:counter",
         ":feature:reminder",
         ":feature:settings",
+        ":feature:backup",
         ":composeApp",
         ":core:domain",
         ":core:data",

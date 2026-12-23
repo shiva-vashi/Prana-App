@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.settings.backup
+package com.shivavashi.prana.feature.backup
 
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver

@@ -126,7 +126,8 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/reminder/` | Reminders page (talks to the phone through `ReminderController`) |
-| `feature/settings/` | More, Settings, About, Privacy and Licences pages, backup and restore |
+| `feature/settings/` | More, Settings, About, Privacy and Licences pages |
+| `feature/backup/` | Back up to a file and restore from it |
 | `feature/breath/` | Breath and Om timer |
 | `feature/silence/` | Timed silence with its form and insights |
 | `feature/sankalpa/` | Sankalpas: vows of daily actions |

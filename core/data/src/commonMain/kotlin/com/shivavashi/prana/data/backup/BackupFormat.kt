@@ -11,6 +11,7 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_BACKUP_WIDGETS
 import com.shivavashi.prana.model.MAX_SHORTCUTS
 import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
@@ -23,6 +24,7 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.WidgetButtons
 import com.shivavashi.prana.model.isGroupTargetDate
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
@@ -37,9 +39,10 @@ import kotlin.time.Instant
 internal object BackupFormat {
     /**
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
-     * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`.
+     * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
+     * 8 added `widgets`.
      */
-    const val VERSION = 7
+    const val VERSION = 8
     private const val FIRST_WITH_ACTIONS = 4
     private const val MARKER = "prana-backup"
 
@@ -127,6 +130,7 @@ internal object BackupFormat {
         breath = breath?.let { BackupBreath(it.pattern, it.boxSeconds, it.omSeconds, it.minutes) },
         lastCountedId = lastCountedId,
         shortcuts = shortcuts,
+        widgets = widgets.map { BackupWidget(it.sections, it.hasHomeShortcuts) },
     )
 
     /** Only for saved sessions, which have every answer. */
@@ -172,7 +176,8 @@ internal object BackupFormat {
         require(daily.all { it.countId in countIds })
         require(lastCountedId == null || lastCountedId in countIds)
         shortcuts?.requireUnique()
-        require(shortcuts == null || shortcuts.size <= MAX_SHORTCUTS && shortcuts.all(SHORTCUT_ID::matches))
+        require(shortcuts == null || shortcuts.size <= MAX_SHORTCUTS && shortcuts.all(SHORTCUT_NAME::matches))
+        require(widgets.size <= MAX_BACKUP_WIDGETS)
         return BackupData(
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
@@ -200,6 +205,7 @@ internal object BackupFormat {
             breath = breath?.toDomain(),
             lastCountedId = lastCountedId,
             shortcuts = shortcuts?.withoutDeleted(countIds, groupIds, vows.map { it.id }.toSet()),
+            widgets = widgets.map { it.toDomain() },
         )
     }
 
@@ -293,6 +299,13 @@ internal object BackupFormat {
         return BreathChoices(pattern, boxSeconds, omSeconds, minutes)
     }
 
+    /** The widget leaves out a name that it doesn't know, so any will do, like the ids of Home's shortcuts. */
+    private fun BackupWidget.toDomain(): WidgetButtons {
+        require(homeShortcuts || sections.isNotEmpty())
+        require(sections.size <= MAX_SECTIONS && sections.requireUnique().all(SHORTCUT_NAME::matches))
+        return WidgetButtons(sections, homeShortcuts)
+    }
+
     private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
 
     private fun instant(millis: Long): Instant {
@@ -320,8 +333,11 @@ internal object BackupFormat {
     private const val MAX_BREATH = 99
     private const val SECONDS_PER_MINUTE = 60
 
-    // Not only the known ones: a shortcut can go away in a later version.
-    private val SHORTCUT_ID = Regex("[A-Za-z0-9.:_-]{1,100}")
+    // More than the app will ever have.
+    private const val MAX_SECTIONS = 50
+
+    // Not only the known ones: a shortcut or a section can go away in a later version.
+    private val SHORTCUT_NAME = Regex("[A-Za-z0-9.:_-]{1,100}")
 }
 
 @Serializable
@@ -345,6 +361,7 @@ internal data class BackupFile<V>(
     val breath: BackupBreath? = null,
     val lastCountedId: Long? = null,
     val shortcuts: List<String>? = null,
+    val widgets: List<BackupWidget> = emptyList(),
 )
 
 @Serializable
@@ -428,3 +445,6 @@ internal data class BackupSilence(
 
 @Serializable
 internal data class BackupBreath(val pattern: String, val boxSeconds: Int, val omSeconds: Int, val minutes: Double)
+
+@Serializable
+internal data class BackupWidget(val sections: List<String>, val homeShortcuts: Boolean)

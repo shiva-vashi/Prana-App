@@ -345,13 +345,27 @@ any time, and the copy is there without waiting for the database. After an error
 Turning the row off in Settings hides it on Home only. A widget that has nothing else and finds no shortcuts shows
 the default sections.
 
-The widget has no regular updates. It is drawn again when its buttons are chosen, when the language changes and when the
-app opens, because the launcher doesn't know a language chosen for Prana alone.
+A chosen section is left out while one of Home's shortcuts on the widget opens the same page (`Shortcut.homeShortcutId`).
+Breathe never is, because each of its shortcuts opens one rhythm. The saved choice stays as it is, so the section comes
+back when the shortcut leaves Home. `WidgetSettingsActivity` marks such sections as soon as Home's shortcuts are ticked.
+The copy is still empty then, so it reads them from `HomeShortcutsSource`, which `PranaApplication` binds.
+
+The widget has no regular updates. It is drawn again when its buttons are chosen, when it is resized, when the language
+changes and when the app opens, because the launcher doesn't know a language chosen for Prana alone.
+
+`widgetGrid` divides the buttons over rows for the size of the widget: Home's shortcuts first, then the sections. It takes
+the roomiest look that fits every button, down to the icon alone, with the name for screen readers. Of the rows with that
+look it takes those that leave a button the most room on its shorter side. A button stands alone below fuller rows only where
+no more even split has room for the names. The launcher tells the sizes it gives the widget, usually one upright and one on
+its side, and `ShortcutsWidget` gives it views for each, at most 16. So turning the phone needs no new drawing. A launcher
+that tells only a range of sizes gets views for its two ends, and one that tells nothing gets views for 3 by 1 cells.
 
 A new widget starts with Japa, Breathe and Silence. The launcher opens `WidgetSettingsActivity` when the user edits the
 widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice,
 with the order of the sections, is kept for each widget id, removed with the widget, and moved to the new ids when
-Android restores the phone.
+Android restores the phone. A backup file holds the choices too. Restoring one gives them to the placed widgets and draws
+those again; the rest goes to the next widgets the user adds, in `onUpdate` or, if the launcher opens it first, in
+`WidgetSettingsActivity`. See [the data models](../reference/data-models.md#database-schema).
 
 ## Reporting a crash
 

@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.settings.backup
+package com.shivavashi.prana.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

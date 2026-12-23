@@ -86,9 +86,12 @@ The settings for the whole app (`CounterSettings`): theme, sound, haptics, the l
 | --- | --- | --- |
 | `export()` | `Outcome<ByteArray>` | A backup of everything, read in one transaction |
 | `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
-| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
+| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction, then the widgets' buttons; if only those fail, it logs that and succeeds. Pass data from `read` |
 
-`BackupScreen` (`:feature:settings`) picks files through `BackupFilePicker`:
+`WidgetButtonsRepository` (`:core:domain`) reads and restores the buttons of the placed widgets: `placed()` and
+`restore(saved)`. `:feature:widget` binds it for each platform; on iOS, which has no widgets, it does nothing.
+
+`BackupScreen` (`:feature:backup`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.
 
 ## `ReminderRepository` (`:core:domain`)
@@ -217,14 +220,23 @@ fun NavGraphBuilder.settingsSection(
     settingsFields: SettingsFields,
     onEditShortcuts: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenBackup: () -> Unit,
     hasCrashReport: @Composable () -> Boolean,
     onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 )
 ```
 
-Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
+Routes: `MoreRoute`, `SettingsRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
 `settingsFields` are the fields on the Settings page, which saves each change at once.
+
+## Feature entry point (`:feature:backup`)
+
+```kotlin
+fun NavGraphBuilder.backupSection(onBack: () -> Unit)
+```
+
+Route: `BackupRoute`.
 
 ## Feature entry point (`:feature:crash`)
 
@@ -244,9 +256,14 @@ shortcuts (`HomeShortcut`). `IncomingShortcuts` hands it to `AppNavHost`, and
 `ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
 opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
 `ShortcutsWidget.followHomeShortcuts(context, shortcuts, logger)` keeps the widgets the same as Home; `PranaApplication` gives it
-`ChosenShortcuts.observe()` from `:feature:shortcuts`. To add a section, add it to `Shortcut`
-in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
-`AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
+`ChosenShortcuts.observe()` from `:feature:shortcuts`. It binds the same flow as `HomeShortcutsSource`, which
+`WidgetSettingsActivity` needs from Koin. `Shortcut.homeShortcutId` is the id of the shortcut on Home that opens the same
+page as the section, or null; the widget doesn't show both.
+
+To add a section, add it to `Shortcut`
+in the order of Home's tiles, with its `homeShortcutId`, its emoji and label in `ShortcutsWidget.kt` and its route in
+`AppNavHost`. `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages,
+or if a `homeShortcutId` opens another page.
 
 ## App start page (`:composeApp`)
 
@@ -262,7 +279,8 @@ one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. 
 fun NavGraphBuilder.shortcutsSection(onBack: () -> Unit)
 ```
 
-Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
+Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin.
+The page shows each `title` as a heading that opens and closes its group; all start closed:
 
 ```kotlin
 interface ShortcutSource {

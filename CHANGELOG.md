@@ -23,10 +23,13 @@ workflow.
   migration `20.sqm`, schema version 21).
 - **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
   Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them and,
-  by dragging or with arrows, their order. Each widget keeps its own choice,
-  which is not in backup files. **Home's shortcuts**, off at first, adds a row with the same shortcuts as on Home, which
-  opens the same pages and changes with them; the names of your counts, groups and sankalpas can then be read on the
-  phone's home screen. The widget can be resized, follows the phone's light or dark mode and is in the app's language.
+  by dragging or with arrows, their order. Each widget keeps its own choice.
+  **Home's shortcuts**, off at first, puts the same shortcuts as on Home before the sections. They
+  open the same pages and change with Home. A section whose page is already among them is not on the widget twice: the
+  page to choose the buttons says "Already in Home's shortcuts" under it, and it comes back when that shortcut leaves
+  Home. The names of your counts, groups and sankalpas can then be read on the
+  phone's home screen. The widget can be resized: its buttons then form more or fewer rows
+  and columns, and where there is no room for names it shows only the icons. It follows the phone's light or dark mode and is in the app's language.
   A tap never ends a silence or a breathing session.
 - **Crash reports, sent only by you:** after a crash the app asks once whether to send a report. Sending opens the email
   app with the report attached (the share menu without an email app, and on iPhone). More → Send crash report shows it,
@@ -37,9 +40,14 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
-- **Backups hold more:** the last choices on the Breathe page, the last count and Home's shortcuts. Backup files are
-  now version 7. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
-- Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa. It has
+- **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
+  Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
+- **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
+  the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
+  next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
+  app or in backup files.
+- Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
   parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
   It leaves the app before a reminder's alarm, because Prana shows none while it is open.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their

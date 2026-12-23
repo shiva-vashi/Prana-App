@@ -27,11 +27,12 @@ import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_edit
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Stable tags for UI tests. Those that end in PREFIX are followed by the shortcut's id. */
+/** Stable tags for UI tests. Those that end in PREFIX are followed by the shortcut's id, or the group's key. */
 object ShortcutsTags {
     const val ROW = "shortcuts_row"
     const val HOME_PREFIX = "shortcuts_home_"
     const val LIST = "shortcuts_list"
+    const val GROUP_PREFIX = "shortcuts_group_"
     const val CHOICE_PREFIX = "shortcuts_choice_"
 }
 

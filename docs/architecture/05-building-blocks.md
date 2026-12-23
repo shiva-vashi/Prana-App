@@ -40,6 +40,7 @@ flowchart TD
     app --> widget[":feature:widget"]
     app --> shortcuts[":feature:shortcuts"]
     app --> settings[":feature:settings"]
+    app --> backup[":feature:backup"]
     app --> breath[":feature:breath"]
     app --> sankalpa[":feature:sankalpa"]
     app --> lotus[":feature:lotus"]
@@ -55,6 +56,8 @@ flowchart TD
     reminder --> designsystem
     settings --> domain
     settings --> designsystem
+    backup --> domain
+    backup --> designsystem
     silence --> domain
     silence --> designsystem
     lotus --> domain
@@ -76,6 +79,7 @@ flowchart TD
     crash --> common
     crash --> designsystem
     widget --> common
+    widget --> domain
     widget --> designsystem
     shortcuts --> domain
     shortcuts --> designsystem
@@ -86,7 +90,7 @@ Features depend on `:core:domain` interfaces, never on `:core:data`. Only the ap
 module sees the implementations and wires them through Koin.
 
 Features don't depend on each other either. Where one leads to another, or shows a piece of another, the app
-module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminders page, and
+module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminders and backup pages, and
 `GlobalSettingsFields` from `:feature:counter`, so the Settings page and the ⚙ dialog on the Japa page show the same fields.
 
 ## Modules
@@ -97,7 +101,8 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section, with today's practice from `HomeViewModel`) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights; ViewModels, dialogs, share, and the fields of the app-wide settings (`GlobalSettingsFields`) |
 | `:feature:reminder` | `prana.kmp.feature` | Reminders page: `ReminderScreen`, `ReminderCard`, `PurposeChoice`, `RepeatChoice`, `ReminderViewModel`, the `ReminderController` interface with its iOS implementation, `reminderSection` and `reminderModule` |
-| `:feature:settings` | `prana.kmp.feature` | The pages about the app: More, Settings, About, Privacy and Licences (`MoreScreens`, `SettingsScreen`, `SettingsViewModel`), `AppInfo`, `PlatformActions` (`expect`/`actual`), Back up and restore (`backup/`: `BackupScreen`, `BackupViewModel`, `BackupFilePicker`), `settingsSection` and `settingsModule` |
+| `:feature:settings` | `prana.kmp.feature` | The pages about the app: More, Settings, About, Privacy and Licences (`MoreScreens`, `SettingsScreen`, `SettingsViewModel`), `AppInfo`, `PlatformActions` (`expect`/`actual`), `settingsSection` and `settingsModule` |
+| `:feature:backup` | `prana.kmp.feature` | Back up and restore: `BackupScreen`, `BackupViewModel`, `BackupFilePicker` (`expect`/`actual`), `backupSection` and `backupModule`. The file format and the restore are in `:core:data` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `OmGuide` (the A-U-M bar and the ॐ), `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
@@ -110,7 +115,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state), `retryLater` (starts a failed flow again) |
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `navigateOnce` and `popBackStackSafely` (`navigation/`) |
 | `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
-| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `WidgetSettingsActivity`, where its buttons are chosen and put in order, and `WidgetChoices`, which keeps them; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
+| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `widgetGrid`, which divides its buttons over rows for its size; `WidgetSettingsActivity`, where its buttons are chosen and put in order, and `WidgetChoices`, which keeps them; `AndroidWidgetButtonsRepository`, which puts them in backups; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `HomeShortcutsSource`, which `:androidApp` binds to give that page Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
 | `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
@@ -121,7 +126,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence`, `:feature:crash`, `:feature:widget`, `:feature:shortcuts` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:backup`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence`, `:feature:crash`, `:feature:widget`, `:feature:shortcuts` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |

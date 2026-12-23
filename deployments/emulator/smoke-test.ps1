@@ -27,7 +27,7 @@
   the recorded japa, without an edited total.
 
   Home has its first shortcuts during the test; those chosen before, and the
-  buttons of the widget, are put back at the end.
+  buttons and the size of the widget, are put back at the end.
 
   The debug app must have no reminders and no sankalpas of its own. The Widget
   part needs the debug app's widget on the launcher's first page: add it by hand once.
@@ -643,20 +643,26 @@ function Find-ShortcutChoice([string]$name) {
         Where-Object { $n = $_; $rows | Where-Object { $_.Y1 -le $n.Y1 -and $_.Y2 -ge $n.Y2 } } | Select-Object -First 1
 }
 
-# Scrolls the Edit shortcuts page down to a choice; how far depends on the user's own counts.
-function Find-ShortcutBelow([string]$name) {
+# Scrolls the Edit shortcuts page down until $find finds something; how far depends on the user's own counts.
+function Find-ShortcutBelow([string]$what, [scriptblock]$find) {
     for ($try = 1; $try -le 15; $try++) {
-        $choice = Find-ShortcutChoice $name
-        if ($choice) { return $choice }
+        $found = & $find
+        if ($found) { return $found }
         Adb shell input swipe 540 1700 540 1000 400
         Start-Sleep -Milliseconds 300
     }
-    throw "no shortcut '$name' to choose"
+    throw "no $what on the page"
 }
 
-# Ticks it, and waits until it is ticked.
-function Add-Shortcut([string]$name) {
-    Invoke-Tap (Find-ShortcutBelow $name)
+# Opens or closes a group by its heading, such as "Japa · 1 chosen". All are closed when the page opens.
+function Switch-ShortcutGroup([string]$group) {
+    Invoke-Tap (Find-ShortcutBelow "group '$group'" { Find-Node @(Get-Nodes) "^$group · " })
+}
+
+# Opens its group, ticks it, and waits until it is ticked. The group must be closed.
+function Add-Shortcut([string]$group, [string]$name) {
+    Switch-ShortcutGroup $group
+    Invoke-Tap (Find-ShortcutBelow "shortcut '$name'" { Find-ShortcutChoice $name })
     $null = Wait-For "'$name' to be ticked" {
         $choice = Find-ShortcutChoice $name
         $choice -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $choice.Y1 -and $_.Y2 -ge $choice.Y2 })
@@ -679,7 +685,7 @@ function Move-ByDragging([string]$name, [string]$to) {
     }
 }
 
-# Whether a row on Home or on the widget has the first one to the left of the second.
+# Whether a row on Home has the first one to the left of the second.
 function Test-ShortcutOrder([string]$first, [string]$second, $nodes = @(Get-Nodes)) {
     $a = Find-Node $nodes $first
     $b = Find-Node $nodes $second
@@ -692,10 +698,14 @@ function Invoke-LongPress([string]$label) {
     Adb shell input swipe $x $y $x $y 1200
 }
 
+function Get-WidgetFrame($nodes = @(Get-Nodes)) {
+    $nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and -not $_.Text } | Select-Object -First 1
+}
+
 # What the debug app's widget shows. The release app's widget can be on the same page, with the same names.
 function Get-WidgetNodes {
     $nodes = @(Get-Nodes)
-    $frame = $nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and -not $_.Text } | Select-Object -First 1
+    $frame = Get-WidgetFrame $nodes
     if ($frame) {
         $nodes | Where-Object { $_.X1 -ge $frame.X1 -and $_.X2 -le $frame.X2 -and $_.Y1 -ge $frame.Y1 -and $_.Y2 -le $frame.Y2 }
     }
@@ -705,6 +715,55 @@ function Get-WidgetNodes {
 function Save-Widget {
     Invoke-Taps 'Save'
     Exit-App
+}
+
+# Touches and holds the widget, and drags the handle in the middle of its right or lower edge to x or y. The launcher
+# rounds that to whole cells, at least one.
+function Move-WidgetEdge([ValidateSet('X2', 'Y2')][string]$edge, [int]$to) {
+    $null = Wait-For "the widget's edge to move" {
+        $frame = Wait-For 'the widget' { Get-WidgetFrame }
+        if (-not $script:widgetBefore) { $script:widgetBefore = $frame }
+        $x = [int](($frame.X1 + $frame.X2) / 2); $y = [int](($frame.Y1 + $frame.Y2) / 2)
+        Adb shell input swipe $x $y $x $y 1200
+        Start-Sleep -Milliseconds 800
+        if ($edge -eq 'X2') { Adb shell input swipe $frame.X2 $y $to $y 700 }
+        else { Adb shell input swipe $x $frame.Y2 $x $to 700 }
+        Start-Sleep -Milliseconds 500
+        # Takes the handles away.
+        Adb shell input keyevent 3
+        $now = Wait-For 'the widget' { Get-WidgetFrame }
+        # Near enough: the launcher has nothing smaller, or rounded it to a cell. If not, the drag missed the handle.
+        [math]::Abs($now.$edge - $to) -lt ($now.$edge - $now.($edge -replace '2', '1')) * 0.75
+    } -Seconds 25
+}
+
+# The size it had before the first drag.
+function Restore-WidgetSize {
+    $before = $script:widgetBefore
+    if (-not $before) { return }
+    Adb shell input keyevent 3
+    $null = Wait-For 'the old size of the widget' {
+        $frame = Wait-For 'the widget' { Get-WidgetFrame }
+        if ($frame.X2 -ne $before.X2) { Move-WidgetEdge 'X2' $before.X2 }
+        if ($frame.Y2 -ne $before.Y2) { Move-WidgetEdge 'Y2' $before.Y2 }
+        $frame = Get-WidgetFrame
+        $frame.X2 -eq $before.X2 -and $frame.Y2 -eq $before.Y2
+    } -Seconds 40
+    $script:widgetBefore = $null
+}
+
+# Whether the widget has the first one above the second, in one column.
+function Test-WidgetColumn([string]$first, [string]$second, $nodes = @(Get-WidgetNodes)) {
+    $a = Find-Node $nodes $first
+    $b = Find-Node $nodes $second
+    $a -and $b -and $a.Y2 -le $b.Y1 -and $a.X1 -lt $b.X2 -and $b.X1 -lt $a.X2
+}
+
+# Whether the widget has the first one beside the second, in one row.
+function Test-WidgetRow([string]$first, [string]$second, $nodes = @(Get-WidgetNodes)) {
+    $a = Find-Node $nodes $first
+    $b = Find-Node $nodes $second
+    $a -and $b -and $a.X2 -le $b.X1 -and $a.Y1 -lt $b.Y2 -and $b.Y1 -lt $a.Y2
 }
 
 # --- Actions -----------------------------------------------------------------
@@ -1092,10 +1151,12 @@ $reminders = @(
 $shortcuts = @(
     $start
     @{ Name = 'The first shortcuts'; Do = 'run'; Arg = { $null = Wait-For 'their order' { Test-ShortcutOrder 'Silence insights' 'Reminders' } } }
-    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up'; Absent = '=Add a reminder' }
+    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up', '=Japa · 1 chosen', '=Sankalpa · none chosen'; Absent = '=Add a reminder', '=All counts' }
+    @{ Name = 'Open a group'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=All counts'; Unchecked = 'All counts' }
+    @{ Name = 'Close it again'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=Japa · 1 chosen'; Absent = '=All counts' }
     @{ Name = 'Move it up'; Do = 'tap'; Arg = 'Move Reminders up' }
-    @{ Name = 'Add a fourth'; Do = 'run'; Arg = { Add-Shortcut 'All counts' } }
-    @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Om chant' } }
+    @{ Name = 'Add a fourth'; Do = 'run'; Arg = { Add-Shortcut 'Japa' 'All counts' }; Expect = '=Japa · 2 chosen' }
+    @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Breathe' 'Om chant' } }
     @{ Name = 'No more than five'; Do = 'none'; Unchecked = 'Even breath'; Disabled = 'Even breath' }
     @{ Name = 'On Home in that order'; Do = 'run'; Arg = { Invoke-Path '<'; $null = Wait-For 'their order' { (Test-ShortcutOrder 'Reminders' 'Silence insights') -and (Test-ShortcutOrder 'Silence insights' 'All counts') -and (Test-ShortcutOrder 'All counts' 'Om chant') } } }
     @{ Name = 'Drag the last one to the top'; Do = 'run'; Arg = { Invoke-LongPress 'Om chant'; Move-ByDragging 'Om chant' 'Last count' } }
@@ -1124,11 +1185,34 @@ $widget = @(
 
     # The widget follows Home
     @{ Name = 'Edit shortcuts'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Edit shortcuts' }; Expect = '=On Home, in this order' }
-    @{ Name = 'Take one away'; Do = 'run'; Arg = { Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
+    @{ Name = 'Take one away'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa'; Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
     @{ Name = 'It leaves the widget'; Do = 'run'; Arg = { Exit-App }; Expect = '=Reminders', '=Silence insights'; Absent = '=Last count' }
     @{ Name = 'The count left it as well'; Do = 'run'; Arg = { $null = Wait-For 'the count to leave the widget' { -not (Find-Node @(Get-Nodes) $script:counted) } } }
-    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); (Test-ShortcutOrder 'Sankalpa' 'Lotus' $nodes) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
-    @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { Test-ShortcutOrder 'Lotus' 'Sankalpa' @(Get-WidgetNodes) } } }
+
+    # A section that one of Home's shortcuts opens
+    @{ Name = "The section's page on Home"; Do = 'run'; Arg = { Restart-App; Invoke-Path 'More', 'Edit shortcuts'; Add-Shortcut 'Lotus pond' 'Lotus pond' } }
+    @{ Name = 'It is not there twice'; Do = 'run'; Arg = { Exit-App; $null = Wait-For 'the shortcut to replace its section' { $nodes = @(Get-WidgetNodes); (Find-Node $nodes 'Lotus pond') -and (Find-Node $nodes 'Sankalpa') -and -not (Find-Node $nodes 'Lotus') } } }
+    @{ Name = "The widget's page says so"; Do = 'run'; Arg = { Open-WidgetSettings }; Expect = "=Already in Home's shortcuts", "=What is already in Home's shortcuts shows only there."; Checked = 'Lotus' }
+    @{ Name = "Not without Home's shortcuts"; Do = 'switch'; Arg = "Home's shortcuts", $false; Absent = "already in Home's shortcuts", "Already in Home's shortcuts"; Checked = 'Lotus' }
+    # A backup keeps the widget's buttons. The steps up to the restore change them, and last also Home's shortcuts.
+    @{ Name = 'Back up'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'More', 'Back up and restore'; Save-BackupFile }; Expect = '=Backup saved.' }
+
+    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); ((Test-WidgetRow 'Sankalpa' 'Lotus' $nodes) -or (Test-WidgetColumn 'Sankalpa' 'Lotus' $nodes)) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
+    @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { (Test-WidgetRow 'Lotus' 'Sankalpa') -or (Test-WidgetColumn 'Lotus' 'Sankalpa') } } }
+
+    # Another size: one cell has room for the two only above each other, two cells beside each other
+    @{ Name = 'Made small: one column'; Do = 'run'; Arg = { $frame = Get-WidgetFrame; Move-WidgetEdge 'Y2' ($frame.Y1 + 100); Move-WidgetEdge 'X2' ($frame.X1 + 100); $null = Wait-For 'one column' { Test-WidgetColumn 'Lotus' 'Sankalpa' } } }
+    @{ Name = 'Made wider: one row'; Do = 'run'; Arg = { $frame = Get-WidgetFrame; Move-WidgetEdge 'X2' ($frame.X2 + ($frame.X2 - $frame.X1) * 1.2); $null = Wait-For 'one row' { Test-WidgetRow 'Lotus' 'Sankalpa' } } }
+    @{ Name = 'They open their page there'; Do = 'run'; Arg = { Invoke-Tap (Find-Node @(Get-WidgetNodes) 'Sankalpa') }; Expect = '=Sankalpa'; Absent = '=Lotus' }
+    @{ Name = 'Back to its old size'; Do = 'run'; Arg = { Exit-App; Restore-WidgetSize } }
+
+    # Back to the buttons in the backup
+    @{ Name = 'Another order on Home'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'More', 'Edit shortcuts', 'Move Reminders up'; Restart-App; $null = Wait-For 'their new order' { Test-ShortcutOrder 'Reminders' 'Silence insights' } } }
+    @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
+    @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
+    @{ Name = 'The buttons are back'; Do = 'run'; Arg = { Exit-App; $null = Wait-For "Home's shortcuts and the section on the widget" { $nodes = @(Get-WidgetNodes); (Find-Node $nodes 'Silence insights') -and (Find-Node $nodes 'Reminders') -and (Find-Node $nodes 'Lotus pond') -and (Find-Node $nodes 'Sankalpa') -and -not (Find-Node $nodes 'Lotus') } } }
+    @{ Name = 'So is the order of the sections'; Do = 'run'; Arg = { Open-WidgetSettings; $null = Find-ShortcutBelow 'Sankalpa above Lotus' { $nodes = @(Get-Nodes); $a = Find-Node $nodes 'Move Sankalpa down'; $b = Find-Node $nodes 'Move Lotus up'; $a -and $b -and $a.Y1 -lt $b.Y1 } } }
+    @{ Name = "And that of Home's shortcuts"; Do = 'run'; Arg = { Restart-App; $null = Wait-For 'their old order' { (Test-ShortcutOrder 'Silence insights' 'Reminders') -and (Test-ShortcutOrder 'Reminders' 'Lotus pond') } } }
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 
@@ -1145,6 +1229,7 @@ $i = 0
 $script:backupFile = $null
 $script:madeFiles = @()
 $script:isRoot = $false
+$script:widgetBefore = $null
 # Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
 $null = Get-Nodes
 Set-Animations $false
@@ -1188,6 +1273,7 @@ foreach ($step in $steps) {
 
 # Also after a failed step; only ever the files this run made.
 foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
+try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
 Restore-Animations
 Restore-Choices
 Exit-Root

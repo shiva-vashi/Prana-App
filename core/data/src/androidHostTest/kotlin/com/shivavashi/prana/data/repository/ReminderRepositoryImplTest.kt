@@ -20,7 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.time.Clock
 
 /** The reminders against the real queries, and that backup and restore leave them alone. */
 class ReminderRepositoryImplTest {
@@ -72,7 +71,7 @@ class ReminderRepositoryImplTest {
         assertIs<AppError.Storage>(assertIs<Outcome.Failure>(reminders.delete(1)).error)
     }
 
-    private val backups by lazy { BackupRepositoryImpl(database, testStorage(), testDispatchers, Clock.System) }
+    private val backups by lazy { testBackups(database) }
 
     private suspend fun export() = assertIs<Outcome.Success<ByteArray>>(backups.export()).value
 

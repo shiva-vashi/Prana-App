@@ -32,6 +32,7 @@ dependencies {
         ":feature:counter",
         ":feature:reminder",
         ":feature:settings",
+        ":feature:backup",
         ":feature:breath",
         ":feature:sankalpa",
         ":feature:lotus",

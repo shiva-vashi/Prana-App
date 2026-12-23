@@ -7,5 +7,9 @@
     <string name="shortcuts_order">होम पर, इसी क्रम में</string>
     <string name="shortcuts_none">अभी कोई नहीं चुना गया।</string>
     <string name="shortcuts_more">अन्य</string>
+    <string name="shortcuts_group_chosen">%1$s · चुने हुए: %2$s</string>
+    <string name="shortcuts_group_none">%1$s · कोई नहीं चुना गया</string>
+    <string name="shortcuts_group_open">खुला हुआ</string>
+    <string name="shortcuts_group_closed">बंद</string>
     <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
 </resources>

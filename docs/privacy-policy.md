@@ -15,7 +15,7 @@ Prana does **not** collect, send or share any of your data. Everything you enter
 
 ## What the app stores
 
-Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
+Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, settings (view, sound, haptics, keep screen on, volume keys, theme), Home's shortcuts and the buttons of your widgets. They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
 
 ## What the app sends
 
@@ -57,7 +57,7 @@ Delete counts, groups, past sankalpas and silences in the app. To remove everyth
 
 If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app.
 
-You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, groups, daily totals, sankalpas, silences and settings, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
+You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
 
 ## Children
 
