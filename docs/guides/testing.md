@@ -116,7 +116,8 @@ reads the screen and checks the expected texts.
 - **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.
-- **Lotus:** it looks at a section up close, and 108 japa grow the pond. It edits the total to
+- **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
+  out again. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
   Then it goes back to the recorded japa, which stays when the count is deleted.
 - **Reminder choices:** it turns off the day the alarm is due and checks in `dumpsys alarm`
