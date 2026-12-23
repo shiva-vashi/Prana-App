@@ -663,9 +663,24 @@ function Add-Shortcut([string]$name) {
     }
 }
 
-# Whether Home's row has the first one to the left of the second.
-function Test-ShortcutOrder([string]$first, [string]$second) {
-    $nodes = @(Get-Nodes)
+# Drags a row's handle to the place of another row, and waits until it is there. Both are in a list to put in order.
+function Move-ByDragging([string]$name, [string]$to) {
+    $from = Wait-Node "Move $name down"
+    $target = Wait-Node "Move $to down"
+    $isUp = $target.Y1 -lt $from.Y1
+    # Screen readers don't get the handle: it is to the right of the arrows.
+    $x = [int]($from.X2 + ($from.X2 - $from.X1) / 2)
+    Adb shell input swipe $x ([int](($from.Y1 + $from.Y2) / 2)) $x ([int](($target.Y1 + $target.Y2) / 2)) 800
+    $null = Wait-For "'$name' to take the place of '$to'" {
+        $nodes = @(Get-Nodes)
+        $a = Find-Node $nodes "Move $name down"
+        $b = Find-Node $nodes "Move $to down"
+        $a -and $b -and $a.Y1 -eq $target.Y1 -and ($a.Y1 -lt $b.Y1) -eq $isUp
+    }
+}
+
+# Whether a row on Home or on the widget has the first one to the left of the second.
+function Test-ShortcutOrder([string]$first, [string]$second, $nodes = @(Get-Nodes)) {
     $a = Find-Node $nodes $first
     $b = Find-Node $nodes $second
     $a -and $b -and $a.X1 -lt $b.X1
@@ -675,6 +690,15 @@ function Invoke-LongPress([string]$label) {
     $node = Wait-Node $label
     $x = [int](($node.X1 + $node.X2) / 2); $y = [int](($node.Y1 + $node.Y2) / 2)
     Adb shell input swipe $x $y $x $y 1200
+}
+
+# What the debug app's widget shows. The release app's widget can be on the same page, with the same names.
+function Get-WidgetNodes {
+    $nodes = @(Get-Nodes)
+    $frame = $nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and -not $_.Text } | Select-Object -First 1
+    if ($frame) {
+        $nodes | Where-Object { $_.X1 -ge $frame.X1 -and $_.X2 -le $frame.X2 -and $_.Y1 -ge $frame.Y1 -and $_.Y2 -le $frame.Y2 }
+    }
 }
 
 # Saves, and goes to the launcher.
@@ -1060,7 +1084,9 @@ $shortcuts = @(
     @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Om chant' } }
     @{ Name = 'No more than five'; Do = 'none'; Unchecked = 'Even breath'; Disabled = 'Even breath' }
     @{ Name = 'On Home in that order'; Do = 'run'; Arg = { Invoke-Path '<'; $null = Wait-For 'their order' { (Test-ShortcutOrder 'Reminders' 'Silence insights') -and (Test-ShortcutOrder 'Silence insights' 'All counts') -and (Test-ShortcutOrder 'All counts' 'Om chant') } } }
-    @{ Name = 'They stay after a restart'; Do = 'run'; Arg = { Restart-App }; Expect = '=All counts', '=Om chant' }
+    @{ Name = 'Drag the last one to the top'; Do = 'run'; Arg = { Invoke-LongPress 'Om chant'; Move-ByDragging 'Om chant' 'Last count' } }
+    @{ Name = 'Drag one down'; Do = 'run'; Arg = { Move-ByDragging 'Reminders' 'Silence insights' } }
+    @{ Name = 'They stay after a restart'; Do = 'run'; Arg = { Restart-App; $null = Wait-For 'the order they were dragged to' { (Test-ShortcutOrder 'Om chant' 'Silence insights') -and (Test-ShortcutOrder 'Silence insights' 'Reminders') -and (Test-ShortcutOrder 'Reminders' 'All counts') } } }
     @{ Name = 'One opens its page'; Do = 'tap'; Arg = 'Om chant'; Checked = 'Om chant'; Enabled = 'Start' }
     @{ Name = 'Clean up: usual rhythm'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
     @{ Name = 'Hide them in Settings'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Settings'; Invoke-Action @{ Do = 'switch'; Arg = 'Shortcuts on Home', $false } }; Unchecked = 'Shortcuts on Home' }
@@ -1087,7 +1113,8 @@ $widget = @(
     @{ Name = 'Take one away'; Do = 'run'; Arg = { Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
     @{ Name = 'It leaves the widget'; Do = 'run'; Arg = { Exit-App }; Expect = '=Reminders', '=Silence insights'; Absent = '=Last count' }
     @{ Name = 'The count left it as well'; Do = 'run'; Arg = { $null = Wait-For 'the count to leave the widget' { -not (Find-Node @(Get-Nodes) $script:counted) } } }
-    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget }; Expect = '=Lotus', '=Sankalpa'; Absent = '=Reminders', '=Silence insights' }
+    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); (Test-ShortcutOrder 'Sankalpa' 'Lotus' $nodes) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
+    @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { Test-ShortcutOrder 'Lotus' 'Sankalpa' @(Get-WidgetNodes) } } }
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 
@@ -1104,6 +1131,8 @@ $i = 0
 $script:backupFile = $null
 $script:madeFiles = @()
 $script:isRoot = $false
+# Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
+$null = Get-Nodes
 Set-Animations $false
 Save-Choices
 Restart-App

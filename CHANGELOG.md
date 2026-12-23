@@ -38,7 +38,7 @@ workflow.
 - **Backups hold more:** the last choices on the Breathe page, the last count and Home's shortcuts. Backup files are
   now version 7. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa. It has
-  parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), and no longer depends on the shortcuts chosen on the emulator.
+  parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
   It leaves the app before a reminder's alarm, because Prana shows none while it is open.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
