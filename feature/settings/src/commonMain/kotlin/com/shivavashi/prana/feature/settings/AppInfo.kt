@@ -13,8 +13,12 @@ import com.shivavashi.prana.feature.settings.generated.resources.privacy_delete_
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_delete_title
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_feedback_body
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_feedback_title
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_keep_body
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_keep_title
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_notifications_body
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_notifications_title
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_protect_body
+import com.shivavashi.prana.feature.settings.generated.resources.privacy_protect_title
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_sends_body
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_sends_title
 import com.shivavashi.prana.feature.settings.generated.resources.privacy_sharing_body
@@ -60,6 +64,8 @@ val privacyPolicy: List<InfoSection> = listOf(
     InfoSection(Res.string.privacy_notifications_title, Res.string.privacy_notifications_body),
     InfoSection(Res.string.privacy_sharing_title, Res.string.privacy_sharing_body),
     InfoSection(Res.string.privacy_feedback_title, Res.string.privacy_feedback_body),
+    InfoSection(Res.string.privacy_keep_title, Res.string.privacy_keep_body),
+    InfoSection(Res.string.privacy_protect_title, Res.string.privacy_protect_body),
     InfoSection(Res.string.privacy_delete_title, Res.string.privacy_delete_body),
     InfoSection(Res.string.privacy_backups_title, Res.string.privacy_backups_body),
     InfoSection(Res.string.privacy_children_title, Res.string.privacy_children_body),

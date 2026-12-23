@@ -37,6 +37,14 @@ If you tap **Share** on a completed sankalpa, the message holds its name, its le
 
 If you tap **Send feedback**, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.
 
+## How long data is kept
+
+Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, its daily totals stay without its name, so your lotus pond keeps its flowers. They go when you uninstall the app, clear its storage or restore a backup; a backup holds only their sum.
+
+## How your data is protected
+
+Your data is in the app's private storage, which other apps can't open and which your phone's own encryption and screen lock protect. The app can't go online, so it can't send your data anywhere. A backup file you save is not encrypted, so keep it somewhere safe.
+
 ## Deleting your data
 
 Delete counts, groups, past sankalpas and silences in the app. To remove everything, uninstall the app or clear its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.

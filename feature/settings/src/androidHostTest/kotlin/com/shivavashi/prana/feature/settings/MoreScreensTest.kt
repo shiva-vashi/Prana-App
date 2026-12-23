@@ -2,15 +2,21 @@ package com.shivavashi.prana.feature.settings
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -19,7 +25,7 @@ import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The More, Privacy and Licences pages hand the right links to the phone. */
+/** The More, Privacy, About and Licences pages: their links, and the texts Google Play asks for. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -79,6 +85,22 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.PRIVACY_TEXT).performScrollToNode(hasText("Read online"))
         onNodeWithText("Read online").performClick()
         assertEquals(AppInfo.PRIVACY_URL, nextIntent().dataString)
+    }
+
+    @Test
+    fun privacy_tellsHowLongDataIsKeptAndHowItIsProtected() = runComposeUiTest {
+        setContent { PrivacyScreen(onBack = {}) }
+        listOf("How long data is kept", "How your data is protected").forEach { title ->
+            onNodeWithTag(MoreTags.PRIVACY_TEXT).performScrollToNode(hasText(title))
+            onNodeWithText(title).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun about_healthNoteCanBeReachedOnASmallScreen() = runComposeUiTest {
+        setContent { Box(Modifier.size(320.dp, 240.dp)) { AboutScreen(onBack = {}) } }
+        onNodeWithText("not a medical device", substring = true).performScrollTo().assertIsDisplayed()
+        onNodeWithText("consult a healthcare professional", substring = true).assertIsDisplayed()
     }
 
     @Test

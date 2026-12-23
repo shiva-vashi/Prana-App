@@ -2,7 +2,11 @@
 # and g.html (group share links) are public pages; internal guides are left out.
 exclude:
   - README.md
+  - architecture
+  - guides
+  - operations
   - plan
+  - reference
   - release
   - screenshots
   - setup

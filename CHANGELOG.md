@@ -8,6 +8,19 @@ workflow.
 
 ## [Unreleased]
 
+### Changed
+- The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
+  each picture. The publishing guide no longer recommends a new signing key against its own advice.
+
+### Fixed
+- The privacy policy's website no longer shows the internal guides, architecture and reference pages.
+
+### Security
+- App Release and Code Release now release the branch you choose under GitHub's **Use workflow
+  from**, instead of a separate branch field. A run on `stage` can no longer write to the build
+  cache that `main` uses (CodeQL `actions/cache-poisoning/poisonable-step`). Other branches are
+  refused, and stable releases still come only from `main`.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
@@ -191,6 +204,10 @@ workflow.
 
 ### Changed
 - The privacy policy in the app also says that the moments of tapped thoughts are stored, like the one online.
+- The privacy policy, in the app and online, says how long data is kept and how it is protected. Google Play asks for both.
+- The **About** page and the Google Play text say that Prana is not a medical device, and to consult a healthcare
+  professional for medical advice, as Google's health policy asks. The page scrolls when its text doesn't fit.
+- Screen readers say what each switch in **Settings** is for, and a tap anywhere on its row turns it on or off.
 - Android's own backup now has explicit rules for Android 12 and newer (`data_extraction_rules.xml`). What it
   backs up is the same as before: all of the app's data.
 - Google Play: a feature graphic, phone screenshots and a 32-bit icon are ready in `docs/release/google-play/`.

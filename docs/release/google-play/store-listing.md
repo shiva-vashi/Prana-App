@@ -54,6 +54,9 @@ PRIVATE BY DESIGN
 • Works completely offline – no internet permission
 • Your data never leaves your phone
 
+HEALTH NOTE
+Prana is not a medical device and does not diagnose, treat, cure or prevent any medical condition. For medical advice, diagnosis or treatment, consult a healthcare professional.
+
 Questions or ideas? Use “Send feedback” in the app.
 ```
 
@@ -69,6 +72,24 @@ Questions or ideas? Use “Send feedback” in the app.
 | App icon | 512 × 512, 32-bit PNG | `docs/release/google-play/play-icon-512.png` ✅ |
 | Feature graphic | 1024 × 500, 24-bit PNG | `docs/release/google-play/feature-graphic.png` ✅ |
 | Phone screenshots | 1080 × 1920, 24-bit PNG (Play takes 2–8) | `docs/release/google-play/screenshots/`, in the order of their numbers ✅ |
+
+Keep the status bar of a screenshot clean: full Wi-Fi and battery, and no notification icons. Google asks for this.
+
+### Alt text (max 140 each)
+
+Play Console asks for it next to each picture. Google recommends it, for people who use a screen reader.
+
+| Picture | Alt text |
+|---|---|
+| Feature graphic | `White Om symbol in a ring of beads on orange, with the words Prana, Japa Counter. Simple. Private. Offline.` |
+| `1_counter.png` | `Japa counter showing 23,787 japa and 220 malas, above one large plus button.` |
+| `2_japa.png` | `List of japa counts and a group, each with a progress bar towards its goal.` |
+| `3_insights.png` | `Insights for one count: total, streaks, best day and a bar chart of daily japa.` |
+| `4_lotus.png` | `Pond with red, yellow and blue lotuses and koi, which grows with the japa counted.` |
+| `5_sankalpa.png` | `A sankalpa on day 12 of 40, with three daily actions to tick off.` |
+| `6_silence_insights.png` | `Silence insights: a chart of thoughts per 10 minutes over 360 days, with streaks.` |
+| `7_breathe.png` | `Breathing timer with a choice of even breath, box breath or Om chant, and its length.` |
+| `8_home.png` | `Home page with tiles for Japa, Sankalpa, Breathe, Silence, Lotus and More.` |
 
 ## Release notes (max 500)
 
