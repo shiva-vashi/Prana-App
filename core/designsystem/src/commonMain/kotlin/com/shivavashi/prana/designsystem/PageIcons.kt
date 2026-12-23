@@ -9,9 +9,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * The colourful icons for the app's pages, on Home's shortcuts, the widget and the More page; [TileIcons] has larger
- * ones. The same on every phone. Draw them with [PageIcon]. The widget saves their names, and the widget module's
- * `drawable` folder has copies of three for the widget picker.
+ * The colourful icons for the app's pages, on Home's shortcuts, the widget, the More and Breathe pages and the
+ * buttons that open insights; [TileIcons] has larger ones. The same on every phone. Draw them with [PageIcon]. The
+ * widget saves their names, and the widget module's `drawable` folder has copies of three for the widget picker.
  */
 object PageIcons {
     val Japa: ImageVector by lazy {
@@ -37,18 +37,14 @@ object PageIcons {
         }
     }
 
+    /** A target with an arrow in its centre. */
     val Sankalpa: ImageVector by lazy {
         icon("Sankalpa", 24f) {
-            fill(Halo.over(2f, 2f, 22f, 22f), "M2 12a10 10 0 1 1 20 0a10 10 0 1 1 -20 0z")
-            fill(Saffron.over(4f, 4f, 20f, 20f), "M4 12a8 8 0 1 1 16 0a8 8 0 1 1 -16 0z")
-            fill(Color(0xFFFFF3E0), "M7 12a5 5 0 1 1 10 0a5 5 0 1 1 -10 0z")
-            fill(Vermilion.over(9.5f, 9.5f, 14.5f, 14.5f), "M9.5 12a2.5 2.5 0 1 1 5 0a2.5 2.5 0 1 1 -5 0z")
-            line(
-                Color(0xFFF9A825),
-                "M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2",
-                width = 1.8f,
-                join = StrokeJoin.Miter,
-            )
+            fill(Color(0xFFF57C00), "M2.5 13a8.5 8.5 0 1 1 17 0a8.5 8.5 0 1 1 -17 0z")
+            fill(Color(0xFFFFF3E0), "M5.4 13a5.6 5.6 0 1 1 11.2 0a5.6 5.6 0 1 1 -11.2 0z")
+            fill(Color(0xFFD84315), "M8.3 13a2.7 2.7 0 1 1 5.4 0a2.7 2.7 0 1 1 -5.4 0z")
+            line(Color(0xFF5D4037), "M11 13L18.5 5.5", width = 1.7f)
+            fill(Color(0xFF00897B), "M17 7V4L20 1.5V4.5H23L20.5 7z")
         }
     }
 
@@ -113,16 +109,12 @@ object PageIcons {
         }
     }
 
+    /** Someone sitting still, with crossed legs. */
     val Silence: ImageVector by lazy {
         icon("Silence", 24f) {
-            fill(Color(0xFFEDE7F6), "M2.5 12a9.5 9.5 0 1 1 19 0a9.5 9.5 0 1 1 -19 0z")
-            fill(Indigo.over(3.5f, 5.5f, 11f, 18.5f), "M11 5.5L6.5 9.2H3.5v5.6h3l4.5 3.7V5.5z")
-            line(
-                LotusPink.over(15.5f, 9.5f, 20.3f, 14.5f),
-                "M15.5 9.5l4.8 5M20.3 9.5l-4.8 5",
-                width = 2f,
-                join = StrokeJoin.Miter,
-            )
+            fill(Color(0xFF7986CB), "M9.3 5.5a2.7 2.7 0 1 1 5.4 0a2.7 2.7 0 1 1 -5.4 0z")
+            fill(Color(0xFF5C6BC0), "M12 9c-2.6 0-4 1.8-4.3 4.2L7 17h10l-.7-3.8C16 10.8 14.6 9 12 9z")
+            fill(Color(0xFF7986CB), "M3.5 18.6c0-1.6 2-2.2 4-2.2h9c2 0 4 .6 4 2.2s-2 2-4 2h-9c-2 0-4-.4-4-2z")
         }
     }
 
@@ -287,24 +279,11 @@ object PageIcons {
 
     val More: ImageVector by lazy {
         icon("More", 24f) {
+            fill(Color(0xFF00897B), "M2.5 12a9.5 9.5 0 1 1 19 0a9.5 9.5 0 1 1 -19 0z")
             fill(
-                Saffron.over(4f, 4f, 10.8f, 10.8f),
-                "M6 4h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1 -2 2h-2.8a2 2 0 0 1 -2 -2v-2.8a2 2 0 0 1 2 -2z",
-            )
-            fill(
-                Peacock.over(13.2f, 4f, 20f, 10.8f),
-                "M15.2 4h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1 -2 2h-2.8a2 2 0 0 1 -2 -2v-2.8a2 2 0 0 1 2 " +
-                    "-2z",
-            )
-            fill(
-                LotusPink.over(4f, 13.2f, 10.8f, 20f),
-                "M6 13.2h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1 -2 2h-2.8a2 2 0 0 1 -2 -2v-2.8a2 2 0 0 1 2 " +
-                    "-2z",
-            )
-            fill(
-                Gold.over(13.2f, 13.2f, 20f, 20f),
-                "M15.2 13.2h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1 -2 2h-2.8a2 2 0 0 1 -2 -2v-2.8a2 2 0 0 1 " +
-                    "2 -2z",
+                Color(0xFFFFF8E1),
+                "M6 12a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0zM10.5 12a1.5 1.5 0 1 1 3 0a1.5 1" +
+                    ".5 0 1 1 -3 0zM15 12a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0z",
             )
         }
     }

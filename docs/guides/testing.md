@@ -105,7 +105,7 @@ The files in `smoke/` do nothing by themselves; the script loads them before it 
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
-- **Icons:** on Home, the counter, the Japa list and its sort menu, a new sankalpa and the page to choose shortcuts it
+- **Icons:** on Home, the counter, the Japa list and its sort menu, a new sankalpa, the Breathe page and the page to choose shortcuts it
   checks that the controls have their names, and that no character such as "⚙" is read out for their icons.
 - **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
