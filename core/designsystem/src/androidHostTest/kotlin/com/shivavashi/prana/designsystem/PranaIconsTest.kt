@@ -49,6 +49,7 @@ class PranaIconsTest {
         PranaIcons.Bars,
         PranaIcons.More,
         PranaIcons.Add,
+        PranaIcons.Remove,
         PranaIcons.Close,
         PranaIcons.Insights,
         PranaIcons.Reset,

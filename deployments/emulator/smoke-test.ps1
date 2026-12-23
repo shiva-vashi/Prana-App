@@ -29,7 +29,7 @@
   Home has its first shortcuts during the test; those chosen before, and the
   buttons and the size of the widget, are put back at the end.
 
-  The debug app must have no reminders and no sankalpas of its own. The Widget
+  The debug app must have no reminders, no sankalpas and no unfinished silence of its own. The Widget
   part needs the debug app's widget on the launcher's first page: add it by hand once.
 
 .PARAMETER Part
@@ -43,8 +43,8 @@
 param(
     [switch]$SkipBuild,
     [string]$Avd = 'prana_pixel',
-    [ValidateSet('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
-    [string[]]$Part = @('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
+    [ValidateSet('Core', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
+    [string[]]$Part = @('Core', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
     [int]$TimeoutSeconds = 8
 )
 
@@ -490,6 +490,16 @@ function Exit-App {
     $null = Wait-For 'the app to stop' {
         (Adb shell dumpsys activity activities | Out-String) -match "(?s)Hist +#\d+: ActivityRecord\{[^\n]* $([regex]::Escape($pkg))/((?!Hist +#).)*?\bstate=STOPPED"
     }
+}
+
+# As the system does to an app that isn't in front: it comes back on the page it was on, with what was typed.
+function Restore-KilledApp {
+    Exit-App
+    $null = Wait-For 'the system to close the app' {
+        Adb shell am kill $pkg
+        -not "$(Adb shell pidof $pkg)".Trim()
+    }
+    Open-App
 }
 
 function Restart-App {
@@ -965,6 +975,19 @@ $core = @(
     @{ Name = 'Group options again'; Do = 'menuFor'; Arg = $group, 'Group options'; Expect = '=Delete' }
     @{ Name = 'Delete group dialog'; Do = 'tap'; Arg = 'Delete'; Expect = 'Keep counts' }
     @{ Name = 'Delete group, keep counts'; Do = 'tap'; Arg = 'Keep counts'; Expect = '=Japa', "=$count"; Absent = ' / 1,000 japa' }
+
+    # A group made from the counter
+    @{ Name = 'Open the count'; Do = 'tap'; Arg = $count; Expect = '=1', '=Add one'; Absent = $group }
+    @{ Name = 'Groups from its settings'; Do = 'run'; Arg = { Invoke-Taps 'Settings', 'Groups…' }; Expect = 'Groups for', '=+ New group…' }
+    @{ Name = 'New group from the counter'; Do = 'tap'; Arg = '+ New group…'; Expect = '=New group', '=Name', 'Target count' }
+    @{ Name = 'Type its name'; Do = 'type'; Arg = 'Name', $group; Expect = "=$group" }
+    @{ Name = 'Type its target'; Do = 'type'; Arg = 'Target count', '1000'; Expect = '=1000' }
+    @{ Name = 'Its form outlasts the app'; Do = 'run'; Arg = { Restore-KilledApp }; Expect = '=New group', "=$group", '=1000'; Timeout = 60 }
+    @{ Name = 'Save it: the counter shows it'; Do = 'tap'; Arg = 'Save'; Expect = "=$group · 1 / 1,000 japa", '=Add one'; Absent = '=New group' }
+    @{ Name = 'Groups of the count'; Do = 'run'; Arg = { Invoke-Taps 'Settings', 'Groups…' }; Expect = 'Groups for', "=$group" }
+    @{ Name = 'Out of the group again'; Do = 'run'; Arg = { Invoke-Taps $group, 'Save' }; Expect = '=1', '=Add one'; Absent = $group }
+    @{ Name = 'Back to list'; Do = 'back'; Expect = "=$group", '=0 / 1,000 japa', "=$count" }
+    @{ Name = 'Clean up: the group'; Do = 'run'; Arg = { Invoke-Action @{ Do = 'menuFor'; Arg = $group, 'Group options' }; Invoke-Taps 'Delete', 'Keep counts' }; Expect = "=$count"; Absent = "=$group" }
     @{ Name = 'Clean up: row menu'; Do = 'menuFor'; Arg = $count, 'More options'; Expect = '=Delete' }
     @{ Name = 'Clean up: delete dialog'; Do = 'tap'; Arg = 'Delete'; Expect = '=Cancel' }
     @{ Name = 'Clean up: confirm delete'; Do = 'tap'; Arg = 'Delete'; Expect = "Deleted $lq$count$rq" }
@@ -1220,8 +1243,36 @@ $widget = @(
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 
+$thoughts = 'How many thoughts?'
+$attempts = 'How many times did you try to regain calm?'
+$sat = 'quiet smoke'
+$silence = @(
+    $start
+    $allow
+    @{ Name = 'Silence'; Do = 'tap'; Arg = 'Silence'; Expect = '=Length', '=Insights'; Absent = '=How was it?' }
+    @{ Name = 'No minutes'; Do = 'fill'; Arg = 'Minutes (0.5 is 30 seconds)', '0'; Expect = '=Enter a number from 0.1 to 180.'; Disabled = 'Start' }
+    @{ Name = '5 minutes'; Do = 'tap'; Arg = '5 min'; Expect = '=5'; Checked = '5 min'; Enabled = 'Start' }
+    @{ Name = 'Start'; Do = 'tap'; Arg = 'Start'; Expect = '=Time left', '=End early' }
+    @{ Name = 'Screen is kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
+    @{ Name = 'A tap counts a thought'; Do = 'tap'; Arg = 'Count a thought'; Expect = '=Thoughts: 1' }
+    @{ Name = 'End early asks how it was'; Do = 'tap'; Arg = 'End early'; Expect = '=How was it?', 'You sat for', 'Thoughts came at', '=1', '=0'; Enabled = "One less: $thoughts"; Disabled = "One less: $attempts"; Absent = '=−', '=+' }
+    @{ Name = 'Two more thoughts'; Do = 'run'; Arg = { Invoke-Taps "One more: $thoughts"; $null = Wait-Node '2'; Invoke-Taps "One more: $thoughts" }; Expect = '=3' }
+    @{ Name = 'One less'; Do = 'tap'; Arg = "One less: $thoughts"; Expect = '=2'; Absent = '=3' }
+    @{ Name = 'One attempt'; Do = 'tap'; Arg = "One more: $attempts"; Expect = '=2', '=1'; Enabled = "One less: $attempts" }
+    @{ Name = 'Note'; Do = 'fill'; Arg = 'Note (optional)', $sat; Expect = "=$sat" }
+    @{ Name = 'The form outlasts the app'; Do = 'run'; Arg = { Restore-KilledApp }; Expect = '=How was it?', '=2', '=1', "=$sat"; Timeout = 60 }
+    @{ Name = 'Save it'; Do = 'tap'; Arg = 'Save'; Expect = '=Length', '=Start'; Absent = '=How was it?' }
+    @{ Name = 'The next sitting'; Do = 'run'; Arg = { Invoke-Taps 'Start', 'End early' }; Expect = '=How was it?', '=0'; Disabled = "One less: $thoughts", "One less: $attempts"; Absent = '=2', "=$sat" }
+    @{ Name = 'Discard asks first'; Do = 'tap'; Arg = 'Discard session'; Expect = '=Discard this session?', '=Cancel' }
+    @{ Name = 'Discard it'; Do = 'tap'; Arg = 'Discard'; Expect = '=Length', '=Start'; Absent = '=How was it?' }
+    @{ Name = 'Insights have the saved one'; Do = 'run'; Arg = { Invoke-Taps 'Insights'; $null = Find-ShortcutBelow 'saved sitting' { Find-Node @(Get-Nodes) $sat } }; Expect = "=$sat", '=Thoughts: 2 · Attempts: 1' }
+    @{ Name = 'Open it'; Do = 'tap'; Arg = $sat; Expect = '=Edit session', '=2', '=1', '=Delete' }
+    @{ Name = 'Clean up: delete it'; Do = 'run'; Arg = { Confirm-Tap 'Delete' 'Delete this session?' }; Absent = "=$sat", '=Edit session' }
+    @{ Name = 'Back to Home'; Do = 'run'; Arg = { Invoke-Path '<', '<' }; Expect = '=Calm breathing and Om' }
+)
+
 $parts = [ordered]@{
-    Core = $core; Settings = $settingsPage; Breathe = $breathe; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
+    Core = $core; Settings = $settingsPage; Breathe = $breathe; Silence = $silence; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
     Shortcuts = $shortcuts; Widget = $widget
 }
 # In the order above, whatever order they were asked for in.
@@ -1295,7 +1346,7 @@ if ($crash) {
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
     Write-Host 'The run stopped early: delete any test data it left (a new count, "Smoke Count", "Smoke Two", "Smoke Group",'
-    Write-Host 'its reminder or its sankalpa) by hand, and set "Count with volume keys", "Click sound", the theme and'
+    Write-Host 'its reminder, its sankalpa or its silence) by hand, and set "Count with volume keys", "Click sound", the theme and'
     Write-Host 'the lotus back if they changed.'
     exit 1
 }

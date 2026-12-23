@@ -70,6 +70,7 @@ internal val ENDED = SilenceSession(1, T0, TODAY, plannedSeconds = 600, actualSe
 class SilenceScreensTest {
 
     private val sent = mutableListOf<SilenceIntent>()
+    private val sentByForm = mutableListOf<SilenceFormIntent>()
     private val sentInsights = mutableListOf<SilenceInsightsIntent>()
     private val opened = mutableListOf<String>()
     private val actions = SilenceActions(
@@ -79,8 +80,8 @@ class SilenceScreensTest {
         { opened += "back" },
     )
 
-    private fun ComposeUiTest.show(state: SilenceState) =
-        setContent { PranaTheme { SilenceScreen(state, { sent += it }, actions) } }
+    private fun ComposeUiTest.show(state: SilenceState, form: SilenceFormState = SilenceFormState()) =
+        setContent { PranaTheme { SilenceScreen(state, { sent += it }, actions, form, { sentByForm += it }) } }
 
     @Test
     fun setup_choosesALengthAndStarts() = runComposeUiTest {
@@ -142,17 +143,12 @@ class SilenceScreensTest {
 
     @Test
     fun form_countsByButtonAndByTyping() = runComposeUiTest {
-        var state by mutableStateOf(SilenceState(SilenceStatus.FORM, session = ENDED))
+        var state by mutableStateOf(SilenceFormState(ENDED))
         setContent {
             PranaTheme {
-                SilenceScreen(state, {
-                    if (it is SilenceIntent.ChangeForm) {
-                        state = state.copy(form = it.form)
-                    } else {
-                        sent +=
-                            it
-                    }
-                }, actions)
+                SilenceScreen(SilenceState(SilenceStatus.FORM), {}, actions, state, {
+                    if (it is SilenceFormIntent.Change) state = state.copy(form = it.form) else sentByForm += it
+                })
             }
         }
         onNodeWithTag(SilenceTags.THOUGHTS + SilenceTags.LESS).assertIsNotEnabled()
@@ -162,15 +158,15 @@ class SilenceScreensTest {
         onNodeWithTag(SilenceTags.NOTE).performTextReplacement("calm")
         onNodeWithTag(SilenceTags.SAVE).performClick()
         assertEquals(SilenceForm("2", "12", "calm"), state.form)
-        assertEquals(listOf<SilenceIntent>(SilenceIntent.Save), sent)
+        assertEquals(listOf<SilenceFormIntent>(SilenceFormIntent.Save), sentByForm)
         onNodeWithTag(SilenceTags.ATTEMPTS).performTextReplacement("")
         onNodeWithTag(SilenceTags.SAVE).assertIsNotEnabled()
     }
 
     @Test
     fun form_showsWhenThoughtsCame() = runComposeUiTest {
-        var state by mutableStateOf(SilenceState(SilenceStatus.FORM, session = ENDED.copy(taps = listOf(65, 200))))
-        setContent { PranaTheme { SilenceScreen(state, { sent += it }, actions) } }
+        var state by mutableStateOf(SilenceFormState(ENDED.copy(taps = listOf(65, 200))))
+        setContent { PranaTheme { SilenceScreen(SilenceState(SilenceStatus.FORM), {}, actions, state) } }
         onNodeWithTag(SilenceTags.BEADS).assertContentDescriptionEquals("Thoughts came at 1:05, 3:20")
         state = state.copy(session = ENDED)
         onNodeWithTag(SilenceTags.BEADS).assertDoesNotExist()
@@ -178,13 +174,13 @@ class SilenceScreensTest {
 
     @Test
     fun form_discardsOnlyAfterConfirming() = runComposeUiTest {
-        show(SilenceState(SilenceStatus.FORM, session = ENDED))
+        show(SilenceState(SilenceStatus.FORM), SilenceFormState(ENDED))
         onNodeWithTag(SilenceTags.DISCARD).performClick()
         onNodeWithText("Cancel").performClick()
-        assertEquals(emptyList(), sent)
+        assertEquals(emptyList(), sentByForm)
         onNodeWithTag(SilenceTags.DISCARD).performClick()
         onNodeWithTag(SilenceTags.CONFIRM).performClick()
-        assertEquals(listOf<SilenceIntent>(SilenceIntent.Discard), sent)
+        assertEquals(listOf<SilenceFormIntent>(SilenceFormIntent.Discard), sentByForm)
     }
 
     @Test

@@ -58,7 +58,10 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
 import org.jetbrains.compose.resources.stringResource
 
-/** One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic). */
+/**
+ * One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic).
+ * [onGroupsIntent] gets the changes to the count's groups, after [onIntent] has closed their dialog.
+ */
 @Composable
 fun CounterScreen(
     state: CounterState,
@@ -66,9 +69,15 @@ fun CounterScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInsights: () -> Unit = {},
+    groupsState: CountGroupsState = CountGroupsState(),
+    onGroupsIntent: (CountGroupsIntent) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    MessageEffect(state.error?.message, snackbar) { onIntent(CounterIntent.DismissError) }
+    // One message, also when both have an error.
+    MessageEffect((state.error ?: groupsState.error)?.message, snackbar) {
+        onIntent(CounterIntent.DismissError)
+        onGroupsIntent(CountGroupsIntent.DismissError)
+    }
     UndoEffect(state.undoable, snackbar) { isUndone ->
         onIntent(if (isUndone) CounterIntent.UndoReset else CounterIntent.ClearUndo)
     }
@@ -166,7 +175,7 @@ fun CounterScreen(
         }
     }
 
-    if (count != null) CounterDialogs(count, state, onIntent)
+    if (count != null) CounterDialogs(count, state, onIntent, onGroupsIntent)
 }
 
 @Composable
@@ -208,8 +217,17 @@ private fun GroupLines(groups: List<GroupProgress>) {
 }
 
 @Composable
-private fun CounterDialogs(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+private fun CounterDialogs(
+    count: Count,
+    state: CounterState,
+    onIntent: (CounterIntent) -> Unit,
+    onGroupsIntent: (CountGroupsIntent) -> Unit,
+) {
     val dismiss = { onIntent(CounterIntent.DismissDialog) }
+    val saveGroups = { change: CountGroupsIntent ->
+        dismiss()
+        onGroupsIntent(change)
+    }
     when (state.dialog) {
         null -> Unit
         CounterDialog.EditCount -> EditDoneDialog(
@@ -232,7 +250,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
         CounterDialog.Groups -> CountGroupsDialog(
             count = count,
             groups = state.groups,
-            onSave = { onIntent(CounterIntent.SaveGroups(it)) },
+            onSave = { saveGroups(CountGroupsIntent.SaveGroups(it)) },
             onNewGroup = { onIntent(CounterIntent.OpenDialog(CounterDialog.NewGroup)) },
             onDismiss = dismiss,
         )
@@ -241,7 +259,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
             memberIds = setOf(count.id),
             allCounts = listOf(count),
             existingNames = state.groups.map { it.group.name },
-            onSave = { onIntent(CounterIntent.CreateGroup(it)) },
+            onSave = { saveGroups(CountGroupsIntent.CreateGroup(it)) },
             onDismiss = dismiss,
         )
     }

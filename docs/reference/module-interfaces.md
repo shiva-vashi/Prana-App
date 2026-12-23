@@ -131,11 +131,14 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase`, `ObserveCountDetailUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase`, `UndoResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+`ObserveCountDetailUseCase(countId)` is a `CountDetail`, all that the counter page follows: the count (null once it is
+deleted), the counter settings and every group's progress.
 
 Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
 

@@ -51,6 +51,10 @@ Where there are many, related intents share a sealed sub-interface that a collab
 list and a group's page have in common, and `PageChanges` handles it for both ViewModels. Of these, `CountChange` and
 `GroupChange` go on to `CountActions` and `GroupActions`.
 
+A ViewModel has one job and at most 8 constructor parameters, which Detekt checks. A page that does more has two of them:
+the counter (`CounterViewModel`, `CountGroupsViewModel`) and silence (`SilenceViewModel`, `SilenceFormViewModel`). Its
+host composable collects both states and hands them to the screen, and the two don't know each other.
+
 State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. ViewModels
 stop their work too, 5 seconds after the page is gone (`:core:common`). Turning the phone is quicker, so it stops nothing.
 There are two ways:
@@ -65,7 +69,7 @@ what the user does on the page. Work that must go on without a page, such as `Si
 `LaunchedEffect` of `App` instead.
 
 What the user typed survives the system closing the app. A form held by a ViewModel is saved in its `SavedStateHandle`,
-which Koin supplies (`NewVowViewModel`, `SilenceViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
+which Koin supplies (`NewVowViewModel`, `SilenceFormViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
 and the ViewModel saves that the dialog is open. Dialogs that ask little, such as Rename, aren't kept.
 
 Pages are opened with `navigateOnce` from `:core:designsystem`, so a double tap doesn't open one twice.

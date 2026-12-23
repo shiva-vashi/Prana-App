@@ -42,7 +42,7 @@ starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home, and taps through the Japa list,
 counter, row and sort menus, global settings, More
 (reminders, privacy, about, licences) and a group with its Insights, and then through
-the Settings page, Breathe, Sankalpa, Lotus, the reminders' choices, Home's shortcuts
+the Settings page, Breathe, Silence, Sankalpa, Lotus, the reminders' choices, Home's shortcuts
 and the home screen widget. After each step it
 reads the screen and checks the expected texts.
 
@@ -52,7 +52,7 @@ reads the screen and checks the expected texts.
 
 - `-SkipBuild` reuses the last debug APK.
 - `-Part` runs only some parts, each on its own data: `Core`, `Settings`, `Breathe`,
-  `Sankalpa`, `Lotus`, `Reminders`, `Shortcuts`,
+  `Silence`, `Sankalpa`, `Lotus`, `Reminders`, `Shortcuts`,
   `Widget`. To run only those your change touches:
 
   ```powershell
@@ -141,7 +141,13 @@ reads the screen and checks the expected texts.
   order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.
 - **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
   the widget's buttons and size, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
-- **Silence** isn't in the smoke test yet. Unit tests cover its course, its bell and its pages.
+- **Groups from the counter:** it makes a group from the counter's settings, closes the app the way the system does while
+  its form is open, and checks that the form comes back with what was typed. Then the counter shows the group, until the
+  count is taken out of it.
+- **Silence:** it refuses 0 minutes, starts a sitting, taps for a thought and ends early. It changes the form with the
+  − and + buttons and a note, closes the app the way the system does, and checks that the form comes back. It saves the
+  form, checks that the next sitting starts with an empty one and discards that, and deletes the saved sitting in the
+  insights. It needs a debug app without an unfinished silence. The bell is only in the unit tests.
 - To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`
@@ -221,6 +227,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
 | Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `PranaIconsTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| A page with two ViewModels | The page's host with both ViewModels over fakes, for what they do together: closing a dialog and saving, one message for the errors of both (`CounterPageTest`, `SilencePageTest`) |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |
 

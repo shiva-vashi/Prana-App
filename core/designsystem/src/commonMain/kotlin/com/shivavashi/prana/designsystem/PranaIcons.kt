@@ -82,6 +82,11 @@ object PranaIcons {
         }
     }
 
+    /** A minus: one less. */
+    val Remove: ImageVector by lazy {
+        icon("Remove") { stroke { line(5f, 12f, 19f, 12f) } }
+    }
+
     val Close: ImageVector by lazy {
         icon("Close") {
             stroke {

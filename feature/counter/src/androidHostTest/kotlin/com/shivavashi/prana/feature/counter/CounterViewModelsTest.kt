@@ -7,6 +7,7 @@ import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.Undoable
+import com.shivavashi.prana.feature.counter.detail.CountGroupsIntent
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.list.CountListIntent
@@ -260,7 +261,7 @@ class CounterViewModelsTest {
     fun createGroupFromCounterEnrollsCount() = runTest {
         repository.create("Gayatri", null)
         val counter = counterVm(1)
-        counter.onIntent(CounterIntent.CreateGroup(input("Yearly", 100000)))
+        feature.countGroups(1).onIntent(CountGroupsIntent.CreateGroup(input("Yearly", 100000)))
         assertEquals(listOf("Yearly"), counter.state.value.memberGroups.map { it.group.name })
     }
 

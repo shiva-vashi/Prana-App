@@ -93,6 +93,7 @@ import com.shivavashi.prana.feature.silence.generated.resources.silence_time_lef
 import com.shivavashi.prana.feature.silence.generated.resources.silence_title
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.SILENCE_MINUTES
+import com.shivavashi.prana.model.SilenceSession
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -138,13 +139,23 @@ class SilenceActions(
     val onBack: () -> Unit,
 )
 
-/** A timed silence: choose its length, sit until the bell, then say how it went. */
+/** A timed silence: choose its length, sit until the bell, then say how it went in the [formState]. */
 @Composable
-fun SilenceScreen(state: SilenceState, onIntent: (SilenceIntent) -> Unit, actions: SilenceActions) {
+fun SilenceScreen(
+    state: SilenceState,
+    onIntent: (SilenceIntent) -> Unit,
+    actions: SilenceActions,
+    formState: SilenceFormState = SilenceFormState(),
+    onFormIntent: (SilenceFormIntent) -> Unit = {},
+) {
     val isSitting = state.status == SilenceStatus.RUNNING || state.status == SilenceStatus.RINGING
     KeepScreenOn(isSitting)
     val snackbar = remember { SnackbarHostState() }
-    MessageEffect(Res.string.silence_error.takeIf { state.hasError }, snackbar) { onIntent(SilenceIntent.DismissError) }
+    // One message, also when both have an error.
+    MessageEffect(Res.string.silence_error.takeIf { state.hasError || formState.hasError }, snackbar) {
+        onIntent(SilenceIntent.DismissError)
+        onFormIntent(SilenceFormIntent.DismissError)
+    }
     if (isSitting) {
         Sitting(state, onIntent, snackbar)
         return
@@ -161,7 +172,7 @@ fun SilenceScreen(state: SilenceState, onIntent: (SilenceIntent) -> Unit, action
         ) {
             when (state.status) {
                 SilenceStatus.SETUP -> Setup(state, onIntent, actions)
-                SilenceStatus.FORM -> Form(state, onIntent)
+                SilenceStatus.FORM -> formState.session?.let { Form(it, formState.form, onFormIntent) }
                 else -> Unit
             }
         }
@@ -327,7 +338,7 @@ private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Uni
 }
 
 @Composable
-private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> Unit) {
+private fun ColumnScope.Form(session: SilenceSession, form: SilenceForm, onIntent: (SilenceFormIntent) -> Unit) {
     var isDiscarding by rememberSaveable { mutableStateOf(false) }
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -338,13 +349,13 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
-        Hint(stringResource(Res.string.silence_form_sat, formatClock((state.session?.actualSeconds ?: 0).seconds)))
-        state.session?.let { ThoughtBeads(it) }
-        SilenceFormFields(state.form, onChange = { onIntent(SilenceIntent.ChangeForm(it)) })
+        Hint(stringResource(Res.string.silence_form_sat, formatClock((session.actualSeconds ?: 0).seconds)))
+        ThoughtBeads(session)
+        SilenceFormFields(form, onChange = { onIntent(SilenceFormIntent.Change(it)) })
     }
     Button(
-        onClick = { onIntent(SilenceIntent.Save) },
-        enabled = state.form.isValid,
+        onClick = { onIntent(SilenceFormIntent.Save) },
+        enabled = form.isValid,
         modifier = Modifier.fillMaxWidth().testTag(SilenceTags.SAVE),
     ) { Text(stringResource(Res.string.action_save)) }
     TextButton(
@@ -359,7 +370,7 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
             confirmTag = SilenceTags.CONFIRM,
             onConfirm = {
                 isDiscarding = false
-                onIntent(SilenceIntent.Discard)
+                onIntent(SilenceFormIntent.Discard)
             },
             onDismiss = { isDiscarding = false },
         )

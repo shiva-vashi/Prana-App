@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
+import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
@@ -143,17 +144,28 @@ private fun GroupInsightsHost(
     GroupInsightsScreen(state = state, onBack = onBack)
 }
 
+/** Connects the counter and the count's groups, two ViewModels, to one page. */
 @Composable
-private fun CounterHost(
+internal fun CounterHost(
     countId: Long,
     onBack: () -> Unit,
     onOpenInsights: () -> Unit,
     viewModel: CounterViewModel = koinViewModel(key = "counter-$countId") { parametersOf(countId) },
+    groupsViewModel: CountGroupsViewModel =
+        koinViewModel(key = "count-groups-$countId") { parametersOf(countId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val groupsState by groupsViewModel.state.collectAsStateWithLifecycle()
     // Leave if the count disappears (e.g. deleted).
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
-    CounterScreen(state = state, onIntent = viewModel::onIntent, onBack = onBack, onOpenInsights = onOpenInsights)
+    CounterScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        onOpenInsights = onOpenInsights,
+        groupsState = groupsState,
+        onGroupsIntent = groupsViewModel::onIntent,
+    )
 }
 
 @Composable

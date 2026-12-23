@@ -6,11 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
-import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
@@ -26,7 +24,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -39,7 +36,7 @@ enum class SilenceStatus {
     /** The time is up and nobody has closed the bell yet. */
     RINGING,
 
-    /** It is over and waits for its form. */
+    /** It is over and waits for its form, which [SilenceFormViewModel] has. */
     FORM,
 }
 
@@ -50,7 +47,6 @@ data class SilenceState(
     /** The open sitting; null in [SilenceStatus.SETUP]. */
     val session: SilenceSession? = null,
     val remaining: Duration = Duration.ZERO,
-    val form: SilenceForm = SilenceForm(),
     /** The app's Haptics setting. */
     val haptics: Boolean = false,
     val isAllowed: Boolean = true,
@@ -75,27 +71,22 @@ sealed interface SilenceIntent {
 
     /** Ends the countdown early, or closes its bell. */
     data object End : SilenceIntent
-    data class ChangeForm(val form: SilenceForm) : SilenceIntent
-    data object Save : SilenceIntent
-    data object Discard : SilenceIntent
     data object OpenExactSettings : SilenceIntent
     data object DismissError : SilenceIntent
 }
 
 /**
  * The open sitting is in the database and follows the phone's clock, so it goes on while the app is closed.
- * [SilenceKeeper] rings the bell. What was typed comes back after the system closed the app.
+ * [SilenceKeeper] rings the bell, and [SilenceFormViewModel] closes the sitting afterwards. The length that was typed
+ * comes back after the system closed the app.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList")
 class SilenceViewModel(
     observe: ObserveSilenceUseCase,
     observeSettings: ObserveCounterSettingsUseCase,
     private val start: StartSilenceUseCase,
     private val countThought: CountThoughtUseCase,
     private val end: EndSilenceUseCase,
-    private val save: SaveSilenceUseCase,
-    private val delete: DeleteSilenceUseCase,
     private val alarm: SilenceAlarm,
     clock: Clock,
     private val saved: SavedStateHandle,
@@ -105,16 +96,12 @@ class SilenceViewModel(
     private data class Local(
         /** Null until the user changes it: the last sitting's length is offered then. */
         val typedMinutes: String? = null,
-        /** Null until the user changes it: the thoughts counted by tapping are offered then. */
-        val form: SilenceForm? = null,
         val isAllowed: Boolean = true,
         val isExact: Boolean = true,
         val hasError: Boolean = false,
     )
 
-    private val local = MutableStateFlow(
-        Local(typedMinutes = saved[MINUTES], form = saved.get<String>(FORM)?.let(Json::decodeFromString)),
-    )
+    private val local = MutableStateFlow(Local(typedMinutes = saved[MINUTES]))
 
     private val ticking = observe().flatMapLatest { sessions ->
         flow {
@@ -144,7 +131,6 @@ class SilenceViewModel(
                 ?: DEFAULT_MINUTES.toString(),
             session = open,
             remaining = remaining,
-            form = local.form ?: SilenceForm(typedThoughts = (open?.taps?.size ?: 0).toString()),
             haptics = settings.haptics,
             isAllowed = local.isAllowed,
             isExact = local.isExact,
@@ -169,9 +155,6 @@ class SilenceViewModel(
             }
             SilenceIntent.CountThought -> tapThought(now)
             SilenceIntent.End -> now.session?.takeIf { it.isRunning }?.let { write { end(it) } }
-            is SilenceIntent.ChangeForm -> changeForm(intent.form)
-            SilenceIntent.Save -> saveForm(now)
-            SilenceIntent.Discard -> now.session?.let { write(clearsForm = true) { delete(it.id) } }
             SilenceIntent.OpenExactSettings -> alarm.openExactSettings()
             SilenceIntent.DismissError -> local.update { it.copy(hasError = false) }
         }
@@ -183,30 +166,15 @@ class SilenceViewModel(
         write { countThought(session) }
     }
 
-    private fun saveForm(now: SilenceState) {
-        val session = now.session
-        val thoughts = now.form.thoughts
-        val attempts = now.form.attempts
-        if (session == null || thoughts == null || attempts == null) return
-        write(clearsForm = true) { save(session.id, thoughts, attempts, now.form.note) }
-    }
-
-    private fun changeForm(form: SilenceForm?) {
-        saved[FORM] = form?.let(Json::encodeToString)
-        local.update { it.copy(form = form) }
-    }
-
-    private fun write(clearsForm: Boolean = false, block: suspend () -> Outcome<Unit>) {
+    private fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             val hasFailed = block() is Outcome.Failure
             local.update { it.copy(hasError = hasFailed) }
-            if (clearsForm && !hasFailed) changeForm(null)
         }
     }
 }
 
 private const val MINUTES = "minutes"
-private const val FORM = "form"
 
 private const val DEFAULT_MINUTES = 10
 internal const val SECONDS_PER_MINUTE = 60

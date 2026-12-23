@@ -64,8 +64,6 @@ class SilenceViewModelsTest {
             StartSilenceUseCase(repository, { today }, clock),
             CountThoughtUseCase(repository, clock),
             EndSilenceUseCase(repository, clock),
-            SaveSilenceUseCase(repository),
-            DeleteSilenceUseCase(repository),
             alarm,
             clock,
             saved,
@@ -75,7 +73,24 @@ class SilenceViewModelsTest {
         return vm
     }
 
+    private fun TestScope.formViewModel(saved: SavedStateHandle = SavedStateHandle()): SilenceFormViewModel {
+        val vm = SilenceFormViewModel(
+            ObserveSilenceUseCase(repository),
+            SaveSilenceUseCase(repository),
+            DeleteSilenceUseCase(repository),
+            saved,
+        )
+        backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        return vm
+    }
+
     private fun TestScope.send(vm: SilenceViewModel, vararg intents: SilenceIntent) = intents.forEach {
+        vm.onIntent(it)
+        runCurrent()
+    }
+
+    private fun TestScope.send(vm: SilenceFormViewModel, vararg intents: SilenceFormIntent) = intents.forEach {
         vm.onIntent(it)
         runCurrent()
     }
@@ -141,6 +156,7 @@ class SilenceViewModelsTest {
     @Test
     fun aWholeSitting_countsDownRingsAndSavesItsForm() = runTest(dispatcher) {
         val vm = viewModel()
+        val form = formViewModel()
         assertEquals("10", vm.state.value.typedMinutes)
         send(vm, SilenceIntent.ChangeMinutes("5x"), SilenceIntent.Start)
         assertEquals(SilenceStatus.RUNNING, vm.state.value.status)
@@ -152,9 +168,9 @@ class SilenceViewModelsTest {
         assertEquals(SilenceStatus.RINGING, vm.state.value.status)
         send(vm, SilenceIntent.End)
         assertEquals(SilenceStatus.FORM, vm.state.value.status)
-        send(vm, SilenceIntent.ChangeForm(SilenceForm("9", "5", "windy")), SilenceIntent.Save)
+        send(form, SilenceFormIntent.Change(SilenceForm("9", "5", "windy")), SilenceFormIntent.Save)
         assertEquals(SilenceStatus.SETUP, vm.state.value.status)
-        assertEquals(SilenceForm(), vm.state.value.form)
+        assertEquals(SilenceFormState(), form.state.value)
         assertEquals("5", vm.state.value.typedMinutes)
         with(repository.sessions.value.single()) {
             assertEquals(listOf(300, 9, 5), listOf(actualSeconds, thoughts, attempts))
@@ -165,6 +181,7 @@ class SilenceViewModelsTest {
     @Test
     fun taps_fillInTheThoughtsAndCanBeChanged() = runTest(dispatcher) {
         val vm = viewModel()
+        val form = formViewModel()
         send(vm, SilenceIntent.CountThought, SilenceIntent.Start)
         repeat(3) {
             advanceTimeBy(1.minutes)
@@ -175,11 +192,11 @@ class SilenceViewModelsTest {
         runCurrent()
         // The bell rings: a tap to close it is no thought.
         send(vm, SilenceIntent.CountThought, SilenceIntent.End)
-        assertEquals(SilenceForm(typedThoughts = "3"), vm.state.value.form)
-        send(vm, SilenceIntent.ChangeForm(vm.state.value.form.copy(typedThoughts = "4")), SilenceIntent.Save)
+        assertEquals(SilenceForm(typedThoughts = "3"), form.state.value.form)
+        send(form, SilenceFormIntent.Change(form.state.value.form.copy(typedThoughts = "4")), SilenceFormIntent.Save)
         assertEquals(4, repository.sessions.value.single().thoughts)
         send(vm, SilenceIntent.Start, SilenceIntent.End)
-        assertEquals(SilenceForm(), vm.state.value.form)
+        assertEquals(SilenceForm(), form.state.value.form)
     }
 
     @Test
@@ -187,7 +204,7 @@ class SilenceViewModelsTest {
         send(viewModel(), SilenceIntent.Start, SilenceIntent.CountThought)
         val reopened = viewModel()
         send(reopened, SilenceIntent.CountThought, SilenceIntent.End)
-        assertEquals("2", reopened.state.value.form.typedThoughts)
+        assertEquals("2", formViewModel().state.value.form.typedThoughts)
     }
 
     @Test
@@ -223,47 +240,82 @@ class SilenceViewModelsTest {
         advanceTimeBy(90.seconds)
         send(vm, SilenceIntent.End)
         assertEquals(SilenceStatus.FORM, vm.state.value.status)
-        assertEquals(90, vm.state.value.session?.actualSeconds)
-        send(vm, SilenceIntent.Discard)
+        val form = formViewModel()
+        assertEquals(90, form.state.value.session?.actualSeconds)
+        send(form, SilenceFormIntent.Change(SilenceForm("7")), SilenceFormIntent.Discard)
         assertEquals(SilenceStatus.SETUP, vm.state.value.status)
         assertEquals(emptyList(), repository.sessions.value)
+        assertEquals(SilenceFormState(), form.state.value)
+    }
+
+    @Test
+    fun theForm_waitsUntilTheSittingIsOver() = runTest(dispatcher) {
+        val vm = viewModel()
+        val form = formViewModel()
+        send(vm, SilenceIntent.Start)
+        send(form, SilenceFormIntent.Save, SilenceFormIntent.Discard)
+        assertEquals(SilenceFormState(), form.state.value)
+        assertEquals(SilenceStatus.RUNNING, vm.state.value.status)
+        send(vm, SilenceIntent.End)
+        assertEquals(repository.sessions.value.single(), form.state.value.session)
     }
 
     @Test
     fun whatWasTyped_isThereAgainAfterTheSystemClosedTheApp() = runTest(dispatcher) {
         val saved = SavedStateHandle()
+        val formSaved = SavedStateHandle()
         send(viewModel(saved = saved), SilenceIntent.ChangeMinutes("7."))
         val second = viewModel(saved = saved)
         assertEquals("7.", second.state.value.typedMinutes)
 
         val form = SilenceForm("3", "", "wind & rain")
-        send(second, SilenceIntent.Start, SilenceIntent.End, SilenceIntent.ChangeForm(form))
-        val third = viewModel(saved = saved)
+        send(second, SilenceIntent.Start, SilenceIntent.End)
+        send(formViewModel(formSaved), SilenceFormIntent.Change(form))
+        val third = formViewModel(formSaved)
         assertEquals(form, third.state.value.form)
 
         // A saved form isn't offered for the next sitting.
-        send(third, SilenceIntent.ChangeForm(form.copy(typedAttempts = "1")), SilenceIntent.Save, SilenceIntent.Start)
-        send(third, SilenceIntent.End)
-        assertEquals(SilenceForm(), viewModel(saved = saved).state.value.form)
+        send(third, SilenceFormIntent.Change(form.copy(typedAttempts = "1")), SilenceFormIntent.Save)
+        send(viewModel(saved = saved), SilenceIntent.Start, SilenceIntent.End)
+        assertEquals(SilenceForm(), formViewModel(formSaved).state.value.form)
     }
 
     @Test
     fun aFormWithoutANumber_isNotSaved() = runTest(dispatcher) {
         val vm = viewModel()
         send(vm, SilenceIntent.Start, SilenceIntent.End)
-        send(vm, SilenceIntent.ChangeForm(SilenceForm(typedThoughts = "")), SilenceIntent.Save)
+        send(formViewModel(), SilenceFormIntent.Change(SilenceForm(typedThoughts = "")), SilenceFormIntent.Save)
         assertEquals(SilenceStatus.FORM, vm.state.value.status)
     }
 
     @Test
-    fun aFailedSave_keepsTheFormAndSaysSo() = runTest(dispatcher) {
-        val vm = viewModel()
+    fun aFailedSaveOrDiscard_keepsTheFormAndSaysSo() = runTest(dispatcher) {
+        send(viewModel(), SilenceIntent.Start, SilenceIntent.End)
+        val saved = SavedStateHandle()
+        val vm = formViewModel(saved)
         val form = SilenceForm("3", "1", "calm")
-        send(vm, SilenceIntent.Start, SilenceIntent.End, SilenceIntent.ChangeForm(form))
+        send(vm, SilenceFormIntent.Change(form))
         repository.failWrites = true
-        send(vm, SilenceIntent.Save)
+        listOf(SilenceFormIntent.Save, SilenceFormIntent.Discard).forEach {
+            send(vm, it)
+            assertTrue(vm.state.value.hasError, "$it")
+            assertEquals(form, vm.state.value.form)
+            assertEquals(form, formViewModel(saved).state.value.form)
+            send(vm, SilenceFormIntent.DismissError)
+            assertFalse(vm.state.value.hasError)
+        }
+        repository.failWrites = false
+        send(vm, SilenceFormIntent.Save)
+        assertEquals(3, repository.sessions.value.single().thoughts)
+    }
+
+    @Test
+    fun aFailedStart_saysSo() = runTest(dispatcher) {
+        val vm = viewModel()
+        repository.failWrites = true
+        send(vm, SilenceIntent.Start)
         assertTrue(vm.state.value.hasError)
-        assertEquals(form, vm.state.value.form)
+        assertEquals(SilenceStatus.SETUP, vm.state.value.status)
         send(vm, SilenceIntent.DismissError)
         assertFalse(vm.state.value.hasError)
     }

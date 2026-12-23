@@ -22,6 +22,7 @@ import com.shivavashi.prana.feature.counter.Fixtures.started
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.detail.CountGroupsIntent
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
@@ -45,6 +46,9 @@ import kotlin.test.assertEquals
 class CounterDialogsTest {
 
     private val intents = mutableListOf<CounterIntent>()
+
+    /** What both of the page's ViewModels get, in this order. */
+    private val sent = mutableListOf<Any>()
     private val quiet = CounterSettings(sound = false, haptics = false)
 
     private fun state(dialog: CounterDialog? = null, view: CounterViewMode = CounterViewMode.BIG_PLUS) = CounterState(
@@ -55,8 +59,19 @@ class CounterDialogsTest {
         dialog = dialog,
     )
 
-    private fun ComposeUiTest.show(state: CounterState) =
-        setContent { PranaTheme { CounterScreen(state, { intents += it }, onBack = {}) } }
+    private fun ComposeUiTest.show(state: CounterState) = setContent {
+        PranaTheme {
+            CounterScreen(
+                state,
+                {
+                    intents += it
+                    sent += it
+                },
+                onBack = {},
+                onGroupsIntent = { sent += it },
+            )
+        }
+    }
 
     @Test
     fun editCount_setsTheTypedTotal() = runComposeUiTest {
@@ -92,7 +107,10 @@ class CounterDialogsTest {
         show(state(CounterDialog.Groups))
         onNode(hasText("Navaratri Sadhana") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         onNodeWithTag(TestTags.CONFIRM).performClick()
-        assertEquals(CounterIntent.SaveGroups(setOf(navaratriGroup.id)), intents.last())
+        assertEquals(
+            listOf(CounterIntent.DismissDialog, CountGroupsIntent.SaveGroups(setOf(navaratriGroup.id))),
+            sent,
+        )
         onNode(hasText("+ New group…")).performScrollTo().performClick()
         assertEquals(CounterIntent.OpenDialog(CounterDialog.NewGroup), intents.last())
     }
@@ -105,8 +123,11 @@ class CounterDialogsTest {
         onNodeWithTag(TestTags.GROUP_TARGET).assertTextContains("5000")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(
-            CounterIntent.CreateGroup(GroupInput("Shravan", "", 5000, null, setOf(gayatri.id))),
-            intents.last(),
+            listOf(
+                CounterIntent.DismissDialog,
+                CountGroupsIntent.CreateGroup(GroupInput("Shravan", "", 5000, null, setOf(gayatri.id))),
+            ),
+            sent,
         )
     }
 

@@ -28,7 +28,7 @@ sequenceDiagram
     DB-->>Repo: Query change notifies Flow
     Repo-->>VM: Outcome.Success(CountChange: before, after, goal)
     VM->>VM: completesMala / completesQuarter → malaPulses / quarterPulses
-    DB-->>VM: observeCount emits new Count
+    DB-->>VM: ObserveCountDetailUseCase emits a new CountDetail
     VM-->>UI: new CounterState
     Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
 ```
@@ -58,6 +58,13 @@ what was counted since, and records nothing. It is offered only once the reset i
 
 Nothing vibrates for what changed while the page was closed. `CounterState.visits` grows when the page starts reading
 again, and `CountingPulses` then compares with nothing from before.
+
+### Changing the count's groups
+
+The counter page has two ViewModels, and `CounterHost` connects both to `CounterScreen`. `CounterViewModel` has every
+dialog, because the volume keys count only while none is open. `CountGroupsViewModel` saves. When the user saves, the screen
+first sends `DismissDialog` to the one and then the change to the other. If either fails to save, the same snackbar says
+so, once for both. The groups reach the page with the count, in `CountDetail`.
 
 ### Eyes-closed counting
 
@@ -203,6 +210,11 @@ the phone's clock. So it survives the app being closed, and at most one is open.
 A tap during the countdown adds its second to the row's `taps`, so none is lost if the app is closed.
 The form starts with that number of thoughts until the user changes it. `ThoughtBeads` draws
 `SilenceSession.tapsPerBead()`: the time sat, spread over 108 beads.
+
+`SilenceHost` connects two ViewModels to the page. `SilenceViewModel` goes from the length to the end of the countdown.
+`SilenceFormViewModel` follows the session that has ended and waits for its form, and saves or discards it. What was
+typed is kept until one of these succeeds, so it survives a failure and the system closing the app, but not into the
+next sitting. The errors of both are one message.
 
 Two things can ring the bell, and the second one to try does nothing:
 

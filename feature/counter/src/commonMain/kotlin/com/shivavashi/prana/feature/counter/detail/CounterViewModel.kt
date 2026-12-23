@@ -6,13 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.whilePageIsOpen
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
-import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.Undoable
@@ -21,28 +17,23 @@ import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * MVI holder for one count's counter screen. An open dialog comes back after the system closed the app; of what was
- * typed, only the group form keeps it.
+ * MVI holder for one count's counter screen, and for which of its dialogs is open. [CountGroupsViewModel] saves the
+ * count's groups. An open dialog comes back after the system closed the app; of what was typed, only the group form
+ * keeps it.
  */
-@Suppress("LongParameterList")
 class CounterViewModel(
     private val countId: Long,
-    observeCount: ObserveCountUseCase,
-    observeSettings: ObserveCounterSettingsUseCase,
+    observeDetail: ObserveCountDetailUseCase,
     private val adjust: AdjustCountUseCase,
     private val setDone: SetDoneUseCase,
     private val reset: ResetCountUseCase,
     private val undoReset: UndoResetCountUseCase,
     private val updateCountSettings: UpdateCountSettingsUseCase,
-    observeGroups: ObserveGroupProgressUseCase,
-    private val setGroups: SetGroupsForCountUseCase,
-    private val saveGroup: SaveGroupUseCase,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
 
@@ -50,7 +41,7 @@ class CounterViewModel(
         CounterState(dialog = CounterDialog.entries.find { it.name == saved.get<String>(DIALOG) }),
     )
 
-    private val stored = combine(observeCount(countId), observeSettings(), observeGroups(), ::Triple)
+    private val stored = observeDetail(countId)
 
     val state: StateFlow<CounterState> = _state.whilePageIsOpen(viewModelScope, flow<Nothing> { showStored() })
 
@@ -96,9 +87,6 @@ class CounterViewModel(
         is CounterIntent.SaveDone -> runWrite { setDone(countId, change.done) }
         CounterIntent.ConfirmReset -> runWrite { resetOffering(_state.value.count) }
         is CounterIntent.SaveSettings -> runWrite { updateCountSettings(countId, change.settings) }
-        is CounterIntent.SaveGroups -> runWrite { setGroups(countId, change.groupIds) }
-        is CounterIntent.CreateGroup ->
-            runWrite { saveGroup(null, change.input.copy(countIds = change.input.countIds + countId)) }
     }
 
     /** Counts one more. Only this can pulse, by what the tap itself changed: not an edit, an undo or a reset. */

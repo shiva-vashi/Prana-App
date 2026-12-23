@@ -41,13 +41,18 @@ workflow.
 
 ### Changed
 - **Icons:** the buttons for back, insights, reset, settings, menus, adding, removing and moving have drawn icons instead of
-  characters such as "⚙", so they look the same on every phone and follow the light or dark theme.
+  characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
+  buttons of the silence form.
 - The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
 - **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
   Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
 - **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
   the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
   next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
+  after a sitting.
+- Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
+  system closed the app.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
