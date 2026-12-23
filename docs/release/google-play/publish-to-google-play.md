@@ -109,7 +109,7 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 | **Data safety** | See the table below |
 | **Government app** | No |
 | **Financial features** | None |
-| **Health apps** | **Stress Management, Relaxation, Mental Acuity**, for Breathe and Silence. No medical advice, no Health Connect. |
+| **Health apps** | **Stress Management, Relaxation, Mental Acuity**, for Breathe and Silence. No medical advice, no Health Connect. Keep the health note in the store description: Google's health policy asks for it. |
 | **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots |
 | **App category** | Lifestyle; contact email shiva.vashi.hari@gmail.com |
 

@@ -65,6 +65,10 @@ Every app must fill in this form. Prana has guided breathing and timed silent si
 **Stress Management, Relaxation, Mental Acuity**. It gives no medical advice and uses no Health Connect data.
 See [Google's help page](https://support.google.com/googleplay/android-developer/answer/14738291).
 
+The [health policy](https://support.google.com/googleplay/android-developer/answer/16679511) also asks for a
+"not a medical device" disclaimer in the store description and a reminder to consult a healthcare professional.
+Both are in [store-listing.md](store-listing.md) and on the app's About page (`about_health`). Keep the two the same.
+
 ## Crash symbols
 
 Nothing to upload: the App Bundle holds the R8 mapping, so Play de-obfuscates crash reports by itself.

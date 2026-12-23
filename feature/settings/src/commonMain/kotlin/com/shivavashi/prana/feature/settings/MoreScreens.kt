@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.about_description
+import com.shivavashi.prana.feature.settings.generated.resources.about_health
 import com.shivavashi.prana.feature.settings.generated.resources.about_made_by
 import com.shivavashi.prana.feature.settings.generated.resources.about_tagline
 import com.shivavashi.prana.feature.settings.generated.resources.feedback_details
@@ -211,7 +214,7 @@ fun AboutScreen(onBack: () -> Unit) {
     PageScaffold(title = stringResource(Res.string.more_about), onBack = onBack) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(32.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         ) {
             Spacer(Modifier.height(24.dp))
             Text("🪷", style = MaterialTheme.typography.displayMedium)
@@ -245,6 +248,13 @@ fun AboutScreen(onBack: () -> Unit) {
                 AppInfo.SUPPORT_EMAIL,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(Res.string.about_health, AppInfo.NAME),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

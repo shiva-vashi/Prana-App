@@ -54,6 +54,9 @@ PRIVATE BY DESIGN
 • Works completely offline – no internet permission
 • Your data never leaves your phone
 
+HEALTH NOTE
+Prana is not a medical device and does not diagnose, treat, cure or prevent any medical condition. For medical advice, diagnosis or treatment, consult a healthcare professional.
+
 Questions or ideas? Use “Send feedback” in the app.
 ```
 
