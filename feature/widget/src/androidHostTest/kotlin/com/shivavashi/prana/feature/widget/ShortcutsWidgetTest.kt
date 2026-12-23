@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -60,6 +61,17 @@ class ShortcutsWidgetTest {
     @Test
     fun onlyTheChosenButtonsShow_inTheOrderOfHome() {
         assertEquals(listOf("Sankalpa", "Lotus"), labels(drawn(setOf(Shortcut.LOTUS, Shortcut.SANKALPA))))
+    }
+
+    @Test
+    fun thePickersPreview_showsTheDefaultButtons() {
+        val preview = LayoutInflater.from(context).inflate(R.layout.widget_shortcuts, null) as ViewGroup
+        val buttons = preview.children.map { button ->
+            (button as ViewGroup).children.map { (it as TextView).text.toString() }.toList()
+        }
+        val expected = Shortcut.entries.filter { it in WidgetChoices.DEFAULT }
+            .map { listOf(it.emoji, context.getString(it.label)) }
+        assertEquals(expected, buttons.toList())
     }
 
     @Test

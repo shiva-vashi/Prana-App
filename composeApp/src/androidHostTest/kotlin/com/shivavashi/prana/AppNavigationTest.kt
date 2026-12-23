@@ -2,8 +2,11 @@ package com.shivavashi.prana
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
@@ -37,6 +40,8 @@ import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
+import com.shivavashi.prana.feature.widget.emoji
+import com.shivavashi.prana.feature.widget.label
 import com.shivavashi.prana.home.HomeTags
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.runBlocking
@@ -147,6 +152,35 @@ class AppNavigationTest {
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
     }
+
+    /** The widget has its own copy of the names, because a launcher can't read those of Home. */
+    private fun assertTheWidgetMatchesHome() = runComposeUiTest {
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.TILE_PREFIX + "more") }
+        val isTile = SemanticsMatcher("is a tile") {
+            it.config.getOrNull(SemanticsProperties.TestTag).orEmpty().startsWith(HomeTags.TILE_PREFIX)
+        }
+        val tiles = onAllNodes(isTile).fetchSemanticsNodes().map { tile ->
+            tile.config[SemanticsProperties.Text].take(2).map { it.text }
+        }
+        val context = RuntimeEnvironment.getApplication()
+        val buttons = Shortcut.entries.map { listOf(it.emoji, context.getString(it.label)) }
+        // Home can have tiles that the widget doesn't offer, such as More.
+        assertEquals(buttons, tiles.filter { it in buttons }, "Home has $tiles")
+    }
+
+    // High enough for the grid to build every tile.
+    @Test
+    @Config(qualifiers = "en-h1600dp")
+    fun theWidgetsButtons_matchHome() = assertTheWidgetMatchesHome()
+
+    @Test
+    @Config(qualifiers = "hi-h1600dp")
+    fun theWidgetsButtons_matchHome_inHindi() = assertTheWidgetMatchesHome()
+
+    @Test
+    @Config(qualifiers = "te-h1600dp")
+    fun theWidgetsButtons_matchHome_inTelugu() = assertTheWidgetMatchesHome()
 
     @Test
     fun aShortcut_opensItsSection_andBackLeadsHome() = runComposeUiTest {

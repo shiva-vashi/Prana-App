@@ -233,6 +233,7 @@ Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNa
 `ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
 opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons. To add a section, add it to `Shortcut`
 in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
+`AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
 
 ## App start page (`:composeApp`)
 

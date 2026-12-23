@@ -76,7 +76,8 @@ class ShortcutsWidget : AppWidgetProvider() {
 
 private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
 
-internal val Shortcut.emoji: String
+/** The same as on Home, as is [label]; `AppNavigationTest` compares them. */
+val Shortcut.emoji: String
     get() = when (this) {
         Shortcut.JAPA -> "📿"
         Shortcut.SANKALPA -> "🙏"
@@ -85,7 +86,7 @@ internal val Shortcut.emoji: String
         Shortcut.LOTUS -> "🌸"
     }
 
-internal val Shortcut.label: Int
+val Shortcut.label: Int
     @StringRes get() = when (this) {
         Shortcut.JAPA -> R.string.widget_japa
         Shortcut.SANKALPA -> R.string.widget_sankalpa
