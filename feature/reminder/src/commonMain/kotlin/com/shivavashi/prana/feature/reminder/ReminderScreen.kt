@@ -93,11 +93,6 @@ internal fun ReminderContent(
                 reminders.forEach { item -> key(item.reminder.id) { ReminderCard(item, state, onIntent) } }
                 AddReminder(state.canAdd, onIntent)
             }
-            Text(
-                stringResource(Res.string.reminder_late),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             val isOn = state.isAnyOn
             if (!state.isAllowed && (isOn || state.wasRefused)) {
                 Text(
@@ -109,7 +104,24 @@ internal fun ReminderContent(
                 OutlinedButton(onClick = onOpenSettings, modifier = Modifier.testTag(ReminderTags.OPEN_SETTINGS)) {
                     Text(stringResource(Res.string.reminder_open_settings))
                 }
+            } else if (!state.isExact) {
+                LateNote { onIntent(ReminderIntent.OpenExactSettings) }
             }
+        }
+    }
+}
+
+/** Says that the phone can hold reminders back, and opens the settings that change it. */
+@Composable
+private fun LateNote(onOpen: () -> Unit) {
+    Column(Modifier.testTag(ReminderTags.EXACT_NOTE)) {
+        Text(
+            stringResource(Res.string.reminder_late),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onOpen, modifier = Modifier.testTag(ReminderTags.OPEN_EXACT_SETTINGS)) {
+            Text(stringResource(Res.string.reminder_open_settings))
         }
     }
 }
@@ -174,4 +186,6 @@ object ReminderTags {
     const val TIME_OK = "reminder_time_ok"
     const val WARNING = "reminder_warning"
     const val OPEN_SETTINGS = "reminder_open_settings"
+    const val EXACT_NOTE = "reminder_exact_note"
+    const val OPEN_EXACT_SETTINGS = "reminder_open_exact_settings"
 }

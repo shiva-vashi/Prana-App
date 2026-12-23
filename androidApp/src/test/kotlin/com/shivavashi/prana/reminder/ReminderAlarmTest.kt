@@ -1,5 +1,6 @@
 package com.shivavashi.prana.reminder
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.Application
 import android.app.Notification
@@ -14,6 +15,7 @@ import android.content.res.Resources
 import android.os.Looper
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
+import com.shivavashi.prana.AppOnScreen
 import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.common.di.commonModule
@@ -50,14 +52,17 @@ import org.junit.runner.RunWith
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -80,6 +85,7 @@ class ReminderAlarmTest {
     private val repository = FakeReminderRepository(six)
     private val vows = FakeVowsRepository()
     private val recorder = RecordingLogger()
+    private val appOnScreen = AppOnScreen()
 
     /** How many of the next alarms can't be set. */
     private var failures = 0
@@ -87,6 +93,7 @@ class ReminderAlarmTest {
 
     @Before
     fun setUp() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         controller = controller()
         startKoin {
             modules(
@@ -113,7 +120,7 @@ class ReminderAlarmTest {
             }
             zone
         }
-        return AndroidReminderController(context, observe(from), clock, timeZone, recorder)
+        return AndroidReminderController(context, observe(from), clock, timeZone, recorder, appOnScreen)
     }
 
     private fun observe(from: ReminderRepository = repository) =
@@ -144,7 +151,7 @@ class ReminderAlarmTest {
     }
 
     @Test
-    fun schedule_setsOneInexactWakingAlarmForTheNextTime() = runBlocking {
+    fun schedule_setsOneWakingAlarmForTheNextTime() = runBlocking {
         controller.schedule(six)
         controller.schedule(six.copy(time = LocalTime(7, 30)))
         assertAlarmAt("2026-12-21T07:30:00-05:00")
@@ -152,6 +159,46 @@ class ReminderAlarmTest {
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         assertTrue(alarm.isAllowWhileIdle)
         assertTrue(pendingAlarm().isImmutable)
+    }
+
+    @Test
+    fun schedule_isExactOnlyWhenThePhoneAllowsIt() = runBlocking {
+        assertTrue(controller.isExact())
+        controller.schedule(six)
+        assertEquals(0L, alarms.scheduledAlarms.single().windowLengthMs)
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        assertFalse(controller.isExact())
+        controller.schedule(six)
+        assertNotEquals(0L, alarms.scheduledAlarms.single().windowLengthMs)
+    }
+
+    @Test
+    fun allowingExactAlarms_makesThemExactAndKeepsOneThatIsLate() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        controller.schedule(six)
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        broadcast(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)
+
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+        assertEquals(0L, alarms.scheduledAlarms.single().windowLengthMs)
+    }
+
+    @Test
+    fun alarm_whileTheAppIsOnScreen_showsNothingAndSetsTheNextOne() = runBlocking {
+        RuntimeEnvironment.getApplication().registerActivityLifecycleCallbacks(appOnScreen)
+        val page = Robolectric.buildActivity(Activity::class.java).setup()
+        now = Instant.parse("2026-12-21T06:00:00-05:00")
+        controller.onAlarm(1)
+        assertTrue(shown.isEmpty())
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+
+        page.pause().stop()
+        now = Instant.parse("2026-12-22T06:00:00-05:00")
+        controller.onAlarm(1)
+        assertEquals(1, shown.size)
     }
 
     @Test
@@ -493,6 +540,25 @@ class ReminderAlarmTest {
     }
 
     @Test
+    fun updateAndClockChange_keepAnAlarmThatIsLate() {
+        listOf(Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED).forEach { action ->
+            now = Instant.parse("2026-12-21T05:00:00-05:00")
+            controller.schedule(six)
+            now = Instant.parse("2026-12-21T06:10:00-05:00")
+            broadcast(action)
+            assertAlarmAt("2026-12-21T06:00:00-05:00")
+        }
+    }
+
+    @Test
+    fun restart_doesNotMakeUpForAMissedReminder() {
+        controller.schedule(six)
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+        broadcast(Intent.ACTION_BOOT_COMPLETED)
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
+    }
+
+    @Test
     fun zoneChange_movesTheAlarmToTheNewLocalTime() {
         runBlocking { controller.reschedule() }
         zone = TimeZone.of("Asia/Kolkata") // it is 15:30 there
@@ -528,7 +594,7 @@ class ReminderAlarmTest {
         val permissions = info.requestedPermissions.orEmpty().toList()
         assertTrue("android.permission.POST_NOTIFICATIONS" in permissions)
         assertTrue("android.permission.RECEIVE_BOOT_COMPLETED" in permissions)
-        // Only for the bell of a silence. USE_EXACT_ALARM would be given without asking, but Google Play
+        // For the bell of a silence and the reminders. USE_EXACT_ALARM would be given without asking, but Google Play
         // keeps it for alarm clocks and calendars.
         assertTrue("android.permission.SCHEDULE_EXACT_ALARM" in permissions)
         assertFalse("android.permission.USE_EXACT_ALARM" in permissions)

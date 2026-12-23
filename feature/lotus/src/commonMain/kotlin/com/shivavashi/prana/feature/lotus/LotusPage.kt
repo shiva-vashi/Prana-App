@@ -3,7 +3,6 @@
 package com.shivavashi.prana.feature.lotus
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -17,25 +16,20 @@ import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
 import com.shivavashi.prana.feature.lotus.generated.resources.error_storage
 
-/** The frame of both pages: the bar with [title] and [actions], and a message when something can't be saved. */
+/** The frame of both pages: the bar with [title], and a message when something can't be saved. */
 @Composable
 internal fun LotusPage(
     title: String,
     hasError: Boolean,
     onIntent: (LotusIntent) -> Unit,
     onBack: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val snackbars = remember { SnackbarHostState() }
     MessageEffect(Res.string.error_storage.takeIf { hasError }, snackbars) { onIntent(LotusIntent.DismissError) }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = { BackButton(onBack) },
-                actions = actions,
-            )
+            TopAppBar(title = { Text(title) }, navigationIcon = { BackButton(onBack) })
         },
         snackbarHost = { SnackbarHost(snackbars) },
         content = content,

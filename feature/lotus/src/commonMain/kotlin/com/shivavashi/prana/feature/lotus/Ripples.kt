@@ -41,6 +41,18 @@ internal data class Ripple(
         val distance = away.getDistance()
         return if (distance == 0f || distance > outer) Offset.Zero else away / distance * height(distance)
     }
+
+    /** The same for the light on the bottom. It moves outward in one broad wave, and comes back behind it. */
+    fun pushLight(place: Offset): Offset {
+        val away = place - center
+        val distance = away.getDistance()
+        if (distance == 0f) return Offset.Zero
+        val behind = (distance - front) / LIGHT_WAVE
+        val calmer = if (form.fades) 1 - age * age else 1f
+        val begun = min(age / LIGHT_STARTS, 1f)
+        val room = min(distance / LIGHT_WAVE, 1f)
+        return away / distance * (strength * calmer * begun * room * exp(-behind * behind))
+    }
 }
 
 /**
@@ -56,6 +68,10 @@ internal class WaveForm(val start: Float, val reach: Float, val group: Float, va
 /** What all ripples together do to something at [place], in pond units. */
 internal fun List<Ripple>.push(place: Offset): Offset =
     fold(Offset.Zero) { sum, ripple -> sum + ripple.push(place) } * PUSH
+
+/** How far all ripples together move the light on the bottom at [place], in pond units. */
+internal fun List<Ripple>.pushLight(place: Offset): Offset =
+    fold(Offset.Zero) { sum, ripple -> sum + ripple.pushLight(place) } * PUSH_LIGHT
 
 /** The waves as the light from above left shows them: bright on the side that faces it, dark on the other. */
 internal fun DrawScope.drawRipple(ripple: Ripple) {
@@ -83,6 +99,11 @@ private val ToLight = Offset(-7f, -8f)
 
 /** In pond units. */
 private const val PUSH = 16f
+private const val PUSH_LIGHT = 120f
+private const val LIGHT_WAVE = 170f
+
+/** The age at which a ripple moves the light fully, so that a touch doesn't make it jump. */
+private const val LIGHT_STARTS = 0.1f
 
 /** Makes the crests narrower than the troughs, as on real water. */
 private const val SHARP = 1.5f

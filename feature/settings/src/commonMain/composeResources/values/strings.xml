@@ -15,10 +15,13 @@
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
     <string name="settings_title">Settings</string>
+    <string name="settings_shortcuts">Shortcuts on Home</string>
     <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
     <string name="more_language">Language</string>
     <!-- Each language in its own script, so that it can be found from any other. -->
     <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
+    <string name="more_shortcuts">Edit shortcuts</string>
+    <string name="more_shortcuts_sub">Choose what is at the top of Home</string>
     <string name="reminder_title">Reminders</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
@@ -29,6 +32,9 @@
     <string name="more_version">Version %1$s</string>
     <string name="more_licences">Open-source licences</string>
     <string name="feedback_details">App: %1$s %2$s\nDevice: %3$s\n(You can delete these details before sending.)</string>
+
+    <string name="more_crash">Send crash report</string>
+    <string name="more_crash_sub">Read, send or delete it</string>
 
     <!-- Backup page -->
     <string name="backup_title">Back up and restore</string>
@@ -80,6 +86,8 @@
     <string name="privacy_sharing_body">If you tap Export on a group, your phone's share menu opens with a message and a link. The link contains only that group's name, description, target and target date, never your counts or totals. You choose whether and where to send it. When someone opens the link, a page on our website (shiva-vashi.github.io) hands the group to the app. Like any web address, the link may appear in the website host's (GitHub's) logs. The page stores nothing and has no analytics or tracking. If you tap Share on a completed sankalpa, the message holds its name, its length and the days kept, but not its actions or your intention.</string>
     <string name="privacy_feedback_title">Feedback emails</string>
     <string name="privacy_feedback_body">If you tap Send feedback, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.</string>
+    <string name="privacy_crash_title">Crash reports</string>
+    <string name="privacy_crash_body">If the app closes because of an error, it saves a report on your phone with the app version, Android version, phone model, time, and which part of the app's code failed. It never holds your counts, names or notes. The app asks once whether you want to send it, and under More → Send crash report you can read, send or delete it. Sending opens your own email app with the report attached, or your phone's share menu if there is no email app. Nothing is sent unless you send it. Only the latest report is kept, and it is in no backup.</string>
     <string name="privacy_keep_title">How long data is kept</string>
     <string name="privacy_keep_body">Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, its daily totals stay without its name, so your lotus pond keeps its flowers. They go when you uninstall the app, clear its storage or restore a backup; a backup holds only their sum.</string>
     <string name="privacy_protect_title">How your data is protected</string>

@@ -63,9 +63,12 @@ class MoreScreensTest {
     @Test
     fun more_rowsOpenTheirPages() = runComposeUiTest {
         val opened = mutableListOf<MoreDestination>()
-        setContent { MoreScreen(onBack = {}, onOpen = { opened += it }) }
+        setContent { MoreScreen(onBack = {}, onOpen = { opened += it }, hasCrashReport = true) }
+        onNodeWithTag(MoreTags.CRASH_REPORT).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SETTINGS))
         onNodeWithTag(MoreTags.SETTINGS).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SHORTCUTS))
+        onNodeWithTag(MoreTags.SHORTCUTS).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
         onNodeWithTag(MoreTags.REMINDER).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.BACKUP))
@@ -77,6 +80,12 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         onNodeWithText("Open-source licences").performClick()
         assertEquals(MoreDestination.entries.toList(), opened)
+    }
+
+    @Test
+    fun more_withoutACrash_hasNoCrashReportRow() = runComposeUiTest {
+        setContent { MoreScreen(onBack = {}, onOpen = {}) }
+        onNodeWithTag(MoreTags.CRASH_REPORT).assertDoesNotExist()
     }
 
     @Test

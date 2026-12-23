@@ -5,7 +5,7 @@
 .EXAMPLE
   .\deployments\phone\phone.ps1 pair      # first time only, Wi-Fi
   .\deployments\phone\phone.ps1 connect   # each Wi-Fi session
-  .\deployments\phone\phone.ps1 install   # build, install and open (Wi-Fi if connected, else USB)
+  .\deployments\phone\phone.ps1 install   # build the release app, install and open (Wi-Fi if connected, else USB)
   .\deployments\phone\phone.ps1 status    # which devices adb sees
 #>
 param([ValidateSet('pair', 'connect', 'install', 'status')][string]$Action = 'install')
@@ -38,10 +38,14 @@ switch ($Action) {
         $target = if ($devices -contains $wifi) { $wifi } elseif ($devices -contains $phone.usbSerial) { $phone.usbSerial } else { $null }
         if (-not $target) { throw "$($phone.name) not found. Plug in the USB cable, or run 'phone.ps1 connect' for Wi-Fi." }
         Write-Host "Installing on $($phone.name) ($target)..."
-        $env:ANDROID_SERIAL = $target
         Push-Location $root
-        try { & .\gradlew.bat :composeApp:installDebug } finally { Pop-Location }
-        & $adb -s $target shell monkey -p com.shivavashi.prana.dev -c android.intent.category.LAUNCHER 1 | Out-Null
+        try {
+            & .\gradlew.bat :androidApp:assembleRelease
+            if ($LASTEXITCODE -ne 0) { throw 'The release build failed.' }
+        } finally { Pop-Location }
+        & $adb -s $target install -r (Join-Path $root 'androidApp\build\outputs\apk\release\androidApp-release.apk')
+        if ($LASTEXITCODE -ne 0) { throw 'The install failed.' }
+        & $adb -s $target shell monkey -p com.shivavashi.prana -c android.intent.category.LAUNCHER 1 | Out-Null
         Write-Host "Done. Prana is open on your phone."
     }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prana</string>
+    <string name="crash_title">Crash report</string>
+    <string name="crash_ask_title">%1$s closed unexpectedly</string>
+    <string name="crash_ask_body">Send a report to help us fix it? You can read it first. Nothing is sent until you send it yourself.</string>
+    <string name="crash_send">Send</string>
+    <string name="crash_view">View</string>
+    <string name="crash_not_now">Not now</string>
+    <string name="crash_delete">Delete</string>
+    <string name="crash_intro">This report stays on your phone until you send or delete it. It holds the app version, phone model, time and the place in the app’s code, and nothing you entered.</string>
+    <string name="crash_email_subject">%1$s crash report</string>
+    <string name="crash_email_body">The crash report is attached. If you like, write here what you were doing when the app closed:</string>
+</resources>

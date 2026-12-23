@@ -1,5 +1,6 @@
 package com.shivavashi.prana.data.repository
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
@@ -7,6 +8,7 @@ import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
+import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
@@ -30,6 +32,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -86,6 +89,7 @@ class BackupRepositoryImplTest {
             theme = ThemeMode.DARK,
             keepScreenOn = false,
             volumeKeys = true,
+            showShortcuts = false,
         ),
         vows = listOf(
             Vow(
@@ -136,7 +140,13 @@ class BackupRepositoryImplTest {
                 taps = listOf(7, 300),
             ),
         ),
+        breath = BreathChoices("OM", boxSeconds = 6, omSeconds = 21, minutes = 0.5),
+        lastCountedId = 7,
+        shortcuts = listOf("sankalpa:5", "breathe:OM", "count:7", "silence.insights"),
     )
+
+    /** What a file from before version 6 has of [data]. */
+    private val dataBeforeVersion6 = data.copy(breath = null, lastCountedId = null, shortcuts = null)
 
     private fun newDatabase(): PranaDatabase {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
@@ -220,7 +230,7 @@ class BackupRepositoryImplTest {
     fun theSettingsKeepTheirNamesInTheFile() = runTest {
         val expected = "\"settings\":{\"defaultView\":\"BIG_MINUS\",\"sound\":false,\"haptics\":false," +
             "\"sortField\":\"TITLE\",\"sortDescending\":false,\"theme\":\"DARK\"," +
-            "\"keepScreenOn\":false,\"volumeKeys\":true}"
+            "\"keepScreenOn\":false,\"volumeKeys\":true,\"showShortcuts\":false}"
         val file = json()
         assertTrue(expected in file, file)
     }
@@ -234,7 +244,8 @@ class BackupRepositoryImplTest {
         )
         backups.restore(data)
         backups.restore(empty)
-        assertEquals(empty, exported())
+        // A file without Breathe choices leaves the phone's own.
+        assertEquals(empty.copy(breath = data.breath), exported())
     }
 
     @Test
@@ -247,6 +258,11 @@ class BackupRepositoryImplTest {
         groups.create(GroupInput("Old group", null, 10, null, setOf(old)))
         backups = repository(database)
 
+        // The file has another count with the id of the last one counted on.
+        backups.restore(
+            data.copy(counts = data.counts + Count(old, "Other", 0, null, clock.now()), lastCountedId = null),
+        )
+        assertNull(counts.observeLastCounted().first())
         backups.restore(data)
 
         assertEquals(data, exported())
@@ -286,27 +302,34 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun aFileFromBeforeTheScreenAndVolumeKeySettingsStillRestores() = runTest {
-        val newFields = ",\"keepScreenOn\":false,\"volumeKeys\":true"
+    fun aFileFromBeforeTheNewerSettingsStillRestores() = runTest {
+        val newFields = ",\"keepScreenOn\":false,\"volumeKeys\":true,\"showShortcuts\":false"
         val good = json()
         assertTrue(newFields in good, good)
 
         val read = backups.read(good.replace(newFields, "").encodeToByteArray())
 
-        val expected = data.copy(settings = data.settings.copy(keepScreenOn = true, volumeKeys = false))
+        val expected = data.copy(
+            settings = data.settings.copy(keepScreenOn = true, volumeKeys = false, showShortcuts = true),
+        )
         assertEquals(BackupReadResult.Ready(expected), read)
     }
 
     /** The file with version [number], without `vows` and what follows it, and then [end]. */
     private suspend fun olderFile(number: Int, end: String): String {
         val good = json()
-        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":5", "\"version\":$number") + end + "}"
+        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":7", "\"version\":$number") + end + "}"
     }
 
     @Test
     fun aVersionOneFileStillRestoresWithoutVowsOrLotus() = runTest {
         val read = backups.read(olderFile(1, end = "").encodeToByteArray())
-        val expected = data.copy(vows = emptyList(), lotusCarried = 0, lotusAdded = 0, silence = emptyList())
+        val expected = dataBeforeVersion6.copy(
+            vows = emptyList(),
+            lotusCarried = 0,
+            lotusAdded = 0,
+            silence = emptyList(),
+        )
         assertEquals(BackupReadResult.Ready(expected), read)
     }
 
@@ -346,7 +369,7 @@ class BackupRepositoryImplTest {
             .replace("\"amount\":-2}", "\"amount\":-2},{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}")
             .replace("\"baseline\":2}", "\"baseline\":2},{\"groupId\":5,\"countId\":12,\"baseline\":0}")
 
-        val expected = data.copy(
+        val expected = dataBeforeVersion6.copy(
             vows = listOf(
                 actionVow(1, "गायत्री \"108\"", "108 japa", 19),
                 actionVow(2, "Old", "11 japa", 20),
@@ -362,7 +385,7 @@ class BackupRepositoryImplTest {
         )
         assertEquals(BackupReadResult.Ready(expected), backups.read(file.encodeToByteArray()))
         assertIs<Outcome.Success<Unit>>(backups.restore(expected))
-        assertEquals(expected.copy(vows = expected.vows.reversed()), exported())
+        assertEquals(expected.copy(vows = expected.vows.reversed(), breath = data.breath), exported())
     }
 
     @Test
@@ -377,7 +400,7 @@ class BackupRepositoryImplTest {
         assertInvalid(japaVow(1, 3, status = "\"WON\",\"closedDay\":null"))
         // Each version takes only its own kind of vow.
         assertRejected(BackupRejection.INVALID, fileWithJapaVows(japaVow(1, 3), version = 4))
-        assertRejected(BackupRejection.INVALID, json().replace("\"version\":5", "\"version\":3"))
+        assertRejected(BackupRejection.INVALID, json().replace("\"version\":7", "\"version\":3"))
     }
 
     @Test
@@ -413,11 +436,118 @@ class BackupRepositoryImplTest {
     fun aVersionFourFileStillRestoresWithoutSilence() = runTest {
         backups.restore(data)
         val good = json()
-        val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":5", "\"version\":4") + "}"
+        val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":7", "\"version\":4") + "}"
         assertEquals(
-            data.copy(silence = emptyList()),
+            dataBeforeVersion6.copy(silence = emptyList()),
             assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data,
         )
+    }
+
+    @Test
+    fun aVersionFiveFileStillRestoresAndKeepsThePhonesBreathChoices() = runTest {
+        val good = json()
+        val old = good.substring(0, good.indexOf(",\"breath\":")).replace("\"version\":7", "\"version\":5") + "}"
+
+        val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
+        assertEquals(dataBeforeVersion6, read)
+        backups.restore(read)
+
+        assertEquals(dataBeforeVersion6.copy(breath = data.breath), exported())
+    }
+
+    @Test
+    fun aVersionSixFileStillRestoresAndForgetsThePhonesShortcuts() = runTest {
+        val good = json()
+        val old = good.substring(0, good.indexOf(",\"shortcuts\":")).replace("\"version\":7", "\"version\":6") + "}"
+
+        val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
+        assertEquals(data.copy(shortcuts = null), read)
+        backups.restore(read)
+
+        // Theirs could be to another count with the same id.
+        assertNull(exported().shortcuts)
+    }
+
+    @Test
+    fun choosingNoShortcuts_isKept() = runTest {
+        backups.restore(data.copy(shortcuts = emptyList()))
+        assertEquals(emptyList(), exported().shortcuts)
+    }
+
+    @Test
+    fun shortcutsToDeletedThingsAreLeftOut_andUnknownOnesKept() = runTest {
+        val ids = listOf("count-insights:99", "group:99", "sankalpa:99", "later.page", "count:7")
+        backups.restore(data.copy(shortcuts = ids))
+        assertEquals(listOf("later.page", "count:7"), exported().shortcuts)
+    }
+
+    @Test
+    fun rejectsShortcutsThatMakeNoSense() = runTest {
+        assertInvalidWith("\"breathe:OM\"", "\"count:7\"")
+        assertInvalidWith("\"breathe:OM\"", "\"two words\"")
+        assertInvalidWith("\"breathe:OM\"", "\"\"")
+        assertInvalidWith("\"breathe:OM\"", "\"a\",\"b\",\"c\"")
+    }
+
+    @Test
+    fun theLastCountAndBreathChoicesComeBackOnAnotherPhone() = runTest {
+        val phone = newDatabase()
+        val counts = CountsRepositoryImpl(phone, testStorage(), clock, TimeZoneProvider.System)
+        val id = (counts.create("A", null) as Outcome.Success).value
+        counts.create("B", null)
+        counts.adjust(id, 1)
+        val choices = BreathChoices("BOX", boxSeconds = 5, omSeconds = 14, minutes = 7.5)
+        BreathRepositoryImpl(phone, testStorage()).saveChoices(choices)
+
+        val otherPhone = newDatabase()
+        repository(otherPhone).restore(exported(repository(phone)))
+
+        val restored = CountsRepositoryImpl(otherPhone, testStorage(), clock, TimeZoneProvider.System)
+        assertEquals("A", restored.observeLastCounted().first()?.title)
+        assertEquals(choices, BreathRepositoryImpl(otherPhone, testStorage()).choices())
+    }
+
+    @Test
+    fun aDeletedLastCountIsLeftOut() = runTest {
+        val database = newDatabase()
+        val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
+        val id = (counts.create("A", null) as Outcome.Success).value
+        counts.adjust(id, 1)
+        counts.delete(id)
+        assertNull(exported(repository(database)).lastCountedId)
+    }
+
+    @Test
+    fun rejectsBreathChoicesAndALastCountThatMakeNoSense() = runTest {
+        assertInvalidWith("\"boxSeconds\":6", "\"boxSeconds\":0")
+        assertInvalidWith("\"omSeconds\":21", "\"omSeconds\":100")
+        assertInvalidWith("\"minutes\":0.5", "\"minutes\":0.0")
+        assertInvalidWith("\"minutes\":0.5", "\"minutes\":99.5")
+        assertInvalidWith("\"minutes\":0.5", "\"minutes\":NaN")
+        assertInvalidWith("\"lastCountedId\":7", "\"lastCountedId\":99")
+    }
+
+    /** A new table needs a decision: put it in the backup, or list it here with the reason in data-models.md. */
+    @Test
+    fun everyTableIsInTheBackupOrLeftOutOnPurpose() {
+        newDatabase()
+        val tables = drivers.last().executeQuery(
+            identifier = null,
+            sql = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            mapper = { cursor ->
+                val names = mutableSetOf<String>()
+                while (cursor.next().value) names += checkNotNull(cursor.getString(0))
+                QueryResult.Value(names)
+            },
+            parameters = 0,
+        ).value
+        val backedUp = setOf(
+            "japaCountEntity", "dailyCountEntity", "lastCountedEntity", "japaGroupEntity", "groupMemberEntity",
+            "counterSettingsEntity", "sankalpaEntity", "sankalpaActionEntity", "sankalpaTickEntity", "lotusEntity",
+            "silenceEntity", "breathEntity", "shortcutsEntity",
+        )
+        val leftOut = setOf("reminderEntity")
+        assertEquals(backedUp + leftOut, tables)
     }
 
     @Test
@@ -448,7 +578,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":5", "\"version\":0")
+        assertInvalidWith("\"version\":7", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -459,7 +589,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":5", "\"version\":6,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":7", "\"version\":8,\"panchang\":[[{}]]"),
         )
     }
 

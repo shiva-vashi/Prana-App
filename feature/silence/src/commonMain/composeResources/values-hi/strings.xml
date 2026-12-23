@@ -69,4 +69,5 @@
     <string name="silence_delete_body">यह आपके आँकड़ों से भी हट जाएगा। इसे वापस नहीं लाया जा सकता।</string>
     <string name="silence_alarm_title">आपका मौन पूरा हुआ</string>
     <string name="silence_alarm_text">कैसा रहा, यह लिखने के लिए प्राण खोलें।</string>
+    <string name="silence_shortcut_insights">मौन के आँकड़े</string>
 </resources>

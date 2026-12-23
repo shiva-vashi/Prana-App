@@ -62,6 +62,36 @@ class PondMotionTest {
     }
 
     @Test
+    fun theLight_fadesFromPictureToPictureAndStartsAgain() {
+        assertEquals(LightMoment(picture = 0, next = 1, fade = 0f), lightAt(0f, pictures = 24))
+        val between = lightAt(0.3125f, pictures = 24)
+        assertEquals(2 to 3, between.picture to between.next)
+        assertEquals(0.5f, between.fade, 0.001f)
+        val last = lightAt(2.95f, pictures = 24)
+        assertEquals(23 to 0, last.picture to last.next)
+        assertEquals(1, lightAt(3.15f, pictures = 24).picture)
+    }
+
+    @Test
+    fun aTouch_pushesTheLightOutwardAndLetsItComeBack() {
+        val center = Offset(1_000f, 1_000f)
+        val place = center + Offset(200f, 0f)
+        fun push(age: Float) = listOf(Ripple(center, age)).pushLight(place)
+        assertEquals(Offset.Zero, push(age = 0f))
+        assertTrue(push(age = 0.22f).x > 50f && push(age = 0.22f).y == 0f)
+        assertEquals(0f, push(age = 1f).x, 0.001f)
+        assertEquals(Offset.Zero, listOf(Ripple(center, age = 0.3f)).pushLight(center))
+    }
+
+    @Test
+    fun aTouch_neverFoldsTheLightOverItself() {
+        (1..20).map { listOf(Ripple(Offset.Zero, age = it / 20f)) }.forEach { ripples ->
+            val from = (0..1_200 step 5).map { it - ripples.pushLight(Offset(it.toFloat(), 0f)).x }
+            from.zipWithNext().forEach { (near, far) -> assertTrue(far > near) }
+        }
+    }
+
+    @Test
     fun manyTouches_keepOnlyTheLatest() {
         val clock = PondClock(isStill = false)
         repeat(20) { clock.touch(Offset(it.toFloat(), 0f)) }

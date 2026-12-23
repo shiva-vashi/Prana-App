@@ -1,0 +1,17 @@
+-- One row: the ids of Home's shortcuts in order, with a space between them. No row before the first choice.
+CREATE TABLE shortcutsEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    chosen TEXT NOT NULL
+);
+
+selectChosen:
+SELECT chosen
+FROM shortcutsEntity
+WHERE id = 0;
+
+saveChosen:
+INSERT OR REPLACE INTO shortcutsEntity(id, chosen)
+VALUES (0, :chosen);
+
+forgetChosen:
+DELETE FROM shortcutsEntity;

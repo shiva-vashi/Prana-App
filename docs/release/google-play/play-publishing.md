@@ -48,6 +48,7 @@ asset:
 
 - **Data collected:** none, by default. The japa count and history stay **on the
   device** (SQLDelight) and are never transmitted.
+- **Crash reports:** kept on the phone. The user may email one; the app itself sends nothing.
 - **Analytics:** the app has none, only a crash reporting interface with a no-op
   default. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
@@ -55,7 +56,7 @@ asset:
 - **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional
   reminders and the bell of a silence; asked for only when one is turned on or started),
   `RECEIVE_BOOT_COMPLETED` (sets the reminders and the bell of a silence again after a restart) and `SCHEDULE_EXACT_ALARM`
-  (the bell of a timed silence; off until the user allows it; the restricted one is `USE_EXACT_ALARM`, which Prana doesn't use). No internet. Each new permission is
+  (the bell of a timed silence and the reminders on time; off until the user allows it; the restricted one is `USE_EXACT_ALARM`, which Prana doesn't use). No internet. Each new permission is
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.
 

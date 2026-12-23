@@ -2,25 +2,41 @@ package com.shivavashi.prana
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
 import com.shivavashi.prana.di.appModules
+import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.domain.repository.VowsRepository
+import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.crash.CrashReports
 import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.feature.reminder.ReminderTags
@@ -28,9 +44,20 @@ import com.shivavashi.prana.feature.sankalpa.SankalpaTags
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.settings.backup.BackupTags
+import com.shivavashi.prana.feature.shortcuts.ShortcutsTags
+import com.shivavashi.prana.feature.shortcuts.navigation.EditShortcutsRoute
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
+import com.shivavashi.prana.feature.widget.HomeShortcut
+import com.shivavashi.prana.feature.widget.IncomingShortcuts
+import com.shivavashi.prana.feature.widget.Shortcut
+import com.shivavashi.prana.feature.widget.emoji
+import com.shivavashi.prana.feature.widget.label
 import com.shivavashi.prana.home.HomeTags
+import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.model.Vow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -100,10 +127,11 @@ class AppNavigationTest {
     fun app_startsOnHomeAndReportsLightTheme() = runComposeUiTest {
         var dark: Boolean? = null
         setContent { App(onDarkThemeChange = { dark = it }) }
-        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.ROW) }
         onNodeWithTag(HomeTags.GRID).assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
-        onNodeWithTag(HomeTags.TILE_PREFIX + "breath").assertExists()
+        // The shortcuts load after the first frame and can push this tile off a small screen.
+        onNodeWithTag(HomeTags.GRID).performScrollToNode(hasTestTag(HomeTags.TILE_PREFIX + "breath"))
         assertEquals(false, dark)
     }
 
@@ -113,6 +141,215 @@ class AppNavigationTest {
         openJapa()
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_showsTodayAndTheLastCount() = runComposeUiTest {
+        val koin = GlobalContext.get()
+        runBlocking {
+            val counts = koin.get<CountsRepository>()
+            val id = (counts.create("Gayatri", goal = 1080) as Outcome.Success).value
+            counts.adjust(id, 216)
+            val vow = Vow(0, "Diwali", "", listOf("Lamp", "Prayer"), 21, koin.get<TodayProvider>().today(), false)
+            val vowId = (koin.get<VowsRepository>().create(vow) as Outcome.Success).value
+            koin.get<VowsRepository>().setDone(vowId, vow.startDay, 0, isDone = true)
+        }
+        setContent { App() }
+        val lastCount = ShortcutsTags.HOME_PREFIX + "japa.last"
+        waitUntil(timeoutMillis = 5_000) { exists(lastCount) }
+        onNodeWithTag(lastCount).assertIsDisplayed()
+        onNodeWithText("Gayatri", substring = true).assertExists()
+        onNodeWithText("216 today · 2 malas", substring = true).assertExists()
+        onNodeWithText("1 action left today", substring = true).assertExists()
+
+        onNodeWithTag(lastCount).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun aShortcutChosenOnTheEditPage_opensFromHome_andAPausedOmGoesOnFromTheWidget() = runComposeUiTest {
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+        openTile("more")
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SHORTCUTS))
+        onNodeWithTag(MoreTags.SHORTCUTS).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.LIST) }
+        val om = "breathe:OM"
+        onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(ShortcutsTags.CHOICE_PREFIX + om))
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + om).performClick()
+        onNodeWithContentDescription("Back").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(MoreTags.LIST) }
+        onNodeWithContentDescription("Back").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+        // The way to More scrolled the shortcuts away.
+        onNodeWithTag(HomeTags.GRID).performScrollToIndex(0)
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.HOME_PREFIX + om) }
+        onNodeWithTag(ShortcutsTags.HOME_PREFIX + om).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(BreathTags.OM_SECONDS_PREFIX + 14) }
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+
+        runOnIdle { GlobalContext.get().get<IncomingShortcuts>().offer(Shortcut.BREATHE) }
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+    }
+
+    @Test
+    fun touchingAndHoldingAShortcut_opensTheEditPage_andBackReturnsHome() = runComposeUiTest {
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.HOME_PREFIX + "reminders") }
+        onNodeWithTag(ShortcutsTags.HOME_PREFIX + "reminders").performTouchInput { longClick() }
+        waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.LIST) }
+        onNodeWithContentDescription("Back").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+    }
+
+    /** A new page needs a decision: offer it in its feature's `ShortcutSource`, or list it here. */
+    @Test
+    fun everyPage_canBeAShortcutOrIsLeftOutOnPurpose() = runComposeUiTest {
+        val koin = GlobalContext.get()
+        koin.get<CrashReports>().record(IllegalStateException())
+        koin.get<CrashReports>().load()
+        val offered = runBlocking {
+            val count = (koin.get<CountsRepository>().create("Gayatri", goal = null) as Outcome.Success).value
+            koin.get<GroupsRepository>().create(GroupInput("Family", null, 108, null, setOf(count)))
+            koin.getAll<ShortcutSource>().flatMap { it.observe().first() }
+        }
+        lateinit var navController: NavHostController
+        setContent {
+            navController = rememberNavController()
+            AppNavHost(navController)
+        }
+        waitForIdle()
+        val leftOut = setOf(HomeRoute::class, EditShortcutsRoute::class)
+        val pages = navController.graph.map { it.route.orEmpty().substringBefore('?').substringBefore('/') }.toSet()
+        val covered = (offered.map { it.route::class } + leftOut).map { it.qualifiedName.orEmpty() }.toSet()
+        assertEquals(pages, covered)
+
+        val ids = offered.map { it.id }
+        assertEquals(ids.distinct(), ids)
+        // What a backup file accepts.
+        assertEquals(emptyList(), ids.filterNot(Regex("[A-Za-z0-9.:_-]{1,100}")::matches))
+    }
+
+    /** The widget has its own copy of the names, because a launcher can't read those of Home. */
+    private fun assertTheWidgetMatchesHome() = runComposeUiTest {
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.TILE_PREFIX + "more") }
+        val isTile = SemanticsMatcher("is a tile") {
+            it.config.getOrNull(SemanticsProperties.TestTag).orEmpty().startsWith(HomeTags.TILE_PREFIX)
+        }
+        val tiles = onAllNodes(isTile).fetchSemanticsNodes().map { tile ->
+            tile.config[SemanticsProperties.Text].take(2).map { it.text }
+        }
+        val context = RuntimeEnvironment.getApplication()
+        val buttons = Shortcut.entries.map { listOf(it.emoji, context.getString(it.label)) }
+        // Home can have tiles that the widget doesn't offer, such as More.
+        assertEquals(buttons, tiles.filter { it in buttons }, "Home has $tiles")
+    }
+
+    // High enough for the grid to build every tile.
+    @Test
+    @Config(qualifiers = "en-h1600dp")
+    fun theWidgetsButtons_matchHome() = assertTheWidgetMatchesHome()
+
+    @Test
+    @Config(qualifiers = "hi-h1600dp")
+    fun theWidgetsButtons_matchHome_inHindi() = assertTheWidgetMatchesHome()
+
+    @Test
+    @Config(qualifiers = "te-h1600dp")
+    fun theWidgetsButtons_matchHome_inTelugu() = assertTheWidgetMatchesHome()
+
+    @Test
+    fun aShortcut_opensItsSection_andBackLeadsHome() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(Shortcut.SILENCE)
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        assertNull(shortcuts.pending.value)
+
+        runOnIdle { shortcuts.offer(Shortcut.JAPA) }
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.NEW_COUNT) }
+        onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+        onNodeWithTag(SilenceTags.START).assertDoesNotExist()
+
+        runOnIdle { shortcuts.offer(Shortcut.SANKALPA) }
+        waitUntil(timeoutMillis = 5_000) { exists(SankalpaTags.LIST) }
+        runOnIdle { shortcuts.offer(Shortcut.LOTUS) }
+        waitUntil(timeoutMillis = 5_000) { exists(LotusTags.POND) }
+    }
+
+    @Test
+    fun aHomeShortcutOnTheWidget_opensItsOwnPage_andBackLeadsHome() = runComposeUiTest {
+        val count = runBlocking {
+            (GlobalContext.get().get<CountsRepository>().create("Gayatri", goal = null) as Outcome.Success).value
+        }
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(HomeShortcut("count:$count"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
+        onNodeWithText("Gayatri", substring = true).assertExists()
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+    }
+
+    @Test
+    fun aHomeShortcutThatIsGone_opensNoPage() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(HomeShortcut("count:99"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        waitForIdle()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun anotherRhythmFromTheWidget_opensAboveAPausedSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        fun open(id: String) = runOnIdle { shortcuts.offer(HomeShortcut(id)) }
+        fun isPaused() = onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty()
+        shortcuts.offer(HomeShortcut("breathe:OM"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(BreathTags.OM_SECONDS_PREFIX + 14) }
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+
+        open("breathe:OM")
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open("silence")
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open("breathe:OM")
+        waitUntil(timeoutMillis = 5_000) { isPaused() }
+        open("breathe:BOX")
+        waitUntil(timeoutMillis = 5_000) { !isPaused() && exists(BreathTags.START) }
+        onNodeWithContentDescription("Back").performClick()
+        waitUntil(timeoutMillis = 5_000) { isPaused() }
+    }
+
+    @Test
+    fun aShortcut_neverEndsABreathingSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        setContent { App() }
+        openTile("breath")
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+        fun open(shortcut: Shortcut) = runOnIdle { shortcuts.offer(shortcut) }
+
+        open(Shortcut.BREATHE)
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open(Shortcut.JAPA)
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.NEW_COUNT) }
+        open(Shortcut.SILENCE)
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open(Shortcut.BREATHE)
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -363,6 +600,8 @@ class AppNavigationTest {
 /** Reminders are allowed, and none is shown. */
 private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
+    override fun isExact() = true
+    override fun openExactSettings() = Unit
     override val skipsKeptDays = true
     override val limitsRepeats = false
 }

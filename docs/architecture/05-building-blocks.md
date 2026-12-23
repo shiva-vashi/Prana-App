@@ -36,6 +36,9 @@ flowchart TD
     android[":androidApp"] --> app
     app[":composeApp"] --> counter[":feature:counter"]
     app --> reminder[":feature:reminder"]
+    app --> crash[":feature:crash"]
+    app --> widget[":feature:widget"]
+    app --> shortcuts[":feature:shortcuts"]
     app --> settings[":feature:settings"]
     app --> breath[":feature:breath"]
     app --> sankalpa[":feature:sankalpa"]
@@ -44,6 +47,9 @@ flowchart TD
     android --> counter
     android --> reminder
     android --> silence
+    android --> widget
+    android --> shortcuts
+    android --> designsystem
     android --> domain
     reminder --> domain
     reminder --> designsystem
@@ -67,6 +73,12 @@ flowchart TD
     domain --> model[":core:model"]
     domain --> common[":core:common"]
     analytics --> common
+    crash --> common
+    crash --> designsystem
+    widget --> common
+    widget --> designsystem
+    shortcuts --> domain
+    shortcuts --> designsystem
     testing[":core:testing"] -. fakes .-> domain
 ```
 
@@ -82,20 +94,23 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
 | `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the reminders' alarms, receivers and notifications (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `androidReminderModule`) |
-| `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section) |
+| `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section, with today's practice from `HomeViewModel`) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights; ViewModels, dialogs, share, and the fields of the app-wide settings (`GlobalSettingsFields`) |
 | `:feature:reminder` | `prana.kmp.feature` | Reminders page: `ReminderScreen`, `ReminderCard`, `PurposeChoice`, `RepeatChoice`, `ReminderViewModel`, the `ReminderController` interface with its iOS implementation, `reminderSection` and `reminderModule` |
 | `:feature:settings` | `prana.kmp.feature` | The pages about the app: More, Settings, About, Privacy and Licences (`MoreScreens`, `SettingsScreen`, `SettingsViewModel`), `AppInfo`, `PlatformActions` (`expect`/`actual`), Back up and restore (`backup/`: `BackupScreen`, `BackupViewModel`, `BackupFilePicker`), `settingsSection` and `settingsModule` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `OmGuide` (the A-U-M bar and the ॐ), `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
-| `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures and the moss), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
+| `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures, and those of the light on the bottom), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
+| `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ChosenShortcuts` (the same ones for the widget), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state) |
-| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `popBackStackSafely` (`navigation/`) |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `popBackStackSafely` (`navigation/`) |
+| `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
+| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `WidgetSettingsActivity`, where its buttons are chosen and put in order, and `WidgetChoices`, which keeps them; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
 | `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
@@ -106,7 +121,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence`, `:feature:crash`, `:feature:widget`, `:feature:shortcuts` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |

@@ -42,6 +42,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.licences_intro
 import com.shivavashi.prana.feature.settings.generated.resources.more_about
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_crash
+import com.shivavashi.prana.feature.settings.generated.resources.more_crash_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_subject
@@ -54,6 +56,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.more_settings_s
 import com.shivavashi.prana.feature.settings.generated.resources.more_share
 import com.shivavashi.prana.feature.settings.generated.resources.more_share_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_share_text
+import com.shivavashi.prana.feature.settings.generated.resources.more_shortcuts
+import com.shivavashi.prana.feature.settings.generated.resources.more_shortcuts_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_title
 import com.shivavashi.prana.feature.settings.generated.resources.more_updates
 import com.shivavashi.prana.feature.settings.generated.resources.more_updates_sub
@@ -67,11 +71,14 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Settings, Reminder, Backup, Privacy, About, Licenses }
+enum class MoreDestination { CrashReport, Settings, Shortcuts, Reminder, Backup, Privacy, About, Licenses }
 
-/** The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. */
+/**
+ * The "More" page: feedback, updates, share, settings, shortcuts, reminders, backup, privacy, about, licences. The
+ * crash report's row is there only while there is one.
+ */
 @Composable
-fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
+fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashReport: Boolean = false) {
     val actions = rememberPlatformActions()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -107,6 +114,18 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                     }
                 }
             }
+            if (hasCrashReport) {
+                item {
+                    MoreRow(
+                        "⚠",
+                        stringResource(Res.string.more_crash),
+                        stringResource(Res.string.more_crash_sub),
+                        MoreTags.CRASH_REPORT,
+                    ) {
+                        onOpen(MoreDestination.CrashReport)
+                    }
+                }
+            }
             item {
                 MoreRow("⇩", stringResource(Res.string.more_updates), stringResource(Res.string.more_updates_sub)) {
                     actions.openStoreListing()
@@ -130,6 +149,16 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                     MoreTags.SETTINGS,
                 ) {
                     onOpen(MoreDestination.Settings)
+                }
+            }
+            item {
+                MoreRow(
+                    "📌",
+                    stringResource(Res.string.more_shortcuts),
+                    stringResource(Res.string.more_shortcuts_sub),
+                    MoreTags.SHORTCUTS,
+                ) {
+                    onOpen(MoreDestination.Shortcuts)
                 }
             }
             item {
@@ -319,9 +348,12 @@ private fun Section(title: String, body: String) {
 object MoreTags {
     const val LIST = "more_list"
     const val FEEDBACK = "more_feedback"
+    const val CRASH_REPORT = "more_crash_report"
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
     const val SETTINGS = "more_settings"
+    const val SHORTCUTS = "more_shortcuts"
+    const val SHORTCUTS_SWITCH = "settings_shortcuts"
     const val LANGUAGE = "more_language"
     const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"

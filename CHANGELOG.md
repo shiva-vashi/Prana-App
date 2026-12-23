@@ -9,21 +9,66 @@ workflow.
 ## [Unreleased]
 
 ### Added
+- **Home shows today:** the Japa tile shows today's japa and malas over all counts, and the Sankalpa tile the actions left
+  today.
+- **Shortcuts on Home** (new `:feature:shortcuts` module): a row of up to 5 small icons above the tiles. **More →
+  Edit shortcuts**, or touching and holding a shortcut, chooses them, and puts them in order by dragging or
+  with arrows, from every page of the app, each
+  of your counts, groups and active sankalpas, and each breathing rhythm, such as Om or Box breath, which opens ready to start. At first they are the
+  last count, the silence insights and the reminders. A shortcut goes away with its count, group or sankalpa. The last count is in `lastCountedEntity`
+  (migration `18.sqm`, schema version 19), the choice in `shortcutsEntity` (migration `19.sqm`, schema version 20), and
+  both are in backup files. **Settings → Shortcuts on Home** hides the row and keeps the choice (`showShortcuts`,
+  migration `20.sqm`, schema version 21).
+- **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
+  Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them and,
+  by dragging or with arrows, their order. Each widget keeps its own choice,
+  which is not in backup files. **Home's shortcuts**, off at first, adds a row with the same shortcuts as on Home, which
+  opens the same pages and changes with them; the names of your counts, groups and sankalpas can then be read on the
+  phone's home screen. The widget can be resized, follows the phone's light or dark mode and is in the app's language.
+  A tap never ends a silence or a breathing session.
+- **Crash reports, sent only by you:** after a crash the app asks once whether to send a report. Sending opens the email
+  app with the report attached (the share menu without an email app, and on iPhone). More → Send crash report shows it,
+  sends it or deletes it. It holds the version, phone, time and place in the code, never error messages or anything
+  entered. Crashes in native code and freezes are not caught. The privacy policy has a section about it.
 - **Hindi and Telugu:** the whole app, with its dates and notifications, follows the phone's language. On Android 13
   or newer, Settings → Language chooses one for Prana alone. The privacy policy stays in English.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Backups hold more:** the last choices on the Breathe page, the last count and Home's shortcuts. Backup files are
+  now version 7. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa. It has
+  parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
+  It leaves the app before a reminder's alarm, because Prana shows none while it is open.
+- **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
+  exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
+- **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
+- **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
+  "Growing: 19 of 108 japa".
+- **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
+  the water is turquoise. Touch
+  the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.
+- **Lotus pond:** some of the water grass has a new picture and always stands upright.
 - **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
   below it, where they left the pond only a strip.
 - The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
-  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines.
+  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
+  the package name to enter when you create the app. The store name is now just Prana, in all three languages.
+- Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
+  reports, and no longer says that data never leaves the phone, since you can share it or back it up.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Fixed
 - The privacy policy's website no longer shows the internal guides, architecture and reference pages.
+- The setup scripts install only on the `prana_pixel` emulator, never on a phone that is connected, and install the
+  current app instead of an old file. They also repair an emulator recorded as `android-0`, whose graphics crash.
+- `phone.ps1 install` and the phone guide put the release build on a phone, not the debug build. Its counts are separate:
+  to bring them over from the debug app, make a backup there and restore it in Prana, which
+  replaces what Prana already holds.
+- `setup.ps1` asks for PowerShell 7 instead of failing in Windows PowerShell 5.1, and stops when the app can't be
+  installed or launched.
 
 ### Security
 - App Release and Code Release now release the branch you choose under GitHub's **Use workflow
@@ -52,7 +97,7 @@ workflow.
     streaks, the last 30 days against the 30 before, and every session, to edit or delete.
   - New Android permission `SCHEDULE_EXACT_ALARM`, so the bell can be on time while the phone is
     locked. On Android 14 and newer you allow it in the phone's settings; the page has a button
-    for it. Without it the bell can be late then. Reminders don't use it.
+    for it. Without it the bell can be late then.
   - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
     version 5. Older backups still restore; an older app refuses the new files.
 - **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with
@@ -122,7 +167,7 @@ workflow.
   - While chanting, a bar under the circle fills through A, U and M, and a faint ॐ is behind
     the letter. The circle and the countdown are dimmer during the rest.
   - The page remembers the rhythm, the seconds and the length you last chose. They are stored
-    in `breathEntity` (migration `16.sqm`, schema version 17), not in backup files.
+    in `breathEntity` (migration `16.sqm`, schema version 17) and in backup files.
   - A short pulse marks each phase and a long one the end, if Haptics is on in
     Settings. The screen stays on while a session runs.
   - Leaving the app, or turning the phone, pauses the session. It resumes only when
@@ -158,7 +203,7 @@ workflow.
   - iOS holds at most 64 notifications, so repeating ones there need the app to be
     opened now and then. The page says so.
   - Adding the first one asks for the notification permission; if that is refused, or removed later, the page says how
-  to allow it. Android uses inexact alarms, so a reminder can arrive a little
+  to allow it. Unless you allow exact alarms, a reminder on Android can arrive a little
   late (at times by up to an hour); they are set again after a restart, an app update, or a clock or time
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
@@ -305,6 +350,9 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- Android no longer shows a reminder's notification while Prana is on screen. The next one comes as usual.
+- A reminder that Android holds back is no longer skipped when the app updates or the clock changes meanwhile.
+- "Choose a time after…" on a repeating reminder goes away when you change its first time.
 - `bundleRelease` stops with an explanation when `keystore.properties` is missing. Before, it signed the bundle with
   the debug key, which Google Play refuses. `assembleRelease` still falls back to that key for local testing.
 - The privacy policy online says, like the one in the app, that reminders never name your sankalpas either.

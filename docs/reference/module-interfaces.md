@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Module interfaces
@@ -39,6 +39,8 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
+| `observeLastCounted()` | `Flow<Count?>` | The count last added to; null once deleted or locked |
+| `observeTotalOf(day)` | `Flow<Long>` | Net japa of one day, all counts, deleted ones included |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
@@ -55,6 +57,13 @@ The settings for the whole app (`CounterSettings`): theme, sound, haptics, the l
 | --- | --- | --- |
 | `observe()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `update(change)` | `Outcome<Unit>` | Applies `change` to the stored settings, in the order of the calls |
+
+## `ShortcutsRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<List<String>?>` | The ids of Home's shortcuts, in order; null before the first choice |
+| `update(change)` | `Outcome<Unit>` | Applies `change` to the stored ids, in the order of the calls |
 
 ## `GroupsRepository` (`:core:domain`)
 
@@ -184,6 +193,8 @@ Route: `ReminderRoute`. The page needs a platform `ReminderController`:
 ```kotlin
 interface ReminderController {
     suspend fun isAllowed(): Boolean
+    fun isExact(): Boolean
+    fun openExactSettings()
     val skipsKeptDays: Boolean
     val limitsRepeats: Boolean
 }
@@ -193,7 +204,7 @@ Android binds `AndroidReminderController` in `PranaApplication` (`androidReminde
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
 Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app
 runs, and nothing else sets them when they change.
-`isAllowed()` can change at any time in the phone's settings, so the page checks it
+`isAllowed()` and `isExact()` can change at any time in the phone's settings, so the page checks them
 whenever it is shown.
 
 ## Feature entry point (`:feature:settings`)
@@ -202,7 +213,10 @@ whenever it is shown.
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
+    onEditShortcuts: () -> Unit,
     onOpenReminders: () -> Unit,
+    hasCrashReport: @Composable () -> Boolean,
+    onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 )
 ```
@@ -210,11 +224,57 @@ fun NavGraphBuilder.settingsSection(
 Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
 `settingsFields` are the fields on the Settings page, which saves each change at once.
 
+## Feature entry point (`:feature:crash`)
+
+```kotlin
+fun CrashReports.recordCrashes()
+@Composable fun CrashReportQuestion(supportEmail: String, onView: () -> Unit)
+@Composable fun hasCrashReport(): Boolean
+fun NavGraphBuilder.crashSection(supportEmail: String, onBack: () -> Unit)
+```
+
+Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNavHost` shows the question.
+
+## Entry points of the widget (`:feature:widget`)
+
+`Intent.shortcut()` reads which `WidgetTarget` a widget button asks for: a section (`Shortcut`) or one of Home's
+shortcuts (`HomeShortcut`). `IncomingShortcuts` hands it to `AppNavHost`, and
+`ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
+opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
+`ShortcutsWidget.followHomeShortcuts(context, shortcuts)` keeps the widgets the same as Home; `PranaApplication` gives it
+`ChosenShortcuts.observe()` from `:feature:shortcuts`. To add a section, add it to `Shortcut`
+in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
+`AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
+
 ## App start page (`:composeApp`)
 
-`HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
-one `HomeTile`.
+`HomeRoute` is the start destination. `HomeScreen(tiles, shortcuts)` draws the
+shortcuts above a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
+one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. `HomeViewModel` gets these from
+`ObserveTodayUseCase` as a `Today`.
+
+## Entry points of the shortcuts (`:feature:shortcuts`)
+
+```kotlin
+@Composable fun HomeShortcuts(onOpen: (AppShortcut) -> Unit, onEdit: () -> Unit)
+fun NavGraphBuilder.shortcutsSection(onBack: () -> Unit)
+```
+
+Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
+
+```kotlin
+interface ShortcutSource {
+    val title: StringResource?                  // null: under "More"
+    val order: Int
+    fun observe(): Flow<List<AppShortcut>>      // id, icon, name and route
+}
+```
+
+To offer a new page, add an `AppShortcut` to its feature's source, such as `SilenceShortcuts`. A new feature writes a
+source and binds it: `singleOf(::MyShortcuts) bind ShortcutSource::class`. Home, the Edit page, the database and
+backup files need no change. Only a new kind of the user's own things, with ids from the database, also needs a
+`ShortcutTarget`, so that a restore drops shortcuts to deleted ones. `AppNavigationTest` fails for a page that is
+neither offered nor left out on purpose.
 
 ## Feature entry point (`:feature:breath`)
 
@@ -222,7 +282,7 @@ one `HomeTile`.
 fun NavGraphBuilder.breathSection(onBack: () -> Unit)
 ```
 
-Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
+Route: `BreathRoute(pattern)`, where `pattern` is the name of the rhythm to choose at first; null is the last one. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
 
 ## Feature entry point (`:feature:sankalpa`)
 
@@ -230,7 +290,7 @@ Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass 
 fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit)
 ```
 
-Routes: `SankalpaRoute` and `NewVowRoute`.
+Routes: `SankalpaRoute(vowId)`, which scrolls to that vow (0 is none), and `NewVowRoute`.
 
 ## Feature entry point (`:feature:lotus`)
 
@@ -272,6 +332,7 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
 | `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
 | `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off; the whole row is the switch, so screen readers say its label |
+| `OrderList(items, onMove, modifier)` | A short list to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
 | `formatCount`, `formatDay`, `formatTime`, `formatClock` | "1,080", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
 
 ## Phone controls for features (`:core:designsystem`, `device/`)

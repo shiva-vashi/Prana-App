@@ -71,7 +71,13 @@ class ReminderTest {
     private class FakeController(var allowed: Boolean) : ReminderController {
         override val skipsKeptDays = true
         override val limitsRepeats = false
+        var exact = true
+        var settingsOpened = 0
         override suspend fun isAllowed() = allowed
+        override fun isExact() = exact
+        override fun openExactSettings() {
+            settingsOpened++
+        }
     }
 
     private val start = LocalDate(2026, 12, 1)
@@ -380,6 +386,22 @@ class ReminderTest {
     }
 
     @Test
+    fun page_anotherFirstTime_removesTheMessageAboutTheLastOne() = runComposeUiTest {
+        use24Hour(false)
+        repository.saved.value = listOf(six.copy(time = LocalTime(22, 30)))
+        val vm = viewModel()
+        setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        onNodeWithTag(ReminderTags.REPEAT_PREFIX + 1).performScrollTo().performClick()
+        onNodeWithTag(ReminderTags.UNTIL_PREFIX + 1).performScrollTo().performClick()
+        onNodeWithText("AM").performClick()
+        onNodeWithTag(ReminderTags.TIME_OK).performClick()
+        onNodeWithText("Choose a time after", substring = true).assertExists()
+
+        vm.onIntent(ReminderIntent.SetTime(1, sixAm))
+        onNodeWithText("Choose a time after", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun page_saysWhenThePhoneLimitsRepeats() = runComposeUiTest {
         val state = showing(six.copy(repeat = ReminderRepeat(90, LocalTime(21, 0)))).copy(limitsRepeats = true)
         setContent { ReminderContent(state, {}, {}, {}) }
@@ -450,6 +472,26 @@ class ReminderTest {
     fun page_notAllowedButNeverAsked_showsNoWarning() = runComposeUiTest {
         setContent { ReminderContent(showing().copy(isAllowed = false), {}, {}, {}) }
         onNodeWithTag(ReminderTags.WARNING).assertDoesNotExist()
+    }
+
+    @Test
+    fun page_saysThatRemindersCanBeLateUntilExactOnesAreAllowed() = runComposeUiTest {
+        controller.exact = false
+        val vm = viewModel()
+        setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        onNodeWithTag(ReminderTags.OPEN_EXACT_SETTINGS).performScrollTo().performClick()
+        assertEquals(1, controller.settingsOpened)
+
+        controller.exact = true
+        vm.onIntent(ReminderIntent.Resumed)
+        onNodeWithTag(ReminderTags.EXACT_NOTE).assertDoesNotExist()
+    }
+
+    @Test
+    fun page_withoutNotifications_asksForThoseFirst() = runComposeUiTest {
+        setContent { ReminderContent(showing(six).copy(isAllowed = false, isExact = false), {}, {}, {}) }
+        onNodeWithTag(ReminderTags.WARNING).assertExists()
+        onNodeWithTag(ReminderTags.EXACT_NOTE).assertDoesNotExist()
     }
 
     @Test

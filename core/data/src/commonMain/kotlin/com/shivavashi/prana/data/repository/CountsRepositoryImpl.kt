@@ -37,6 +37,11 @@ class CountsRepositoryImpl(
     override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> =
         storage.observeList(counts.dailyForCount(countId)) { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) }
 
+    override fun observeLastCounted(): Flow<Count?> = storage.observeOne(counts.selectLastCounted()) { it?.toDomain() }
+
+    override fun observeTotalOf(day: LocalDate): Flow<Long> =
+        storage.observeOne(counts.totalOfDay(day.toString())) { it ?: 0L }
+
     override suspend fun create(title: String, goal: Int?, groupId: Long?): Outcome<Long> = storage.catching {
         counts.transactionWithResult {
             counts.insertCount(title, goal?.toLong(), clock.now().toEpochMilliseconds())
@@ -49,7 +54,11 @@ class CountsRepositoryImpl(
     override suspend fun rename(id: Long, title: String): Outcome<Unit> = storage.catching { counts.rename(title, id) }
 
     override suspend fun adjust(id: Long, delta: Int) = storage.catching {
-        recordingDaily(id, record = true) { counts.adjust(delta.toLong(), id) }
+        recordingDaily(id, record = true) {
+            counts.adjust(delta.toLong(), id)
+            // Undoing isn't counting on.
+            if (delta > 0) counts.setLastCounted(id)
+        }
     }
 
     // A reset to 0 isn't japa done that day, so it doesn't touch the daily history.

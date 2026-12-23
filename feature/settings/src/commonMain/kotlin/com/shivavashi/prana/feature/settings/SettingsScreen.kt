@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.error_storage
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
@@ -23,6 +24,7 @@ import com.shivavashi.prana.feature.settings.generated.resources.more_language
 import com.shivavashi.prana.feature.settings.generated.resources.more_language_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_reminder_sub
 import com.shivavashi.prana.feature.settings.generated.resources.reminder_title
+import com.shivavashi.prana.feature.settings.generated.resources.settings_shortcuts
 import com.shivavashi.prana.feature.settings.generated.resources.settings_title
 import com.shivavashi.prana.model.CounterSettings
 import org.jetbrains.compose.resources.stringResource
@@ -56,6 +58,11 @@ fun SettingsScreen(
             Column(Modifier.padding(horizontal = 20.dp)) {
                 state.settings?.let { settings ->
                     fields(settings) { viewModel.onIntent(SettingsIntent.Change(it)) }
+                    SwitchRow(
+                        stringResource(Res.string.settings_shortcuts),
+                        settings.showShortcuts,
+                        MoreTags.SHORTCUTS_SWITCH,
+                    ) { on -> viewModel.onIntent(SettingsIntent.Change { it.copy(showShortcuts = on) }) }
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,7 +124,11 @@ fun SankalpaScreen(
     onIntent: (SankalpaIntent) -> Unit,
     onNewVow: () -> Unit,
     onBack: () -> Unit,
+    /** The vow to scroll to at first. */
+    shownVowId: Long? = null,
 ) {
+    val list = rememberLazyListState()
+    ScrollOnce(list, state.active.indexOfFirst { it.vow.id == shownVowId })
     var ending by remember { mutableStateOf<Vow?>(null) }
     var removing by remember { mutableStateOf<Vow?>(null) }
     val snackbars = remember { SnackbarHostState() }
@@ -143,6 +150,7 @@ fun SankalpaScreen(
         },
     ) { padding ->
         LazyColumn(
+            state = list,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             modifier = Modifier.fillMaxSize().padding(padding).testTag(SankalpaTags.LIST),
@@ -206,6 +214,17 @@ fun SankalpaScreen(
             },
             onDismiss = { removing = null },
         )
+    }
+}
+
+/** Goes to the item at [index] when there is one, but never again after that. */
+@Composable
+private fun ScrollOnce(list: LazyListState, index: Int) {
+    var isDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(index) {
+        if (isDone || index < 0) return@LaunchedEffect
+        list.scrollToItem(index)
+        isDone = true
     }
 }
 

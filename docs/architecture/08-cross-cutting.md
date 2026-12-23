@@ -1,6 +1,6 @@
 ---
 title: 8. Cross-cutting concepts
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 8. Cross-cutting concepts
@@ -95,7 +95,9 @@ test dispatcher. SQLDelight flows map on `io`.
 | Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`, receivers) | `IosReminderController` in `:feature:reminder` (`UNUserNotificationCenter` requests, 64 at most) |
 | Asking for notifications | `NotificationPermission.android.kt` in `:core:designsystem` | `NotificationPermission.ios.kt` |
 | Whether notifications are allowed | `canNotify` in `:androidApp` | `areNotificationsAllowed` in `NotificationPermission.ios.kt` |
+| Sending a crash report | `SendReport.android.kt` in `:feature:crash` | `SendReport.ios.kt` (share sheet) |
 | Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
+| Recording a crash | `CrashReports.android.kt` in `:feature:crash` (`UncaughtExceptionHandler`) | `CrashReports.ios.kt` (`setUnhandledExceptionHook`, Kotlin code only) |
 | Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 
 ## Logging and crash reporting
@@ -106,15 +108,19 @@ vendor-neutral and wired to an implementation that does nothing, which keeps the
 offline. There is no analytics. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
 so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
 
+`CrashReports` keeps the last crash's report on the phone, and only the user can send it: see
+[the runtime view](06-runtime-view.md#reporting-a-crash).
+
 ## Security and privacy
 
 - No internet permission; no accounts; data lives only in `prana.db`.
 - Android permissions: `VIBRATE`; `POST_NOTIFICATIONS`, asked for only when a
   reminder is turned on or a silence started; `RECEIVE_BOOT_COMPLETED`, to set the reminders
-  and the bell of a silence again after a restart; and `SCHEDULE_EXACT_ALARM`, only for the bell of a silence, which the
+  and the bell of a silence again after a restart; and `SCHEDULE_EXACT_ALARM`, for the bell of a silence and the reminders, which the
   user can allow in settings. The receivers are not exported and their pending intents are
   immutable.
 - Group links and backup files are untrusted input. A link's group is added only after the user agrees.
+- The `FileProvider` is not exported and serves only the `crash` cache folder, to the one app the user sends the report with.
 - Reminders and the bell can show on the lock screen, so their text is generic.
 - Release builds are minified and resource-shrunk with R8.
 - Signing material and personal config are gitignored; gitleaks scans every PR.

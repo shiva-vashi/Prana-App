@@ -18,3 +18,11 @@
   (`com.shivavashi.prana.dev`) on a phone.
 - The user's phone is paired for wireless debugging; find its connect port with
   `adb mdns services`.
+
+## Smoke tests
+
+- **Every UX change comes with smoke test steps.** When you change what the user sees or does,
+  add or update the steps for it in `deployments/emulator/smoke-test.ps1`, in the same piece of
+  work, and update `docs/guides/testing.md` to match.
+- Run only the parts your change touches, on the emulator:
+  `.\deployments\emulator\smoke-test.ps1 -Part Shortcuts, Widget`.

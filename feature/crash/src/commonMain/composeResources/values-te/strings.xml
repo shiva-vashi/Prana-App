@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="app_name">ప్రాణ</string>
+    <string name="crash_title">క్రాష్ రిపోర్ట్</string>
+    <string name="crash_ask_title">%1$s అనుకోకుండా మూసుకుపోయింది</string>
+    <string name="crash_ask_body">దీన్ని సరిచేయడానికి రిపోర్ట్ పంపుతారా? ముందు మీరు దాన్ని చదవవచ్చు. మీరే పంపే వరకు ఏదీ పంపబడదు.</string>
+    <string name="crash_send">పంపండి</string>
+    <string name="crash_view">చూడండి</string>
+    <string name="crash_not_now">ఇప్పుడు కాదు</string>
+    <string name="crash_delete">తొలగించండి</string>
+    <string name="crash_intro">మీరు పంపే లేదా తొలగించే వరకు ఈ రిపోర్ట్ మీ ఫోన్‌లోనే ఉంటుంది. ఇందులో యాప్ వెర్షన్, ఫోన్ మోడల్, సమయం, యాప్ కోడ్‌లోని చోటు ఉంటాయి. మీరు రాసినది ఏదీ ఉండదు.</string>
+    <string name="crash_email_subject">%1$s క్రాష్ రిపోర్ట్</string>
+    <string name="crash_email_body">క్రాష్ రిపోర్ట్ జత చేయబడింది. కావాలంటే, యాప్ మూసుకుపోయినప్పుడు మీరు ఏమి చేస్తున్నారో ఇక్కడ రాయండి:</string>
+</resources>

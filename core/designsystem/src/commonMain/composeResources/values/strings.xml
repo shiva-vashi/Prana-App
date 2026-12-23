@@ -2,6 +2,9 @@
 <resources>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
+    <!-- Screen readers say these for the arrows that put a list in order. -->
+    <string name="order_up">Move %1$s up</string>
+    <string name="order_down">Move %1$s down</string>
     <string name="time_am">%1$s AM</string>
     <string name="time_pm">%1$s PM</string>
     <!-- %1$s is the day, %2$s one of the months below, %3$s the year. -->

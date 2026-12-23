@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
+import com.shivavashi.prana.feature.lotus.generated.resources.allDrawableResources
 import com.shivavashi.prana.feature.lotus.generated.resources.bud_blue
 import com.shivavashi.prana.feature.lotus.generated.resources.bud_red
 import com.shivavashi.prana.feature.lotus.generated.resources.bud_violet
@@ -41,13 +42,14 @@ internal class LotusPhotos(val flower: Photo, val bud: Photo)
 
 @Composable
 internal fun rememberPondPictures(): PondPictures {
-    val bottom = imageResource(Res.drawable.pond_bottom)
+    val stones = imageResource(Res.drawable.pond_bottom)
+    val lights = Lights.map { imageResource(it) }
     val leaf = rememberPhoto(Res.drawable.lotus_leaf)
     val lotuses = PondSection.entries.associateWith { rememberLotus(it) }
     val litter = LitterKind.entries.associateWith { rememberPhoto(it.picture) }
     val weeds = WeedKind.entries.associateWith { rememberPhoto(it.picture) }
-    return remember(bottom, leaf, lotuses, litter, weeds) {
-        PondPictures(PondBottom(bottom), leaf, lotuses, litter, weeds)
+    return remember(stones, lights, leaf, lotuses, litter, weeds) {
+        PondPictures(PondBottom(stones, lights), leaf, lotuses, litter, weeds)
     }
 }
 
@@ -117,5 +119,9 @@ private val PondSection.bud: DrawableResource
         PondSection.BLUE -> Res.drawable.bud_blue
         PondSection.VIOLET -> Res.drawable.bud_violet
     }
+
+/** `pond_light_00` and so on, in their order. `tools/pond_litter.py` made them. */
+private val Lights: List<DrawableResource> =
+    Res.allDrawableResources.filterKeys { it.startsWith("pond_light_") }.entries.sortedBy { it.key }.map { it.value }
 
 private const val SMALLEST = 32

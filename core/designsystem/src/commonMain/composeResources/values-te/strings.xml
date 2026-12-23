@@ -3,6 +3,8 @@
 <resources>
     <string name="action_back">వెనుకకు</string>
     <string name="action_cancel">రద్దు చేయండి</string>
+    <string name="order_up">%1$s: పైకి జరపండి</string>
+    <string name="order_down">%1$s: కిందికి జరపండి</string>
     <string name="time_am">%1$s AM</string>
     <string name="time_pm">%1$s PM</string>
     <string name="date_day">%1$s %2$s %3$s</string>

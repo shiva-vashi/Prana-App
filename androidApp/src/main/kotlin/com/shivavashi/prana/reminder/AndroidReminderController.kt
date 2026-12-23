@@ -8,6 +8,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
+import com.shivavashi.prana.AppOnScreen
 import com.shivavashi.prana.R
 import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.common.logging.AppLogger
@@ -20,6 +21,8 @@ import com.shivavashi.prana.feature.reminder.follow
 import com.shivavashi.prana.feature.reminder.logFailure
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.openAppIntent
+import com.shivavashi.prana.openExactAlarmSettings
+import com.shivavashi.prana.setWakingAlarm
 import kotlinx.coroutines.flow.first
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
@@ -31,11 +34,14 @@ import kotlin.time.Instant
 
 /** Binds the Android reminders; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
 val androidReminderModule = module {
-    single { AndroidReminderController(androidContext(), get(), get(), get(), get()) } bind ReminderController::class
+    single { AppOnScreen() }
+    single {
+        AndroidReminderController(androidContext(), get(), get(), get(), get(), get())
+    } bind ReminderController::class
 }
 
 /**
- * The reminders on Android: one inexact alarm for each, which needs no exact-alarm permission.
+ * The reminders on Android: one alarm for each, on time only if the user allowed "Alarms & reminders".
  * [ReminderReceiver] shows the notification and sets that reminder's next alarm;
  * [ReminderRescheduleReceiver] sets them all again whenever Android drops them or the clock moves;
  * [keepInStep] follows every change, such as an edit, a restored backup or a sankalpa that is no longer over.
@@ -46,6 +52,7 @@ class AndroidReminderController(
     private val clock: Clock,
     private val timeZone: TimeZoneProvider,
     private val logger: AppLogger,
+    private val appOnScreen: AppOnScreen,
 ) : ReminderController {
 
     private val context = context.applicationContext
@@ -63,6 +70,10 @@ class AndroidReminderController(
 
     override suspend fun isAllowed(): Boolean = notifications.canNotify(CHANNEL_ID)
 
+    override fun isExact(): Boolean = alarms.canScheduleExactAlarms()
+
+    override fun openExactSettings() = context.openExactAlarmSettings()
+
     /** Sets the alarm of [reminder], in place of the one set for the same id before. */
     internal fun schedule(reminder: Reminder, at: Instant = next(reminder)) {
         setAlarm(reminder.id, at)
@@ -77,9 +88,9 @@ class AndroidReminderController(
 
     private fun next(reminder: Reminder): Instant = nextReminder(clock.now(), reminder, timeZone.current())
 
-    /** Inexact, so up to an hour late, but it still arrives while the phone sleeps in the early morning. */
+    /** It still arrives while the phone sleeps in the early morning. */
     private fun setAlarm(id: Long, at: Instant) {
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilliseconds(), alarmIntent(id))
+        alarms.setWakingAlarm(at, alarmIntent(id))
         alarmTimes.edit { putLong(id.toString(), at.toEpochMilliseconds()) }
     }
 
@@ -113,19 +124,32 @@ class AndroidReminderController(
         alarmTimes.getLong(reminder.id.toString(), 0).let(Instant::fromEpochMilliseconds)
             .takeIf { it > clock.now() - LONGEST_HOLD && it < next(reminder) }
 
-    /** Sets every alarm again from what is saved, and removes those of reminders that are off or over. */
-    suspend fun reschedule() = observe().first().forEach {
-        logger.logFailure { if (it.isActive) schedule(it.reminder) else cancel(it.reminder.id) }
+    /**
+     * Sets every alarm again from what is saved, and removes those of reminders that are off or over.
+     * With [keepsLate], one that is due but held back by Android comes now instead of being skipped.
+     */
+    suspend fun reschedule(keepsLate: Boolean = false) = observe().first().forEach { item ->
+        val reminder = item.reminder
+        logger.logFailure {
+            if (item.isActive) {
+                schedule(reminder, (if (keepsLate) waitingAlarm(reminder) else null) ?: next(reminder))
+            } else {
+                cancel(reminder.id)
+            }
+        }
     }
 
-    /** The alarm of the reminder [id] went off: set its next one, then show it if it still makes sense. */
+    /**
+     * The alarm of the reminder [id] went off: set its next one, then show it if it still makes sense and the
+     * app is not in use.
+     */
     suspend fun onAlarm(id: Long) {
         // Stays only if the reminder can't be read now, so that it is late instead of silent for good.
         setAlarm(id, clock.now() + RETRY_DELAY)
         val item = observe().first().find { it.reminder.id == id && it.isActive } ?: return cancel(id)
         schedule(item.reminder)
         val isLeftOut = item.isKeptToday || isPastItsHours(item.reminder, clock.now(), timeZone.current())
-        if (!isLeftOut && isAllowed()) show(isForVow = item.reminder.vowId != null)
+        if (!isLeftOut && !appOnScreen.isOnScreen && isAllowed()) show(isForVow = item.reminder.vowId != null)
     }
 
     @Suppress("MissingPermission") // only called when isAllowed

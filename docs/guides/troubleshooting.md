@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-last_updated: 2026-12-11
+last_updated: 2026-12-23
 ---
 
 # Troubleshooting
@@ -14,6 +14,7 @@ last_updated: 2026-12-11
 | `verifyRoborazziAndroidHostTest` fails | UI changed | Check `*_compare.png`; re-record if intended |
 | Detekt or ktlint fails | Style issue | `.\gradlew.bat ktlintFormat`, then fix Detekt findings in code |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Installed app signed with another key | Uninstall the old app first (this deletes its data) |
+| The emulator's own services keep crashing (`hasReadColorBufferDma` in the crash log) | An older `avdmanager` couldn't read "37.2" and wrote `target=android-0` | In `~/.android/avd/prana_pixel.ini` set `target=android-37.2`, then start the emulator again. The setup script does this too |
 | Phone not listed by `adb devices` | USB debugging off or not authorized | Enable it and accept the prompt; see [install-on-phone.md](../setup/install-on-phone.md) |
 | Wi-Fi install fails | Pair port/code changed | Update `secrets.json` from Wireless debugging |
 | iOS app won't open after a week | Free profile expired | Run again from Xcode; see [install-on-iphone.md](../setup/install-on-iphone.md) |

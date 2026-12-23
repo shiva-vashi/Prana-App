@@ -3,6 +3,7 @@ package com.shivavashi.prana.data.backup
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
+import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
@@ -10,10 +11,12 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_SHORTCUTS
 import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.MAX_VOW_DAYS
+import com.shivavashi.prana.model.ShortcutTarget
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -34,9 +37,9 @@ import kotlin.time.Instant
 internal object BackupFormat {
     /**
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
-     * 5 added `silence`.
+     * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`.
      */
-    const val VERSION = 5
+    const val VERSION = 7
     private const val FIRST_WITH_ACTIONS = 4
     private const val MARKER = "prana-backup"
 
@@ -115,11 +118,15 @@ internal object BackupFormat {
             theme = settings.theme.name,
             keepScreenOn = settings.keepScreenOn,
             volumeKeys = settings.volumeKeys,
+            showShortcuts = settings.showShortcuts,
         ),
         vows = vows.map { it.toFile() },
         lotusCarried = lotusCarried,
         lotusAdded = lotusAdded,
         silence = silence.map { it.toFile() },
+        breath = breath?.let { BackupBreath(it.pattern, it.boxSeconds, it.omSeconds, it.minutes) },
+        lastCountedId = lastCountedId,
+        shortcuts = shortcuts,
     )
 
     /** Only for saved sessions, which have every answer. */
@@ -163,6 +170,9 @@ internal object BackupFormat {
         silence.map { it.id }.requireUnique()
         require(members.all { it.groupId in groupIds && it.countId in countIds })
         require(daily.all { it.countId in countIds })
+        require(lastCountedId == null || lastCountedId in countIds)
+        shortcuts?.requireUnique()
+        require(shortcuts == null || shortcuts.size <= MAX_SHORTCUTS && shortcuts.all(SHORTCUT_ID::matches))
         return BackupData(
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
@@ -181,12 +191,28 @@ internal object BackupFormat {
                 theme = ThemeMode.valueOf(settings.theme),
                 keepScreenOn = settings.keepScreenOn,
                 volumeKeys = settings.volumeKeys,
+                showShortcuts = settings.showShortcuts,
             ),
             vows = vows.map { it.toDomain() },
             lotusCarried = lotusCarried,
             lotusAdded = lotusAdded,
             silence = silence.map { it.toDomain() },
+            breath = breath?.toDomain(),
+            lastCountedId = lastCountedId,
+            shortcuts = shortcuts?.withoutDeleted(countIds, groupIds, vows.map { it.id }.toSet()),
         )
+    }
+
+    /** A new count, group or vow could get the id of a deleted one, and its shortcut with it. */
+    private fun List<String>.withoutDeleted(counts: Set<Long>, groups: Set<Long>, vows: Set<Long>) = filter { id ->
+        ShortcutTarget.entries.all { target ->
+            val existing = when (target) {
+                ShortcutTarget.COUNT, ShortcutTarget.COUNT_INSIGHTS -> counts
+                ShortcutTarget.GROUP, ShortcutTarget.GROUP_INSIGHTS -> groups
+                ShortcutTarget.VOW -> vows
+            }
+            target.thingIn(id)?.let(existing::contains) ?: true
+        }
     }
 
     private fun BackupCount.toDomain(): Count {
@@ -260,6 +286,13 @@ internal object BackupFormat {
         )
     }
 
+    /** The Breathe page knows the rhythms and falls back to its usual one, so any name is fine here. */
+    private fun BackupBreath.toDomain(): BreathChoices {
+        require(pattern.length <= MAX_TEXT && boxSeconds in 1..MAX_BREATH && omSeconds in 1..MAX_BREATH)
+        require(minutes > 0 && minutes <= MAX_BREATH)
+        return BreathChoices(pattern, boxSeconds, omSeconds, minutes)
+    }
+
     private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
 
     private fun instant(millis: Long): Instant {
@@ -282,7 +315,13 @@ internal object BackupFormat {
     private const val MAX_MILLIS = 253_402_300_799_999L
     private const val MAX_TEXT = 10_000
     private const val DATE_LENGTH = 10
+
+    // The Breathe page takes two digits for its seconds and minutes.
+    private const val MAX_BREATH = 99
     private const val SECONDS_PER_MINUTE = 60
+
+    // Not only the known ones: a shortcut can go away in a later version.
+    private val SHORTCUT_ID = Regex("[A-Za-z0-9.:_-]{1,100}")
 }
 
 @Serializable
@@ -303,6 +342,9 @@ internal data class BackupFile<V>(
     val lotusCarried: Long = 0,
     val lotusAdded: Long = 0,
     val silence: List<BackupSilence> = emptyList(),
+    val breath: BackupBreath? = null,
+    val lastCountedId: Long? = null,
+    val shortcuts: List<String>? = null,
 )
 
 @Serializable
@@ -346,6 +388,7 @@ internal data class BackupSettings(
     // Defaults, because files saved before these settings existed don't have them.
     val keepScreenOn: Boolean = true,
     val volumeKeys: Boolean = false,
+    val showShortcuts: Boolean = true,
 )
 
 @Serializable
@@ -382,3 +425,6 @@ internal data class BackupSilence(
     /** Seconds from the start; missing in files made before thoughts could be tapped. */
     val taps: List<Int> = emptyList(),
 )
+
+@Serializable
+internal data class BackupBreath(val pattern: String, val boxSeconds: Int, val omSeconds: Int, val minutes: Double)

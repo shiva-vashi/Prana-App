@@ -5,19 +5,19 @@ Copy-paste text for **Play Console → Grow users → Store presence → Main st
 ## App name (max 30)
 
 ```
-Prana – Japa Counter
+Prana
 ```
 
 ## Short description (max 80)
 
 ```
-A simple, private japa counter with goals, groups and night mode. Fully offline.
+Private japa counter with daily vows, breathing and silence. Fully offline.
 ```
 
 ## Full description (max 4000)
 
 ```
-Prana is a calm, simple counter for japa and mantra practice.
+Prana is a calm, private companion for your daily practice: japa, sankalpa, breathing and silence.
 
 Tap the big button to count each repetition, set a goal, and watch your progress. Keep separate counts for different mantras, and group them toward a shared target by a date you choose.
 
@@ -40,20 +40,25 @@ MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
 • Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
 • Sankalpa: choose what to do every day and tick it off, for 21, 40, 108 or your own number of days, and see the days you kept
+• Home shows today's japa and malas, and what is left of your sankalpas
+• Shortcuts on Home to the counts, groups and pages you use most
+• A home screen widget that opens the parts you choose
 • A lotus pond that grows with you: a flower for every mala, in four colours up to 108 million japa
-• Breath and Om timer: follow a calm circle for 3, 5, 10 or your own number of minutes
+• Breathe: even breath, box breath or Om, with a calm circle to follow for 3, 5, 10 or your own number of minutes
 • Silence: sit until the bell, note your thoughts and see your calm over 30, 90 or 360 days
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
 • Optional reminders at the times and on the days you choose
 • Sort by count, start date or name
+• Back up to a file and restore it, also on a new phone
 • In English, Hindi and Telugu
 • Confirm before deleting, with undo
 
 PRIVATE BY DESIGN
 • No account, no ads, no tracking
 • Works completely offline – no internet permission
-• Your data never leaves your phone
+• Your data stays on your phone unless you share it or back it up
+• Crash reports are sent only if you choose to send one
 
 HEALTH NOTE
 Prana is not a medical device and does not diagnose, treat, cure or prevent any medical condition. For medical advice, diagnosis or treatment, consult a healthcare professional.
@@ -102,7 +107,7 @@ Play Console asks for it next to each picture. Google recommends it, for people 
 ## Release notes (max 500)
 
 ```
-New: Hindi and Telugu. Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count.
+New: Hindi and Telugu. Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count. Also shortcuts on Home and a home screen widget.
 
 You can also back up to a file and restore it. Prana now needs Android 12 or newer.
 ```

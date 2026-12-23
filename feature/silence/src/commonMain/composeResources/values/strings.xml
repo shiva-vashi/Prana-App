@@ -84,4 +84,5 @@
     <!-- iOS's notification. Android's copy is in androidApp's strings.xml. -->
     <string name="silence_alarm_title">Your silence is complete</string>
     <string name="silence_alarm_text">Open Prana to note how it went.</string>
+    <string name="silence_shortcut_insights">Silence insights</string>
 </resources>

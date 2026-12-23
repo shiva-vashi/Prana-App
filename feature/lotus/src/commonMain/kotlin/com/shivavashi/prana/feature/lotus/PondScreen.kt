@@ -27,7 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -70,7 +69,6 @@ import com.shivavashi.prana.feature.lotus.generated.resources.pond_description
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_whole
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_zoom_in
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_zoom_out
-import com.shivavashi.prana.feature.lotus.generated.resources.summary_title
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.PondSection
 import kotlinx.coroutines.CoroutineScope
@@ -94,11 +92,6 @@ fun PondScreen(
         hasError = state.hasError,
         onIntent = onIntent,
         onBack = onBack,
-        actions = {
-            TextButton(onClick = onSummary, modifier = Modifier.testTag(LotusTags.SUMMARY)) {
-                Text(stringResource(Res.string.summary_title), color = linkColor())
-            }
-        },
     ) { padding ->
         val lotus = state.lotus ?: return@LotusPage
         val view = rememberPondView()
@@ -121,14 +114,14 @@ fun PondScreen(
                     pond(Modifier.weight(1f).fillMaxHeight())
                     Column(Modifier.width(PANEL_WIDTH).fillMaxHeight().verticalScroll(rememberScrollState())) {
                         SectionRow(lotus.growth, view)
-                        Details(lotus.growth, view.only)
+                        Details(lotus.growth, view.only, onSummary)
                     }
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     pond(Modifier.weight(1f).fillMaxWidth())
                     SectionRow(lotus.growth, view)
-                    Details(lotus.growth, view.only)
+                    Details(lotus.growth, view.only, onSummary)
                 }
             }
         }

@@ -15,11 +15,11 @@ fun presentViewController(controller: UIViewController) {
     topViewController()?.presentViewController(controller, animated = true, completion = null)
 }
 
-/** Opens the iOS share sheet with [text] over whatever is on screen. */
+/** Opens the iOS share sheet with [item], a text or a file's NSURL, over whatever is on screen. */
 @OptIn(ExperimentalForeignApi::class)
-fun presentShareSheet(text: String) {
+fun presentShareSheet(item: Any) {
     val presenter = topViewController() ?: return
-    val sheet = UIActivityViewController(activityItems = listOf(text), applicationActivities = null)
+    val sheet = UIActivityViewController(activityItems = listOf(item), applicationActivities = null)
     // On iPad the sheet is a popover and crashes without an anchor; centre it with no arrow.
     sheet.popoverPresentationController?.let { popover ->
         val view = presenter.view

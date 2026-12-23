@@ -20,8 +20,14 @@ kotlin {
             implementation(projects.feature.sankalpa)
             implementation(projects.feature.lotus)
             implementation(projects.feature.silence)
+            implementation(projects.feature.crash)
+            implementation(projects.feature.widget)
+            implementation(projects.feature.shortcuts)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.jetbrains.lifecycle.viewmodel)
+            implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.kotlinx.serialization.json)
         }
         androidHostTest.dependencies {

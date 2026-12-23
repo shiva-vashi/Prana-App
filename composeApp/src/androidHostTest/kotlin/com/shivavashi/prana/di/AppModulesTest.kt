@@ -14,7 +14,7 @@ import kotlin.test.Test
  * into one graph first, since verify() checks a single module in isolation.
  * [ReminderController] and [SilenceAlarm] are bound by the platform, not
  * by these shared modules, and a [SavedStateHandle] comes with each ViewModel, so they are listed as
- * supplied from outside.
+ * supplied from outside. So is the list of shortcut sources, which Koin gathers with `getAll`.
  */
 class AppModulesTest {
     @OptIn(KoinExperimentalAPI::class)
@@ -24,6 +24,7 @@ class AppModulesTest {
         graph.verify(
             extraTypes = listOf(
                 Long::class,
+                List::class,
                 SavedStateHandle::class,
                 ReminderController::class,
                 SilenceAlarm::class,

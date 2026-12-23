@@ -47,4 +47,5 @@
     <string name="new_restart">ఒక రోజు తప్పితే మళ్లీ ప్రారంభించండి</string>
     <string name="new_restart_sub">సంప్రదాయ పద్ధతి: ఒక రోజు తప్పితే మళ్లీ 1వ రోజు నుండి. లేకపోతే ఆ రోజు గుర్తించబడి, సంకల్పం కొనసాగుతుంది.</string>
     <string name="new_begin">ఈ రోజే ప్రారంభించండి</string>
+    <string name="sankalpa_shortcut_all">అన్ని సంకల్పాలు</string>
 </resources>

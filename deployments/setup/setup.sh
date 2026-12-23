@@ -57,7 +57,7 @@ SYSTEM_IMAGE="system-images;android-37.2;google_apis;$ABI"
 AVD_NAME="prana_pixel"
 AVD_DEVICE="pixel_6"
 CMDLINE_URL="https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip"
-APK="$ROOT/composeApp/build/outputs/apk/debug/composeApp-debug.apk"
+APK="$ROOT/androidApp/build/outputs/apk/debug/androidApp-debug.apk"
 APP_ID="com.shivavashi.prana.dev"   # debug has the .dev suffix
 ACTIVITY="com.shivavashi.prana.MainActivity"
 XCODE_APP="/Applications/Xcode.app"
@@ -273,28 +273,46 @@ if [[ $WITH_EMULATOR -eq 1 ]]; then
         sed -i.bak 's/^disk\.dataPartition\.size=.*/disk.dataPartition.size=6442450944/' "$avd_config"
         rm -f "$avd_config.bak"
     fi
+    # Older avdmanagers can't read "37.2" and write android-0: the emulator then crashes on graphics.
+    avd_ini="$HOME/.android/avd/$AVD_NAME.ini"
+    if grep -q '^target=android-0[[:space:]]*$' "$avd_ini" 2>/dev/null; then
+        sed -i.bak 's/^target=.*/target=android-37.2/' "$avd_ini"
+        rm -f "$avd_ini.bak"
+    fi
     ok "AVD '$AVD_NAME' present"
 
     step "Booting emulator and launching app"
     ADB="$SDK_ROOT/platform-tools/adb"
     "$ADB" start-server >/dev/null
-    if ! "$ADB" devices | grep -qE 'emulator-[0-9]+[[:space:]]+device'; then
+    # Always this emulator, never a phone that happens to be connected.
+    find_serial() {
+        local serial
+        for serial in $("$ADB" devices | awk '/^emulator-[0-9]+[[:space:]]+device/ {print $1}'); do
+            if [[ "$("$ADB" -s "$serial" emu avd name 2>/dev/null | head -1 | tr -d '\r')" == "$AVD_NAME" ]]; then
+                echo "$serial"
+                return
+            fi
+        done
+    }
+    if [[ -z "$(find_serial)" ]]; then
         nohup "$SDK_ROOT/emulator/emulator" -avd "$AVD_NAME" -no-snapshot -no-boot-anim -gpu auto \
             >/dev/null 2>&1 &
     fi
-    "$ADB" wait-for-device
     info "Waiting for Android to finish booting (up to 5 min)..."
     booted=""
+    serial=""
     deadline=$((SECONDS + 300))
     until [[ "$booted" == "1" || $SECONDS -gt $deadline ]]; do
         sleep 3
-        booted="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r[:space:]')"
+        serial="$(find_serial)"
+        [[ -n "$serial" ]] || continue
+        booted="$("$ADB" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r[:space:]' || true)"
     done
     [[ "$booted" == "1" ]] || fail "Emulator did not finish booting."
     ok "emulator booted"
 
-    "$ADB" install -r "$APK"
-    "$ADB" shell am start -n "$APP_ID/$ACTIVITY"
+    "$ADB" -s "$serial" install -r "$APK"
+    "$ADB" -s "$serial" shell am start -n "$APP_ID/$ACTIVITY"
     ok "app installed and launched ($APP_ID)"
 fi
 
@@ -318,5 +336,5 @@ if [[ $IOS_READY -eq 1 && $IOS_WIRED -eq 1 ]]; then
     printf '%s  - open iosApp/iosApp.xcodeproj and press Run (⌘R)%s\n' "$c_yellow" "$c_off"
 fi
 printf '%s  - re-run with --with-emulator to launch on an Android emulator, or%s\n' "$c_yellow" "$c_off"
-printf '%s  - adb install -r "%s"  (on a connected Android device)%s\n' "$c_yellow" "$APK" "$c_off"
+printf '%s  - see docs/setup/install-on-phone.md to put the release build on a phone%s\n' "$c_yellow" "$c_off"
 printf '\n%sNote: open a NEW terminal so the JAVA_HOME/ANDROID_HOME in %s take effect.%s\n' "$c_gray" "$PROFILE" "$c_off"

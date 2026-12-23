@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget follows the phone's light or dark mode, not the theme chosen in the app. As in Color.kt. -->
+<resources>
+    <color name="widget_background">#FFF4E6</color>
+    <color name="widget_text">#1C1B1A</color>
+</resources>

@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 6. Runtime view
@@ -129,7 +129,9 @@ The cards only hide the other colours; no flower moves.
 
 A growing flower's leaf is larger while its colour has fewer than 30 flowers, and the ring
 around it is the flower's progress. `PondClock` moves the rest, about 30
-times a second: the floating leaves, the lamps' flames, the koi and the ripples. A `Ripple`
+times a second: the light on the bottom, the floating leaves, the lamps' flames, the koi and the ripples.
+`PondBottom` lays 40 small pictures of light over the one of the stones, 8 a second, each fading
+into the next, and starts again (`lightAt`). Every ripple pushes that light outward in one broad wave (`pushLight`). A `Ripple`
 starts where you touch (the latest 8 are kept) and every 7 seconds somewhere by itself. Once in
 every 20 seconds, at a random moment, one with its center far outside rolls over the pond as a
 long, almost straight wave (`swellAt`). A `Ripple` is a
@@ -246,15 +248,15 @@ flowchart TD
     B -- Yes --> F[Save it]
     D -- Yes --> F
     F --> R
-    G[Its own inexact alarm at nextReminder] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    G[Its own alarm at nextReminder, exact if allowed] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
     P -- Can't be read --> Q([The spare alarm tries again])
     P --> H{Still on, and its sankalpa not over?}
     H -- No --> L([No alarm, until it is active again])
     H -- Yes --> M[Set its next alarm]
-    M --> N{Today's actions of its sankalpa all ticked, past its hours, or not allowed?}
+    M --> N{Today's actions of its sankalpa all ticked, past its hours, app on screen, or not allowed?}
     N -- No --> I([Show the notification])
     N -- Yes --> O([Leave this one out])
-    J([Restart, app update, clock or zone change, app process started]) --> K[For each reminder that is on and not over]
+    J([Restart, app update, clock or zone change, exact alarms allowed, app process started]) --> K[For each reminder that is on and not over]
     K --> G
     R([Reminders or sankalpas change while the app runs]) --> S[keepInStep: set what is new or changed, remove what is over or gone]
     S --> G
@@ -268,12 +270,21 @@ already right alone: Android may be holding it back, and setting it again would 
 
 A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the
 `reminder_alarms` preferences. If that was within the last hour, or is the second try after a failed read, the alarm
-is set for that same time again, and the reminder comes late instead of not at all.
+is set for that same time again, and the reminder comes late instead of not at all. An app update, a clock change and
+allowing exact alarms do the same. A restart and a new time zone start afresh.
 
 `nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
 at one of its local times on one of its days. A time skipped when clocks go forward moves
-later by the gap; a time that comes twice when they go back counts only once. Android may delay
-an alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
+later by the gap; a time that comes twice when they go back counts only once. A reminder missed
+while the phone is off isn't made up.
+
+The alarm is exact if the user allowed "Alarms & reminders"; the page has a button for it. Otherwise Android may delay
+it by up to an hour to save battery. Allowing it sets every alarm again, and one that was being held back comes at once.
+When the user takes it back, Android stops the app and drops its exact alarms, so no reminder comes until the app is
+opened again.
+
+`AppOnScreen` counts the app's visible activities. While there is one, a reminder that is due is left out, not shown
+later. iOS does the same by itself.
 
 A repeating reminder never passes midnight. `isPastItsHours` leaves it out when Android delivers
 its last alarm more than 10 minutes after the end of its hours.
@@ -307,6 +318,43 @@ flowchart TD
 Any web page can open a `prana://group` link, so nothing is added before the user agrees.
 `IncomingGroupLinks` is one instance in the Koin graph. On iOS a link can come before the view exists, so whichever
 of `openGroupLink` and `MainViewController` runs first starts Koin.
+
+## Opening a section from the widget
+
+Each button of `ShortcutsWidget` starts `MainActivity` with an action of its own. `MainActivity` offers its
+`WidgetTarget` to `IncomingShortcuts`, and `AppNavHost` goes there and consumes it. The new page is put right above
+Home, so Back leads Home. If the Breathe page is open it stays below the new page instead, because its session would end with it; the
+Breathe button then goes back to it. A silence goes on without its page.
+
+A target is a section (`Shortcut`) or one of Home's shortcuts by its id (`HomeShortcut`). `ChosenShortcuts.routeOf` finds
+what the id opens at that moment; if it is gone, the app just opens. A rhythm other than that of the open Breathe page
+goes above it.
+
+A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. While one does,
+`PranaApplication` follows them for as long as the process lives (`followHomeShortcuts`), keeps a copy with the names in
+the app's language in `WidgetHomeShortcuts`, and draws the widgets again when it changes. Android can ask for a widget at
+any time, and the copy is there without waiting for the database. It is emptied when no widget shows them any more.
+Turning the row off in Settings hides it on Home only. A widget that has nothing else and finds no shortcuts shows
+the default sections.
+
+The widget has no regular updates. It is drawn again when its buttons are chosen, when the language changes and when the
+app opens, because the launcher doesn't know a language chosen for Prana alone.
+
+A new widget starts with Japa, Breathe and Silence. The launcher opens `WidgetSettingsActivity` when the user edits the
+widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice,
+with the order of the sections, is kept for each widget id, removed with the widget, and moved to the new ids when
+Android restores the phone.
+
+## Reporting a crash
+
+`PranaApplication` and `MainViewController` call `CrashReports.recordCrashes()` once Koin has started. On an uncaught
+exception it writes the report to the cache folder, then lets the system close the app as always. The report holds class
+names and places in the code; exception messages are left out, because they can hold the user's words. A newer report
+replaces an older one.
+
+At the next start `CrashReportQuestion` in `AppNavHost` asks once whether to send it. Send opens a draft in the email app
+with that same file attached through a `FileProvider`, or the share menu. The report stays under **More → Send crash
+report** until the user deletes it. Not caught: crashes in native code, freezes, and a crash before Koin has started.
 
 ## Creating a count inside a group
 

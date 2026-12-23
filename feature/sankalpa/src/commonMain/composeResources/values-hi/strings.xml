@@ -47,4 +47,5 @@
     <string name="new_restart">एक दिन छूटने पर फिर से शुरू करें</string>
     <string name="new_restart_sub">पारंपरिक तरीका: एक दिन छूटे तो फिर दिन 1 से। नहीं तो उस दिन पर निशान लगता है और संकल्प चलता रहता है।</string>
     <string name="new_begin">आज से शुरू करें</string>
+    <string name="sankalpa_shortcut_all">सभी संकल्प</string>
 </resources>

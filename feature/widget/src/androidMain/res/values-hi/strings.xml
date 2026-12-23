@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="widget_description">प्राण के अपने चुने हुए भाग एक टैप में खोलें।</string>
+    <string name="widget_japa">जप</string>
+    <string name="widget_sankalpa">संकल्प</string>
+    <string name="widget_breathe">श्वास</string>
+    <string name="widget_silence">मौन</string>
+    <string name="widget_lotus">कमल</string>
+    <string name="widget_settings_title">विजेट के बटन</string>
+    <string name="widget_settings_hint">चुनें कि विजेट क्या खोले, कम से कम एक।</string>
+    <string name="widget_home_shortcuts">होम के शॉर्टकट</string>
+    <string name="widget_home_shortcuts_hint">विजेट तब वही दिखाता है जो होम पर सबसे ऊपर है, आपकी गिनतियों, समूहों और संकल्पों के नाम भी। फ़ोन की होम स्क्रीन देखने वाला कोई भी उन्हें पढ़ सकता है।</string>
+    <string name="widget_order">विजेट पर, इसी क्रम में</string>
+    <string name="widget_save">सहेजें</string>
+    <string name="widget_cancel">रद्द करें</string>
+</resources>

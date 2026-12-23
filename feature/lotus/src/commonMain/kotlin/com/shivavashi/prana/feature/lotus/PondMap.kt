@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.lotus
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import kotlin.math.min
@@ -15,6 +16,9 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
     fun scale(view: Size): Float = zoom * min(view.width / POND_SIZE.width, view.height / POND_SIZE.height)
 
     fun toPond(point: Offset, view: Size): Offset = center + (point - view.center) / scale(view)
+
+    /** The part of the pond, and of what is around it, that a [view] of this size shows. */
+    fun seen(view: Size): Rect = Rect(toPond(Offset.Zero, view), view / scale(view))
 
     /** After two fingers around [centroid] moved by [pan] and spread by [spread]. */
     fun moved(centroid: Offset, pan: Offset, spread: Float, view: Size): PondCamera {

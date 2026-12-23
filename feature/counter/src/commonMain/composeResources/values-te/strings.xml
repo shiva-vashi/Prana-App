@@ -152,4 +152,7 @@
     <string name="insights_day_average">జపం చేసిన రోజుల సగటు</string>
     <string name="insights_since">రోజువారీ చరిత్ర %1$s నుండి. అంతకు ముందు జపం మొత్తంలో మాత్రమే ఉంది.</string>
     <string name="insights_no_history">ఇంకా రోజువారీ చరిత్ర లేదు. ఇకపై మీరు లెక్కించే జపం రోజువారీగా నమోదవుతుంది, వరుస రోజులతో సహా.</string>
+    <string name="shortcut_last_count">చివరి జపం</string>
+    <string name="shortcut_all_counts">అన్ని జపాలు</string>
+    <string name="shortcut_insights">%1$s: గణాంకాలు</string>
 </resources>

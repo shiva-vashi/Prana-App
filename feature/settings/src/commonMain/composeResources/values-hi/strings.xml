@@ -14,9 +14,12 @@
     <string name="more_share_sub">यह ऐप किसी मित्र को भेजें</string>
     <string name="more_share_text">%1$s — %2$s यहाँ से डाउनलोड करें: %3$s</string>
     <string name="settings_title">सेटिंग</string>
+    <string name="settings_shortcuts">होम पर शॉर्टकट</string>
     <string name="more_settings_sub">गिनती, आवाज़, कंपन, स्क्रीन और थीम</string>
     <string name="more_language">भाषा</string>
     <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
+    <string name="more_shortcuts">शॉर्टकट बदलें</string>
+    <string name="more_shortcuts_sub">होम पर सबसे ऊपर क्या दिखे, यह चुनें</string>
     <string name="reminder_title">रिमाइंडर</string>
     <string name="more_reminder_sub">जप के लिए बैठने की एक सौम्य याद</string>
     <string name="more_backup">बैकअप और वापसी</string>
@@ -27,6 +30,8 @@
     <string name="more_version">वर्शन %1$s</string>
     <string name="more_licences">ओपन-सोर्स लाइसेंस</string>
     <string name="feedback_details">ऐप: %1$s %2$s\nफ़ोन: %3$s\n(भेजने से पहले आप यह जानकारी हटा सकते हैं।)</string>
+    <string name="more_crash">क्रैश रिपोर्ट भेजें</string>
+    <string name="more_crash_sub">इसे पढ़ें, भेजें या हटाएँ</string>
     <string name="backup_title">बैकअप और वापसी</string>
     <string name="backup_intro">बैकअप एक फ़ाइल है, जिसमें आपकी गिनतियाँ, समूह, हर दिन का कुल जप, संकल्प, मौन और सेटिंग होती हैं। इसे किसी सुरक्षित जगह रखें, और ऐप दोबारा इंस्टॉल करने पर या नए फ़ोन में वापस लाएँ। फ़ाइल एन्क्रिप्ट नहीं होती। रिमाइंडर इसमें शामिल नहीं हैं।</string>
     <string name="backup_save">फ़ाइल में बैकअप लें</string>

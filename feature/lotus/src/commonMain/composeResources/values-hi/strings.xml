@@ -23,7 +23,7 @@
     <string name="pond_next_red">अगला लाल फूल: %1$s जप शेष</string>
     <string name="pond_next">अगला फूल: %1$s जप शेष</string>
     <string name="pond_hint">पानी को छुएँ, या किसी रंग पर टैप करके सिर्फ़ उसके फूल देखें।</string>
-    <string name="pond_growing">बढ़ रहा है: %2$s में से %1$s जप</string>
+    <string name="pond_flower_worth">1 फूल = %1$s जप</string>
     <string name="pond_not_drawn">और %1$s फूल, जो यहाँ नहीं दिखाए गए</string>
     <string name="pond_cleared">%1$s पूरा: उसके 100 फूल मिलकर %2$s रंग का एक नया फूल बने।</string>
     <string name="pond_zoom_in">बड़ा करें</string>
@@ -34,7 +34,7 @@
     <string name="summary_edit">कुल जप बदलें</string>
     <string name="summary_added">इसमें आपके जोड़े %1$s शामिल हैं</string>
     <string name="summary_left_out">आपके घटाए %1$s इसमें नहीं हैं</string>
-    <string name="summary_bloomed">खिले हुए: %1$s · %2$s जप</string>
+    <string name="summary_bloomed">खिले हुए: %1$s (%2$s जप)</string>
     <string name="summary_diyas">दीप</string>
     <string name="summary_diyas_count">पूरे हुए संकल्प: %1$s</string>
     <string name="summary_explanation">आपका सारा जप सरोवर को बढ़ाता है, और हर जप चारों रंगों के अगले फूल में गिना जाता है। एक रंग के 100 फूल होने पर वे अगले रंग का एक फूल बन जाते हैं। जिस दिन जप न हो, उस दिन कुछ घटता नहीं, और कोई गिनती हटाने से भी नहीं।</string>
@@ -43,4 +43,5 @@
     <string name="edit_label">सरोवर में जप</string>
     <string name="edit_limit">0 से %1$s तक</string>
     <string name="edit_undo">मेरा दर्ज जप इस्तेमाल करें</string>
+    <string name="lotus_shortcut_summary">कमल का सारांश</string>
 </resources>

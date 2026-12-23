@@ -1,0 +1,5 @@
+-- Migration v19 -> v20: the shortcuts the user chose for Home.
+CREATE TABLE shortcutsEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    chosen TEXT NOT NULL
+);

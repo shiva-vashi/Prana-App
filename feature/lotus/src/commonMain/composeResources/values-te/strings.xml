@@ -23,7 +23,7 @@
     <string name="pond_next_red">తదుపరి ఎరుపు పువ్వు: ఇంకా %1$s జపం</string>
     <string name="pond_next">తదుపరి పువ్వు: ఇంకా %1$s జపం</string>
     <string name="pond_hint">నీటిని తాకండి, లేదా ఒక రంగును నొక్కి ఆ పూలను మాత్రమే చూడండి.</string>
-    <string name="pond_growing">పెరుగుతోంది: %2$sలో %1$s జపం</string>
+    <string name="pond_flower_worth">1 పువ్వు = %1$s జపం</string>
     <string name="pond_not_drawn">ఇక్కడ చూపని మరో %1$s పూలు</string>
     <string name="pond_cleared">%1$s పూర్తయింది: దాని 100 పూలు కలిసి %2$s రంగులో ఒక కొత్త పువ్వు అయ్యాయి.</string>
     <string name="pond_zoom_in">పెద్దది చేయండి</string>
@@ -34,7 +34,7 @@
     <string name="summary_edit">మొత్తాన్ని మార్చండి</string>
     <string name="summary_added">మీరు కలిపిన %1$s ఇందులో ఉన్నాయి</string>
     <string name="summary_left_out">మీరు తగ్గించిన %1$s ఇందులో లేవు</string>
-    <string name="summary_bloomed">వికసించినవి: %1$s · %2$s జపం</string>
+    <string name="summary_bloomed">వికసించినవి: %1$s (%2$s జపం)</string>
     <string name="summary_diyas">దీపాలు</string>
     <string name="summary_diyas_count">పూర్తయిన సంకల్పాలు: %1$s</string>
     <string name="summary_explanation">మీ జపమంతా కొలనును పెంచుతుంది, ప్రతి జపం నాలుగు రంగుల తదుపరి పువ్వుకూ లెక్కకు వస్తుంది. ఒక రంగులో 100 పూలు అయినప్పుడు, అవి తదుపరి రంగులో ఒక పువ్వు అవుతాయి. జపం చేయని రోజు ఏదీ తగ్గదు, ఒక లెక్కను తొలగించినా తగ్గదు.</string>
@@ -43,4 +43,5 @@
     <string name="edit_label">కొలనులో జపం</string>
     <string name="edit_limit">0 నుండి %1$s వరకు</string>
     <string name="edit_undo">నమోదైన నా జపాన్ని వాడండి</string>
+    <string name="lotus_shortcut_summary">కమలాల సారాంశం</string>
 </resources>

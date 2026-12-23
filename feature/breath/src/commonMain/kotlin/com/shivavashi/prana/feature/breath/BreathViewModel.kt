@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.breath
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
@@ -91,6 +92,7 @@ class BreathViewModel(
     private val getChoices: GetBreathChoicesUseCase,
     private val saveChoices: SaveBreathChoicesUseCase,
     private val timeSource: TimeSource,
+    private val saved: SavedStateHandle,
 ) : ViewModel() {
 
     /** The session and its choices, which don't need a page to go on. The haptics setting is only in [state]. */
@@ -110,16 +112,19 @@ class BreathViewModel(
         viewModelScope.launch { rememberChoices() }
     }
 
-    /** Goes back to the last choices, then saves each new one. */
+    /** Goes back to the last choices, with the rhythm the page was opened for, then saves each new one. */
     private suspend fun rememberChoices() {
         val untouched = BreathState().choices(last = null)
-        var last = getChoices()
-        last?.let { remembered ->
-            session.update {
-                val isUntouched = it.status == BreathStatus.SETUP && it.choices(last = null) == untouched
-                if (isUntouched) it.with(remembered) else it
-            }
+        val remembered = getChoices()
+        // Only once: what the user chooses after it counts more.
+        val asked = saved.remove<String>(PATTERN)?.let { name -> BreathPattern.entries.find { it.name == name } }
+        session.update {
+            val isUntouched = it.status == BreathStatus.SETUP && it.choices(last = null) == untouched
+            if (!isUntouched) return@update it
+            val before = if (remembered == null) it else it.with(remembered)
+            before.copy(pattern = asked ?: before.pattern)
         }
+        var last = remembered
         session.collect {
             val now = it.choices(last)
             if (now != (last ?: untouched)) {
@@ -183,6 +188,9 @@ class BreathViewModel(
         }
     }
 }
+
+/** The name of the property in `BreathRoute`. */
+private const val PATTERN = "pattern"
 
 /** Enough for the longest side of a box, and for the whole minutes of [MAX_SESSION_MINUTES]. */
 private const val MAX_DIGITS = 2
