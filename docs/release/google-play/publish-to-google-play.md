@@ -75,7 +75,7 @@ The upload key proves future updates come from you.
 ## Step 4 — Build the release file (.aab)
 
 1. Merge the work into `main`.
-2. On GitHub, open **Actions → App Release → Run workflow**. Enter version `1.1.0`, type **stable**, branch **main**, and tick **draft**.
+2. On GitHub, open **Actions → App Release → Run workflow**. Under **Use workflow from** choose **main**, enter version `1.1.0`, type **stable**, and tick **draft**.
 3. When it is done, open **Releases**, then the draft, and download `androidApp-release.aab`.
 
 Keep the release a draft until the Play listing is live: the app's **Share Prana** and **Check for updates** open the Play page.

@@ -8,6 +8,12 @@ workflow.
 
 ## [Unreleased]
 
+### Security
+- App Release and Code Release now release the branch you choose under GitHub's **Use workflow
+  from**, instead of a separate branch field. A run on `stage` can no longer write to the build
+  cache that `main` uses (CodeQL `actions/cache-poisoning/poisonable-step`). Other branches are
+  refused, and stable releases still come only from `main`.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

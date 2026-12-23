@@ -2,7 +2,7 @@ name: Code Release
 
 # Source-code-only release from the Actions tab (Run workflow): enter a version and
 # it validates it, runs the full quality gate, creates the code-v<version> tag on
-# the chosen branch (it can sit alongside an app release's v<version> tag) and publishes a GitHub Release with just GitHub's source zip and
+# the branch the run was started from (it can sit alongside an app release's v<version> tag) and publishes a GitHub Release with just GitHub's source zip and
 # tarball. No app is built or signed; use App Release (app-release.yml) for a
 # release with Prana.apk. The release is never marked "latest", so
 # .../releases/latest/download/Prana.apk keeps pointing at the newest app release.
@@ -16,21 +16,13 @@ on:
         required: true
         type: string
       release_type:
-        description: "Stable releases must come from main; pre-releases may come from main or stage"
+        description: "Stable releases must run from main; pre-releases may run from main or stage ('Use workflow from' above)"
         required: true
         type: choice
         default: stable
         options:
           - stable
           - prerelease
-      target_branch:
-        description: "Branch to tag"
-        required: true
-        type: choice
-        default: main
-        options:
-          - main
-          - stage
       title:
         description: "Release title (defaults to v<version> (source))"
         required: false
@@ -64,13 +56,11 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.check.outputs.tag }}
-      sha: ${{ steps.check.outputs.sha }}
       version: ${{ steps.check.outputs.version }}
     steps:
-      - name: Check out ${{ inputs.target_branch }}
+      - name: Check out ${{ github.ref_name }}
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.target_branch }}
           fetch-depth: 0
 
       - name: Validate version, branch, and tag
@@ -78,13 +68,17 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           RELEASE_TYPE: ${{ inputs.release_type }}
-          TARGET_BRANCH: ${{ inputs.target_branch }}
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           # Spaces pasted around the version would otherwise fail the check with a hard-to-see reason.
           VERSION="$(echo "$VERSION" | xargs)"
           semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
           if [[ ! "$VERSION" =~ $semver ]]; then
             echo "::error::'$VERSION' is not a valid Semantic Version: it needs three numbers, MAJOR.MINOR.PATCH (e.g. 1.0.0, 1.2.3, or 1.2.3-rc.1), with no leading v and no leading zeros."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != "refs/heads/main" && "$GITHUB_REF" != "refs/heads/stage" ]]; then
+            echo "::error::Releases can only be created from main or stage. Choose one under 'Use workflow from'."
             exit 1
           fi
           # Unlike App Release, a stable code release may carry a suffix (e.g. 1.0.1-a)
@@ -102,7 +96,6 @@ jobs:
           {
             echo "tag=$tag"
             echo "version=$VERSION"
-            echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
 
   tests:
@@ -113,8 +106,6 @@ jobs:
     steps:
       - name: Check out release commit
         uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.validate.outputs.sha }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -131,8 +122,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          # Release runs only read the Gradle cache: code from the release branch
-          # (stage included) never writes cache entries that main's jobs restore.
+          # Release runs only read the Gradle cache. The jobs build the branch the run was
+          # started from, so GitHub also keeps a stage run out of main's cache.
           cache-read-only: true
 
       - name: Full quality gate
@@ -148,8 +139,6 @@ jobs:
     steps:
       - name: Check out release commit
         uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.validate.outputs.sha }}
 
       - name: Build release notes
         env:
@@ -184,7 +173,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.validate.outputs.tag }}
-          SHA: ${{ needs.validate.outputs.sha }}
+          SHA: ${{ github.sha }}
           VERSION: ${{ needs.validate.outputs.version }}
           TITLE: ${{ inputs.title }}
           RELEASE_TYPE: ${{ inputs.release_type }}

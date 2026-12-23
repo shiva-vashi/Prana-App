@@ -19,9 +19,9 @@ app version.
 
    | Input | What to enter |
    | --- | --- |
+   | Use workflow from | The branch to release and tag: `main` or `stage`. It must contain this workflow file |
    | Version | For example `1.0.1`, without a leading `v`. A suffix such as `1.0.1-a` is allowed, also for a stable release |
    | Release type | `stable` (only from `main`) or `prerelease` (from `main` or `stage`) |
-   | Branch | The branch to tag |
    | Title, notes | Optional |
    | Generate notes | Adds GitHub's list of merged pull requests |
    | Draft | Saves the release without publishing it |
