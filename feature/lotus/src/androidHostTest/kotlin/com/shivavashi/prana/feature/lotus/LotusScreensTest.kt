@@ -79,6 +79,16 @@ class LotusScreensTest {
     }
 
     @Test
+    fun theWordsUnderTheCards_openTheSummary() = runComposeUiTest {
+        var opened = 0
+        setContent { PondScreen(LotusState(Lotus(LotusGrowth(50), seen = 50)), sent::add, { opened++ }, {}) }
+        onNodeWithText("50 japa").performClick()
+        onNodeWithTag(LotusTags.section(PondSection.RED)).performClick()
+        onNodeWithText("Grounding and stability").performClick()
+        assertEquals(2, opened)
+    }
+
+    @Test
     fun draggingAround_keepsTheFilter() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(50), seen = 50), open = PondSection.RED)
         onNodeWithTag(LotusTags.POND).performTouchInput { swipe(centerRight, centerLeft) }

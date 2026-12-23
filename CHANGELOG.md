@@ -24,6 +24,7 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
 - **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
   the water is turquoise. Touch
   the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.

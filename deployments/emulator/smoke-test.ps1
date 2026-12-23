@@ -884,14 +884,14 @@ $lotus = @(
     @{ Name = 'Grows the pond'; Do = 'run'; Arg = { $script:pond += 108; Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
 
     # The summary and its editable total
-    @{ Name = 'Summary'; Do = 'tap'; Arg = 'Summary'; Expect = '=Edit total', '=Violet · Sahasrara (crown)', '=Blue · Vishuddha (throat)', '=Yellow · Manipura (solar plexus)'; Absent = 'by you' }
+    @{ Name = 'Summary'; Do = 'tap'; Arg = '^Next red flower: '; Expect = '=Edit total', '=Violet · Sahasrara (crown)', '=Blue · Vishuddha (throat)', '=Yellow · Manipura (solar plexus)'; Absent = 'by you' }
     @{ Name = '99 red flowers'; Do = 'run'; Arg = { Set-PondJapa 10692 }; Expect = '=10,692 japa', 'by you' }
     @{ Name = 'In the pond'; Do = 'back'; Expect = '=Red, flowers in bloom: 99', '=Yellow, flowers in bloom: 0', '=Next red flower: 108 japa to go' }
-    @{ Name = 'The hundredth'; Do = 'run'; Arg = { Invoke-Taps 'Summary'; Set-PondJapa 10800 }; Expect = '=In bloom: 1 · 10,800 japa' }
+    @{ Name = 'The hundredth'; Do = 'run'; Arg = { Invoke-Taps '^Next red flower: '; Set-PondJapa 10800 }; Expect = '=In bloom: 1 · 10,800 japa' }
     @{ Name = 'A hundred become one'; Do = 'back'; Expect = '=Red cleared: its 100 flowers became a new one in Yellow.', '=Red, flowers in bloom: 0', '=Yellow, flowers in bloom: 1' }
     @{ Name = 'Told only once'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Lotus' }; Expect = '=10,800 japa'; Absent = 'Red cleared' }
-    @{ Name = 'From the summary to a colour'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Yellow · Manipura (solar plexus)' }; Expect = '=Lotus pond', '=Power and will', '=Growing: 0 of 10,800 japa' }
-    @{ Name = 'Back to the recorded japa'; Do = 'run'; Arg = { Invoke-Taps 'Summary', 'Edit total', 'Use my recorded japa'; Test-PondJapa $script:pond }; Absent = 'by you' }
+    @{ Name = 'From the summary to a colour'; Do = 'run'; Arg = { Invoke-Taps '^Next red flower: ', 'Yellow · Manipura (solar plexus)' }; Expect = '=Lotus pond', '=Power and will', '=Growing: 0 of 10,800 japa' }
+    @{ Name = 'Back to the recorded japa'; Do = 'run'; Arg = { Invoke-Taps '^Next flower: ', 'Edit total', 'Use my recorded japa'; Test-PondJapa $script:pond }; Absent = 'by you' }
     @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', '<', 'Japa'; Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
     @{ Name = 'Its japa stays'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
 )

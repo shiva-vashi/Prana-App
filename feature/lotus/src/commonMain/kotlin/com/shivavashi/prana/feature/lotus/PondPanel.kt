@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.lotus
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.Hint
@@ -42,6 +44,7 @@ import com.shivavashi.prana.feature.lotus.generated.resources.pond_next_red
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_not_drawn
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_section_description
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_total
+import com.shivavashi.prana.feature.lotus.generated.resources.summary_title
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.PondSection
 import org.jetbrains.compose.resources.stringResource
@@ -121,28 +124,50 @@ internal fun GrowthBar(section: PondSection, growth: LotusGrowth, modifier: Modi
     }
 }
 
-/** In words: the chosen colour, or the pond's total. As high for both, so that the pond keeps its size. */
+/**
+ * In words: the chosen colour, or the pond's total. As high for both, so that the pond keeps its size. A tap opens the
+ * summary.
+ */
 @Composable
-internal fun Details(growth: LotusGrowth, section: PondSection?) {
+internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp).padding(horizontal = 16.dp).padding(bottom = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(Res.string.summary_title),
+                role = Role.Button,
+                onClick = onSummary,
+            )
+            .testTag(LotusTags.SUMMARY)
+            .heightIn(min = 100.dp)
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 8.dp),
     ) {
         if (section == null) {
-            Text(
+            LinkTitle(
                 stringResource(Res.string.pond_total, formatCount(growth.japa.coerceAtLeast(0))),
-                style = MaterialTheme.typography.titleLarge,
+                MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(Res.string.pond_next_red, formatCount(growth.japaLeft(PondSection.RED))))
             Hint(stringResource(Res.string.pond_hint))
         } else {
-            Text(stringResource(section.texts.title), style = MaterialTheme.typography.titleMedium)
+            LinkTitle(stringResource(section.texts.title), MaterialTheme.typography.titleMedium)
             Hint(stringResource(section.texts.meaning))
             Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
             Hint(growing(section, growth))
             val notDrawn = growth.flowers(section) - growth.drawn(section)
             if (notDrawn > 0) Hint(stringResource(Res.string.pond_not_drawn, formatCount(notDrawn)))
         }
+    }
+}
+
+/** With an arrow, which hints that a tap leads somewhere. */
+@Composable
+private fun LinkTitle(text: String, style: TextStyle) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text, style = style)
+        Text("›", color = linkColor(), style = style, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
