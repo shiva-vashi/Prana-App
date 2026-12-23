@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.logging.DefaultLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.junit.runner.RunWith
@@ -37,6 +38,7 @@ class CrashReportScreenTest {
             }
         },
         Clock.System,
+        DefaultLogger(),
     )
     private val immediate = object : DispatcherProvider {
         override val main: CoroutineDispatcher = Dispatchers.Unconfined
