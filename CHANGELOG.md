@@ -13,6 +13,8 @@ workflow.
   malas over all counts, and the Sankalpa tile the actions left today. The card is there after the next japa, and not
   while that count is locked or deleted. Stored in `lastCountedEntity` (migration `18.sqm`, schema version 19), not in
   backup files.
+- **Home screen widget (Android):** three buttons that open Japa, Silence and Breathe. It can be resized, follows the
+  phone's light or dark mode and is in the app's language. A tap never ends a silence or a breathing session.
 - **Hindi and Telugu:** the whole app, with its dates and notifications, follows the phone's language. On Android 13
   or newer, Settings → Language chooses one for Prana alone. The privacy policy stays in English.
 - Google Play: the store listing in Hindi and Telugu.

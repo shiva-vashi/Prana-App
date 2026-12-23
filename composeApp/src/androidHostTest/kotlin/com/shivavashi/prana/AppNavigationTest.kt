@@ -147,6 +147,41 @@ class AppNavigationTest {
     }
 
     @Test
+    fun aShortcut_opensItsSection_andBackLeadsHome() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(Shortcut.SILENCE)
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        assertNull(shortcuts.pending.value)
+
+        runOnIdle { shortcuts.offer(Shortcut.JAPA) }
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.NEW_COUNT) }
+        onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+        onNodeWithTag(SilenceTags.START).assertDoesNotExist()
+    }
+
+    @Test
+    fun aShortcut_neverEndsABreathingSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        setContent { App() }
+        openTile("breath")
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+        fun open(shortcut: Shortcut) = runOnIdle { shortcuts.offer(shortcut) }
+
+        open(Shortcut.BREATHE)
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open(Shortcut.JAPA)
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.NEW_COUNT) }
+        open(Shortcut.SILENCE)
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open(Shortcut.BREATHE)
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
     fun home_moreTileOpensMore() = runComposeUiTest {
         setContent { App() }
         openTile("more")

@@ -1,5 +1,6 @@
 package com.shivavashi.prana.di
 
+import com.shivavashi.prana.IncomingShortcuts
 import com.shivavashi.prana.analytics.di.analyticsModule
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.data.di.dataModule
@@ -15,11 +16,14 @@ import com.shivavashi.prana.feature.settings.di.settingsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
 import com.shivavashi.prana.home.HomeViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-private val homeModule = module {
+/** What the app itself has besides its features. */
+private val shellModule = module {
     viewModelOf(::HomeViewModel)
+    singleOf(::IncomingShortcuts)
 }
 
 /**
@@ -29,7 +33,7 @@ private val homeModule = module {
  */
 val appModules: List<Module> = listOf(
     commonModule,
-    homeModule,
+    shellModule,
     analyticsModule,
     driverModule,
     databaseModule,

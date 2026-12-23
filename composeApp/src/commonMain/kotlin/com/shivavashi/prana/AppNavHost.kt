@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -75,6 +76,14 @@ fun AppNavHost() {
         if (link != null) navController.navigate(CountListRoute) { launchSingleTop = true }
     }
 
+    // A tapped widget button.
+    val shortcuts = koinInject<IncomingShortcuts>()
+    val shortcut by shortcuts.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(shortcut) {
+        navController.open(shortcut ?: return@LaunchedEffect)
+        shortcuts.consume()
+    }
+
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -100,6 +109,29 @@ fun AppNavHost() {
             onBack = back,
         )
     }
+}
+
+/**
+ * Opens the section of [shortcut], from which Back leads to Home. The Breathe page is kept, below the new one if
+ * need be, because a paused session would end with it. A silence goes on without its page.
+ */
+private fun NavController.open(shortcut: Shortcut) {
+    val (route, type) = when (shortcut) {
+        Shortcut.JAPA -> CountListRoute to CountListRoute::class
+        Shortcut.SILENCE -> SilenceRoute to SilenceRoute::class
+        Shortcut.BREATHE -> BreathRoute to BreathRoute::class
+    }
+    if (currentDestination?.hasRoute(type) == true) return
+    if (shortcut == Shortcut.BREATHE && popBackStack(BreathRoute, inclusive = false)) return
+    val base = if (hasOnStack(BreathRoute)) BreathRoute else HomeRoute
+    navigate(route) { popUpTo(base) }
+}
+
+private fun NavController.hasOnStack(route: Any): Boolean = try {
+    getBackStackEntry(route)
+    true
+} catch (_: IllegalArgumentException) {
+    false
 }
 
 /** "324 today · 3 malas"; null before the day's first japa. */

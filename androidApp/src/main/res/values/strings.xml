@@ -15,4 +15,10 @@
     <string name="silence_channel_description">Rings when a silence you started is over.</string>
     <string name="silence_alarm_title">Your silence is complete</string>
     <string name="silence_alarm_text">Open Prana to note how it went.</string>
+
+    <!-- The home screen widget. The names are those on Home, in composeApp's strings.xml. -->
+    <string name="widget_description">Open Japa, Silence or Breathe with one tap.</string>
+    <string name="widget_japa">Japa</string>
+    <string name="widget_silence">Silence</string>
+    <string name="widget_breathe">Breathe</string>
 </resources>

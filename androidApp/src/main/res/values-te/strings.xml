@@ -12,4 +12,8 @@
     <string name="silence_channel_description">మీరు ప్రారంభించిన మౌనం ముగిసినప్పుడు మోగుతుంది.</string>
     <string name="silence_alarm_title">మీ మౌనం పూర్తయింది</string>
     <string name="silence_alarm_text">ఎలా గడిచిందో రాయడానికి ప్రాణ తెరవండి.</string>
+    <string name="widget_description">ఒక్క ట్యాప్‌తో జపం, మౌనం లేదా శ్వాస తెరవండి.</string>
+    <string name="widget_japa">జపం</string>
+    <string name="widget_silence">మౌనం</string>
+    <string name="widget_breathe">శ్వాస</string>
 </resources>

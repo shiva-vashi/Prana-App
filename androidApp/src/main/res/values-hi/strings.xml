@@ -12,4 +12,8 @@
     <string name="silence_channel_description">आपका शुरू किया हुआ मौन पूरा होने पर बजती है।</string>
     <string name="silence_alarm_title">आपका मौन पूरा हुआ</string>
     <string name="silence_alarm_text">कैसा रहा, यह लिखने के लिए प्राण खोलें।</string>
+    <string name="widget_description">एक टैप में जप, मौन या श्वास खोलें।</string>
+    <string name="widget_japa">जप</string>
+    <string name="widget_silence">मौन</string>
+    <string name="widget_breathe">श्वास</string>
 </resources>

@@ -310,6 +310,16 @@ Any web page can open a `prana://group` link, so nothing is added before the use
 `IncomingGroupLinks` is one instance in the Koin graph. On iOS a link can come before the view exists, so whichever
 of `openGroupLink` and `MainViewController` runs first starts Koin.
 
+## Opening a section from the widget
+
+Each button of `ShortcutsWidget` starts `MainActivity` with an action of its own. `MainActivity` offers the `Shortcut` to
+`IncomingShortcuts`, and `AppNavHost` goes there and consumes it. The new page is put right above Home, so Back leads
+Home. If the Breathe page is open it stays below the new page instead, because its session would end with it; the
+Breathe button then goes back to it. A silence goes on without its page.
+
+The widget has no regular updates. It is drawn again when the language changes and when the app opens, because the
+launcher doesn't know a language chosen for Prana alone.
+
 ## Creating a count inside a group
 
 `CountsRepository.create` writes the count and its membership in one transaction. If either fails, neither is

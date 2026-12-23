@@ -1,12 +1,14 @@
 package com.shivavashi.prana
 
 import android.app.Application
+import android.content.res.Configuration
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.reminder.AndroidReminderController
 import com.shivavashi.prana.reminder.androidReminderModule
 import com.shivavashi.prana.silence.androidSilenceModule
+import com.shivavashi.prana.widget.ShortcutsWidget
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -24,6 +26,12 @@ class PranaApplication : Application() {
             modules(appModules + androidReminderModule + androidSilenceModule)
         }.koin
         keepRemindersInStep(koin)
+    }
+
+    /** The widget shows its texts in the app's language, which can change while the app runs. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        ShortcutsWidget.refresh(this)
     }
 
     /**
