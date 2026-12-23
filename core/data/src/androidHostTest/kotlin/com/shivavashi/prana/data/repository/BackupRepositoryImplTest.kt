@@ -30,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -247,6 +248,9 @@ class BackupRepositoryImplTest {
         groups.create(GroupInput("Old group", null, 10, null, setOf(old)))
         backups = repository(database)
 
+        // The file has another count with the id of the last one counted on.
+        backups.restore(data.copy(counts = data.counts + Count(old, "Other", 0, null, clock.now())))
+        assertNull(counts.observeLastCounted().first())
         backups.restore(data)
 
         assertEquals(data, exported())

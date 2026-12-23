@@ -9,7 +9,9 @@ import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /**
@@ -35,6 +37,16 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> = dailyTotals.map { it[countId].orEmpty() }
 
+    private val lastCounted = MutableStateFlow<Long?>(null)
+
+    override fun observeLastCounted(): Flow<Count?> = combine(countsState, lastCounted) { list, id ->
+        list.find { it.id == id && !it.isCompleted }
+    }
+
+    override fun observeTotalOf(day: LocalDate): Flow<Long> = dailyTotals.map { totals ->
+        totals.values.flatten().filter { it.day == day }.sumOf { it.amount.toLong() }
+    }
+
     /** Puts a new count in a group; set by [FakeGroupsRepository], which holds the memberships. */
     internal var enroll: (groupId: Long, countId: Long) -> Unit = { _, _ -> error("No groups repository") }
 
@@ -48,8 +60,10 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override suspend fun rename(id: Long, title: String) = update(id) { it.copy(title = title) }
 
-    override suspend fun adjust(id: Long, delta: Int) =
+    override suspend fun adjust(id: Long, delta: Int) = write {
         update(id) { if (it.isCompleted) it else it.copy(done = (it.done + delta).coerceAtLeast(0)) }
+        if (delta > 0) lastCounted.value = id
+    }
 
     override suspend fun setDone(id: Long, done: Int) =
         update(id) { if (it.isCompleted) it else it.copy(done = done.coerceAtLeast(0)) }

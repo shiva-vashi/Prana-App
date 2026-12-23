@@ -22,6 +22,9 @@ kotlin {
             implementation(projects.feature.silence)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.jetbrains.lifecycle.viewmodel)
+            implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.kotlinx.serialization.json)
         }
         androidHostTest.dependencies {

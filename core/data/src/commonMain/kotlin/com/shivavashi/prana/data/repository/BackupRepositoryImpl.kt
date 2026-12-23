@@ -71,6 +71,8 @@ class BackupRepositoryImpl(
         val before = savedVows().associateBy { it.id }
         counts.deleteAll()
         counts.deleteAllDaily()
+        // The same id can be another count in the file.
+        counts.forgetLastCounted()
         groups.deleteAllGroups()
         groups.deleteAllMembers()
         vows.deleteAllVows()

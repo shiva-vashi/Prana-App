@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -17,7 +18,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.di.appModules
+import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.VowsRepository
+import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
@@ -31,6 +36,8 @@ import com.shivavashi.prana.feature.settings.backup.BackupTags
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
 import com.shivavashi.prana.home.HomeTags
+import com.shivavashi.prana.model.Vow
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -111,6 +118,30 @@ class AppNavigationTest {
     fun home_japaTileOpensListAndBackReturnsHome() = runComposeUiTest {
         setContent { App() }
         openJapa()
+        onNodeWithTag(TestTags.BACK).performClick()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun home_showsTodayAndContinuesTheLastCount() = runComposeUiTest {
+        val koin = GlobalContext.get()
+        runBlocking {
+            val counts = koin.get<CountsRepository>()
+            val id = (counts.create("Gayatri", goal = 1080) as Outcome.Success).value
+            counts.adjust(id, 216)
+            val vow = Vow(0, "Diwali", "", listOf("Lamp", "Prayer"), 21, koin.get<TodayProvider>().today(), false)
+            val vowId = (koin.get<VowsRepository>().create(vow) as Outcome.Success).value
+            koin.get<VowsRepository>().setDone(vowId, vow.startDay, 0, isDone = true)
+        }
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.CONTINUE) }
+        onNodeWithTag(HomeTags.CONTINUE).assertIsDisplayed()
+        onNodeWithText("216 / 1,080", substring = true).assertExists()
+        onNodeWithText("216 today · 2 malas", substring = true).assertExists()
+        onNodeWithText("1 action left today", substring = true).assertExists()
+
+        onNodeWithTag(HomeTags.CONTINUE).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
     }

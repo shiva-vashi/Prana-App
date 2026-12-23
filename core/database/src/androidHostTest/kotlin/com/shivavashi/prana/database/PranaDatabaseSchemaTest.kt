@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionEighteen() {
-        assertEquals(18L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionNineteen() {
+        assertEquals(19L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -361,6 +361,15 @@ class PranaDatabaseSchemaTest {
             SilenceEntity(1, 7, "2026-12-22", 600, 480, 4, 2, "calm", taps = ""),
             PranaDatabase(driver).silenceQueries.selectSessions().executeAsOne(),
         )
+    }
+
+    @Test
+    fun migrationFromV18AddsTheLastCountedTable() {
+        PranaDatabase.Schema.migrate(driver, oldVersion = 18, newVersion = 19)
+        val migrated = tables("lastCountedEntity")
+        exec("DROP TABLE lastCountedEntity;")
+        PranaDatabase.Schema.create(driver)
+        assertEquals(migrated, tables("lastCountedEntity"))
     }
 
     /** Each table's columns, as SQLite describes them. */

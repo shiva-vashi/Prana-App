@@ -14,4 +14,16 @@
     <string name="home_lotus_sub">Grows with your japa</string>
     <string name="home_more">More</string>
     <string name="home_more_sub">Feedback, privacy, about</string>
+    <!-- Today on Home: the count to go on with, the japa and malas, and the sankalpas. -->
+    <string name="home_continue">Continue</string>
+    <string name="home_japa_today">%1$s today</string>
+    <plurals name="home_japa_today_malas">
+        <item quantity="one">%1$s today · %2$s mala</item>
+        <item quantity="other">%1$s today · %2$s malas</item>
+    </plurals>
+    <plurals name="home_sankalpa_left">
+        <item quantity="one">%1$s action left today</item>
+        <item quantity="other">%1$s actions left today</item>
+    </plurals>
+    <string name="home_sankalpa_done">All done today</string>
 </resources>

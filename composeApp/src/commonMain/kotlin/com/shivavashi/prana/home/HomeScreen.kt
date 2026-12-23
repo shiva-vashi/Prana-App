@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,9 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.generated.resources.Res
+import com.shivavashi.prana.generated.resources.home_continue
 import com.shivavashi.prana.generated.resources.home_title
+import com.shivavashi.prana.model.Count
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,17 +45,20 @@ data class HomeTile(
     val icon: String,
     val title: StringResource,
     val subtitle: StringResource,
+    /** How it stands today, shown instead of [subtitle]; null when there is nothing to say. */
+    val status: String? = null,
     val onClick: () -> Unit,
 )
 
 object HomeTags {
     const val GRID = "home_grid"
+    const val CONTINUE = "home_continue"
     const val TILE_PREFIX = "home_tile_"
 }
 
-/** The master page: a grid of the app's sections. */
+/** The master page: the count to go on with, if there is one, above a grid of the app's sections. */
 @Composable
-fun HomeScreen(tiles: List<HomeTile>) {
+fun HomeScreen(tiles: List<HomeTile>, lastCount: Count? = null, onContinue: (Long) -> Unit = {}) {
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(Res.string.home_title)) }) }) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 160.dp),
@@ -57,7 +67,46 @@ fun HomeScreen(tiles: List<HomeTile>) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize().padding(padding).testTag(HomeTags.GRID),
         ) {
-            items(tiles, key = { it.key }) { tile -> Tile(tile) }
+            // No keys: with them the grid would stay at the first tile when this card appears above it, out of view.
+            if (lastCount != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) { ContinueCard(lastCount) { onContinue(lastCount.id) } }
+            }
+            items(tiles) { tile -> Tile(tile) }
+        }
+    }
+}
+
+@Composable
+private fun ContinueCard(count: Count, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondary,
+            contentColor = MaterialTheme.colorScheme.onSecondary,
+        ),
+        modifier = Modifier.fillMaxWidth().testTag(HomeTags.CONTINUE),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(Res.string.home_continue), style = MaterialTheme.typography.labelLarge)
+            Text(
+                count.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val goal = count.goal
+            Text(
+                listOfNotNull(count.done, goal).joinToString(" / ") { formatCount(it) },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (goal != null) {
+                LinearProgressIndicator(
+                    progress = { count.progress },
+                    trackColor = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.3f),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -72,7 +121,7 @@ private fun Tile(tile: HomeTile) {
             Text(tile.icon, style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(tile.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                stringResource(tile.subtitle),
+                tile.status ?: stringResource(tile.subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

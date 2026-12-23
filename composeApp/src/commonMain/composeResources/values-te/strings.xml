@@ -14,4 +14,15 @@
     <string name="home_lotus_sub">మీ జపంతో వికసిస్తుంది</string>
     <string name="home_more">మరిన్ని</string>
     <string name="home_more_sub">అభిప్రాయం, గోప్యత, యాప్ గురించి</string>
+    <string name="home_continue">కొనసాగించండి</string>
+    <string name="home_japa_today">ఈ రోజు %1$s</string>
+    <plurals name="home_japa_today_malas">
+        <item quantity="one">ఈ రోజు %1$s · %2$s మాల</item>
+        <item quantity="other">ఈ రోజు %1$s · %2$s మాలలు</item>
+    </plurals>
+    <plurals name="home_sankalpa_left">
+        <item quantity="one">ఈ రోజు %1$s పని మిగిలి ఉంది</item>
+        <item quantity="other">ఈ రోజు %1$s పనులు మిగిలి ఉన్నాయి</item>
+    </plurals>
+    <string name="home_sankalpa_done">ఈ రోజు పనులన్నీ పూర్తయ్యాయి</string>
 </resources>

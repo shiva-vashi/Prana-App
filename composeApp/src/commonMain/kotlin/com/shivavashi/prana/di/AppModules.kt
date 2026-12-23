@@ -13,7 +13,14 @@ import com.shivavashi.prana.feature.reminder.di.reminderModule
 import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
 import com.shivavashi.prana.feature.settings.di.settingsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
+import com.shivavashi.prana.home.HomeViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
+
+private val homeModule = module {
+    viewModelOf(::HomeViewModel)
+}
 
 /**
  * The aggregated Koin graph. Each module contributes its own Koin module; the
@@ -22,6 +29,7 @@ import org.koin.core.module.Module
  */
 val appModules: List<Module> = listOf(
     commonModule,
+    homeModule,
     analyticsModule,
     driverModule,
     databaseModule,

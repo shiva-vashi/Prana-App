@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Data models
@@ -60,6 +60,10 @@ erDiagram
         TEXT themeMode
         INTEGER keepScreenOn
         INTEGER volumeKeys
+    }
+    lastCountedEntity {
+        INTEGER id PK "always 0"
+        INTEGER countId "the count that japa was last added to"
     }
     sankalpaEntity {
         INTEGER id PK
@@ -123,6 +127,10 @@ erDiagram
 
 `breathEntity` holds what was last chosen on the Breathe page and has no row before the first
 choice. A backup leaves it out and a restore doesn't change it.
+
+`lastCountedEntity` is for Home's **Continue** card and has no row before the first tap. Undoing, typing a
+total or resetting doesn't change it. `selectLastCounted` finds nothing once that count is deleted or locked.
+A backup leaves it out, and a restore clears it because its id can be another count in the file.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.

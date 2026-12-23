@@ -8,12 +8,14 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsFields
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
+import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
 import com.shivavashi.prana.feature.lotus.navigation.lotusSection
@@ -31,18 +33,27 @@ import com.shivavashi.prana.generated.resources.home_breath
 import com.shivavashi.prana.generated.resources.home_breath_sub
 import com.shivavashi.prana.generated.resources.home_japa
 import com.shivavashi.prana.generated.resources.home_japa_sub
+import com.shivavashi.prana.generated.resources.home_japa_today
+import com.shivavashi.prana.generated.resources.home_japa_today_malas
 import com.shivavashi.prana.generated.resources.home_lotus
 import com.shivavashi.prana.generated.resources.home_lotus_sub
 import com.shivavashi.prana.generated.resources.home_more
 import com.shivavashi.prana.generated.resources.home_more_sub
 import com.shivavashi.prana.generated.resources.home_sankalpa
+import com.shivavashi.prana.generated.resources.home_sankalpa_done
+import com.shivavashi.prana.generated.resources.home_sankalpa_left
 import com.shivavashi.prana.generated.resources.home_sankalpa_sub
 import com.shivavashi.prana.generated.resources.home_silence
 import com.shivavashi.prana.generated.resources.home_silence_sub
 import com.shivavashi.prana.home.HomeScreen
 import com.shivavashi.prana.home.HomeTile
+import com.shivavashi.prana.home.HomeViewModel
+import com.shivavashi.prana.model.MALA_BEADS
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 /** The master page: a tile per section of the app. */
 @Serializable
@@ -69,7 +80,12 @@ fun AppNavHost() {
         startDestination = HomeRoute,
     ) {
         composable<HomeRoute> {
-            HomeScreen(tiles = homeTiles(navController))
+            val today by koinViewModel<HomeViewModel>().today.collectAsStateWithLifecycle()
+            HomeScreen(
+                tiles = homeTiles(navController, japaStatus(today.japa), sankalpaStatus(today.actionsLeft)),
+                lastCount = today.lastCount,
+                onContinue = { navController.navigate(CounterRoute(it)) },
+            )
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
         sankalpaSection(onBack = back, onNewVow = { navController.navigate(NewVowRoute) })
@@ -86,15 +102,34 @@ fun AppNavHost() {
     }
 }
 
+/** "324 today · 3 malas"; null before the day's first japa. */
+@Composable
+private fun japaStatus(japa: Long): String? {
+    val malas = (japa / MALA_BEADS).toInt()
+    return when {
+        japa == 0L -> null
+        malas == 0 -> stringResource(Res.string.home_japa_today, formatCount(japa))
+        else -> pluralStringResource(Res.plurals.home_japa_today_malas, malas, formatCount(japa), formatCount(malas))
+    }
+}
+
+/** "2 actions left today"; null when no sankalpa asks for anything today. */
+@Composable
+private fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
+    null -> null
+    0 -> stringResource(Res.string.home_sankalpa_done)
+    else -> pluralStringResource(Res.plurals.home_sankalpa_left, actionsLeft, formatCount(actionsLeft))
+}
+
 /** Home's tiles, in order. New sections add a tile here. */
-private fun homeTiles(navController: NavController): List<HomeTile> = buildList {
+private fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
     add(
-        HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub) {
+        HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub, japa) {
             navController.navigate(CountListRoute)
         },
     )
     add(
-        HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub) {
+        HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub, sankalpa) {
             navController.navigate(SankalpaRoute)
         },
     )

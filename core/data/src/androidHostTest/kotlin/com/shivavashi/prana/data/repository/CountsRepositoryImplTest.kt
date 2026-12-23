@@ -61,6 +61,45 @@ class CountsRepositoryImplTest {
     }
 
     @Test
+    fun lastCounted_followsAddingOnly_andHidesADeletedOrLockedCount() = runTest {
+        val first = newCount(goal = 2)
+        val second = newCount("Shiva")
+        suspend fun last() = repository.observeLastCounted().first()?.id
+        assertNull(last())
+        repository.adjust(first, 1)
+        repository.adjust(second, 1)
+        repository.adjust(first, -1)
+        repository.setDone(first, 1)
+        assertEquals(second, last())
+
+        val deleted = repository.observeCount(second).first()!!
+        repository.delete(second)
+        assertNull(last())
+        repository.restore(deleted)
+        assertEquals(second, last())
+
+        repository.adjust(first, 1)
+        assertEquals(first, last())
+        repository.completeReached()
+        assertNull(last())
+    }
+
+    @Test
+    fun totalOfADay_addsUpAllCounts_deletedOnesIncluded() = runTest {
+        val clock = object : Clock {
+            override fun now() = Instant.parse("2026-12-21T12:00:00Z")
+        }
+        val dated = CountsRepositoryImpl(PranaDatabase(driver), testStorage(), clock) { TimeZone.UTC }
+        val first = newCount()
+        val second = newCount("Shiva")
+        dated.adjust(first, 5)
+        dated.adjust(second, 7)
+        dated.delete(second)
+        assertEquals(12L, dated.observeTotalOf(LocalDate(2026, 12, 21)).first())
+        assertEquals(0L, dated.observeTotalOf(LocalDate(2026, 12, 20)).first())
+    }
+
+    @Test
     fun overridesRoundTripAndClear() = runTest {
         val id = newCount()
         repository.updateCountSettings(

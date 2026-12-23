@@ -114,3 +114,28 @@ VALUES (:countId, :day, :amount);
 
 deleteAllDaily:
 DELETE FROM dailyCountEntity;
+
+-- One row: the count that japa was last counted on. It outlives a deleted count so undo keeps it.
+CREATE TABLE lastCountedEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    countId INTEGER NOT NULL
+);
+
+setLastCounted:
+INSERT OR REPLACE INTO lastCountedEntity(id, countId)
+VALUES (0, :countId);
+
+-- Nothing once that count is deleted or locked.
+selectLastCounted:
+SELECT *
+FROM japaCountEntity
+WHERE id = (SELECT countId FROM lastCountedEntity WHERE id = 0) AND completedAt IS NULL;
+
+forgetLastCounted:
+DELETE FROM lastCountedEntity;
+
+-- Deleted counts included: the japa was done all the same.
+totalOfDay:
+SELECT CAST(coalesce(sum(amount), 0) AS INTEGER)
+FROM dailyCountEntity
+WHERE day = :day;

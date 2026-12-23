@@ -1,0 +1,5 @@
+-- Migration v18 -> v19: the count last counted on, for Home's "Continue".
+CREATE TABLE lastCountedEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    countId INTEGER NOT NULL
+);

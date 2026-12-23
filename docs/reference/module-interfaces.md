@@ -1,6 +1,6 @@
 ---
 title: Module interfaces
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Module interfaces
@@ -39,6 +39,8 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
+| `observeLastCounted()` | `Flow<Count?>` | The count last added to; null once deleted or locked |
+| `observeTotalOf(day)` | `Flow<Long>` | Net japa of one day, all counts, deleted ones included |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
@@ -212,9 +214,10 @@ Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute
 
 ## App start page (`:composeApp`)
 
-`HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
-one `HomeTile`.
+`HomeRoute` is the start destination. `HomeScreen(tiles, lastCount, onContinue)` draws the
+**Continue** card for `lastCount`, if there is one, above a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
+one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. `HomeViewModel` gets all of this from
+`ObserveTodayUseCase` as a `Today`.
 
 ## Feature entry point (`:feature:breath`)
 

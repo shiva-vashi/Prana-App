@@ -39,7 +39,7 @@
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Silence, Lotus and More
+- **Home page** with a tile for each section, today's japa, the sankalpa actions left, and a card to continue your last count
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
