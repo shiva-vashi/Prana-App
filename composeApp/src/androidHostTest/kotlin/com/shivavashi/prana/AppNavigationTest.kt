@@ -54,6 +54,7 @@ import com.shivavashi.prana.feature.widget.HomeShortcut
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.feature.widget.emoji
+import com.shivavashi.prana.feature.widget.homeShortcutId
 import com.shivavashi.prana.feature.widget.label
 import com.shivavashi.prana.home.HomeTags
 import com.shivavashi.prana.model.GroupInput
@@ -296,6 +297,37 @@ class AppNavigationTest {
         waitUntil(timeoutMillis = 5_000) { exists(SankalpaTags.LIST) }
         runOnIdle { shortcuts.offer(Shortcut.LOTUS) }
         waitUntil(timeoutMillis = 5_000) { exists(LotusTags.POND) }
+    }
+
+    /** The widget leaves out a section only when one of Home's shortcuts opens exactly the same page. */
+    @Test
+    fun aSectionsHomeShortcut_isTheOneThatOpensTheSamePage() = runComposeUiTest {
+        val koin = GlobalContext.get()
+        val offered = runBlocking {
+            // Without a last count, its shortcut opens the list as well.
+            val counts = koin.get<CountsRepository>()
+            counts.adjust((counts.create("Gayatri", goal = null) as Outcome.Success).value, 1)
+            val vow = Vow(0, "Diwali", "", listOf("Lamp"), 21, koin.get<TodayProvider>().today(), false)
+            koin.get<VowsRepository>().create(vow)
+            koin.getAll<ShortcutSource>().flatMap { it.observe().first() }
+        }
+        assertTrue(offered.any { it.id.startsWith("sankalpa:") })
+        val shortcuts = koin.get<IncomingShortcuts>()
+        lateinit var navController: NavHostController
+        setContent {
+            navController = rememberNavController()
+            AppNavHost(navController)
+        }
+        Shortcut.entries.forEach { section ->
+            runOnIdle { shortcuts.offer(section) }
+            waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+            val samePage = runOnIdle {
+                val page = navController.currentBackStackEntry
+                // An entry is found only by a route with the same arguments.
+                offered.filter { runCatching { navController.getBackStackEntry(it.route) }.getOrNull() == page }
+            }
+            assertEquals(listOfNotNull(section.homeShortcutId), samePage.map { it.id }, "$section")
+        }
     }
 
     @Test

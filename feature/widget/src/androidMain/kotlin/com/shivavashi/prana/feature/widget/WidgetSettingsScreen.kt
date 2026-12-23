@@ -41,13 +41,19 @@ internal object WidgetTags {
 
 /**
  * A checkbox for Home's shortcuts and one for each section, above the order of the sections. At least one must stay
- * ticked to save.
+ * ticked to save. A section that Home's shortcuts, with these [homeIds], already open says so while they are ticked.
  */
 @Composable
-internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) -> Unit, onCancel: () -> Unit) {
+internal fun WidgetSettingsScreen(
+    initial: WidgetChoice,
+    homeIds: Set<String>,
+    onSave: (WidgetChoice) -> Unit,
+    onCancel: () -> Unit,
+) {
     var chosen by rememberSaveable { mutableStateOf(initial.sections) }
     var hasHomeShortcuts by rememberSaveable { mutableStateOf(initial.hasHomeShortcuts) }
     val choice = WidgetChoice(chosen, hasHomeShortcuts)
+    val covered = if (hasHomeShortcuts) Shortcut.entries.filter { it.isCoveredBy(homeIds) } else emptyList()
     PageScaffold(stringResource(R.string.widget_settings_title), onBack = onCancel) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
@@ -56,12 +62,14 @@ internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) 
             SmallHint(stringResource(R.string.widget_home_shortcuts_hint))
             Shortcut.entries.forEach { shortcut ->
                 val tag = WidgetTags.shortcut(shortcut)
-                ChoiceRow(shortcut.emoji, stringResource(shortcut.label), tag, shortcut in chosen) { checked ->
+                val note = if (shortcut in covered) stringResource(R.string.widget_already_in_home) else null
+                ChoiceRow(shortcut.emoji, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
                     chosen = if (checked) chosen + shortcut else chosen - shortcut
                 }
             }
             if (chosen.size > 1) {
                 SectionHeader(stringResource(R.string.widget_order))
+                if (chosen.any { it in covered }) SmallHint(stringResource(R.string.widget_order_covered))
                 OrderList(
                     chosen.map { OrderItem(it.name, it.emoji, stringResource(it.label)) },
                     onMove = { name, to -> chosen = chosen.withMoved(Shortcut.valueOf(name), to) },
@@ -84,9 +92,16 @@ internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) 
     }
 }
 
-/** The whole row is the checkbox, so screen readers say its name. */
+/** The whole row is the checkbox, so screen readers say its name and the [note] under it. */
 @Composable
-private fun ChoiceRow(icon: String, name: String, tag: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ChoiceRow(
+    icon: String,
+    name: String,
+    tag: String,
+    checked: Boolean,
+    note: String? = null,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -97,7 +112,10 @@ private fun ChoiceRow(icon: String, name: String, tag: String, checked: Boolean,
             .testTag(tag),
     ) {
         Text(icon, Modifier.clearAndSetSemantics {})
-        Text(name, Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(name)
+            if (note != null) SmallHint(note)
+        }
         Checkbox(checked = checked, onCheckedChange = null)
     }
 }

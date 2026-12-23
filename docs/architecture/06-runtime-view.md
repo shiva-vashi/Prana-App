@@ -345,6 +345,11 @@ any time, and the copy is there without waiting for the database. After an error
 Turning the row off in Settings hides it on Home only. A widget that has nothing else and finds no shortcuts shows
 the default sections.
 
+A chosen section is left out while one of Home's shortcuts on the widget opens the same page (`Shortcut.homeShortcutId`).
+Breathe never is, because each of its shortcuts opens one rhythm. The saved choice stays as it is, so the section comes
+back when the shortcut leaves Home. `WidgetSettingsActivity` marks such sections as soon as Home's shortcuts are ticked.
+The copy is still empty then, so it reads them from `HomeShortcutsSource`, which `PranaApplication` binds.
+
 The widget has no regular updates. It is drawn again when its buttons are chosen, when the language changes and when the
 app opens, because the launcher doesn't know a language chosen for Prana alone.
 

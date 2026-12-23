@@ -11,7 +11,9 @@
     <string name="widget_settings_hint">విడ్జెట్ ఏమి తెరవాలో ఎంచుకోండి, కనీసం ఒకటి.</string>
     <string name="widget_home_shortcuts">హోమ్‌లోని షార్ట్‌కట్‌లు</string>
     <string name="widget_home_shortcuts_hint">అప్పుడు విడ్జెట్ హోమ్‌లో పైన ఉన్నవే చూపిస్తుంది, మీ లెక్కలు, సమూహాలు, సంకల్పాల పేర్లు కూడా. ఫోన్ హోమ్ స్క్రీన్ చూసే ఎవరైనా వాటిని చదవగలరు.</string>
+    <string name="widget_already_in_home">ఇప్పటికే హోమ్‌లోని షార్ట్‌కట్‌లలో ఉంది</string>
     <string name="widget_order">విడ్జెట్‌లో, ఈ క్రమంలో</string>
+    <string name="widget_order_covered">హోమ్‌లోని షార్ట్‌కట్‌లలో ఇప్పటికే ఉన్నవి అక్కడ మాత్రమే కనిపిస్తాయి.</string>
     <string name="widget_save">సేవ్ చేయండి</string>
     <string name="widget_cancel">రద్దు చేయండి</string>
 </resources>

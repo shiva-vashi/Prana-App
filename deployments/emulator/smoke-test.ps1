@@ -1135,6 +1135,12 @@ $widget = @(
     @{ Name = 'Take one away'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa'; Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
     @{ Name = 'It leaves the widget'; Do = 'run'; Arg = { Exit-App }; Expect = '=Reminders', '=Silence insights'; Absent = '=Last count' }
     @{ Name = 'The count left it as well'; Do = 'run'; Arg = { $null = Wait-For 'the count to leave the widget' { -not (Find-Node @(Get-Nodes) $script:counted) } } }
+
+    # A section that one of Home's shortcuts opens
+    @{ Name = "The section's page on Home"; Do = 'run'; Arg = { Restart-App; Invoke-Path 'More', 'Edit shortcuts'; Add-Shortcut 'Lotus pond' 'Lotus pond' } }
+    @{ Name = 'It is not there twice'; Do = 'run'; Arg = { Exit-App; $null = Wait-For 'the shortcut to replace its section' { $nodes = @(Get-WidgetNodes); (Find-Node $nodes 'Lotus pond') -and (Find-Node $nodes 'Sankalpa') -and -not (Find-Node $nodes 'Lotus') } } }
+    @{ Name = "The widget's page says so"; Do = 'run'; Arg = { Open-WidgetSettings }; Expect = "=Already in Home's shortcuts", "=What is already in Home's shortcuts shows only there."; Checked = 'Lotus' }
+    @{ Name = "Not without Home's shortcuts"; Do = 'switch'; Arg = "Home's shortcuts", $false; Absent = "already in Home's shortcuts", "Already in Home's shortcuts"; Checked = 'Lotus' }
     @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); (Test-ShortcutOrder 'Sankalpa' 'Lotus' $nodes) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }
     @{ Name = 'Drag one to the front'; Do = 'run'; Arg = { Open-WidgetSettings; Move-ByDragging 'Lotus' 'Sankalpa'; Save-Widget; $null = Wait-For 'their new order' { Test-ShortcutOrder 'Lotus' 'Sankalpa' @(Get-WidgetNodes) } } }
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }

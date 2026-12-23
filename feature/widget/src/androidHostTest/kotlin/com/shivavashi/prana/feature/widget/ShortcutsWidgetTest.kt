@@ -88,6 +88,33 @@ class ShortcutsWidgetTest {
         assertEquals(listOf(listOf("Om", "Gayatri"), listOf("Lotus")), widget.children.map(::labels).toList())
     }
 
+    private val lotus = HomeButton("lotus", "🌸", "Lotus pond")
+
+    @Test
+    fun aSectionThatHomesShortcutsOpen_isNotThereTwice() {
+        val sections = listOf(Shortcut.LOTUS, Shortcut.SANKALPA)
+        val widget = drawn(WidgetChoice(sections, hasHomeShortcuts = true), listOf(om, lotus))
+        assertEquals(listOf(listOf("Om", "Lotus pond"), listOf("Sankalpa")), widget.children.map(::labels).toList())
+    }
+
+    @Test
+    fun whenHomesShortcutsOpenEverySection_theyAreTheOnlyRow() {
+        val widget = drawn(WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true), listOf(lotus))
+        assertEquals(listOf("Lotus pond"), labels(widget))
+    }
+
+    @Test
+    fun aSectionOnHomeToo_staysOnAWidgetWithoutHomesShortcuts() {
+        assertEquals(listOf("Lotus"), labels(drawn(WidgetChoice(listOf(Shortcut.LOTUS)), listOf(lotus))))
+    }
+
+    @Test
+    fun aShortcutToOnePartOfASection_doesNotReplaceTheSection() {
+        val parts = listOf("breathe:EVEN", "breathe:BOX", "breathe:OM", "japa.last", "sankalpa:7")
+        val covered = Shortcut.entries.filter { it.isCoveredBy(parts.toSet()) }
+        assertEquals(emptyList(), covered)
+    }
+
     @Test
     fun homesShortcutsAlone_areTheOnlyRow() {
         val widget = drawn(WidgetChoice(emptyList(), hasHomeShortcuts = true), listOf(gayatri))
@@ -141,6 +168,25 @@ class ShortcutsWidgetTest {
             assertEquals(emptyList(), WidgetHomeShortcuts(context).buttons)
             assertEquals(1, reads)
         }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aSection_comesBackWhenItsShortcutLeavesHome() = runTest(UnconfinedTestDispatcher()) {
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
+        val choice = WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true)
+        WidgetChoices(context)[id] = choice
+        val home = MutableStateFlow(listOf(onHome("count:7", "Gayatri"), onHome("lotus", "Lotus pond")))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            ShortcutsWidget.followHomeShortcuts(context, home, DefaultLogger())
+        }
+        assertEquals(listOf("Gayatri", "Lotus pond"), labels(manager.getViewFor(id)))
+
+        home.value = home.value.take(1)
+        val rows = (manager.getViewFor(id) as ViewGroup).children.map(::labels).toList()
+        assertEquals(listOf(listOf("Gayatri"), listOf("Lotus")), rows)
+        assertEquals(choice, WidgetChoices(context)[id])
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test

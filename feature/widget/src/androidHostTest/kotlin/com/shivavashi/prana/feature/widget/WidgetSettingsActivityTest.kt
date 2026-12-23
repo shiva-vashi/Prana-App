@@ -10,18 +10,28 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runEmptyComposeUiTest
 import com.shivavashi.prana.designsystem.OrderListTags
+import com.shivavashi.prana.designsystem.shortcut.AppShortcut
+import com.shivavashi.prana.designsystem.shortcut.ShortcutName
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.runner.RunWith
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -33,6 +43,18 @@ import kotlin.test.assertTrue
 class WidgetSettingsActivityTest {
 
     private val context: Context get() = RuntimeEnvironment.getApplication()
+
+    private val home = MutableStateFlow(emptyList<AppShortcut>())
+
+    @BeforeTest
+    fun startGraph() {
+        startKoin { modules(module { single { HomeShortcutsSource { home } } }) }
+    }
+
+    @AfterTest
+    fun stopGraph() = stopKoin()
+
+    private fun onHome(id: String) = AppShortcut(id, "*", ShortcutName.Own("Name $id"), route = id)
 
     private fun placedWidget() = shadowOf(AppWidgetManager.getInstance(context))
         .createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
@@ -96,6 +118,43 @@ class WidgetSettingsActivityTest {
             click(WidgetTags.SAVE)
         }
         assertEquals(WidgetChoice(emptyList(), hasHomeShortcuts = true), WidgetChoices(context)[id])
+    }
+
+    @Test
+    fun aSectionThatHomesShortcutsOpen_saysSoWhileTheyAreTicked_andIsStillSaved() = runEmptyComposeUiTest {
+        home.value = listOf(onHome("silence"), onHome("breathe:OM"))
+        val id = placedWidget()
+        val note = context.getString(R.string.widget_already_in_home)
+        val orderHint = context.getString(R.string.widget_order_covered)
+        open(id).use {
+            row(Shortcut.SILENCE).assertTextEquals("Silence")
+            onNodeWithText(orderHint).assertDoesNotExist()
+
+            click(WidgetTags.HOME_SHORTCUTS)
+            row(Shortcut.SILENCE).assertIsOn().assertTextEquals("Silence", note)
+            row(Shortcut.BREATHE).assertTextEquals("Breathe")
+            onNodeWithText(orderHint).assertExists()
+
+            click(WidgetTags.HOME_SHORTCUTS)
+            row(Shortcut.SILENCE).assertTextEquals("Silence")
+            onNodeWithText(orderHint).assertDoesNotExist()
+
+            click(WidgetTags.HOME_SHORTCUTS)
+            click(WidgetTags.SAVE)
+        }
+        val expected = WidgetChoice(WidgetChoices.DEFAULT.sections, hasHomeShortcuts = true)
+        assertEquals(expected, WidgetChoices(context)[id])
+    }
+
+    @Test
+    fun theOrderHint_isOnlyThereForATickedSection() = runEmptyComposeUiTest {
+        home.value = listOf(onHome("lotus"))
+        val note = context.getString(R.string.widget_already_in_home)
+        open(placedWidget()).use {
+            click(WidgetTags.HOME_SHORTCUTS)
+            row(Shortcut.LOTUS).assertIsOff().assertTextEquals("Lotus", note)
+            onNodeWithText(context.getString(R.string.widget_order_covered)).assertDoesNotExist()
+        }
     }
 
     @Test

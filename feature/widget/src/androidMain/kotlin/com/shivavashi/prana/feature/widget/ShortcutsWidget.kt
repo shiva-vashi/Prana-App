@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The home screen widget: a button for each section chosen in [WidgetSettingsActivity], and Home's shortcuts if the
- * user wants them there. Only those can show the user's own words.
+ * user wants them there, without the sections that these already open. Only Home's can show the user's own words.
  */
 class ShortcutsWidget : AppWidgetProvider() {
 
@@ -58,7 +58,9 @@ class ShortcutsWidget : AppWidgetProvider() {
             val shown = if (choice.hasHomeShortcuts) home else emptyList()
             // Home can have no shortcuts, and a widget without a button would be of no use.
             val isBlank = shown.isEmpty() && choice.sections.isEmpty()
-            val sections = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
+            val chosen = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
+            val homeIds = shown.map { it.id }.toSet()
+            val sections = chosen.filterNot { it.isCoveredBy(homeIds) }
             val homeRow = shown.map {
                 button(context, R.layout.widget_shortcut_small, it.icon, it.name, HomeShortcut(it.id)).apply {
                     // Two rows leave no room for a second line.

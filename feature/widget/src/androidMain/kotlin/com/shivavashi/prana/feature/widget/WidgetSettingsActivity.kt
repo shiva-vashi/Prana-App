@@ -8,13 +8,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.shivavashi.prana.designsystem.theme.PranaTheme
+import kotlinx.coroutines.flow.map
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 /**
  * Chooses the buttons of one placed widget. The launcher opens it.
  * Like the widget, it follows the phone's light or dark mode.
  */
-class WidgetSettingsActivity : ComponentActivity() {
+class WidgetSettingsActivity :
+    ComponentActivity(),
+    KoinComponent {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -28,10 +35,14 @@ class WidgetSettingsActivity : ComponentActivity() {
             return
         }
         val choices = WidgetChoices(this)
+        // Not from WidgetHomeShortcuts, which is empty until a widget shows them.
+        val home = get<HomeShortcutsSource>().observe().map { shortcuts -> shortcuts.map { it.id }.toSet() }
         setContent {
+            val homeIds by home.collectAsState(emptySet())
             PranaTheme {
                 WidgetSettingsScreen(
                     initial = choices[id],
+                    homeIds = homeIds,
                     onSave = {
                         choices[id] = it
                         ShortcutsWidget.refresh(this)

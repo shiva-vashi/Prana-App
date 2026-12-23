@@ -244,9 +244,14 @@ shortcuts (`HomeShortcut`). `IncomingShortcuts` hands it to `AppNavHost`, and
 `ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
 opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
 `ShortcutsWidget.followHomeShortcuts(context, shortcuts, logger)` keeps the widgets the same as Home; `PranaApplication` gives it
-`ChosenShortcuts.observe()` from `:feature:shortcuts`. To add a section, add it to `Shortcut`
-in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
-`AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
+`ChosenShortcuts.observe()` from `:feature:shortcuts`. It binds the same flow as `HomeShortcutsSource`, which
+`WidgetSettingsActivity` needs from Koin. `Shortcut.homeShortcutId` is the id of the shortcut on Home that opens the same
+page as the section, or null; the widget doesn't show both.
+
+To add a section, add it to `Shortcut`
+in the order of Home's tiles, with its `homeShortcutId`, its emoji and label in `ShortcutsWidget.kt` and its route in
+`AppNavHost`. `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages,
+or if a `homeShortcutId` opens another page.
 
 ## App start page (`:composeApp`)
 
