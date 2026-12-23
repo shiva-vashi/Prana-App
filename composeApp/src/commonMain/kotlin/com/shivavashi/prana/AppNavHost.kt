@@ -26,9 +26,6 @@ import com.shivavashi.prana.feature.settings.navigation.MoreRoute
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
 import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
 import com.shivavashi.prana.feature.silence.navigation.silenceSection
-import com.shivavashi.prana.feature.widget.GitaWidgetSupport
-import com.shivavashi.prana.feature.widget.navigation.WidgetSettingsRoute
-import com.shivavashi.prana.feature.widget.navigation.widgetSection
 import com.shivavashi.prana.generated.resources.Res
 import com.shivavashi.prana.generated.resources.home_breath
 import com.shivavashi.prana.generated.resources.home_breath_sub
@@ -42,8 +39,6 @@ import com.shivavashi.prana.generated.resources.home_sankalpa
 import com.shivavashi.prana.generated.resources.home_sankalpa_sub
 import com.shivavashi.prana.generated.resources.home_silence
 import com.shivavashi.prana.generated.resources.home_silence_sub
-import com.shivavashi.prana.generated.resources.home_widget
-import com.shivavashi.prana.generated.resources.home_widget_sub
 import com.shivavashi.prana.home.HomeScreen
 import com.shivavashi.prana.home.HomeTile
 import kotlinx.serialization.Serializable
@@ -61,7 +56,6 @@ data object HomeRoute
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    val hasWidget = koinInject<GitaWidgetSupport>().isAvailable
     val back: () -> Unit = { navController.popBackStackSafely() }
 
     // A tapped group link is imported by the Japa list, so take the user there.
@@ -75,27 +69,25 @@ fun AppNavHost() {
         startDestination = HomeRoute,
     ) {
         composable<HomeRoute> {
-            HomeScreen(tiles = homeTiles(navController, hasWidget))
+            HomeScreen(tiles = homeTiles(navController))
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
         sankalpaSection(onBack = back, onNewVow = { navController.navigate(NewVowRoute) })
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
         silenceSection(navController, onBack = back)
-        if (hasWidget) widgetSection(onBack = back)
         reminderSection(onBack = back)
         settingsSection(
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
             onOpenReminders = { navController.navigate(ReminderRoute) },
-            onOpenWidget = { navController.navigate(WidgetSettingsRoute) }.takeIf { hasWidget },
             onBack = back,
         )
     }
 }
 
 /** Home's tiles, in order. New sections add a tile here. */
-private fun homeTiles(navController: NavController, hasWidget: Boolean): List<HomeTile> = buildList {
+private fun homeTiles(navController: NavController): List<HomeTile> = buildList {
     add(
         HomeTile("japa", "📿", Res.string.home_japa, Res.string.home_japa_sub) {
             navController.navigate(CountListRoute)
@@ -121,12 +113,5 @@ private fun homeTiles(navController: NavController, hasWidget: Boolean): List<Ho
             navController.navigate(LotusRoute)
         },
     )
-    if (hasWidget) {
-        add(
-            HomeTile("widget", "🪷", Res.string.home_widget, Res.string.home_widget_sub) {
-                navController.navigate(WidgetSettingsRoute)
-            },
-        )
-    }
     add(HomeTile("more", "≡", Res.string.home_more, Res.string.home_more_sub) { navController.navigate(MoreRoute) })
 }

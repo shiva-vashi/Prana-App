@@ -15,8 +15,6 @@
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
     <string name="settings_title">Settings</string>
     <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
-    <string name="more_widget">Gita widget</string>
-    <string name="more_widget_sub">Theme, what it shows, how often it changes</string>
     <string name="reminder_title">Reminders</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
@@ -30,7 +28,7 @@
 
     <!-- Backup page -->
     <string name="backup_title">Back up and restore</string>
-    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas, silences and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Gita widget settings and reminders are not included.</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas, silences and settings. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Reminders are not included.</string>
     <string name="backup_save">Back up to a file</string>
     <string name="backup_restore">Restore from a file</string>
     <string name="backup_confirm_title">Replace everything?</string>
@@ -67,7 +65,7 @@
     <string name="privacy_short_title">In short</string>
     <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
     <string name="privacy_stores_title">What the app stores</string>
-    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
+    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their actions, daily ticks and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, and settings (view, sound, haptics, keep screen on, volume keys, theme). They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
     <string name="privacy_notifications_title">Notifications</string>

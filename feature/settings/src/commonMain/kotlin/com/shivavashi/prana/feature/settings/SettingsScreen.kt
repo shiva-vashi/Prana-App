@@ -20,8 +20,6 @@ import com.shivavashi.prana.feature.settings.generated.resources.error_storage
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_reminder_sub
-import com.shivavashi.prana.feature.settings.generated.resources.more_widget
-import com.shivavashi.prana.feature.settings.generated.resources.more_widget_sub
 import com.shivavashi.prana.feature.settings.generated.resources.reminder_title
 import com.shivavashi.prana.feature.settings.generated.resources.settings_title
 import com.shivavashi.prana.model.CounterSettings
@@ -41,7 +39,6 @@ typealias SettingsFields = @Composable (
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    hasWidget: Boolean,
     onOpen: (MoreDestination) -> Unit,
     fields: SettingsFields,
     viewModel: SettingsViewModel = koinViewModel(),
@@ -65,14 +62,6 @@ fun SettingsScreen(
                 stringResource(Res.string.more_reminder_sub),
                 MoreTags.REMINDER,
             ) { onOpen(MoreDestination.Reminder) }
-            if (hasWidget) {
-                MoreRow(
-                    "🪷",
-                    stringResource(Res.string.more_widget),
-                    stringResource(Res.string.more_widget_sub),
-                    MoreTags.WIDGET,
-                ) { onOpen(MoreDestination.Widget) }
-            }
             MoreRow(
                 "💾",
                 stringResource(Res.string.more_backup),

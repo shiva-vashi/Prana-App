@@ -17,19 +17,14 @@ last_updated: 2026-12-22
     and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
     does the same for a flow made of several queries.
 - Settings are changed with a function, not a whole new value: `update { it.copy(sound = false) }`. It is applied
-  to what is stored at that moment, one call at a time, so quick changes can't undo each other. This holds for
-  `SettingsRepository` and `GitaWidgetController` (`updateSettings`).
+  to what is stored at that moment, one call at a time, so quick changes can't undo each other. `SettingsRepository`
+  works this way.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
-  Its work starts on the main thread, so the Gita widget, which reads a file of 1 MB, moves to the IO dispatcher itself.
 - The app follows the saved reminders while the process lives (`keepInStep` on both platforms, built on `follow` in
   `:feature:reminder`). A failure is logged, and the next change is still followed.
-- `AndroidGitaWidgetController` does one save, new verse or redraw of the Gita widget at a time, whether the app or the
-  widget asked for it.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
   the Reminders page gives up a change after 5 seconds and says that it couldn't save.
-- `WidgetSettingsViewModel` has no `Outcome` to look at, because `GitaWidgetController` can throw. It logs the exception
-  and shows the same message, except for a cancellation, which goes on.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." Pages show it with
   `MessageEffect` from `:core:designsystem`, which tells the ViewModel to clear it once it is gone.
 
@@ -39,9 +34,6 @@ Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
 (`commonModule`, `analyticsModule`, `driverModule`, `databaseModule`, `dataModule`,
 `domainModule`, and one for each feature, such as `counterModule`, `reminderModule` and `settingsModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
-
-What only some platforms have is asked for with `getOrNull` in the feature's own module and wrapped in a small type, as
-`GitaWidgetSupport` does. Screens never look into Koin themselves.
 
 `VolumeKeys` isn't in Koin: only an activity gets key presses, so each `MainActivity` has its own and hands it to the
 screens as `LocalVolumeKeys`.
@@ -75,8 +67,7 @@ and the ViewModel saves that the dialog is open. Dialogs that ask little, such a
 
 The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
 `:core:designsystem`, with their own strings. A dialog with other content is built where it is used. `NumberField`,
-`SectionHeader`, `Hint` and `SmallHint` come from there too. A page with a look of its own, such as the headers of the
-Gita widget page, keeps its own composable.
+`SectionHeader`, `Hint` and `SmallHint` come from there too.
 
 Number fields clean what is typed with `typedDigits` or `typedDecimal` from `:core:model`, each with its own limit. Digits
 of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal point.

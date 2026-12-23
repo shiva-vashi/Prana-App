@@ -15,8 +15,7 @@
   The steps come in parts that don't need each other. Each starts on Home and
   removes what it made, so -Part can run only the ones a change touches.
 
-  It also puts the Gita widget on the home screen (and leaves it there), and
-  adds a reminder, fires its alarm and removes it again. Only the
+  It also adds a reminder, fires its alarm and removes it again. Only the
   system may fire the alarm, so that step runs adb as root, which needs a
   'google_apis' image, not a Play Store one.
 
@@ -349,53 +348,6 @@ function Wait-For([string]$what, [scriptblock]$test, [int]$Seconds = $TimeoutSec
     throw "timed out waiting for $what"
 }
 
-# --- Gita widget --------------------------------------------------------------
-function Add-Widget {
-    $already = 'The widget is already on your home screen.'
-    Invoke-Tap (Wait-Node 'Add to home screen')
-    # The launcher asks first, unless an earlier run left the widget there.
-    $answer = Wait-For 'the launcher to offer the widget' {
-        $nodes = @(Get-Nodes)
-        if (Find-Node $nodes $already) { 'already there' }
-        elseif (Find-Node $nodes 'Cancel') { Find-Node $nodes 'Add to home screen' }
-    }
-    if ($answer -ne 'already there') { Invoke-Tap $answer }
-    $null = Wait-For 'the widget to be placed' {
-        (Adb shell dumpsys appwidget | Out-String) -match "(?s)\nWidgets:.*?ComponentInfo\{$([regex]::Escape($pkg))/.*?\nHosts:"
-    }
-}
-
-function Get-WidgetNodes { @(Get-Nodes | Where-Object { $_.Id -like "${pkg}:id/gita_*" }) }
-
-# Taps a part of the widget, waiting for it: a widget being redrawn is briefly unreadable.
-function Invoke-WidgetTap([string]$id) {
-    Invoke-Tap (Wait-For "the widget's $id" { Get-WidgetNodes | Where-Object { $_.Id -like "*/$id" } | Select-Object -First 1 })
-}
-
-# Goes to the home screen page the widget is on.
-function Show-Widget {
-    Adb shell input keyevent 3
-    Start-Sleep -Milliseconds 800
-    Adb shell input keyevent 3   # from any page back to the first
-    for ($page = 1; $page -le 5; $page++) {
-        Start-Sleep -Milliseconds 800
-        if (@(Get-WidgetNodes).Count) { return }
-        Adb shell input swipe 900 1100 150 1100 150
-    }
-    throw 'the widget is not on the first 5 home screen pages'
-}
-
-function Get-WidgetVerse { (Get-WidgetNodes | Where-Object { $_.Text } | ForEach-Object { $_.Text }) -join "`n" }
-
-function Test-WidgetRefresh {
-    $before = Wait-For 'a verse on the widget' { Get-WidgetVerse }
-    Invoke-WidgetTap 'gita_next'
-    $null = Wait-For 'another verse on the widget' {
-        $now = Get-WidgetVerse
-        $now -and $now -cne $before
-    }
-}
-
 # --- Reminders ----------------------------------------------------------------
 $receiver = "$pkg/com.shivavashi.prana.reminder.ReminderReceiver"
 
@@ -673,13 +625,7 @@ $group = 'Smoke Group'
 $eyes = 'Counting with eyes closed.'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $core = @(
-    @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=Gita widget', '=More' }
-    @{ Name = 'Gita widget page'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now', 'Next verse', '=Theme' }
-    @{ Name = 'Add the widget'; Do = 'run'; Arg = { Add-Widget } }
-    @{ Name = 'Widget on the home screen'; Do = 'run'; Arg = { Show-Widget }; Expect = 'Bhagavad Gita', '=Show another verse' }
-    @{ Name = 'Widget shows another verse'; Do = 'run'; Arg = { Test-WidgetRefresh } }
-    @{ Name = 'Tap the widget opens the app'; Do = 'run'; Arg = { Invoke-WidgetTap 'gita_reference' }; Expect = '=On your widget now' }
-    @{ Name = 'Back to home'; Do = 'back'; Expect = '=Japa', '=Gita widget' }
+    @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
     @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add', '=Settings' }
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }
     @{ Name = 'Add menu'; Do = 'tap'; Arg = 'Add'; Expect = '=New count', '=New group' }
@@ -813,7 +759,7 @@ $allow = @{ Name = 'Allow notifications'; Do = 'run'; Arg = { Adb shell pm grant
 $settingsPage = @(
     $start
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Settings', '=Reminders' }
-    @{ Name = 'Settings page'; Do = 'tap'; Arg = 'Settings'; Expect = '=View', '=Haptics', '=Theme', '=Reminders', '=Gita widget', '=Back up and restore'; Absent = '=Save' }
+    @{ Name = 'Settings page'; Do = 'tap'; Arg = 'Settings'; Expect = '=View', '=Haptics', '=Theme', '=Reminders', '=Back up and restore'; Absent = '=Save' }
     @{ Name = 'Click sound off'; Do = 'switch'; Arg = 'Click sound', $false; Unchecked = 'Click sound' }
     @{ Name = 'Night theme'; Do = 'tap'; Arg = 'Night'; Checked = 'Night'; Unchecked = 'Phone setting' }
     @{ Name = 'Start the app again'; Do = 'run'; Arg = { Restart-App }; Expect = '=Japa' }
@@ -825,8 +771,6 @@ $settingsPage = @(
     @{ Name = 'Click sound on'; Do = 'switch'; Arg = 'Click sound', $true; Checked = 'Click sound' }
     @{ Name = 'Theme of the phone'; Do = 'tap'; Arg = 'Phone setting'; Checked = 'Phone setting'; Unchecked = 'Night' }
     @{ Name = 'Link to Reminders'; Do = 'tap'; Arg = 'Reminders'; Expect = 'a little late' }
-    @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
-    @{ Name = 'Link to the Gita widget'; Do = 'tap'; Arg = 'Gita widget'; Expect = '=On your widget now' }
     @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
     @{ Name = 'Link to the backup'; Do = 'tap'; Arg = 'Back up and restore'; Expect = '=Back up to a file' }
     @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }

@@ -16,7 +16,6 @@ kotlin {
             implementation(projects.feature.counter)
             implementation(projects.feature.reminder)
             implementation(projects.feature.settings)
-            implementation(projects.feature.widget)
             implementation(projects.feature.breath)
             implementation(projects.feature.sankalpa)
             implementation(projects.feature.lotus)

@@ -34,21 +34,18 @@ data object LicensesRoute
 
 /**
  * The feature's navigation entry point. [settingsFields] are shown on the Settings page.
- * [onOpenReminders] and [onOpenWidget] leave for another feature; without [onOpenWidget]
- * the phone has no widget, and its row is left out.
+ * [onOpenReminders] leaves for another feature.
  */
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
     onOpenReminders: () -> Unit,
-    onOpenWidget: (() -> Unit)?,
     onBack: () -> Unit,
 ) {
     val open: (MoreDestination) -> Unit = { destination ->
         when (destination) {
             MoreDestination.Settings -> navController.navigate(SettingsRoute)
             MoreDestination.Reminder -> onOpenReminders()
-            MoreDestination.Widget -> onOpenWidget?.invoke()
             MoreDestination.Backup -> navController.navigate(BackupRoute)
             MoreDestination.Privacy -> navController.navigate(PrivacyRoute)
             MoreDestination.About -> navController.navigate(AboutRoute)
@@ -57,7 +54,7 @@ fun NavGraphBuilder.settingsSection(
     }
     composable<MoreRoute> { MoreScreen(onBack = onBack, onOpen = open) }
     composable<SettingsRoute> {
-        SettingsScreen(onBack = onBack, hasWidget = onOpenWidget != null, onOpen = open, fields = settingsFields)
+        SettingsScreen(onBack = onBack, onOpen = open, fields = settingsFields)
     }
     composable<BackupRoute> { BackupScreen(onBack = onBack) }
     composable<PrivacyRoute> { PrivacyScreen(onBack = onBack) }

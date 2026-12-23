@@ -118,6 +118,8 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 - *Is all user data encrypted in transit?* → not applicable (nothing is sent)
 - *Do you provide a way to request data deletion?* → users delete data in the app or by uninstalling
 
+**Package name:** 1.0.0 was given out on GitHub as `com.shivavashi.prana`, so Play Console may ask you to prove that you own its signing key. You then sign an APK with the 1.0.0 key and upload it, so keep that key even if Google makes a new one for Play. See [Google's guide](https://developer.android.com/developer-verification/guides/google-play-console).
+
 ## Step 7 — Closed test (required for new personal accounts)
 
 Google requires new personal developer accounts to run a **closed test with at least 12 testers for 14 days in a row** before going public.
@@ -161,4 +163,5 @@ After 14 days, Play Console unlocks **Apply for production**.
 | *"The release bundle needs the upload key"* | `bundleRelease` found no `keystore.properties`. Use App Release, or see Step 3. |
 | *"The Android App Bundle was signed with the wrong key"* | You built without `keystore.properties`, or with a different `.jks`. Check Step 3. |
 | *"Privacy policy URL is invalid"* | Open the link in a private browser window. It must load without logging in. |
+| *"This App Bundle contains native code, and you've not uploaded debug symbols"* | Only a warning, so go on. The one native file (`libandroidx.graphics.path.so`) comes from Google's AndroidX, already without symbols. |
 | App rejected for metadata | Avoid words like "best" or "#1", and don't use other apps' names in the listing. |

@@ -7,7 +7,6 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.reminder.AndroidReminderController
 import com.shivavashi.prana.reminder.androidReminderModule
 import com.shivavashi.prana.silence.androidSilenceModule
-import com.shivavashi.prana.widget.gitaWidgetModule
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -21,8 +20,8 @@ class PranaApplication : Application() {
         super.onCreate()
         val koin = startKoin {
             androidContext(this@PranaApplication)
-            // The Gita widget and the alarms of reminders and silences are Android code, so they are bound here.
-            modules(appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule)
+            // The alarms of reminders and silences are Android code, so they are bound here.
+            modules(appModules + androidReminderModule + androidSilenceModule)
         }.koin
         keepRemindersInStep(koin)
     }

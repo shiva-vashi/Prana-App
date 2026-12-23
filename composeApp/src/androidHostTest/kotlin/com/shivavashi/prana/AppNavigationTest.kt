@@ -30,13 +30,7 @@ import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.settings.backup.BackupTags
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
-import com.shivavashi.prana.feature.widget.GitaVerse
-import com.shivavashi.prana.feature.widget.GitaWidgetController
-import com.shivavashi.prana.feature.widget.GitaWidgetSettings
-import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -110,8 +104,6 @@ class AppNavigationTest {
         onNodeWithTag(HomeTags.GRID).assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "breath").assertExists()
-        // No platform widget controller is bound here, so there is no widget tile.
-        onNodeWithTag(HomeTags.TILE_PREFIX + "widget").assertDoesNotExist()
         assertEquals(false, dark)
     }
 
@@ -224,19 +216,6 @@ class AppNavigationTest {
         openTile("lotus")
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasTestTag(LotusTags.POND)).fetchSemanticsNodes().isNotEmpty()
-        }
-        onNodeWithContentDescription("Back").performClick()
-        onNodeWithTag(HomeTags.GRID).assertExists()
-    }
-
-    @Test
-    fun home_widgetTileOpensWidgetPageWhenPlatformHasWidget() = runComposeUiTest {
-        loadKoinModules(module { single<GitaWidgetController> { StubWidgetController() } })
-        setContent { App() }
-        openTile("widget")
-        onNodeWithTag(WidgetTags.PREVIEW).assertExists()
-        waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasText("Bhagavad Gita 2.47")).fetchSemanticsNodes().isNotEmpty()
         }
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
@@ -386,17 +365,6 @@ private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
     override val skipsKeptDays = true
     override val limitsRepeats = false
-}
-
-/** A widget controller with one verse, standing in for the Android one. */
-private class StubWidgetController : GitaWidgetController {
-    override val settings: StateFlow<GitaWidgetSettings> = MutableStateFlow(GitaWidgetSettings())
-    override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) = Unit
-    override suspend fun currentVerse() = GitaVerse(2, 47, "You have a right to your actions.")
-    override suspend fun nextVerse() = currentVerse()
-    override fun canAddToHomeScreen() = false
-    override fun isOnHomeScreen() = false
-    override fun requestAddToHomeScreen() = false
 }
 
 /** The app's lifecycle, moved by the test: CREATED is an app in the background. */

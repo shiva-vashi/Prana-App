@@ -15,13 +15,4 @@
     <string name="silence_channel_description">Rings when a silence you started is over.</string>
     <string name="silence_alarm_title">Your silence is complete</string>
     <string name="silence_alarm_text">Open Prana to note how it went.</string>
-
-    <!-- Bhagavad Gita home-screen widget -->
-    <string name="gita_widget_label">Bhagavad Gita</string>
-    <string name="gita_widget_description">A Bhagavad Gita verse on your home screen. Choose its theme and how often it changes in the app.</string>
-    <string name="gita_widget_title">Bhagavad Gita</string>
-    <!-- %1$s is the verse reference, e.g. "2.47". -->
-    <string name="gita_widget_reference">Bhagavad Gita %1$s</string>
-    <string name="gita_widget_placeholder">You have a right to your actions, but never to their fruits.</string>
-    <string name="gita_widget_next">Show another verse</string>
 </resources>

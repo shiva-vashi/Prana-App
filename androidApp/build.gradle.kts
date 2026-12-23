@@ -35,7 +35,7 @@ android {
 
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
-        // Robolectric unit tests read the widget's layout and bundled verses.
+        // Robolectric unit tests read the app's texts and the bell.
         unitTests.isIncludeAndroidResources = true
     }
 
@@ -90,7 +90,6 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.feature.counter)
     implementation(projects.feature.reminder)
-    implementation(projects.feature.widget)
     implementation(projects.feature.silence)
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)

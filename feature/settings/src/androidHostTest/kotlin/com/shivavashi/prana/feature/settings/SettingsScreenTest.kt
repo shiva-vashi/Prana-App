@@ -62,7 +62,7 @@ class SettingsScreenTest {
     @Test
     fun changes_areSavedAtOnceAndKeepTheRest() = runComposeUiTest {
         val before = saved()
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
         onNodeWithTag(SOUND).performScrollTo().assertIsOn().performClick()
         onNodeWithTag(SOUND).assertIsOff()
         onNodeWithText("Night").performScrollTo().performClick()
@@ -72,7 +72,7 @@ class SettingsScreenTest {
     @Test
     fun aFailedSave_goesBackAndSaysSo() = runComposeUiTest {
         repository.failWrites = true
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
         onNodeWithTag(HAPTICS).performScrollTo().performClick()
         onNodeWithTag(HAPTICS).assertIsOn()
         onNodeWithText("Couldn't save", substring = true).assertExists()
@@ -80,17 +80,11 @@ class SettingsScreenTest {
 
     @Test
     fun links_leadToTheOtherSettings() = runComposeUiTest {
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
-        listOf(MoreTags.REMINDER, MoreTags.WIDGET, MoreTags.BACKUP).forEach {
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
+        listOf(MoreTags.REMINDER, MoreTags.BACKUP).forEach {
             onNodeWithTag(it).performScrollTo().performClick()
         }
-        assertEquals(listOf(MoreDestination.Reminder, MoreDestination.Widget, MoreDestination.Backup), opened)
-    }
-
-    @Test
-    fun withoutAWidget_itsLinkIsLeftOut() = runComposeUiTest {
-        setContent { SettingsScreen({}, hasWidget = false, opened::add, fields, viewModel()) }
-        onNodeWithTag(MoreTags.WIDGET).assertDoesNotExist()
+        assertEquals(listOf(MoreDestination.Reminder, MoreDestination.Backup), opened)
     }
 
     private companion object {

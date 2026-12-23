@@ -269,7 +269,7 @@ is never in the file. Its `taps` may be missing (older files). Up to version 3 a
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
 days on which that was reached, like migration `14.sqm`. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
 `true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
-intact. Gita widget settings (Android only) and reminders are **not** included, and
+intact. Reminders are **not** included, and
 neither are memberships or daily rows of deleted counts. What the pond last showed isn't
 included either.
 

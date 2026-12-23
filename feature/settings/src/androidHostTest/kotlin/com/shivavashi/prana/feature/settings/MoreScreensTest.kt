@@ -70,8 +70,7 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.ABOUT).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasText("Open-source licences"))
         onNodeWithText("Open-source licences").performClick()
-        // The widget's settings open from the Settings page.
-        assertEquals(MoreDestination.entries - MoreDestination.Widget, opened)
+        assertEquals(MoreDestination.entries.toList(), opened)
     }
 
     @Test

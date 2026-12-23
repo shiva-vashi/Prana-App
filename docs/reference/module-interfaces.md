@@ -203,51 +203,18 @@ fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
     onOpenReminders: () -> Unit,
-    onOpenWidget: (() -> Unit)?,
     onBack: () -> Unit,
 )
 ```
 
 Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
-`settingsFields` are the fields on the Settings page, which saves each change at once. Without `onOpenWidget`
-the row of the Gita widget is left out.
+`settingsFields` are the fields on the Settings page, which saves each change at once.
 
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus, Gita widget (only when a
-`GitaWidgetController` is bound) and More. To add a section, add its route and
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
 one `HomeTile`.
-
-## Feature entry point (`:feature:widget`)
-
-```kotlin
-fun NavGraphBuilder.widgetSection(onBack: () -> Unit)
-```
-
-Route: `WidgetSettingsRoute`. The page needs a platform `GitaWidgetController`:
-
-```kotlin
-interface GitaWidgetController {
-    val settings: StateFlow<GitaWidgetSettings>
-    suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings)
-    suspend fun currentVerse(): GitaVerse?
-    suspend fun nextVerse(): GitaVerse?
-    fun canAddToHomeScreen(): Boolean
-    fun isOnHomeScreen(): Boolean
-    fun requestAddToHomeScreen(): Boolean
-}
-```
-
-`requestAddToHomeScreen()` never places a second widget: when
-`isOnHomeScreen()` is true it returns true without asking the launcher, and the
-page says the widget is already there.
-
-Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
-`GitaWidgetSupport.isAvailable`, which `AppNavHost` injects, tells whether there is one.
-`RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
-widget wake-up shows a new verse.
 
 ## Feature entry point (`:feature:breath`)
 

@@ -73,7 +73,7 @@ Questions or ideas? Use “Send feedback” in the app.
 ## Release notes (max 500)
 
 ```
-New: Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, Insights for each count, and a Bhagavad Gita widget.
+New: Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count.
 
 You can also back up to a file and restore it. Prana now needs Android 12 or newer.
 ```
