@@ -5,6 +5,7 @@ package com.shivavashi.prana.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -76,36 +77,37 @@ fun HomeScreen(tiles: List<HomeTile>, lastCount: Count? = null, onContinue: (Lon
     }
 }
 
+/** A low row in the tiles' own colour, so that it leads the page without outweighing them. */
 @Composable
 private fun ContinueCard(count: Count, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary,
-        ),
-        modifier = Modifier.fillMaxWidth().testTag(HomeTags.CONTINUE),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.home_continue), style = MaterialTheme.typography.labelLarge)
-            Text(
-                count.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val goal = count.goal
-            Text(
-                listOfNotNull(count.done, goal).joinToString(" / ") { formatCount(it) },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (goal != null) {
-                LinearProgressIndicator(
-                    progress = { count.progress },
-                    trackColor = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.3f),
-                    modifier = Modifier.fillMaxWidth(),
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag(HomeTags.CONTINUE)) {
+        val goal = count.goal
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(Res.string.home_continue),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        count.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    listOfNotNull(count.done, goal).joinToString(" / ") { formatCount(it) },
+                    style = MaterialTheme.typography.titleMedium,
                 )
+            }
+            if (goal != null) {
+                LinearProgressIndicator(progress = { count.progress }, modifier = Modifier.fillMaxWidth())
             }
         }
     }
