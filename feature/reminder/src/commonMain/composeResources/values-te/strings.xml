@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="action_cancel">రద్దు చేయండి</string>
+    <string name="action_ok">సరే</string>
+    <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="reminder_title">రిమైండర్లు</string>
+    <string name="reminder_intro">మీరు ఎంచుకున్న సమయాల్లో, రోజుల్లో సున్నితమైన రిమైండర్ పొందండి. యాప్ తెరవడానికి దానిపై నొక్కండి.</string>
+    <string name="reminder_add">రిమైండర్ జోడించండి</string>
+    <string name="reminder_max">మీరు గరిష్ఠంగా %1$s రిమైండర్లు ఉంచుకోవచ్చు.</string>
+    <string name="reminder_switch">%1$s రిమైండర్</string>
+    <string name="reminder_change_time">సమయం మార్చండి</string>
+    <string name="reminder_repeat">రోజులో మళ్లీ మళ్లీ</string>
+    <string name="reminder_every">ప్రతి</string>
+    <string name="reminder_minutes">నిమి</string>
+    <string name="reminder_hours">గంటలు</string>
+    <string name="reminder_every_error">10 నిమిషాల నుండి 12 గంటల మధ్య ఎంచుకోండి.</string>
+    <string name="reminder_until">ఎప్పటి వరకు</string>
+    <string name="reminder_until_error">%1$s తర్వాతి సమయాన్ని ఎంచుకోండి.</string>
+    <string name="reminder_times">రోజుకు %1$s సార్లు, %2$s నుండి %3$s వరకు మాత్రమే</string>
+    <string name="reminder_repeat_limited">ఫోన్ తదుపరి రిమైండర్లను మాత్రమే ఉంచుకుంటుంది, గరిష్ఠంగా 64. అవి వస్తూ ఉండాలంటే అప్పుడప్పుడు ప్రాణ తెరవండి.</string>
+    <string name="reminder_remove">తీసివేయండి</string>
+    <string name="day_1">సోమవారం</string>
+    <string name="day_2">మంగళవారం</string>
+    <string name="day_3">బుధవారం</string>
+    <string name="day_4">గురువారం</string>
+    <string name="day_5">శుక్రవారం</string>
+    <string name="day_6">శనివారం</string>
+    <string name="day_7">ఆదివారం</string>
+    <string name="day_short_1">సో</string>
+    <string name="day_short_2">మం</string>
+    <string name="day_short_3">బు</string>
+    <string name="day_short_4">గు</string>
+    <string name="day_short_5">శు</string>
+    <string name="day_short_6">శ</string>
+    <string name="day_short_7">ఆ</string>
+    <string name="reminder_for">దేని కోసం: %1$s</string>
+    <string name="reminder_for_title">దేని గురించి గుర్తు చేయాలి</string>
+    <string name="reminder_for_any">ఏ జపమైనా</string>
+    <string name="reminder_for_ended">ముగిసిన ఒక సంకల్పం</string>
+    <string name="reminder_vow_skips">ఆ రోజువన్నీ పూర్తయితే సంకల్పం రిమైండర్ రాదు, సంకల్పం ముగిసినప్పుడు ఆగిపోతుంది.</string>
+    <string name="reminder_vow_repeats">సంకల్పం ముగిసినప్పుడు దాని రిమైండర్ ఆగిపోతుంది. మీరు అన్నీ పూర్తి చేసిన రోజుల్లో కూడా అది వస్తుంది.</string>
+    <string name="reminder_over">ఈ రిమైండర్ ఇక రాదు. గుర్తు చేయడానికి మరొకటి ఎంచుకోండి, లేదా దీన్ని తీసివేయండి.</string>
+    <string name="reminder_time_title">రిమైండర్ సమయం</string>
+    <string name="reminder_late">రిమైండర్లు కొంచెం ఆలస్యంగా రావచ్చు, కొన్నిసార్లు ఒక గంట వరకు: బ్యాటరీ ఆదా కోసం సమయాన్ని ఫోన్ ఎంచుకుంటుంది.</string>
+    <string name="reminder_refused">నోటిఫికేషన్లు చూపడానికి ప్రాణకు అనుమతి లేదు కాబట్టి రిమైండర్ ఆఫ్‌లో ఉంది. రిమైండర్ల కోసం ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్లను అనుమతించి, ఇక్కడ వాటిని ఆన్ చేయండి.</string>
+    <string name="reminder_blocked">మీ రిమైండర్లు ఆన్‌లో ఉన్నాయి, కానీ నోటిఫికేషన్లు చూపడానికి ప్రాణకు అనుమతి లేదు కాబట్టి అవి కనిపించవు. ఫోన్ సెట్టింగ్‌లలో అనుమతించండి.</string>
+    <string name="reminder_open_settings">సెట్టింగ్‌లు తెరవండి</string>
+    <string name="reminder_notification_title">జపానికి సమయమైంది</string>
+    <string name="reminder_notification_text">ఈ రోజు మీ సాధన కోసం ఒక ప్రశాంతమైన క్షణం.</string>
+    <string name="reminder_notification_vow_title">ఈ రోజు మీ సంకల్పం</string>
+    <string name="reminder_notification_vow_text">ఈ రోజు సాధన మీ కోసం వేచి ఉంది.</string>
+</resources>

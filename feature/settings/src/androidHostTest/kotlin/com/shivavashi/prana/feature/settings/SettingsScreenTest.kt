@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.settings
 
 import android.app.Application
+import android.provider.Settings
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,6 +27,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -85,6 +88,14 @@ class SettingsScreenTest {
             onNodeWithTag(it).performScrollTo().performClick()
         }
         assertEquals(listOf(MoreDestination.Reminder, MoreDestination.Backup), opened)
+    }
+
+    @Test
+    fun language_opensThePhonesPageForIt() = runComposeUiTest {
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
+        onNodeWithTag(MoreTags.LANGUAGE).performScrollTo().performClick()
+        val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(Settings.ACTION_APP_LOCALE_SETTINGS, intent.action)
     }
 
     private companion object {

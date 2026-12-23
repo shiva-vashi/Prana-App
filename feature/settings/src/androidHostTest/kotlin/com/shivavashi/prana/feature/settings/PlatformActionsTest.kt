@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.provider.Settings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import org.junit.runner.RunWith
@@ -14,6 +15,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowPackageManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The Android side of the More page: each action fires the right intent. */
@@ -77,6 +79,19 @@ class PlatformActionsTest {
     }
 
     @Test
+    fun openLanguageSettings_opensThisAppsLanguages() = withActions { actions ->
+        assertTrue(actions.canChooseLanguage)
+        actions.openLanguageSettings()
+        val intent = nextIntent()
+        assertEquals(Settings.ACTION_APP_LOCALE_SETTINGS, intent.action)
+        assertEquals("package:${RuntimeEnvironment.getApplication().packageName}", intent.dataString)
+    }
+
+    @Test
+    @Config(sdk = [32])
+    fun canChooseLanguage_notOnAndroid12() = withActions { actions -> assertFalse(actions.canChooseLanguage) }
+
+    @Test
     fun shareText_opensChooserWithText() = withActions { actions ->
         actions.shareText("Try Prana")
         val chooser = nextIntent()
@@ -100,6 +115,8 @@ class PlatformActionsTest {
             override fun sendEmail(to: String, subject: String, body: String) = true
             override fun openStoreListing() = Unit
             override fun openUrl(url: String) = Unit
+            override val canChooseLanguage = true
+            override fun openLanguageSettings() = Unit
             override fun shareText(text: String) = Unit
         }
         val body = feedbackBody(

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="home_title">प्राण</string>
+    <string name="home_japa">जप</string>
+    <string name="home_japa_sub">आपकी गिनतियाँ और समूह</string>
+    <string name="home_sankalpa">संकल्प</string>
+    <string name="home_sankalpa_sub">हर दिन निभाने का एक व्रत</string>
+    <string name="home_breath">श्वास</string>
+    <string name="home_breath_sub">शांत श्वास और ॐ</string>
+    <string name="home_silence">मौन</string>
+    <string name="home_silence_sub">शांत बैठें और अपनी शांति बढ़ती देखें</string>
+    <string name="home_lotus">कमल</string>
+    <string name="home_lotus_sub">आपके जप के साथ खिलता है</string>
+    <string name="home_more">अन्य</string>
+    <string name="home_more_sub">सुझाव, गोपनीयता, ऐप के बारे में</string>
+</resources>

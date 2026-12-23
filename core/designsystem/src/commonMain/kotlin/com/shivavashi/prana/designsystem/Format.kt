@@ -2,14 +2,24 @@ package com.shivavashi.prana.designsystem
 
 import androidx.compose.runtime.Composable
 import com.shivavashi.prana.designsystem.generated.resources.Res
+import com.shivavashi.prana.designsystem.generated.resources.date_day
+import com.shivavashi.prana.designsystem.generated.resources.month_1
+import com.shivavashi.prana.designsystem.generated.resources.month_10
+import com.shivavashi.prana.designsystem.generated.resources.month_11
+import com.shivavashi.prana.designsystem.generated.resources.month_12
+import com.shivavashi.prana.designsystem.generated.resources.month_2
+import com.shivavashi.prana.designsystem.generated.resources.month_3
+import com.shivavashi.prana.designsystem.generated.resources.month_4
+import com.shivavashi.prana.designsystem.generated.resources.month_5
+import com.shivavashi.prana.designsystem.generated.resources.month_6
+import com.shivavashi.prana.designsystem.generated.resources.month_7
+import com.shivavashi.prana.designsystem.generated.resources.month_8
+import com.shivavashi.prana.designsystem.generated.resources.month_9
 import com.shivavashi.prana.designsystem.generated.resources.time_am
 import com.shivavashi.prana.designsystem.generated.resources.time_pm
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.format
-import kotlinx.datetime.format.MonthNames
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
+import kotlinx.datetime.Month
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.math.ceil
@@ -25,8 +35,14 @@ fun formatCount(value: Long): String {
     return if (value < 0) "−$grouped" else grouped
 }
 
-/** "3 Nov 2026". */
-fun formatDay(day: LocalDate): String = day.format(dayFormat)
+/** "3 Nov 2026", in the app's language. */
+@Composable
+fun formatDay(day: LocalDate): String =
+    stringResource(Res.string.date_day, day.day.toString(), formatMonth(day.month), day.year.toString())
+
+/** "Nov", in the app's language. */
+@Composable
+fun formatMonth(month: Month): String = stringResource(months[month.ordinal])
 
 /** "4:05", rounded up so it reaches 0:00 only at the end. */
 fun formatClock(time: Duration): String {
@@ -43,13 +59,20 @@ fun formatTime(time: LocalTime, is24Hour: Boolean): String {
     return stringResource(if (time.hour < HALF_DAY) Res.string.time_am else Res.string.time_pm, "$hour:$minute")
 }
 
-private val dayFormat = LocalDate.Format {
-    day(Padding.NONE)
-    char(' ')
-    monthName(MonthNames.ENGLISH_ABBREVIATED)
-    char(' ')
-    year()
-}
+private val months = listOf(
+    Res.string.month_1,
+    Res.string.month_2,
+    Res.string.month_3,
+    Res.string.month_4,
+    Res.string.month_5,
+    Res.string.month_6,
+    Res.string.month_7,
+    Res.string.month_8,
+    Res.string.month_9,
+    Res.string.month_10,
+    Res.string.month_11,
+    Res.string.month_12,
+)
 
 private const val GROUP = 3
 private const val SECONDS = 60

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="app_name">प्राण</string>
+    <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="more_title">अन्य</string>
+    <string name="more_feedback">सुझाव भेजें</string>
+    <string name="more_feedback_sub">समस्या बताएँ या कोई सुझाव दें</string>
+    <string name="more_feedback_subject">%1$s सुझाव (v%2$s)</string>
+    <string name="more_no_email">कोई ईमेल ऐप नहीं मिला। %1$s पर लिखें</string>
+    <string name="more_updates">अपडेट देखें</string>
+    <string name="more_updates_sub">नया वर्शन पाएँ</string>
+    <string name="more_share">%1$s साझा करें</string>
+    <string name="more_share_sub">यह ऐप किसी मित्र को भेजें</string>
+    <string name="more_share_text">%1$s — %2$s यहाँ से डाउनलोड करें: %3$s</string>
+    <string name="settings_title">सेटिंग</string>
+    <string name="more_settings_sub">गिनती, आवाज़, कंपन, स्क्रीन और थीम</string>
+    <string name="more_language">भाषा</string>
+    <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
+    <string name="reminder_title">रिमाइंडर</string>
+    <string name="more_reminder_sub">जप के लिए बैठने की एक सौम्य याद</string>
+    <string name="more_backup">बैकअप और वापसी</string>
+    <string name="more_backup_sub">अपनी गिनतियाँ एक फ़ाइल में रखें</string>
+    <string name="more_privacy">गोपनीयता नीति</string>
+    <string name="more_privacy_sub">आपका डेटा आपके फ़ोन पर ही रहता है</string>
+    <string name="more_about">ऐप के बारे में</string>
+    <string name="more_version">वर्शन %1$s</string>
+    <string name="more_licences">ओपन-सोर्स लाइसेंस</string>
+    <string name="feedback_details">ऐप: %1$s %2$s\nफ़ोन: %3$s\n(भेजने से पहले आप यह जानकारी हटा सकते हैं।)</string>
+    <string name="backup_title">बैकअप और वापसी</string>
+    <string name="backup_intro">बैकअप एक फ़ाइल है, जिसमें आपकी गिनतियाँ, समूह, हर दिन का कुल जप, संकल्प, मौन और सेटिंग होती हैं। इसे किसी सुरक्षित जगह रखें, और ऐप दोबारा इंस्टॉल करने पर या नए फ़ोन में वापस लाएँ। फ़ाइल एन्क्रिप्ट नहीं होती। रिमाइंडर इसमें शामिल नहीं हैं।</string>
+    <string name="backup_save">फ़ाइल में बैकअप लें</string>
+    <string name="backup_restore">फ़ाइल से वापस लाएँ</string>
+    <string name="backup_confirm_title">सब कुछ बदल दें?</string>
+    <string name="backup_confirm_body">इस बैकअप में %1$s और %2$s हैं। इसे वापस लाने पर ऐप में अभी जो कुछ है, वह सब बदल जाएगा। इसे पलटा नहीं जा सकता।</string>
+    <string name="backup_confirm_restore">बदल दें</string>
+    <plurals name="backup_counts">
+        <item quantity="one">%1$d गिनती</item>
+        <item quantity="other">%1$d गिनतियाँ</item>
+    </plurals>
+    <plurals name="backup_groups">
+        <item quantity="one">%1$d समूह</item>
+        <item quantity="other">%1$d समूह</item>
+    </plurals>
+    <string name="backup_saved">बैकअप सहेजा गया।</string>
+    <string name="backup_save_failed">बैकअप सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="backup_restored">बैकअप वापस आ गया।</string>
+    <string name="backup_restore_failed">वापस नहीं लाया जा सका। कुछ नहीं बदला।</string>
+    <string name="backup_read_failed">वह फ़ाइल पढ़ी नहीं जा सकी। कुछ नहीं बदला।</string>
+    <string name="backup_too_large">वह फ़ाइल प्राण का बैकअप होने के लिए बहुत बड़ी है। कुछ नहीं बदला।</string>
+    <string name="backup_invalid">वह प्राण का बैकअप नहीं है, या ख़राब हो गया है। कुछ नहीं बदला।</string>
+    <string name="backup_newer">वह बैकअप प्राण के नए वर्शन में बना है। पहले ऐप अपडेट करें। कुछ नहीं बदला।</string>
+    <string name="backup_no_picker">इस फ़ोन पर फ़ाइल चुनने का ऐप नहीं मिला।</string>
+    <string name="privacy_updated">पिछला अपडेट: %1$s</string>
+    <string name="privacy_read_online">ऑनलाइन पढ़ें</string>
+    <string name="about_tagline">एक सरल, निजी जप काउंटर।</string>
+    <string name="about_description">जप गिनें, लक्ष्य तय करें और समूहों के साथ साझा लक्ष्य पूरे करें। पूरी तरह ऑफ़लाइन चलता है — आपके फ़ोन से कुछ भी बाहर नहीं जाता।</string>
+    <string name="about_health">%1$s कोई चिकित्सा उपकरण नहीं है और किसी भी बीमारी या स्वास्थ्य समस्या का निदान, उपचार, इलाज या रोकथाम नहीं करता। चिकित्सकीय सलाह, निदान या उपचार के लिए किसी स्वास्थ्य विशेषज्ञ से मिलें।</string>
+    <string name="about_made_by">निर्माता: %1$s</string>
+    <string name="licences_intro">%1$s इन ओपन-सोर्स लाइब्रेरी से बना है। इनके लेखकों को धन्यवाद।</string>
+    <string name="licences_apache">Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="library_line">%1$s · %2$s</string>
+</resources>

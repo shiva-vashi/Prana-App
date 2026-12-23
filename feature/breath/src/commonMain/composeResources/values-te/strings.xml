@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="breath_title">శ్వాస</string>
+    <string name="breath_pattern_header">లయ</string>
+    <string name="breath_even">సమ శ్వాస</string>
+    <string name="breath_even_sub">4 వరకు పీల్చండి, 4 వరకు వదలండి</string>
+    <string name="breath_box">బాక్స్ శ్వాస</string>
+    <string name="breath_box_sub">%1$s వరకు పీల్చండి, %1$s వరకు ఆపండి, %1$s వరకు వదలండి, %1$s వరకు ఆపండి</string>
+    <string name="breath_box_seconds_label">ఒక్కో దశకు సెకన్లు</string>
+    <string name="breath_seconds_error">%1$s నుండి %2$s వరకు ఒక సంఖ్య రాయండి.</string>
+    <string name="breath_om">ఓం జపం</string>
+    <string name="breath_om_sub">4 వరకు పీల్చండి, తర్వాత %1$s వరకు అ, %2$s వరకు ఉ, %3$s వరకు మ, 4 వరకు విశ్రాంతి</string>
+    <string name="breath_om_seconds_label">మొత్తం ఓంకు సెకన్లు</string>
+    <string name="breath_seconds">%1$s సె</string>
+    <string name="breath_length_header">వ్యవధి</string>
+    <string name="breath_minutes">%1$s నిమి</string>
+    <string name="breath_minutes_label">నిమిషాలు</string>
+    <string name="breath_minutes_error">%1$s నుండి %2$s వరకు ఒక సంఖ్య రాయండి.</string>
+    <string name="breath_dizzy">తల తిరిగినట్లు అనిపిస్తే ఆపి, మామూలుగా శ్వాస తీసుకోండి.</string>
+    <string name="breath_start">ప్రారంభించండి</string>
+    <string name="breath_inhale">శ్వాస పీల్చండి</string>
+    <string name="breath_hold">ఆపండి</string>
+    <string name="breath_exhale">శ్వాస వదలండి</string>
+    <string name="breath_chant_a">అ</string>
+    <string name="breath_chant_u">ఉ</string>
+    <string name="breath_chant_m">మ</string>
+    <string name="breath_om_sign">ॐ</string>
+    <string name="breath_rest">విశ్రాంతి</string>
+    <string name="breath_paused">విరామంలో ఉంది</string>
+    <string name="breath_time_left">%1$s మిగిలింది</string>
+    <string name="breath_pause">విరామం</string>
+    <string name="breath_resume">కొనసాగించండి</string>
+    <string name="breath_stop">ముగించండి</string>
+    <string name="breath_finished">సెషన్ పూర్తయింది</string>
+    <string name="breath_finished_sub">కాసేపు నిశ్శబ్దంగా కూర్చోండి, శ్వాసను సహజంగా సాగనివ్వండి.</string>
+    <string name="breath_done">పూర్తయింది</string>
+</resources>

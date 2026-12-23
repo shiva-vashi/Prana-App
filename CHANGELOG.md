@@ -8,10 +8,15 @@ workflow.
 
 ## [Unreleased]
 
+### Added
+- **Hindi and Telugu:** the whole app, with its dates and notifications, follows the phone's language. On Android 13
+  or newer, Settings → Language chooses one for Prana alone. The privacy policy stays in English.
+- Google Play: the store listing in Hindi and Telugu.
+
 ### Changed
 - **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
   below it, where they left the pond only a strip.
-- The app says that it is in English only. Before, the libraries' own translations made it look like 80 languages.
+- The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
   for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for

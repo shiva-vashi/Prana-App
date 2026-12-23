@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +45,15 @@ private class AndroidPlatformActions(private val context: Context) : PlatformAct
 
     override fun openUrl(url: String) {
         start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    // Android 12 has no such page; there the app follows the phone's language.
+    override val canChooseLanguage: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    override fun openLanguageSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            start(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:${context.packageName}")))
+        }
     }
 
     override fun shareText(text: String) = shareText(context, text)

@@ -1,6 +1,6 @@
 # Play Store Listing — Prana
 
-Copy-paste text for **Play Console → Grow users → Store presence → Main store listing**. Character limits are Google's.
+Copy-paste text for **Play Console → Grow users → Store presence → Main store listing**. Character limits are Google's. Hindi and Telugu are in [store-listing-translations.md](store-listing-translations.md).
 
 ## App name (max 30)
 
@@ -47,6 +47,7 @@ MADE FOR PRACTICE
 • Night mode, or follow your phone's theme
 • Optional reminders at the times and on the days you choose
 • Sort by count, start date or name
+• In English, Hindi and Telugu
 • Confirm before deleting, with undo
 
 PRIVATE BY DESIGN
@@ -101,7 +102,7 @@ Play Console asks for it next to each picture. Google recommends it, for people 
 ## Release notes (max 500)
 
 ```
-New: Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count.
+New: Hindi and Telugu. Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count.
 
 You can also back up to a file and restore it. Prana now needs Android 12 or newer.
 ```

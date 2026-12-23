@@ -4,4 +4,18 @@
     <string name="action_cancel">Cancel</string>
     <string name="time_am">%1$s AM</string>
     <string name="time_pm">%1$s PM</string>
+    <!-- %1$s is the day, %2$s one of the months below, %3$s the year. -->
+    <string name="date_day">%1$s %2$s %3$s</string>
+    <string name="month_1">Jan</string>
+    <string name="month_2">Feb</string>
+    <string name="month_3">Mar</string>
+    <string name="month_4">Apr</string>
+    <string name="month_5">May</string>
+    <string name="month_6">Jun</string>
+    <string name="month_7">Jul</string>
+    <string name="month_8">Aug</string>
+    <string name="month_9">Sep</string>
+    <string name="month_10">Oct</string>
+    <string name="month_11">Nov</string>
+    <string name="month_12">Dec</string>
 </resources>

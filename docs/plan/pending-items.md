@@ -94,7 +94,9 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
   ([known issue](../architecture/11-risks.md#known-issues)).
-- [ ] Other languages. **On hold by choice**, so don't start this without asking.
+- [x] Hindi and Telugu, in the app and the store listing.
+- [ ] A native speaker reads the Hindi and Telugu texts, the health note above all. Do this before the release.
+- [ ] More languages. Ask before starting one.
 
 ## Already done
 

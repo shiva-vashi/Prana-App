@@ -43,6 +43,13 @@ import com.shivavashi.prana.feature.reminder.generated.resources.day_4
 import com.shivavashi.prana.feature.reminder.generated.resources.day_5
 import com.shivavashi.prana.feature.reminder.generated.resources.day_6
 import com.shivavashi.prana.feature.reminder.generated.resources.day_7
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_1
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_2
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_3
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_4
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_5
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_6
+import com.shivavashi.prana.feature.reminder.generated.resources.day_short_7
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_change_time
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_over
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_remove
@@ -130,7 +137,7 @@ private fun DayButtons(reminder: Reminder, onToggle: (DayOfWeek) -> Unit) {
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = name }) {
                     Text(
-                        name.take(1),
+                        stringResource(shortDayNames[day.ordinal]),
                         fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.clearAndSetSemantics {},
                     )
@@ -148,4 +155,14 @@ private val dayNames = listOf(
     Res.string.day_5,
     Res.string.day_6,
     Res.string.day_7,
+)
+
+private val shortDayNames = listOf(
+    Res.string.day_short_1,
+    Res.string.day_short_2,
+    Res.string.day_short_3,
+    Res.string.day_short_4,
+    Res.string.day_short_5,
+    Res.string.day_short_6,
+    Res.string.day_short_7,
 )

@@ -19,6 +19,7 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App version 1.1.0 | `gradle/libs.versions.toml` | ✅ |
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
+| Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
 | Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Phone and foldable screenshots + feature graphic | `docs/release/google-play/` | ✅ |
@@ -125,7 +126,7 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 | **Government app** | No |
 | **Financial features** | None |
 | **Health apps** | **Stress Management, Relaxation, Mental Acuity**, for Breathe and Silence. No medical advice, no Health Connect. Keep the health note in the store description: Google's health policy asks for it. |
-| **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots |
+| **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots. Then **Manage translations**: add Hindi and Telugu from [store-listing-translations.md](store-listing-translations.md) |
 | **Trader status** | [Every account must answer this](https://support.google.com/googleplay/android-developer/answer/17594752) by 1 February 2027, and a new one at once: are you a trader under EEA and UK law? The question is under **Manage account → Account details → About you**, and each app confirms it under **App content**. Decide for yourself: Google Play shows a trader's address and phone number to everyone |
 | **App category** | Lifestyle; contact email shiva.vashi.hari@gmail.com |
 
@@ -146,7 +147,7 @@ Google requires new personal developer accounts to run a **closed test with at l
 3. **Create new release → upload** `androidApp-release.aab`.
    - When asked about **Play App Signing**, choose what you decided at the top of this page: the existing key keeps updates working for people who have the GitHub app, and **Use Google-generated key** doesn't.
    - Release name: `1.1.0`
-   - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500).
+   - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500), and the Hindi and Telugu ones from [store-listing-translations.md](store-listing-translations.md).
 4. **Review → Start rollout.** Google reviews it, usually within 1–3 days.
 5. Share the **opt-in link** from the track page with your testers. Each must open it, tap **Become a tester**, and install the app.
 6. Testers keep it installed for **14 days**. Ask them for feedback (they can use **More → Send feedback**).

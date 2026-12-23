@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="lotus_title">कमल सरोवर</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="section_red">लाल</string>
+    <string name="section_yellow">पीला</string>
+    <string name="section_blue">नीला</string>
+    <string name="section_violet">बैंगनी</string>
+    <string name="section_red_title">लाल · मूलाधार</string>
+    <string name="section_yellow_title">पीला · मणिपूर (नाभि)</string>
+    <string name="section_blue_title">नीला · विशुद्ध (कंठ)</string>
+    <string name="section_violet_title">बैंगनी · सहस्रार (शिखर)</string>
+    <string name="section_red_meaning">आधार और स्थिरता</string>
+    <string name="section_yellow_meaning">शक्ति और संकल्प-बल</string>
+    <string name="section_blue_meaning">अभिव्यक्ति और सत्य</string>
+    <string name="section_violet_meaning">चेतना और स्पष्टता</string>
+    <string name="pond_description">चार रंगों के कमलों वाला सरोवर। खिले फूल: लाल %1$s, पीले %2$s, नीले %3$s, बैंगनी %4$s। दीप: %5$s।</string>
+    <string name="pond_section_description">%1$s, खिले फूल: %2$s</string>
+    <string name="pond_total">%1$s जप</string>
+    <string name="pond_next_red">अगला लाल फूल: %1$s जप शेष</string>
+    <string name="pond_next">अगला फूल: %1$s जप शेष</string>
+    <string name="pond_hint">पानी को छुएँ, या किसी रंग पर टैप करके सिर्फ़ उसके फूल देखें।</string>
+    <string name="pond_growing">बढ़ रहा है: %2$s में से %1$s जप</string>
+    <string name="pond_not_drawn">और %1$s फूल, जो यहाँ नहीं दिखाए गए</string>
+    <string name="pond_cleared">%1$s पूरा: उसके 100 फूल मिलकर %2$s रंग का एक नया फूल बने।</string>
+    <string name="pond_zoom_in">बड़ा करें</string>
+    <string name="pond_zoom_out">छोटा करें</string>
+    <string name="pond_all">सभी फूल</string>
+    <string name="pond_whole">पूरा सरोवर</string>
+    <string name="summary_title">सारांश</string>
+    <string name="summary_edit">कुल जप बदलें</string>
+    <string name="summary_added">इसमें आपके जोड़े %1$s शामिल हैं</string>
+    <string name="summary_left_out">आपके घटाए %1$s इसमें नहीं हैं</string>
+    <string name="summary_bloomed">खिले हुए: %1$s · %2$s जप</string>
+    <string name="summary_diyas">दीप</string>
+    <string name="summary_diyas_count">पूरे हुए संकल्प: %1$s</string>
+    <string name="summary_explanation">आपका सारा जप सरोवर को बढ़ाता है, और हर जप चारों रंगों के अगले फूल में गिना जाता है। एक रंग के 100 फूल होने पर वे अगले रंग का एक फूल बन जाते हैं। जिस दिन जप न हो, उस दिन कुछ घटता नहीं, और कोई गिनती हटाने से भी नहीं।</string>
+    <string name="edit_title">कुल जप बदलें</string>
+    <string name="edit_body">ऐप लेने से पहले किए जप के लिए, या बस सरोवर को बढ़ता देखने के लिए। सिर्फ़ सरोवर बदलता है: आपकी गिनतियाँ और संकल्प वैसे ही रहते हैं, और नया जप इसमें जुड़ता जाता है।</string>
+    <string name="edit_label">सरोवर में जप</string>
+    <string name="edit_limit">0 से %1$s तक</string>
+    <string name="edit_undo">मेरा दर्ज जप इस्तेमाल करें</string>
+</resources>

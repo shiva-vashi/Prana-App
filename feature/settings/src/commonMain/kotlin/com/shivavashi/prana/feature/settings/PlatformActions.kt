@@ -21,6 +21,11 @@ interface PlatformActions {
 
     fun openUrl(url: String)
 
+    /** Whether the phone has a page to choose this app's language. */
+    val canChooseLanguage: Boolean
+
+    fun openLanguageSettings()
+
     fun shareText(text: String)
 }
 
