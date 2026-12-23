@@ -123,7 +123,7 @@ reads the screen and checks the expected texts.
   that it moves to the next one, then tries its own interval and hours.
 - **Not covered:** a completed sankalpa, a missed day, ticking yesterday and a lamp in the pond need days to
   pass, so only unit tests cover them.
-- **Group reset:** it finishes a count in the group, checks that it is locked,
+- **Group reset:** it finishes a count in the group, checks that it is locked and that a higher goal unlocks it,
   resets the group and checks that it can be counted again.
 - **Widget:** it chooses the widget's buttons, checks them on the launcher, opens a section, Reminders and the last count
   from there, and takes a shortcut away in the app to see it leave the widget. It also drags a section to the front.

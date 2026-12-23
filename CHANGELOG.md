@@ -63,6 +63,21 @@ workflow.
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Fixed
+- Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
+  corrections of a count could end with the older one.
+- A backup finishes saving when you leave the page meanwhile. Before, half a file could be left.
+- The screen stays on when a page that keeps it on follows another one. Before, the page that closed let it turn off.
+- **Silence:** tapping a thought no longer sets the bell's alarm again. On iPhone, music that the bell interrupted can go on
+  after it.
+- The widget keeps following Home's shortcuts after an error. Before, it stood still until the app was started again.
+- **Crash report:** its shortcut also works from the widget right after the app starts, and a full phone no longer closes the
+  app when you answer the question.
+- A quick double tap no longer opens a page twice.
+- The insights, the sankalpas and the reminders move on to the new day at midnight while they are open. Before, they
+  waited until you came back or changed something.
+- A completed count is active again when its goal is raised or removed. Before, it stayed locked below its new goal.
+- Restoring an older backup keeps this phone's shortcuts on Home, apart from those to a count, group or sankalpa. Before, it
+  brought the first ones back.
 - Correcting **Japa done** to 0 now takes the japa out of today's total, the insights and the lotus pond, as any other
   correction does. Before, a number typed by mistake stayed there.
 - The privacy policy's website no longer shows the internal guides, architecture and reference pages.
