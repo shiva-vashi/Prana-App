@@ -2,6 +2,9 @@
 
 ## Running the app on devices
 
+- **Nothing goes to the user's phone unless they explicitly ask for it.** No installs, files, settings
+  or other adb commands that change it, not even the release build after the emulator check passes. Finished work
+  is not a request, and one request covers that one time only. If in doubt, ask.
 - **Emulator first, always.** Before anything goes to a phone, install it on the
   `prana_pixel` emulator, launch it, check for crashes (`adb logcat -b crash`)
   and walk the screens the change touches.
