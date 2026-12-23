@@ -98,7 +98,7 @@ Keep the release a draft until the Play listing is live: the app's **Share Prana
 
 > Always upload the file from App Release. It is signed with the upload key, and its version code is above 1000. A file built on your PC has version code 1, which Play refuses after a higher one.
 
-Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md), using `installRelease` instead of `installDebug`). It shows up as a second Prana app, next to the test version.
+Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md)). It has the same package as the Play version but another key, so uninstall it before you install Prana from Play. That deletes its data: make a backup first.
 
 ## Step 5 — Screenshots and the feature graphic (done)
 

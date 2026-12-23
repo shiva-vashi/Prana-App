@@ -1,6 +1,6 @@
 ---
 title: Getting started
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Getting started
@@ -34,8 +34,10 @@ Every manual step is in [setup/setup.md](../setup/setup.md).
 
 ## 2. Build and install yourself
 
+On the emulator. Name it, so the debug app can't land on a connected phone:
+
 ```powershell
-.\gradlew.bat :androidApp:installDebug
+$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:installDebug
 ```
 
 The debug app installs as **prana-debug** with package `com.shivavashi.prana.dev`. The release app is called **Prana**.

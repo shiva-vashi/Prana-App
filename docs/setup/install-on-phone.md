@@ -2,7 +2,9 @@
 
 A first-time, step-by-step guide to putting the app on your own phone straight from this project. Takes about 10 minutes the first time, and about 1 minute after that.
 
-> **What you'll install:** the *debug* build, called **com.shivavashi.prana.dev**. It sits next to any Play Store version, so the two never clash.
+> **What you'll install:** the *release* build, **com.shivavashi.prana**. The debug build (`com.shivavashi.prana.dev`) stays on the emulator.
+>
+> The Play Store version has the same package but another key, so the phone keeps only one of them. Before you change from one to the other, make a backup in Prana: the old one must be uninstalled, **which deletes its data**.
 
 ---
 
@@ -73,19 +75,19 @@ In PowerShell, go to the project folder:
 cd "D:\Work\Orgs\shiva-vashi\Prana App"
 ```
 
-If **only your phone** is connected (no emulator running):
+Build the release app:
 
 ```powershell
-.\gradlew.bat :androidApp:installDebug
+.\gradlew.bat :androidApp:assembleRelease
 ```
 
-If the **emulator is running too**, tell it which device to use. Replace `R58M12ABCDE` with your phone's ID from Step 4:
+Install it. Replace `R58M12ABCDE` with your phone's ID from Step 4, so it can't land on another device:
 
 ```powershell
-$env:ANDROID_SERIAL = "R58M12ABCDE"; .\gradlew.bat :androidApp:installDebug
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s R58M12ABCDE install -r androidApp\build\outputs\apk\release\androidApp-release.apk
 ```
 
-Wait for **`BUILD SUCCESSFUL`** and **`Installed on 1 device.`**
+Wait for **`BUILD SUCCESSFUL`** and then **`Success`**.
 
 - The **first build can take 5–10 minutes** while it downloads tools. Later builds take under a minute.
 - **Keep the phone unlocked** while it installs.
@@ -100,7 +102,7 @@ The **Prana** icon (a white ॐ on saffron) is now in your app drawer. Swipe up 
 Or launch it from the PC:
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell monkey -p com.shivavashi.prana.dev -c android.intent.category.LAUNCHER 1
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s R58M12ABCDE shell monkey -p com.shivavashi.prana -c android.intent.category.LAUNCHER 1
 ```
 
 🎉 **Done!**
@@ -218,12 +220,12 @@ The connect port can change when Wi-Fi or the phone restarts. If `connect` fails
 - Samsung on older Windows may need the **Samsung USB Driver** from Samsung's developer site.
 
 **`more than one device/emulator`**
-Use the `$env:ANDROID_SERIAL = "..."` command from Step 5, or close the emulator.
+Add `-s` and your phone's ID after `adb.exe`, as in Step 5.
 
 **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`**
-A copy signed on a different PC is already on the phone. You must uninstall it first, **which deletes its data**:
+A copy signed with another key is already on the phone: from the Play Store or a different PC. Make a backup in Prana first. Then uninstall that copy, **which deletes its data**:
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" uninstall com.shivavashi.prana.dev
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s R58M12ABCDE uninstall com.shivavashi.prana
 ```
 
 **`INSTALL_FAILED_USER_RESTRICTED` (Xiaomi)**
@@ -236,7 +238,7 @@ Grab the crash log and share it:
 ```
 
 **Two Prana icons on the phone**
-You installed both the test version (`com.shivavashi.prana.dev`) and the release or Play Store version (`com.shivavashi.prana`). They are separate apps with separate counts. Remove the one you don't use from the phone's app settings. Uninstalling deletes that copy's counts.
+An older version of this guide installed the test version (`com.shivavashi.prana.dev`) next to the release version (`com.shivavashi.prana`). They are separate apps with separate counts. To keep the test version's counts, back up there (**More → Back up and restore**) and restore that file in the release version. **Restoring replaces everything already in the release version**, so only do it if that one has nothing you want to keep. Then remove the test version from the phone's app settings. Uninstalling deletes that copy's counts.
 
 **Install hangs at `Installing APK`, or fails with `INSTALL_FAILED_ABORTED`**
 The phone is waiting for you. Unlock it and accept the install popup (see Step 5). On Samsung, check that Auto Blocker is off (Step 2).

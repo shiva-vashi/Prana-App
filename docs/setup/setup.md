@@ -1,6 +1,6 @@
 ---
 title: Setup Guide (Windows)
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Prana App — Setup Guide
@@ -22,16 +22,16 @@ This page has every manual step behind it.
 
 ## 0. Prerequisites
 
-You need only these two — the script installs everything else:
+You need only these three — the script installs everything else:
 
 | Requirement | Check | If missing |
 | --- | --- | --- |
 | **winget** (App Installer) | `winget --version` | Install "App Installer" from the Microsoft Store |
 | **git** | `git --version` | Script installs `Git.Git` via winget, or grab it from git-scm.com |
+| **PowerShell 7** | `pwsh --version` | `winget install Microsoft.PowerShell`. Windows PowerShell 5.1 can't run the script |
 
 Recommended:
 
-- **PowerShell 7** (`pwsh`). Windows PowerShell 5.1 also works. Check: `$PSVersionTable.PSVersion`.
 - **~10 GB free disk** (JDK ~0.3 GB, SDK + build-tools ~1 GB, emulator + system image ~4 GB, Gradle caches ~1 GB).
 - **Hardware virtualization enabled** in BIOS/UEFI — required for the emulator
   (see [Troubleshooting](#troubleshooting)). Not needed if you only build or use
@@ -168,18 +168,16 @@ androidApp\build\outputs\apk\debug\androidApp-debug.apk
 
 ### 3.1 On a physical device
 
-Enable **Developer options → USB debugging**, connect over USB, accept the RSA
-prompt on the phone, then:
+A phone gets the release build only:
 
 ```powershell
-$adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
-& $adb devices                                   # confirm it shows as 'device'
-& $adb install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
-& $adb shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
+.\deployments\phone\phone.ps1 install
 ```
 
+See [install-on-phone.md](install-on-phone.md) for connecting the phone.
+
 > Debug builds use the application id **`com.shivavashi.prana.dev`** (the `.dev`
-> suffix). Release builds drop the suffix.
+> suffix) and belong on the emulator. Release builds drop the suffix.
 
 ### 3.2 On an emulator (no device needed)
 
@@ -201,15 +199,18 @@ Test-Path "$sdk\system-images\android-37.2\google_apis\x86_64\system.img"
 #    Its default 800 MB of storage is too small to install the app on Android 17: make it 6 GB
 $ini = "$HOME\.android\avd\prana_pixel.avd\config.ini"
 (Get-Content $ini) -replace '^disk\.dataPartition\.size=.*', 'disk.dataPartition.size=6442450944' | Set-Content $ini
+#    Older avdmanagers can't read "37.2" and write android-0, which makes the emulator crash
+$avdIni = "$HOME\.android\avd\prana_pixel.ini"
+[IO.File]::WriteAllText($avdIni, ([IO.File]::ReadAllText($avdIni) -replace '(?m)^target=[^\r\n]*', 'target=android-37.2'))
 
 # 4. Boot it (opens a window; omit -no-window to watch)
 Start-Process "$sdk\emulator\emulator.exe" -ArgumentList "-avd","prana_pixel","-no-snapshot","-no-boot-anim","-gpu","auto"
 
 # 5. Wait for boot, then install + launch
-& $adb wait-for-device
-do { Start-Sleep 3; $b = "$(& $adb shell getprop sys.boot_completed 2>$null)".Trim() } until ($b -eq "1")
-& $adb install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
-& $adb shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
+$serial = "emulator-5554"   # from: & $adb devices. Never leave it out: a phone may be connected too
+do { Start-Sleep 3; $b = "$(& $adb -s $serial shell getprop sys.boot_completed 2>$null)".Trim() } until ($b -eq "1")
+& $adb -s $serial install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
+& $adb -s $serial shell am start -n "com.shivavashi.prana.dev/com.shivavashi.prana.MainActivity"
 ```
 
 ### 3.3 In Android Studio

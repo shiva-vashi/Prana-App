@@ -28,6 +28,13 @@ workflow.
 
 ### Fixed
 - The privacy policy's website no longer shows the internal guides, architecture and reference pages.
+- The setup scripts install only on the `prana_pixel` emulator, never on a phone that is connected, and install the
+  current app instead of an old file. They also repair an emulator recorded as `android-0`, whose graphics crash.
+- `phone.ps1 install` and the phone guide put the release build on a phone, not the debug build. Its counts are separate:
+  to bring them over from the debug app, make a backup there and restore it in Prana, which
+  replaces what Prana already holds.
+- `setup.ps1` asks for PowerShell 7 instead of failing in Windows PowerShell 5.1, and stops when the app can't be
+  installed or launched.
 
 ### Security
 - App Release and Code Release now release the branch you choose under GitHub's **Use workflow
