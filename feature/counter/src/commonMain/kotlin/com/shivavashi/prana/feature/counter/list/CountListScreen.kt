@@ -74,16 +74,6 @@ fun CountListScreen(
     var showCompleted by rememberSaveable { mutableStateOf(false) }
     // Each time the list comes back on screen, lock counts that reached their goal.
     LaunchedEffect(Unit) { onIntent(CountListIntent.Shown) }
-    LaunchedEffect(state.lastDeleted) {
-        val deleted = state.lastDeleted ?: return@LaunchedEffect
-        val result = snackbar.showSnackbar(
-            message = getString(Res.string.list_deleted, deleted.title),
-            actionLabel = getString(Res.string.action_undo),
-            withDismissAction = true,
-        )
-        val undo = result == SnackbarResult.ActionPerformed
-        onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
-    }
     OneOffEffects(state, onIntent, onOpenCount, snackbar)
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
     LaunchedEffect(state.error) {
@@ -182,7 +172,7 @@ fun CountListScreen(
     ListDialogs(state, onIntent)
 }
 
-/** Opens a just-created count and shows one-off notices. */
+/** Opens a just-created count, offers to undo a delete and shows one-off notices. */
 @Composable
 internal fun OneOffEffects(
     state: CountListState,
@@ -194,6 +184,16 @@ internal fun OneOffEffects(
         val id = state.openCountId ?: return@LaunchedEffect
         onIntent(CountListIntent.CountOpened)
         onOpenCount(id)
+    }
+    LaunchedEffect(state.lastDeleted) {
+        val deleted = state.lastDeleted ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(
+            message = getString(Res.string.list_deleted, deleted.title),
+            actionLabel = getString(Res.string.action_undo),
+            withDismissAction = true,
+        )
+        val undo = result == SnackbarResult.ActionPerformed
+        onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
     }
     LaunchedEffect(state.notice) {
         val notice = state.notice ?: return@LaunchedEffect

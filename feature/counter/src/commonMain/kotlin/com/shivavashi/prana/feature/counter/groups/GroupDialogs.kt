@@ -88,15 +88,18 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-/** Create (group == null) or edit a group, including which counts it holds. */
+/**
+ * Create (group == null) or edit a group, including which counts it holds.
+ * A new group can't take one of the [existingNames], in any case.
+ */
 @Composable
 internal fun GroupDialog(
     group: CountGroup?,
     memberIds: Set<Long>,
     allCounts: List<Count>,
+    existingNames: List<String>,
     onSave: (GroupInput) -> Unit,
     onDismiss: () -> Unit,
-    existingNames: List<String> = emptyList(),
     readClipboard: () -> String? = rememberClipboardReader(),
 ) {
     var name by remember { mutableStateOf(group?.name.orEmpty()) }

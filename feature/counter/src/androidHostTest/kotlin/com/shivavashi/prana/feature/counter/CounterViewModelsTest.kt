@@ -5,6 +5,7 @@ import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
@@ -19,7 +20,6 @@ import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -39,16 +39,20 @@ import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.asTimeZone
 import kotlin.test.AfterTest
@@ -60,6 +64,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,7 +72,8 @@ class CounterViewModelsTest {
 
     private val repository = FakeCountsRepository()
     private val groups = FakeGroupsRepository(repository)
-    private val today = TodayProvider { LocalDate(2026, 11, 27) }
+    private val clock = FakeClock(LocalDate(2026, 11, 27))
+    private val currentDay = CurrentDay(clock) { TimeZone.UTC }
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -80,7 +86,7 @@ class CounterViewModelsTest {
     }
 
     private fun listVm(settings: CountsRepository = repository) = CountListViewModel(
-        ObserveCountListUseCase(repository, groups, today),
+        ObserveCountListUseCase(repository, groups, currentDay),
         ObserveCounterSettingsUseCase(repository),
         UpdateCounterSettingsUseCase(settings),
         CountActions(
@@ -110,7 +116,7 @@ class CounterViewModelsTest {
         SetDoneUseCase(repository),
         ResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
-        ObserveGroupProgressUseCase(repository, groups, today),
+        ObserveGroupProgressUseCase(repository, groups, currentDay),
         SetGroupsForCountUseCase(groups),
         SaveGroupUseCase(groups),
     )
@@ -181,6 +187,22 @@ class CounterViewModelsTest {
         val open = overview.groups.single()
         assertEquals(9, open.daysLeft)
         assertEquals(10, open.dailyPace) // 100 over 10 days including today
+    }
+
+    @Test
+    fun aNewDay_movesDaysLeftAndPaceOnTheListAndTheCounter() = runTest {
+        val list = listVm()
+        repository.create("Gayatri", null)
+        list.onIntent(CountListIntent.SaveGroup(null, input("G", 100, date = LocalDate(2026, 11, 28), setOf(1))))
+        val counter = counterVm(1)
+        fun shown() = listOf(list.state.value.group(1), counter.state.value.memberGroups.single())
+            .map { it?.daysLeft to it?.dailyPace }
+        assertEquals(listOf<Pair<Int?, Int?>>(1 to 50, 1 to 50), shown())
+
+        clock.time += 1.days
+        backgroundScope.launch { currentDay.follow() }
+        runCurrent()
+        assertEquals(listOf<Pair<Int?, Int?>>(0 to 100, 0 to 100), shown())
     }
 
     @Test

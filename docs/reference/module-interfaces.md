@@ -116,8 +116,9 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
-Time comes from three injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
-zone now, which can change while the app runs) and `TodayProvider`.
+Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
+zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`
+(the date as a flow that moves on, for pages that stay open).
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`

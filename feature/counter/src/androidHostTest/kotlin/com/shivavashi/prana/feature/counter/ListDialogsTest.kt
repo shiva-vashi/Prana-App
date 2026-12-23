@@ -348,12 +348,25 @@ class ListDialogsTest {
     }
 
     @Test
+    fun groupScreen_deletedCount_undoRestoresIt() = runComposeUiTest {
+        showGroup(listState.copy(lastDeleted = gayatri))
+        onNodeWithText("Deleted “Gayatri”").assertExists()
+        onNodeWithText("Undo").performClick()
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.UndoDelete in intents }
+    }
+
+    @Test
     fun groupScreen_showsErrorThenClearsIt() = runComposeUiTest {
+        showGroup(listState.copy(error = UiError.Storage))
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.DismissError in intents }
+    }
+
+    private fun ComposeUiTest.showGroup(state: CountListState) {
         setContent {
             PranaTheme {
                 GroupScreen(
                     groupId = navaratriGroup.id,
-                    state = listState.copy(error = UiError.Storage),
+                    state = state,
                     onIntent = { intents += it },
                     onOpenCount = {},
                     onOpenInsights = OpenInsights(),
@@ -361,6 +374,5 @@ class ListDialogsTest {
                 )
             }
         }
-        waitUntil(timeoutMillis = 10_000) { CountListIntent.DismissError in intents }
     }
 }

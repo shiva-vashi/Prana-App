@@ -239,6 +239,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
             group = null,
             memberIds = setOf(count.id),
             allCounts = listOf(count),
+            existingNames = state.groups.map { it.group.name },
             onSave = { onIntent(CounterIntent.CreateGroup(it)) },
             onDismiss = dismiss,
         )

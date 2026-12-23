@@ -55,6 +55,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -305,6 +306,35 @@ class AppNavigationTest {
         onNodeWithText("Cancel").performClick()
         onNodeWithTag(TestTags.LIST).assertExists()
         onNodeWithText("Ekadashi").assertDoesNotExist()
+    }
+
+    @Test
+    fun daysLeft_isRightAgainWhenTheUserReturnsAnotherDay() = runComposeUiTest {
+        var now = Instant.parse("2026-12-22T12:00:00Z")
+        loadKoinModules(
+            module {
+                single<Clock> {
+                    object : Clock {
+                        override fun now() = now
+                    }
+                }
+            },
+        )
+        GlobalContext.get().get<IncomingGroupLinks>().offer("prana://group?n=Navaratri&t=1000&d=2026-12-31")
+        fun waitFor(text: String) = waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val phone = setAppContent()
+        waitFor("Add group")
+        onNodeWithText("Add").performClick()
+        waitFor("9 days left")
+        onNodeWithText("Navaratri").performClick()
+        onNodeWithTag(TestTags.GROUP_NEW_COUNT).assertExists()
+
+        runOnIdle { phone.moveTo(Lifecycle.State.CREATED) }
+        now += 2.days
+        runOnIdle { phone.moveTo(Lifecycle.State.RESUMED) }
+        waitFor("7 days left")
     }
 
     @Test

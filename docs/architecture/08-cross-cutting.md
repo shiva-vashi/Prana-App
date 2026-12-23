@@ -63,7 +63,8 @@ of Hindi and other keyboards become 0 to 9, and a comma counts as a decimal poin
 `DispatcherProvider` supplies `main`, `io` and `default`. Tests replace it with a
 test dispatcher. SQLDelight flows map on `io`.
 
-`Clock` and `TimeZoneProvider` are injected too, so tests choose the moment and the place.
+`Clock` and `TimeZoneProvider` are injected too, so tests choose the moment and the place. `FakeClock` in
+`:core:testing` stands still until the test moves it.
 
 ## Platform-specific code
 

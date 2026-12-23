@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 
-/** Today's date; injectable so tests control "days left". */
+/** Today's date, asked once; a page that stays open follows [CurrentDay]. Injectable so tests choose it. */
 fun interface TodayProvider {
     fun today(): LocalDate
 }
@@ -46,18 +46,18 @@ data class CountListOverview(
 class ObserveCountListUseCase(
     private val counts: CountsRepository,
     private val groups: GroupsRepository,
-    private val today: TodayProvider,
+    private val currentDay: CurrentDay,
 ) {
     operator fun invoke(): Flow<CountListOverview> = combine(
         counts.observeCounts(),
         counts.observeSettings(),
         groups.observeGroups(),
         groups.observeMembers(),
-    ) { allCounts, settings, allGroups, members ->
+        currentDay.day,
+    ) { allCounts, settings, allGroups, members, date ->
         val sorted = allCounts.sortedBy(settings.sort)
         val order = sorted.withIndex().associate { (i, c) -> c.id to i }
         val byId = allCounts.associateBy { it.id }
-        val date = today.today()
         val progress = allGroups
             .map { GroupProgress.of(it, members, byId, date) }
             .map { p -> p.copy(counts = p.counts.sortedBy { order[it.id] ?: Int.MAX_VALUE }) }
@@ -76,15 +76,15 @@ class ObserveCountListUseCase(
 class ObserveGroupProgressUseCase(
     private val counts: CountsRepository,
     private val groups: GroupsRepository,
-    private val today: TodayProvider,
+    private val currentDay: CurrentDay,
 ) {
     operator fun invoke(): Flow<List<GroupProgress>> = combine(
         counts.observeCounts(),
         groups.observeGroups(),
         groups.observeMembers(),
-    ) { allCounts, allGroups, members ->
+        currentDay.day,
+    ) { allCounts, allGroups, members, date ->
         val byId = allCounts.associateBy { it.id }
-        val date = today.today()
         allGroups.map { GroupProgress.of(it, members, byId, date) }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
     }

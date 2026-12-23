@@ -122,9 +122,9 @@ class CounterScreensTest {
                     group = null,
                     memberIds = emptySet(),
                     allCounts = emptyList(),
+                    existingNames = listOf("Navaratri Sadhana"),
                     onSave = { saved += it },
                     onDismiss = {},
-                    existingNames = listOf("Navaratri Sadhana"),
                     readClipboard = { clip },
                 )
             }

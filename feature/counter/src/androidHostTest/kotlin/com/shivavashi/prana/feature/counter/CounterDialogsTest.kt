@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
@@ -107,6 +108,16 @@ class CounterDialogsTest {
             CounterIntent.CreateGroup(GroupInput("Shravan", "", 5000, null, setOf(gayatri.id))),
             intents.last(),
         )
+    }
+
+    @Test
+    fun newGroup_cannotTakeTheNameOfAnotherGroup() = runComposeUiTest {
+        show(state(CounterDialog.NewGroup))
+        onNodeWithTag(TestTags.GROUP_TARGET).performTextReplacement("5000")
+        onNodeWithTag(TestTags.GROUP_NAME).performTextReplacement(" navaratri sadhana ")
+        onNodeWithTag(TestTags.CONFIRM).assertIsNotEnabled()
+        onNodeWithTag(TestTags.GROUP_NAME).performTextReplacement("Navaratri Sadhana 2")
+        onNodeWithTag(TestTags.CONFIRM).assertIsEnabled()
     }
 
     @Test

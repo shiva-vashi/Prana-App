@@ -314,3 +314,6 @@ saved, and the page says that it couldn't save.
 `GroupProgress`. A group's `done` is the sum of its counts' totals; `daysLeft` and
 `dailyPace` come from the target date and today. Groups that are complete or past
 their date move to the Completed section.
+
+Today comes from `CurrentDay.day`, a flow, so these figures move on without any change in the database. `App` runs
+`CurrentDay.follow` while it is in front: it reads the date when the user returns, and again at each midnight.

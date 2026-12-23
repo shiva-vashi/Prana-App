@@ -4,11 +4,13 @@ import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -16,7 +18,11 @@ class CountsUseCasesTest {
 
     private val repository = FakeCountsRepository()
     private val groups = FakeGroupsRepository(repository)
-    private val observe = ObserveCountListUseCase(repository, groups) { LocalDate(2026, 12, 21) }
+    private val observe = ObserveCountListUseCase(
+        repository,
+        groups,
+        CurrentDay(FakeClock(LocalDate(2026, 12, 21))) { TimeZone.UTC },
+    )
 
     private suspend fun seed() {
         val create = CreateCountUseCase(repository)

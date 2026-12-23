@@ -7,8 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.shivavashi.prana.designsystem.theme.PranaTheme
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.AppTapFeedback
 import com.shivavashi.prana.feature.silence.SilenceKeeper
@@ -32,6 +36,12 @@ fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
     // Here and not on the silence page, so the bell rings on whatever page the user is.
     val silence = koinInject<SilenceKeeper>()
     LaunchedEffect(silence) { silence.run() }
+    // Once for all pages: "days left" is right when the user returns, and when a page is open at midnight.
+    val currentDay = koinInject<CurrentDay>()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, currentDay) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { currentDay.follow() }
+    }
     // The global Click sound and Haptics settings decide tap feedback app-wide.
     AppTapFeedback(sound = settings?.sound ?: false, haptics = settings?.haptics ?: false) {
         PranaTheme(darkTheme = dark) {

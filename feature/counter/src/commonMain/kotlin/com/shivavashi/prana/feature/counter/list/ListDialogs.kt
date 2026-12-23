@@ -90,14 +90,15 @@ private fun GroupDialogs(dialog: GroupListDialog, state: CountListState, onInten
             group = null,
             memberIds = dialog.countIds,
             allCounts = state.counts,
+            existingNames = state.allGroups.map { it.group.name },
             onSave = { onIntent(CountListIntent.SaveGroup(null, it)) },
             onDismiss = dismiss,
-            existingNames = state.allGroups.map { it.group.name },
         )
         is ListDialog.EditGroup -> GroupDialog(
             group = dialog.progress.group,
             memberIds = dialog.progress.counts.map { it.id }.toSet(),
             allCounts = state.counts,
+            existingNames = state.allGroups.map { it.group.name },
             onSave = { onIntent(CountListIntent.SaveGroup(dialog.progress.group.id, it)) },
             onDismiss = dismiss,
         )

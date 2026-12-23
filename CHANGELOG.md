@@ -296,6 +296,11 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- A count deleted from a group's page can be brought back with **Undo**, as on the Japa page. Before, the page
+  didn't offer it.
+- "Days left", the pace per day and "Ended" of a group move on at midnight and when you return to the app. Before,
+  a page left open kept showing the day before until something was counted or changed.
+- **New group** opened from a count's page refuses the name of a group you already have, as on the Japa page.
 - A database error no longer closes the app. A failed read is tried again until it works, a failed read of
   the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
   dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
