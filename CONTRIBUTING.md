@@ -1,6 +1,6 @@
 ---
 title: Contributing
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Contributing to Prana
@@ -39,6 +39,9 @@ command installs the toolchain and builds the app.
 ## Coding standards
 
 - Kotlin official style, enforced by ktlint; Detekt rules in `config/detekt/detekt.yml`.
+- No magic numbers: give a number a name that says what it is for, or use a clearer API such as `kotlin.time`. Detekt
+  checks this everywhere except in tests, `:core:testing`, `:core:designsystem`, `:composeApp` and the lotus pond's
+  `*Drawing.kt` files. If a rule needs an exclude, name the module or file, never a whole source set such as `commonMain`.
 - Logic in `commonMain`; `expect`/`actual` only for platform APIs.
 - Writes return `Outcome`; never swallow errors.
 - Never commit secrets: `keystore.properties`, `*.jks`, `secrets.json`, `Signing.local.xcconfig`.

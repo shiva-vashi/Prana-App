@@ -4,8 +4,14 @@ style:
   MagicNumber:
     active: true
     ignoreNumbers: ['-1', '0', '1', '2']
-    # Compose layouts use dp/sp literals heavily; tests use literal expecteds.
-    excludes: ['**/commonMain/**', '**/androidMain/**', '**/androidHostTest/**', '**/commonTest/**', '**/*Test.kt']
+    # An enum's own values, such as a range's days, are named by the enum.
+    ignoreEnums: true
+    # Only code where a number is a size, a point of a shape or test data:
+    # - core/designsystem, composeApp and *Drawing.kt (the lotus pond's shapes): layout and drawing.
+    # - core/testing: fakes for the tests.
+    # - Detekt's default test-folder excludes, plus AGP 9's androidDeviceTest.
+    # Never exclude commonMain or androidMain: that is all the app's code.
+    excludes: ['**/core/designsystem/**', '**/composeApp/**', '**/*Drawing.kt', '**/core/testing/**', '**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/androidHostTest/**', '**/androidDeviceTest/**']
   MaxLineLength:
     active: true
     maxLineLength: 120

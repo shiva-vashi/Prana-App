@@ -86,6 +86,5 @@ private const val INNER = 0.76f
 
 /** In degrees. */
 private const val SWAY = 5f
-private const val FULL_TURN = 360f
 private const val SLOW = 0.8f
 private const val SLOWER = 0.55f

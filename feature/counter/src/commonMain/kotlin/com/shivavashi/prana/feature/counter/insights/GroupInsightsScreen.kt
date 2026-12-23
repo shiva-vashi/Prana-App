@@ -320,11 +320,15 @@ internal fun InsightsHint(text: String) = SmallHint(text, Modifier.padding(top =
 
 /** 1234 → "1.2k", so labels fit above a narrow bar. */
 private fun compact(value: Int): String = when {
-    value >= MILLION -> "${value / MILLION}.${value % MILLION / (MILLION / 10)}m"
-    value >= THOUSAND -> "${value / THOUSAND}.${value % THOUSAND / (THOUSAND / 10)}k"
+    value >= MILLION -> "${oneDecimal(value, MILLION)}m"
+    value >= THOUSAND -> "${oneDecimal(value, THOUSAND)}k"
     else -> value.toString()
 }
 
+/** [value] in [unit]s, cut off after one decimal. */
+private fun oneDecimal(value: Int, unit: Int) = "${value / unit}.${value % unit / (unit / TENTHS)}"
+
+private const val TENTHS = 10
 private const val PERCENT = 100
 private const val THOUSAND = 1_000
 private const val MILLION = 1_000_000

@@ -51,6 +51,8 @@ workflow.
   next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
   after a sitting.
+- Build: Detekt's check for magic numbers now covers the app's code. Before, it skipped `commonMain` and `androidMain`,
+  where nearly all of it is. Layout and drawing code and tests stay out.
 - Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
   system closed the app.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the

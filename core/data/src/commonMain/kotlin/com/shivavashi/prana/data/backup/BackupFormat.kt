@@ -168,8 +168,7 @@ internal object BackupFormat {
         daily.map { it.countId to it.day }.requireUnique()
         // A sum of net changes, so it can be negative.
         require(lotusCarried in -MAX_JAPA..MAX_JAPA)
-        // What brings any recorded total to any the user may type in.
-        require(lotusAdded in -2 * MAX_JAPA..2 * MAX_JAPA)
+        require(lotusAdded in -MAX_LOTUS_ADDED..MAX_LOTUS_ADDED)
         vows.map { it.id }.requireUnique()
         silence.map { it.id }.requireUnique()
         require(members.all { it.groupId in groupIds && it.countId in countIds })
@@ -323,6 +322,9 @@ internal object BackupFormat {
 
     // More than anyone can chant.
     private const val MAX_JAPA = 1_000_000_000_000L
+
+    // What brings any recorded total to any the user may type in.
+    private const val MAX_LOTUS_ADDED = 2 * MAX_JAPA
 
     // 9999-12-31T23:59:59.999Z
     private const val MAX_MILLIS = 253_402_300_799_999L
