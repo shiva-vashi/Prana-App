@@ -26,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -40,6 +41,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private class TestSource(override val order: Int, override val title: StringResource?, vararg shortcuts: AppShortcut) :
@@ -125,6 +127,18 @@ class ShortcutsViewModelTest {
         settings.update { it.copy(showShortcuts = false) }
         assertFalse(viewModel.state.value.isOnHome)
         assertEquals(listOf("a", "backup"), viewModel.ids)
+    }
+
+    @Test
+    fun outsideHome_theyAreTheSame_andOneThatIsGoneOpensNothing() = runTest(dispatcher) {
+        val chosen = ChosenShortcuts(listOf(app, counts), ObserveShortcutsUseCase(saved))
+        assertEquals(listOf("a", "backup"), chosen.observe().first().map { it.id })
+        saved.chosen.value = listOf("b", "a")
+        assertEquals(listOf("b", "a"), chosen.observe().first().map { it.id })
+        assertEquals("b", chosen.routeOf("b"))
+        counts.offered.value = listOf(shortcut("a"))
+        assertEquals(listOf("a"), chosen.observe().first().map { it.id })
+        assertNull(chosen.routeOf("b"))
     }
 
     @Test

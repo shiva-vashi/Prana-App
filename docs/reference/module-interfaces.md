@@ -237,9 +237,12 @@ Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNa
 
 ## Entry points of the widget (`:feature:widget`)
 
-`Intent.shortcut()` reads which section a widget button asks for, `IncomingShortcuts` hands it to `AppNavHost`, and
+`Intent.shortcut()` reads which `WidgetTarget` a widget button asks for: a section (`Shortcut`) or one of Home's
+shortcuts (`HomeShortcut`). `IncomingShortcuts` hands it to `AppNavHost`, and
 `ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
-opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons. To add a section, add it to `Shortcut`
+opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
+`ShortcutsWidget.followHomeShortcuts(context, shortcuts)` keeps the widgets the same as Home; `PranaApplication` gives it
+`ChosenShortcuts.observe()` from `:feature:shortcuts`. To add a section, add it to `Shortcut`
 in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
 `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
 

@@ -25,4 +25,15 @@
         <item name="android:textColor">@color/widget_text</item>
         <item name="android:textSize">13sp</item>
     </style>
+
+    <style name="WidgetEmoji.Small">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="WidgetLabel.Small">
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">11sp</item>
+    </style>
 </resources>

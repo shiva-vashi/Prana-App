@@ -47,6 +47,9 @@ flowchart TD
     android --> counter
     android --> reminder
     android --> silence
+    android --> widget
+    android --> shortcuts
+    android --> designsystem
     android --> domain
     reminder --> domain
     reminder --> designsystem
@@ -99,7 +102,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures, and those of the light on the bottom), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
-| `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
+| `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ChosenShortcuts` (the same ones for the widget), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
@@ -107,7 +110,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state) |
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `popBackStackSafely` (`navigation/`) |
 | `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
-| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `WidgetSettingsActivity`, where its buttons are chosen, and `WidgetChoices`, which keeps them; `IncomingShortcuts` (the section a button asks for) and `widgetModule` |
+| `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `WidgetSettingsActivity`, where its buttons are chosen, and `WidgetChoices`, which keeps them; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
 | `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |

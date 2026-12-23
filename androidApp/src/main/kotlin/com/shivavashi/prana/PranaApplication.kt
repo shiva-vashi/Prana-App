@@ -7,7 +7,9 @@ import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.crash.CrashReports
 import com.shivavashi.prana.feature.crash.recordCrashes
+import com.shivavashi.prana.feature.shortcuts.ChosenShortcuts
 import com.shivavashi.prana.feature.widget.ShortcutsWidget
+import com.shivavashi.prana.feature.widget.followHomeShortcuts
 import com.shivavashi.prana.reminder.AndroidReminderController
 import com.shivavashi.prana.reminder.androidReminderModule
 import com.shivavashi.prana.silence.androidSilenceModule
@@ -30,6 +32,7 @@ class PranaApplication : Application() {
         koin.get<CrashReports>().recordCrashes()
         registerActivityLifecycleCallbacks(koin.get<AppOnScreen>())
         keepRemindersInStep(koin)
+        keepWidgetInStep(koin)
     }
 
     /** The widget shows its texts in the app's language, which can change while the app runs. */
@@ -44,12 +47,22 @@ class PranaApplication : Application() {
      * it must not close the app each time it opens.
      */
     private fun keepRemindersInStep(koin: Koin) {
-        val logger = koin.get<AppLogger>()
-        val logFailure = CoroutineExceptionHandler { _, error ->
-            logger.error("Reminders", "Keeping the alarms in step failed", error)
-        }
-        CoroutineScope(koin.get<DispatcherProvider>().main + logFailure).launch {
+        launchLogged(koin, "Reminders", "Keeping the alarms in step failed") {
             koin.get<AndroidReminderController>().keepInStep()
         }
+    }
+
+    /** A widget can show Home's shortcuts, which change with the user's counts, groups and sankalpas. */
+    private fun keepWidgetInStep(koin: Koin) {
+        launchLogged(koin, "Widget", "Keeping the widget in step failed") {
+            ShortcutsWidget.followHomeShortcuts(this, koin.get<ChosenShortcuts>().observe())
+        }
+    }
+
+    /** For as long as the process lives. */
+    private fun launchLogged(koin: Koin, tag: String, failure: String, block: suspend () -> Unit) {
+        val logger = koin.get<AppLogger>()
+        val logFailure = CoroutineExceptionHandler { _, error -> logger.error(tag, failure, error) }
+        CoroutineScope(koin.get<DispatcherProvider>().main + logFailure).launch { block() }
     }
 }

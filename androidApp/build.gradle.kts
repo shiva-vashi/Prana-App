@@ -101,10 +101,12 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation(projects.composeApp)
+    implementation(projects.core.designsystem)
     implementation(projects.core.domain)
     implementation(projects.feature.counter)
     implementation(projects.feature.crash)
     implementation(projects.feature.reminder)
+    implementation(projects.feature.shortcuts)
     implementation(projects.feature.silence)
     implementation(projects.feature.widget)
     implementation(libs.androidx.activity.compose)

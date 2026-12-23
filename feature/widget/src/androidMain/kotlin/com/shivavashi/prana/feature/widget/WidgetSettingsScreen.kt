@@ -26,22 +26,30 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.SmallHint
 
 internal object WidgetTags {
     const val SAVE = "widget_save"
     const val CANCEL = "widget_cancel"
+    const val HOME_SHORTCUTS = "widget_home_shortcuts"
     fun shortcut(shortcut: Shortcut) = "widget_shortcut_${shortcut.name}"
 }
 
-/** A checkbox for each section. At least one must stay ticked to save. */
+/** A checkbox for Home's shortcuts and one for each section. At least one must stay ticked to save. */
 @Composable
-internal fun WidgetSettingsScreen(initial: Set<Shortcut>, onSave: (Set<Shortcut>) -> Unit, onCancel: () -> Unit) {
-    var chosen by rememberSaveable { mutableStateOf(initial.toList()) }
+internal fun WidgetSettingsScreen(initial: WidgetChoice, onSave: (WidgetChoice) -> Unit, onCancel: () -> Unit) {
+    var chosen by rememberSaveable { mutableStateOf(initial.sections.toList()) }
+    var hasHomeShortcuts by rememberSaveable { mutableStateOf(initial.hasHomeShortcuts) }
+    val choice = WidgetChoice(chosen.toSet(), hasHomeShortcuts)
     PageScaffold(stringResource(R.string.widget_settings_title), onBack = onCancel) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
+            val home = stringResource(R.string.widget_home_shortcuts)
+            ChoiceRow("⭐", home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) { hasHomeShortcuts = it }
+            SmallHint(stringResource(R.string.widget_home_shortcuts_hint))
             Shortcut.entries.forEach { shortcut ->
-                ShortcutRow(shortcut, checked = shortcut in chosen) { checked ->
+                val tag = WidgetTags.shortcut(shortcut)
+                ChoiceRow(shortcut.emoji, stringResource(shortcut.label), tag, shortcut in chosen) { checked ->
                     chosen = if (checked) chosen + shortcut else chosen - shortcut
                 }
             }
@@ -53,8 +61,8 @@ internal fun WidgetSettingsScreen(initial: Set<Shortcut>, onSave: (Set<Shortcut>
                     Text(stringResource(R.string.widget_cancel))
                 }
                 Button(
-                    onClick = { onSave(chosen.toSet()) },
-                    enabled = chosen.isNotEmpty(),
+                    onClick = { onSave(choice) },
+                    enabled = !choice.isEmpty,
                     modifier = Modifier.testTag(WidgetTags.SAVE),
                 ) { Text(stringResource(R.string.widget_save)) }
             }
@@ -62,9 +70,9 @@ internal fun WidgetSettingsScreen(initial: Set<Shortcut>, onSave: (Set<Shortcut>
     }
 }
 
-/** The whole row is the checkbox, so screen readers say its section. */
+/** The whole row is the checkbox, so screen readers say its name. */
 @Composable
-private fun ShortcutRow(shortcut: Shortcut, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ChoiceRow(icon: String, name: String, tag: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -72,10 +80,10 @@ private fun ShortcutRow(shortcut: Shortcut, checked: Boolean, onChange: (Boolean
             .fillMaxWidth()
             .toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
             .heightIn(min = 48.dp)
-            .testTag(WidgetTags.shortcut(shortcut)),
+            .testTag(tag),
     ) {
-        Text(shortcut.emoji, Modifier.clearAndSetSemantics {})
-        Text(stringResource(shortcut.label), Modifier.weight(1f))
+        Text(icon, Modifier.clearAndSetSemantics {})
+        Text(name, Modifier.weight(1f))
         Checkbox(checked = checked, onCheckedChange = null)
     }
 }

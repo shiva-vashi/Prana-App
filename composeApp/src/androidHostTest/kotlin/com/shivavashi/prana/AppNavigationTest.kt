@@ -48,6 +48,7 @@ import com.shivavashi.prana.feature.shortcuts.ShortcutsTags
 import com.shivavashi.prana.feature.shortcuts.navigation.EditShortcutsRoute
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
+import com.shivavashi.prana.feature.widget.HomeShortcut
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.feature.widget.emoji
@@ -280,6 +281,55 @@ class AppNavigationTest {
         waitUntil(timeoutMillis = 5_000) { exists(SankalpaTags.LIST) }
         runOnIdle { shortcuts.offer(Shortcut.LOTUS) }
         waitUntil(timeoutMillis = 5_000) { exists(LotusTags.POND) }
+    }
+
+    @Test
+    fun aHomeShortcutOnTheWidget_opensItsOwnPage_andBackLeadsHome() = runComposeUiTest {
+        val count = runBlocking {
+            (GlobalContext.get().get<CountsRepository>().create("Gayatri", goal = null) as Outcome.Success).value
+        }
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(HomeShortcut("count:$count"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
+        onNodeWithText("Gayatri", substring = true).assertExists()
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+    }
+
+    @Test
+    fun aHomeShortcutThatIsGone_opensNoPage() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        shortcuts.offer(HomeShortcut("count:99"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        waitForIdle()
+        onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun anotherRhythmFromTheWidget_opensAboveAPausedSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        fun open(id: String) = runOnIdle { shortcuts.offer(HomeShortcut(id)) }
+        fun isPaused() = onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty()
+        shortcuts.offer(HomeShortcut("breathe:OM"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(BreathTags.OM_SECONDS_PREFIX + 14) }
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+
+        open("breathe:OM")
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open("silence")
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open("breathe:OM")
+        waitUntil(timeoutMillis = 5_000) { isPaused() }
+        open("breathe:BOX")
+        waitUntil(timeoutMillis = 5_000) { !isPaused() && exists(BreathTags.START) }
+        onNodeWithContentDescription("Back").performClick()
+        waitUntil(timeoutMillis = 5_000) { isPaused() }
     }
 
     @Test

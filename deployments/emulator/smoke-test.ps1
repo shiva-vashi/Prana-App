@@ -26,7 +26,11 @@
   puts 'Click sound' on, the theme on 'Phone setting' and the lotus pond on
   the recorded japa, without an edited total.
 
-  The debug app must have no reminders and no sankalpas of its own.
+  Home has its first shortcuts during the test; those chosen before, and the
+  buttons of the widget, are put back at the end.
+
+  The debug app must have no reminders and no sankalpas of its own. The Widget
+  part needs the debug app's widget on the launcher's first page: add it by hand once.
 
 .PARAMETER Part
   The parts to run; all of them if left out.
@@ -39,8 +43,8 @@
 param(
     [switch]$SkipBuild,
     [string]$Avd = 'prana_pixel',
-    [ValidateSet('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders')]
-    [string[]]$Part = @('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders'),
+    [ValidateSet('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
+    [string[]]$Part = @('Core', 'Settings', 'Breathe', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
     [int]$TimeoutSeconds = 8
 )
 
@@ -404,8 +408,10 @@ function Restore-Animations {
 }
 
 # Fires the alarm's broadcast now, instead of waiting until the reminder's time.
+# Prana shows none while it is open, so it is left before, except with -InUse.
 # With -LeftOut it must show nothing; `am broadcast` returns when the app is done with it.
-function Invoke-ReminderAlarm([switch]$LeftOut) {
+function Invoke-ReminderAlarm([switch]$LeftOut, [switch]$InUse) {
+    if (-not $InUse) { Exit-App }
     Adb root | Out-Null
     try {
         $null = Wait-For 'adb to run as root (needs a google_apis image)' { "$(Adb shell id -u 2>$null)".Trim() -eq '0' }
@@ -418,6 +424,8 @@ function Invoke-ReminderAlarm([switch]$LeftOut) {
             $null = Wait-For 'the reminder notification' { Test-ReminderShown }
         }
     } finally { $script:isRoot = $true }
+    # Back on the page it was on; a notification that was shown is tapped to get there.
+    if ($LeftOut -and -not $InUse) { Open-App }
 }
 
 # --- Counting aids ------------------------------------------------------------
@@ -572,6 +580,109 @@ function Set-PondJapa([long]$total) {
     Test-PondJapa $total
 }
 
+# --- Home's shortcuts and the widget ------------------------------------------
+# As the app's own user, so that the files stay the app's.
+function Invoke-AppSql([string]$sql) {
+    # The emulator's shell gets it in single quotes.
+    $quoted = $sql -replace "'", "'\''"
+    "$(Adb shell "run-as $pkg sqlite3 databases/prana.db '$quoted'")".Trim()
+}
+
+# Home's first shortcuts for the whole run, because the steps look for them.
+function Save-Choices {
+    $script:hadShortcuts = (Invoke-AppSql 'SELECT count(*) FROM shortcutsEntity') -eq '1'
+    $script:shortcutsBefore = Invoke-AppSql 'SELECT chosen FROM shortcutsEntity'
+    Adb shell am force-stop $pkg
+    $null = Invoke-AppSql 'DELETE FROM shortcutsEntity'
+    Adb shell "run-as $pkg cp shared_prefs/widget_shortcuts.xml cache/widget_before.xml" *> $null
+    $script:hadWidgetChoice = $LASTEXITCODE -eq 0
+}
+
+function Restore-Choices {
+    Adb shell am force-stop $pkg
+    $null = Invoke-AppSql 'DELETE FROM shortcutsEntity'
+    if ($script:hadShortcuts) {
+        $null = Invoke-AppSql "INSERT INTO shortcutsEntity(id, chosen) VALUES (0, '$($script:shortcutsBefore)')"
+    }
+    if ($script:hadWidgetChoice) {
+        Adb shell "run-as $pkg cp cache/widget_before.xml shared_prefs/widget_shortcuts.xml"
+        Adb shell "run-as $pkg rm cache/widget_before.xml"
+    } else {
+        Adb shell "run-as $pkg rm -f shared_prefs/widget_shortcuts.xml"
+    }
+    # It draws the widget again.
+    Open-App
+}
+
+function Get-WidgetId {
+    $widget = "id=(\d+)\s*\n\s*host=[^\n]*\n\s*provider=[^\n]*\{$([regex]::Escape($pkg))/"
+    if ((Adb shell dumpsys appwidget | Out-String) -notmatch $widget) {
+        throw "the launcher has no widget of $pkg; add it to the first page by hand"
+    }
+    $Matches[1]
+}
+
+# As the launcher does when the user edits the widget.
+function Open-WidgetSettings {
+    Adb shell am start -n "$pkg/com.shivavashi.prana.feature.widget.WidgetSettingsActivity" --ei appWidgetId (Get-WidgetId) *> $null
+    $null = Wait-Node 'Widget buttons'
+}
+
+# Ticks only these on the widget's page.
+function Set-WidgetTicks([string[]]$labels) {
+    foreach ($l in "Home's shortcuts", 'Japa', 'Sankalpa', 'Breathe', 'Silence', 'Lotus') {
+        Invoke-Action @{ Do = 'switch'; Arg = $l, ($l -in $labels) }
+    }
+}
+
+# The row with a checkbox on the Edit shortcuts page; what is chosen has another row above, to move it.
+function Find-ShortcutChoice([string]$name) {
+    $nodes = @(Get-Nodes)
+    $rows = $nodes | Where-Object { $_.Checkable }
+    $nodes | Where-Object { $_.Text -ceq $name } |
+        Where-Object { $n = $_; $rows | Where-Object { $_.Y1 -le $n.Y1 -and $_.Y2 -ge $n.Y2 } } | Select-Object -First 1
+}
+
+# Scrolls the Edit shortcuts page down to a choice; how far depends on the user's own counts.
+function Find-ShortcutBelow([string]$name) {
+    for ($try = 1; $try -le 15; $try++) {
+        $choice = Find-ShortcutChoice $name
+        if ($choice) { return $choice }
+        Adb shell input swipe 540 1700 540 1000 400
+        Start-Sleep -Milliseconds 300
+    }
+    throw "no shortcut '$name' to choose"
+}
+
+# Ticks it, and waits until it is ticked.
+function Add-Shortcut([string]$name) {
+    Invoke-Tap (Find-ShortcutBelow $name)
+    $null = Wait-For "'$name' to be ticked" {
+        $choice = Find-ShortcutChoice $name
+        $choice -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $choice.Y1 -and $_.Y2 -ge $choice.Y2 })
+    }
+}
+
+# Whether Home's row has the first one to the left of the second.
+function Test-ShortcutOrder([string]$first, [string]$second) {
+    $nodes = @(Get-Nodes)
+    $a = Find-Node $nodes $first
+    $b = Find-Node $nodes $second
+    $a -and $b -and $a.X1 -lt $b.X1
+}
+
+function Invoke-LongPress([string]$label) {
+    $node = Wait-Node $label
+    $x = [int](($node.X1 + $node.X2) / 2); $y = [int](($node.Y1 + $node.Y2) / 2)
+    Adb shell input swipe $x $y $x $y 1200
+}
+
+# Saves, and goes to the launcher.
+function Save-Widget {
+    Invoke-Taps 'Save'
+    Exit-App
+}
+
 # --- Actions -----------------------------------------------------------------
 function Invoke-Action($step) {
     switch ($step.Do) {
@@ -694,6 +805,7 @@ $core = @(
     @{ Name = 'Repeat it'; Do = 'switch'; Arg = 'Repeat during the day', $true; Expect = '=Every', '=Until', 'Times a day: 16, only from' }
     @{ Name = 'Repeat it no more'; Do = 'switch'; Arg = 'Repeat during the day', $false; Absent = '=Until' }
     @{ Name = 'Reminder alarm is set'; Do = 'run'; Arg = { $null = Wait-For 'the reminder alarm' { Test-ReminderAlarm } } }
+    @{ Name = 'No notification while the app is open'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut -InUse } }
     @{ Name = 'Alarm shows the notification'; Do = 'run'; Arg = { Invoke-ReminderAlarm } }
     @{ Name = 'Notification text'; Do = 'run'; Arg = { Adb shell cmd statusbar expand-notifications }; Expect = '=Time for japa', '=A quiet moment for your practice today.' }
     @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Time for japa'; Expect = '=Add a reminder' }
@@ -939,8 +1051,49 @@ $reminders = @(
     @{ Name = 'Its alarm is gone'; Do = 'run'; Arg = { $null = Wait-For 'the alarm to go' { -not (Test-ReminderAlarm) } } }
 )
 
+$shortcuts = @(
+    $start
+    @{ Name = 'The first shortcuts'; Do = 'run'; Arg = { $null = Wait-For 'their order' { Test-ShortcutOrder 'Silence insights' 'Reminders' } } }
+    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up'; Absent = '=Add a reminder' }
+    @{ Name = 'Move it up'; Do = 'tap'; Arg = 'Move Reminders up' }
+    @{ Name = 'Add a fourth'; Do = 'run'; Arg = { Add-Shortcut 'All counts' } }
+    @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Om chant' } }
+    @{ Name = 'No more than five'; Do = 'none'; Unchecked = 'Even breath'; Disabled = 'Even breath' }
+    @{ Name = 'On Home in that order'; Do = 'run'; Arg = { Invoke-Path '<'; $null = Wait-For 'their order' { (Test-ShortcutOrder 'Reminders' 'Silence insights') -and (Test-ShortcutOrder 'Silence insights' 'All counts') -and (Test-ShortcutOrder 'All counts' 'Om chant') } } }
+    @{ Name = 'They stay after a restart'; Do = 'run'; Arg = { Restart-App }; Expect = '=All counts', '=Om chant' }
+    @{ Name = 'One opens its page'; Do = 'tap'; Arg = 'Om chant'; Checked = 'Om chant'; Enabled = 'Start' }
+    @{ Name = 'Clean up: usual rhythm'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
+    @{ Name = 'Hide them in Settings'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Settings'; Invoke-Action @{ Do = 'switch'; Arg = 'Shortcuts on Home', $false } }; Unchecked = 'Shortcuts on Home' }
+    @{ Name = 'Home is without them'; Do = 'run'; Arg = { Restart-App }; Expect = '=Japa'; Absent = '=All counts', '=Om chant' }
+    @{ Name = 'Show them again'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Settings'; Invoke-Action @{ Do = 'switch'; Arg = 'Shortcuts on Home', $true } }; Checked = 'Shortcuts on Home' }
+    @{ Name = 'The choice was kept'; Do = 'run'; Arg = { Restart-App }; Expect = '=All counts', '=Om chant' }
+)
+
+$widget = @(
+    $start
+    @{ Name = 'A count for Home'; Do = 'run'; Arg = { Add-CountedCount; $null = Wait-Node $script:counted }; Expect = '=Silence insights', '=Reminders' }
+    @{ Name = "The widget's page"; Do = 'run'; Arg = { Open-WidgetSettings }; Expect = "=Home's shortcuts", 'can read them', '=Lotus', '=Cancel' }
+    @{ Name = 'Nothing ticked'; Do = 'run'; Arg = { Set-WidgetTicks }; Unchecked = "Home's shortcuts", 'Japa', 'Lotus'; Disabled = 'Save' }
+    @{ Name = "Only Home's shortcuts"; Do = 'run'; Arg = { Set-WidgetTicks "Home's shortcuts" }; Checked = "Home's shortcuts"; Unchecked = 'Lotus'; Enabled = 'Save' }
+    @{ Name = 'They are on the widget'; Do = 'run'; Arg = { Save-Widget; $null = Wait-Node $script:counted }; Expect = '=Silence insights', '=Reminders'; Absent = '=Lotus' }
+    @{ Name = 'One opens its page'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder' }
+    @{ Name = 'Back leads to Home'; Do = 'back'; Expect = '=Calm breathing and Om' }
+    @{ Name = 'The last count opens too'; Do = 'run'; Arg = { Exit-App; Invoke-Taps $script:counted }; Expect = '=1', '=Add one' }
+    @{ Name = 'Sections below them'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks "Home's shortcuts", 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-Node $script:counted }; Expect = '=Reminders', '=Lotus', '=Sankalpa' }
+    @{ Name = 'A section opens'; Do = 'tap'; Arg = 'Lotus'; Expect = '=Lotus pond' }
+
+    # The widget follows Home
+    @{ Name = 'Edit shortcuts'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Edit shortcuts' }; Expect = '=On Home, in this order' }
+    @{ Name = 'Take one away'; Do = 'run'; Arg = { Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
+    @{ Name = 'It leaves the widget'; Do = 'run'; Arg = { Exit-App }; Expect = '=Reminders', '=Silence insights'; Absent = '=Last count' }
+    @{ Name = 'The count left it as well'; Do = 'run'; Arg = { $null = Wait-For 'the count to leave the widget' { -not (Find-Node @(Get-Nodes) $script:counted) } } }
+    @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget }; Expect = '=Lotus', '=Sankalpa'; Absent = '=Reminders', '=Silence insights' }
+    @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
+)
+
 $parts = [ordered]@{
     Core = $core; Settings = $settingsPage; Breathe = $breathe; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
+    Shortcuts = $shortcuts; Widget = $widget
 }
 # In the order above, whatever order they were asked for in.
 $steps = @($parts.Keys | Where-Object { $_ -in $Part } | ForEach-Object { $parts[$_] })
@@ -952,6 +1105,8 @@ $script:backupFile = $null
 $script:madeFiles = @()
 $script:isRoot = $false
 Set-Animations $false
+Save-Choices
+Restart-App
 foreach ($step in $steps) {
     $i++
     if ($failed) { Write-Host ("SKIP {0,2}. {1}" -f $i, $step.Name) -ForegroundColor Yellow; continue }
@@ -991,6 +1146,7 @@ foreach ($step in $steps) {
 # Also after a failed step; only ever the files this run made.
 foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
 Restore-Animations
+Restore-Choices
 Exit-Root
 Stop-Reader
 

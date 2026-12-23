@@ -1,0 +1,58 @@
+package com.shivavashi.prana.feature.widget
+
+import android.content.Context
+import androidx.core.content.edit
+import com.shivavashi.prana.designsystem.shortcut.AppShortcut
+import com.shivavashi.prana.designsystem.shortcut.load
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import org.json.JSONArray
+
+/** One of Home's shortcuts as a widget shows it, its name in the app's language. */
+internal data class HomeButton(val id: String, val icon: String, val name: String)
+
+/**
+ * A copy of Home's shortcuts, because Android can ask for a widget at any time and doesn't wait for the database.
+ * Empty while no widget shows them.
+ */
+internal class WidgetHomeShortcuts(context: Context) {
+    private val preferences = context.getSharedPreferences("widget_home_shortcuts", Context.MODE_PRIVATE)
+
+    var buttons: List<HomeButton>
+        get() {
+            val saved = JSONArray(preferences.getString(KEY, null) ?: return emptyList())
+            return List(saved.length()) { index ->
+                val button = saved.getJSONArray(index)
+                HomeButton(button.getString(0), button.getString(1), button.getString(2))
+            }
+        }
+        set(value) = preferences.edit {
+            val all = value.map { JSONArray(listOf(it.id, it.icon, it.name)) }
+            putString(KEY, JSONArray(all).toString())
+        }
+
+    private companion object {
+        const val KEY = "buttons"
+    }
+}
+
+/**
+ * Keeps the widgets the same as Home's [shortcuts] until it is cancelled. Reads them only while a widget shows them,
+ * so that counting costs nothing more without one.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+suspend fun ShortcutsWidget.Companion.followHomeShortcuts(context: Context, shortcuts: Flow<List<AppShortcut>>) {
+    val copy = WidgetHomeShortcuts(context)
+    val shown = WidgetChoices(context).observeHomeShortcutsShown()
+        .flatMapLatest { if (it) shortcuts else flowOf(emptyList()) }
+    combine(shown, languages) { now, _ -> now }.collect { now ->
+        val buttons = now.map { HomeButton(it.id, it.icon, it.homeName.load()) }
+        if (buttons != copy.buttons) {
+            copy.buttons = buttons
+            refresh(context)
+        }
+    }
+}

@@ -62,7 +62,8 @@ class WidgetSettingsActivityTest {
             assertEquals(Activity.RESULT_OK, result(settings).resultCode)
             assertEquals(id, result(settings).resultIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
         }
-        assertEquals(setOf(Shortcut.BREATHE, Shortcut.SILENCE, Shortcut.LOTUS), WidgetChoices(context)[id])
+        val expected = WidgetChoice(setOf(Shortcut.BREATHE, Shortcut.SILENCE, Shortcut.LOTUS))
+        assertEquals(expected, WidgetChoices(context)[id])
     }
 
     @Test
@@ -79,16 +80,30 @@ class WidgetSettingsActivityTest {
     @Test
     fun nothingTicked_cannotBeSaved() = runEmptyComposeUiTest {
         open(placedWidget()).use {
-            WidgetChoices.DEFAULT.forEach { click(WidgetTags.shortcut(it)) }
+            WidgetChoices.DEFAULT.sections.forEach { click(WidgetTags.shortcut(it)) }
             onNodeWithTag(WidgetTags.SAVE).assertIsNotEnabled()
         }
+    }
+
+    @Test
+    fun homesShortcuts_areOffAtFirst_andCanBeTheOnlyChoice() = runEmptyComposeUiTest {
+        val id = placedWidget()
+        open(id).use {
+            onNodeWithTag(WidgetTags.HOME_SHORTCUTS).assertIsOff()
+            click(WidgetTags.HOME_SHORTCUTS)
+            WidgetChoices.DEFAULT.sections.forEach { click(WidgetTags.shortcut(it)) }
+            click(WidgetTags.SAVE)
+        }
+        assertEquals(WidgetChoice(emptySet(), hasHomeShortcuts = true), WidgetChoices(context)[id])
     }
 
     @Test
     fun turningThePhone_keepsTheTicks() = runEmptyComposeUiTest {
         open(placedWidget()).use { settings ->
             click(WidgetTags.shortcut(Shortcut.LOTUS))
+            click(WidgetTags.HOME_SHORTCUTS)
             settings.recreate()
+            onNodeWithTag(WidgetTags.HOME_SHORTCUTS).assertIsOn()
             row(Shortcut.LOTUS).assertIsOn()
         }
     }

@@ -321,10 +321,21 @@ of `openGroupLink` and `MainViewController` runs first starts Koin.
 
 ## Opening a section from the widget
 
-Each button of `ShortcutsWidget` starts `MainActivity` with an action of its own. `MainActivity` offers the `Shortcut` to
-`IncomingShortcuts`, and `AppNavHost` goes there and consumes it. The new page is put right above Home, so Back leads
-Home. If the Breathe page is open it stays below the new page instead, because its session would end with it; the
+Each button of `ShortcutsWidget` starts `MainActivity` with an action of its own. `MainActivity` offers its
+`WidgetTarget` to `IncomingShortcuts`, and `AppNavHost` goes there and consumes it. The new page is put right above
+Home, so Back leads Home. If the Breathe page is open it stays below the new page instead, because its session would end with it; the
 Breathe button then goes back to it. A silence goes on without its page.
+
+A target is a section (`Shortcut`) or one of Home's shortcuts by its id (`HomeShortcut`). `ChosenShortcuts.routeOf` finds
+what the id opens at that moment; if it is gone, the app just opens. A rhythm other than that of the open Breathe page
+goes above it.
+
+A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. While one does,
+`PranaApplication` follows them for as long as the process lives (`followHomeShortcuts`), keeps a copy with the names in
+the app's language in `WidgetHomeShortcuts`, and draws the widgets again when it changes. Android can ask for a widget at
+any time, and the copy is there without waiting for the database. It is emptied when no widget shows them any more.
+Turning the row off in Settings hides it on Home only. A widget that has nothing else and finds no shortcuts shows
+the default sections.
 
 The widget has no regular updates. It is drawn again when its buttons are chosen, when the language changes and when the
 app opens, because the launcher doesn't know a language chosen for Prana alone.

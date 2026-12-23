@@ -146,7 +146,9 @@ back, because an id can be another count in the file. Shortcuts to counts, group
 are left out.
 
 The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: a set of
-`Shortcut` names for each widget id. They belong to the phone, so a backup file leaves them out.
+`Shortcut` names for each widget id, with `HOME_SHORTCUTS` among them if it shows Home's shortcuts. They belong to the
+phone, so a backup file leaves them out. `WidgetHomeShortcuts` keeps the id, icon and name of those shortcuts in the
+`widget_home_shortcuts` preferences, only while a widget shows them.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
 on purpose, so Undo restores them; reads join against existing counts.

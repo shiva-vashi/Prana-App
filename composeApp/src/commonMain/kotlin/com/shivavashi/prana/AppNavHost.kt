@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
@@ -32,11 +34,13 @@ import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.navigation.MoreRoute
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
+import com.shivavashi.prana.feature.shortcuts.ChosenShortcuts
 import com.shivavashi.prana.feature.shortcuts.HomeShortcuts
 import com.shivavashi.prana.feature.shortcuts.navigation.EditShortcutsRoute
 import com.shivavashi.prana.feature.shortcuts.navigation.shortcutsSection
 import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
 import com.shivavashi.prana.feature.silence.navigation.silenceSection
+import com.shivavashi.prana.feature.widget.HomeShortcut
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.generated.resources.Res
@@ -88,9 +92,15 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     // A tapped widget button.
     val shortcuts = koinInject<IncomingShortcuts>()
     val shortcut by shortcuts.pending.collectAsStateWithLifecycle()
+    val homeShortcuts = koinInject<ChosenShortcuts>()
     LaunchedEffect(shortcut) {
-        navController.open(shortcut ?: return@LaunchedEffect)
-        shortcuts.consume()
+        val asked = shortcut ?: return@LaunchedEffect
+        when (asked) {
+            is Shortcut -> navController.open(asked)
+            // Null when it is gone and the widget doesn't know it yet; the app then just opens.
+            is HomeShortcut -> homeShortcuts.routeOf(asked.id)?.let(navController::openShortcut)
+        }
+        shortcuts.consume(asked)
     }
 
     val openCrashReport = { navController.navigate(CrashReportRoute) { launchSingleTop = true } }
@@ -146,16 +156,33 @@ private fun NavController.open(shortcut: Shortcut) {
     }
     if (currentDestination?.hasRoute(type) == true) return
     if (shortcut == Shortcut.BREATHE && popBackStack<BreathRoute>(inclusive = false)) return
-    val isBreathing = hasBreathPage()
+    openAboveHome(route)
+}
+
+/**
+ * Opens the page of one of Home's shortcuts, from which Back leads to Home. A Breathe page is kept as in [open]; one
+ * with another rhythm stays below the new one.
+ */
+private fun NavController.openShortcut(route: Any) {
+    val existing = entryOrNull { getBackStackEntry(route) }
+    if (existing != null && existing == currentBackStackEntry) return
+    val isOpenBelow = route is BreathRoute && breathPage()?.toRoute<BreathRoute>() == route
+    if (isOpenBelow && popBackStack<BreathRoute>(inclusive = false)) return
+    openAboveHome(route)
+}
+
+private fun NavController.openAboveHome(route: Any) {
+    val isBreathing = breathPage() != null
     navigate(route) { if (isBreathing) popUpTo<BreathRoute>() else popUpTo(HomeRoute) }
 }
 
-/** With any rhythm chosen. */
-private fun NavController.hasBreathPage(): Boolean = try {
-    getBackStackEntry<BreathRoute>()
-    true
+/** The latest one, with any rhythm chosen. */
+private fun NavController.breathPage(): NavBackStackEntry? = entryOrNull { getBackStackEntry<BreathRoute>() }
+
+private fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try {
+    find()
 } catch (_: IllegalArgumentException) {
-    false
+    null
 }
 
 /** "324 today · 3 malas"; null before the day's first japa. */

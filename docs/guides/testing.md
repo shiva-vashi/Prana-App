@@ -42,7 +42,8 @@ starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home, and taps through the Japa list,
 counter, row and sort menus, global settings, More
 (reminders, privacy, about, licences) and a group with its Insights, and then through
-the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices. After each step it
+the Settings page, Breathe, Sankalpa, Lotus, the reminders' choices, Home's shortcuts
+and the home screen widget. After each step it
 reads the screen and checks the expected texts.
 
 ```powershell
@@ -51,7 +52,8 @@ reads the screen and checks the expected texts.
 
 - `-SkipBuild` reuses the last debug APK.
 - `-Part` runs only some parts, each on its own data: `Core`, `Settings`, `Breathe`,
-  `Sankalpa`, `Lotus`, `Reminders`. To run only those your change touches:
+  `Sankalpa`, `Lotus`, `Reminders`, `Shortcuts`,
+  `Widget`. To run only those your change touches:
 
   ```powershell
   .\deployments\emulator\smoke-test.ps1 -SkipBuild -Part Breathe, Lotus
@@ -80,7 +82,8 @@ reads the screen and checks the expected texts.
   sent while the keyboard is still opening closes the dialog too, so the step
   then checks the field is still on screen and fails if it isn't.
 - **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
-  alarm is set, fires it, reads the notification and taps it to open the app,
+  alarm is set, fires it with the app open, which must show nothing, then with the app left, reads the
+  notification and taps it to open the app,
   then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
   the debug app's notification permission back, so that the app asks for it.
   - Only the system may fire the alarm, so that step briefly runs adb as root.
@@ -121,6 +124,13 @@ reads the screen and checks the expected texts.
   pass, so only unit tests cover them.
 - **Group reset:** it finishes a count in the group, checks that it is locked,
   resets the group and checks that it can be counted again.
+- **Widget:** it chooses the widget's buttons, checks them on the launcher, opens a section, Reminders and the last count
+  from there, and takes a shortcut away in the app to see it leave the widget. Add the debug app's widget to the
+  launcher's first page by hand once; without it this part fails and says so.
+- **Shortcuts:** it touches and holds one, changes their order, adds up to the limit of five, opens one, and hides and
+  shows the row in Settings.
+- **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
+  the widget's buttons, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
 - **Silence** isn't in the smoke test yet. Unit tests cover its course, its bell and its pages.
 - To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact

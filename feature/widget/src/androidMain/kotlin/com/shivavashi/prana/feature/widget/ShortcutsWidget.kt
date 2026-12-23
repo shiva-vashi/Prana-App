@@ -6,12 +6,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.LocaleList
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * The home screen widget: a button for each section chosen in [WidgetSettingsActivity].
- * It shows nothing of the user's own.
+ * The home screen widget: a button for each section chosen in [WidgetSettingsActivity], and Home's shortcuts if the
+ * user wants them there. Only those can show the user's own words.
  */
 class ShortcutsWidget : AppWidgetProvider() {
 
@@ -34,8 +36,12 @@ class ShortcutsWidget : AppWidgetProvider() {
     }
 
     companion object {
+        /** Changes with the app's language, for the names that [followHomeShortcuts] copies. */
+        internal val languages = MutableStateFlow(LocaleList.getEmptyLocaleList())
+
         /** Draws every placed widget again, in the app's language now. */
         fun refresh(context: Context) {
+            languages.value = context.resources.configuration.locales
             // Null on a device without widgets.
             val manager = context.getSystemService(AppWidgetManager::class.java) ?: return
             draw(context, manager, manager.getAppWidgetIds(ComponentName(context, ShortcutsWidget::class.java)))
@@ -43,30 +49,52 @@ class ShortcutsWidget : AppWidgetProvider() {
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val choices = WidgetChoices(context)
-            ids.forEach { manager.updateAppWidget(it, views(context, choices[it])) }
+            val home = WidgetHomeShortcuts(context).buttons
+            ids.forEach { manager.updateAppWidget(it, views(context, choices[it], home)) }
         }
 
         // The texts are set here too: the launcher doesn't know a language chosen for Prana alone.
-        internal fun views(context: Context, shortcuts: Set<Shortcut>) =
-            RemoteViews(context.packageName, R.layout.widget_shortcuts).apply {
-                removeAllViews(android.R.id.background)
-                Shortcut.entries.filter { it in shortcuts }.forEach {
-                    addView(android.R.id.background, button(context, it))
+        internal fun views(context: Context, choice: WidgetChoice, home: List<HomeButton>): RemoteViews {
+            val shown = if (choice.hasHomeShortcuts) home else emptyList()
+            // Home can have no shortcuts, and a widget without a button would be of no use.
+            val isBlank = shown.isEmpty() && choice.sections.isEmpty()
+            val sections = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
+            val homeRow = shown.map {
+                button(context, R.layout.widget_shortcut_small, it.icon, it.name, HomeShortcut(it.id)).apply {
+                    // Two rows leave no room for a second line.
+                    if (sections.isEmpty()) setInt(R.id.widget_label, "setMaxLines", 2)
                 }
             }
+            val sectionLayout = if (shown.isEmpty()) R.layout.widget_shortcut else R.layout.widget_shortcut_small
+            val sectionRow = Shortcut.entries.filter { it in sections }
+                .map { button(context, sectionLayout, it.emoji, context.getString(it.label), it) }
+            val rows = listOf(homeRow, sectionRow).filter { it.isNotEmpty() }
+            return if (rows.size == 1) {
+                RemoteViews(context.packageName, R.layout.widget_shortcuts).fill(android.R.id.background, rows.single())
+            } else {
+                RemoteViews(context.packageName, R.layout.widget_two_rows)
+                    .fill(R.id.widget_first_row, rows.first())
+                    .fill(R.id.widget_second_row, rows.last())
+            }
+        }
 
-        private fun button(context: Context, shortcut: Shortcut) =
-            RemoteViews(context.packageName, R.layout.widget_shortcut).apply {
-                setTextViewText(R.id.widget_emoji, shortcut.emoji)
-                setTextViewText(R.id.widget_label, context.getString(shortcut.label))
-                setOnClickPendingIntent(R.id.widget_button, openIntent(context, shortcut))
+        private fun RemoteViews.fill(row: Int, buttons: List<RemoteViews>) = apply {
+            removeAllViews(row)
+            buttons.forEach { addView(row, it) }
+        }
+
+        private fun button(context: Context, layout: Int, icon: String, name: String, target: WidgetTarget) =
+            RemoteViews(context.packageName, layout).apply {
+                setTextViewText(R.id.widget_emoji, icon)
+                setTextViewText(R.id.widget_label, name)
+                setOnClickPendingIntent(R.id.widget_button, openIntent(context, target))
             }
 
-        private fun openIntent(context: Context, shortcut: Shortcut) = PendingIntent.getActivity(
+        private fun openIntent(context: Context, target: WidgetTarget) = PendingIntent.getActivity(
             context,
             0,
             // The action tells the pending intents apart; extras wouldn't.
-            Intent(shortcut.action).setPackage(context.packageName)
+            Intent(target.action).setPackage(context.packageName)
                 .setComponent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -75,6 +103,9 @@ class ShortcutsWidget : AppWidgetProvider() {
 }
 
 private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
+
+/** Followed by the shortcut's id. No section has such a name. */
+private const val HOME_ACTION_PREFIX = "com.shivavashi.prana.OPEN_SHORTCUT:"
 
 /** The same as on Home, as is [label]; `AppNavigationTest` compares them. */
 val Shortcut.emoji: String
@@ -95,7 +126,18 @@ val Shortcut.label: Int
         Shortcut.LOTUS -> R.string.widget_lotus
     }
 
-private val Shortcut.action: String get() = ACTION_PREFIX + name
+private val WidgetTarget.action: String
+    get() = when (this) {
+        is Shortcut -> ACTION_PREFIX + name
+        is HomeShortcut -> HOME_ACTION_PREFIX + id
+    }
 
 /** The shortcut that an intent to the app's activity asks for, if any. */
-fun Intent.shortcut(): Shortcut? = Shortcut.entries.find { it.action == action }
+fun Intent.shortcut(): WidgetTarget? {
+    val asked = action ?: return null
+    return if (asked.startsWith(HOME_ACTION_PREFIX)) {
+        HomeShortcut(asked.removePrefix(HOME_ACTION_PREFIX))
+    } else {
+        Shortcut.entries.find { it.action == asked }
+    }
+}

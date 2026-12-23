@@ -3,6 +3,7 @@ package com.shivavashi.prana.designsystem.shortcut
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -45,4 +46,10 @@ sealed interface ShortcutName {
 fun ShortcutName.text(): String = when (this) {
     is ShortcutName.Own -> text
     is ShortcutName.Text -> if (about == null) stringResource(resource) else stringResource(resource, about)
+}
+
+/** The same as [text], outside a page: in the app's language at this moment. */
+suspend fun ShortcutName.load(): String = when (this) {
+    is ShortcutName.Own -> text
+    is ShortcutName.Text -> if (about == null) getString(resource) else getString(resource, about)
 }
