@@ -1,6 +1,6 @@
 ---
 title: 6. Runtime view
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 6. Runtime view
@@ -129,7 +129,9 @@ The cards only hide the other colours; no flower moves.
 
 A growing flower's leaf is larger while its colour has fewer than 30 flowers, and the ring
 around it is the flower's progress. `PondClock` moves the rest, about 30
-times a second: the floating leaves, the lamps' flames, the koi and the ripples. A `Ripple`
+times a second: the light on the bottom, the floating leaves, the lamps' flames, the koi and the ripples.
+`PondBottom` lays 40 small pictures of light over the one of the stones, 8 a second, each fading
+into the next, and starts again (`lightAt`). Every ripple pushes that light outward in one broad wave (`pushLight`). A `Ripple`
 starts where you touch (the latest 8 are kept) and every 7 seconds somewhere by itself. Once in
 every 20 seconds, at a random moment, one with its center far outside rolls over the pond as a
 long, almost straight wave (`swellAt`). A `Ripple` is a

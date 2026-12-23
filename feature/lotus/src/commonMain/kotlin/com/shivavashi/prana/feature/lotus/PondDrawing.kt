@@ -28,7 +28,7 @@ internal fun DrawScope.drawPond(
         translate(view.width / 2 - camera.center.x * scale, view.height / 2 - camera.center.y * scale)
         scale(scale, scale, Offset.Zero)
     }) {
-        pictures.bottom.run { draw() }
+        pictures.bottom.run { draw(clock, ripples, camera.seen(view)) }
         clock.koi.forEach { drawKoi(it) }
         drawWeeds(pictures, scale, clock.seconds, ripples)
         ripples.forEach { drawRipple(it) }

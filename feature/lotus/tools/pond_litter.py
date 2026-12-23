@@ -1,6 +1,6 @@
-"""Makes what lies about in the pond: fallen leaves, twigs and water weed, and moss on the photo of its bottom.
+"""Makes what lies about in the pond: fallen leaves, twigs and water weed, the light that moves over its bottom, and the bottom.
 
-Usage: python pond_litter.py <drawable folder> [<photo of the bottom, without moss>]   (needs numpy and Pillow)
+Usage: python pond_litter.py <drawable folder> [<photo of the bottom>]   (needs numpy and Pillow)
 """
 import sys
 from pathlib import Path
@@ -179,20 +179,49 @@ def weed(path, seed, blades, length, thick, colors, root=(0, 0), turns=(0, 2 * n
     result.save(path, quality=80, method=6)
 
 
-def moss(photo, path):
-    """Green on some of the stones, more where they are light, in patches with ragged edges."""
-    rng = np.random.default_rng(12)
-    picture = np.asarray(Image.open(photo).convert("RGB").transpose(Image.ROTATE_90).resize((2048, 2731), Image.LANCZOS))
-    height, width = picture.shape[:2]
-    light = picture.mean(2) / 255
-    where = noise(rng, height, width, 440, 0.62) + 0.35 * noise(rng, height, width, 21, 0.8)
-    cover = step(where, 0.35, 1.15) * step(light, 0.16, 0.45)
-    tuft = 1 + 0.20 * noise(rng, height, width, 9, 0.8)
-    green = np.array((96, 142, 62)) * (1 - step(where, 1.2, 2.8))[..., None] + np.array(
-        (58, 112, 58)) * step(where, 1.2, 2.8)[..., None]
-    painted = green * (0.35 + 1.25 * light * tuft)[..., None]
-    result = picture + (painted - picture) * (0.78 * cover)[..., None]
-    Image.fromarray(np.clip(result, 0, 255).astype("uint8")).save(path, quality=74, method=6)
+def bottom(photo, path):
+    """The middle of the [photo] of the stones, upright and a little taller than the pond."""
+    picture = Image.open(photo).convert("RGB").transpose(Image.ROTATE_90)
+    height = picture.width * 4 // 3
+    top = (picture.height - height) // 2
+    picture.crop((0, top, picture.width, top + height)).resize((2048, 2731), Image.LANCZOS).save(
+        path, quality=74, method=6)
+
+
+def sunlight(folder, count=40, width=240, height=320, fine=4):
+    """The net of light under small waves, in [count] pictures that repeat without a seam. Mid gray changes nothing.
+
+    Rays of the sun fall on a grid of points on the water. Its slope bends them, and where many meet it is bright.
+    """
+    rng = np.random.default_rng(7)
+    rows, columns = np.mgrid[0:height * fine, 0:width * fine] / fine
+    waves = []
+    while len(waves) < 26:
+        across, down = rng.integers(-7, 8), rng.integers(-9, 10)
+        size = np.hypot(across / width, down / height)  # waves in a pixel
+        if 0.008 < size < 0.031:
+            turns = rng.choice((-1, 1)) * (1 if size < 0.02 else 2)
+            waves.append((across / width, down / height, turns, rng.uniform(0, 1), 0.0115 / size**1.1))
+    for number in range(count):
+        x, y = columns.copy(), rows.copy()
+        for across, down, turns, start, high in waves:
+            slope = np.sin(2 * np.pi * (across * columns + down * rows + turns * number / count + start)) * high
+            x += slope * across / np.hypot(across, down)
+            y += slope * down / np.hypot(across, down)
+        # Each ray is shared by the four pixels around it.
+        light = np.zeros(width * height)
+        left, top = np.floor(x).astype(int), np.floor(y).astype(int)
+        for right in (0, 1):
+            for low in (0, 1):
+                share = (1 - np.abs(x - left - right)) * (1 - np.abs(y - top - low))
+                place = (top + low) % height * width + (left + right) % width
+                light += np.bincount(place.ravel(), share.ravel(), width * height)
+        light = light.reshape(height, width) / fine**2
+        light = (light + sum(np.roll(light, (a, b), (0, 1)) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)))) / 5
+        gray = 0.40 + 0.30 * np.clip(light - 0.6, 0, None) ** 0.9
+        color = np.dstack([gray, gray * 1.08, gray * 1.07])  # turquoise, as in a clear sea
+        picture = Image.fromarray(np.clip(color * 255, 0, 235).astype("uint8"))
+        picture.save(folder / f"pond_light_{number:02}.webp", quality=80, method=6)
 
 
 folder = Path(sys.argv[1])
@@ -221,5 +250,6 @@ weed(folder / "bush_long_green.webp", 18, 700, 0.22, 0.030, green, bush=oval)
 weed(folder / "bush_long_blue.webp", 19, 700, 0.26, 0.018, blue, bush=oval)
 weed(folder / "bush_loose_green.webp", 20, 620, 0.21, 0.028, green, bush=9)
 weed(folder / "bush_loose_red.webp", 23, 560, 0.19, 0.034, red, bush=7)
+sunlight(folder)
 if len(sys.argv) > 2:
-    moss(sys.argv[2], folder / "pond_bottom.webp")
+    bottom(sys.argv[2], folder / "pond_bottom.webp")
