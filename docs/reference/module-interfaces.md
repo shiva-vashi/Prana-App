@@ -262,7 +262,8 @@ one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. 
 fun NavGraphBuilder.shortcutsSection(onBack: () -> Unit)
 ```
 
-Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
+Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin.
+The page shows each `title` as a heading that opens and closes its group; all start closed:
 
 ```kotlin
 interface ShortcutSource {

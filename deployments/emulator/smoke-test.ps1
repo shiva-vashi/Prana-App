@@ -643,20 +643,26 @@ function Find-ShortcutChoice([string]$name) {
         Where-Object { $n = $_; $rows | Where-Object { $_.Y1 -le $n.Y1 -and $_.Y2 -ge $n.Y2 } } | Select-Object -First 1
 }
 
-# Scrolls the Edit shortcuts page down to a choice; how far depends on the user's own counts.
-function Find-ShortcutBelow([string]$name) {
+# Scrolls the Edit shortcuts page down until $find finds something; how far depends on the user's own counts.
+function Find-ShortcutBelow([string]$what, [scriptblock]$find) {
     for ($try = 1; $try -le 15; $try++) {
-        $choice = Find-ShortcutChoice $name
-        if ($choice) { return $choice }
+        $found = & $find
+        if ($found) { return $found }
         Adb shell input swipe 540 1700 540 1000 400
         Start-Sleep -Milliseconds 300
     }
-    throw "no shortcut '$name' to choose"
+    throw "no $what on the page"
 }
 
-# Ticks it, and waits until it is ticked.
-function Add-Shortcut([string]$name) {
-    Invoke-Tap (Find-ShortcutBelow $name)
+# Opens or closes a group by its heading, such as "Japa · 1 chosen". All are closed when the page opens.
+function Switch-ShortcutGroup([string]$group) {
+    Invoke-Tap (Find-ShortcutBelow "group '$group'" { Find-Node @(Get-Nodes) "^$group · " })
+}
+
+# Opens its group, ticks it, and waits until it is ticked. The group must be closed.
+function Add-Shortcut([string]$group, [string]$name) {
+    Switch-ShortcutGroup $group
+    Invoke-Tap (Find-ShortcutBelow "shortcut '$name'" { Find-ShortcutChoice $name })
     $null = Wait-For "'$name' to be ticked" {
         $choice = Find-ShortcutChoice $name
         $choice -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $choice.Y1 -and $_.Y2 -ge $choice.Y2 })
@@ -1092,10 +1098,12 @@ $reminders = @(
 $shortcuts = @(
     $start
     @{ Name = 'The first shortcuts'; Do = 'run'; Arg = { $null = Wait-For 'their order' { Test-ShortcutOrder 'Silence insights' 'Reminders' } } }
-    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up'; Absent = '=Add a reminder' }
+    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up', '=Japa · 1 chosen', '=Sankalpa · none chosen'; Absent = '=Add a reminder', '=All counts' }
+    @{ Name = 'Open a group'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=All counts'; Unchecked = 'All counts' }
+    @{ Name = 'Close it again'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=Japa · 1 chosen'; Absent = '=All counts' }
     @{ Name = 'Move it up'; Do = 'tap'; Arg = 'Move Reminders up' }
-    @{ Name = 'Add a fourth'; Do = 'run'; Arg = { Add-Shortcut 'All counts' } }
-    @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Om chant' } }
+    @{ Name = 'Add a fourth'; Do = 'run'; Arg = { Add-Shortcut 'Japa' 'All counts' }; Expect = '=Japa · 2 chosen' }
+    @{ Name = 'Add a fifth'; Do = 'run'; Arg = { Add-Shortcut 'Breathe' 'Om chant' } }
     @{ Name = 'No more than five'; Do = 'none'; Unchecked = 'Even breath'; Disabled = 'Even breath' }
     @{ Name = 'On Home in that order'; Do = 'run'; Arg = { Invoke-Path '<'; $null = Wait-For 'their order' { (Test-ShortcutOrder 'Reminders' 'Silence insights') -and (Test-ShortcutOrder 'Silence insights' 'All counts') -and (Test-ShortcutOrder 'All counts' 'Om chant') } } }
     @{ Name = 'Drag the last one to the top'; Do = 'run'; Arg = { Invoke-LongPress 'Om chant'; Move-ByDragging 'Om chant' 'Last count' } }
@@ -1124,7 +1132,7 @@ $widget = @(
 
     # The widget follows Home
     @{ Name = 'Edit shortcuts'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Edit shortcuts' }; Expect = '=On Home, in this order' }
-    @{ Name = 'Take one away'; Do = 'run'; Arg = { Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
+    @{ Name = 'Take one away'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa'; Invoke-Tap (Wait-For 'its checkbox' { Find-ShortcutChoice 'Last count' }) }; Unchecked = 'Last count' }
     @{ Name = 'It leaves the widget'; Do = 'run'; Arg = { Exit-App }; Expect = '=Reminders', '=Silence insights'; Absent = '=Last count' }
     @{ Name = 'The count left it as well'; Do = 'run'; Arg = { $null = Wait-For 'the count to leave the widget' { -not (Find-Node @(Get-Nodes) $script:counted) } } }
     @{ Name = 'Only sections'; Do = 'run'; Arg = { Open-WidgetSettings; Set-WidgetTicks 'Lotus', 'Sankalpa'; Save-Widget; $null = Wait-For 'only the sections on the widget' { $nodes = @(Get-WidgetNodes); (Test-ShortcutOrder 'Sankalpa' 'Lotus' $nodes) -and -not (Find-Node $nodes 'Reminders') -and -not (Find-Node $nodes 'Silence insights') } } }

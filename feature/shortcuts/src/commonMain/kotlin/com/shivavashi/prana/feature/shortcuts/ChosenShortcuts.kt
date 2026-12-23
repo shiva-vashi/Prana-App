@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 
 /** The shortcuts under one heading; a null [title] is "More". */
-data class ShortcutGroup(val title: StringResource?, val shortcuts: List<AppShortcut>)
+data class ShortcutGroup(val title: StringResource?, val shortcuts: List<AppShortcut>) {
+    /** The same in every language. */
+    internal val key: String get() = title?.key ?: "more"
+}
 
 /** Home's shortcuts for what is outside its page, such as the widget. */
 class ChosenShortcuts(private val sources: List<ShortcutSource>, private val chosen: ObserveShortcutsUseCase) {

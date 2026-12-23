@@ -188,6 +188,9 @@ class AppNavigationTest {
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SHORTCUTS))
         onNodeWithTag(MoreTags.SHORTCUTS).performClick()
         waitUntil(timeoutMillis = 5_000) { exists(ShortcutsTags.LIST) }
+        val breathe = ShortcutsTags.GROUP_PREFIX + "breath_title"
+        onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(breathe))
+        onNodeWithTag(breathe).performClick()
         val om = "breathe:OM"
         onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(ShortcutsTags.CHOICE_PREFIX + om))
         onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + om).performClick()

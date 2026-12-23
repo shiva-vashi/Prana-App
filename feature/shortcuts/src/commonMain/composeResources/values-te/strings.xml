@@ -7,5 +7,9 @@
     <string name="shortcuts_order">హోమ్‌లో, ఈ క్రమంలో</string>
     <string name="shortcuts_none">ఇంకా ఏదీ ఎంచుకోలేదు.</string>
     <string name="shortcuts_more">మరిన్ని</string>
+    <string name="shortcuts_group_chosen">%1$s · ఎంచుకున్నవి: %2$s</string>
+    <string name="shortcuts_group_none">%1$s · ఏదీ ఎంచుకోలేదు</string>
+    <string name="shortcuts_group_open">తెరిచి ఉంది</string>
+    <string name="shortcuts_group_closed">మూసి ఉంది</string>
     <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
 </resources>

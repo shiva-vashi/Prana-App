@@ -129,8 +129,8 @@ reads the screen and checks the expected texts.
 - **Widget:** it chooses the widget's buttons, checks them on the launcher, opens a section, Reminders and the last count
   from there, and takes a shortcut away in the app to see it leave the widget. It also drags a section to the front.
   Add the debug app's widget to the launcher's first page by hand once; without it this part fails and says so.
-- **Shortcuts:** it touches and holds one, changes their order with the arrows and by dragging, adds up to the
-  limit of five, opens one, and hides and shows the row in Settings.
+- **Shortcuts:** it touches and holds one, checks that the groups start closed, opens and closes one, changes the
+  order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.
 - **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
   the widget's buttons, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
 - **Silence** isn't in the smoke test yet. Unit tests cover its course, its bell and its pages.

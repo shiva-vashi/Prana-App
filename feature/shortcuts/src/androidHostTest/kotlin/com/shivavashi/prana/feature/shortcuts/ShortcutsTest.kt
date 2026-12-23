@@ -1,9 +1,17 @@
 package com.shivavashi.prana.feature.shortcuts
 
 import android.app.Application
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -12,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.OrderListTags
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
@@ -164,6 +173,13 @@ class ShortcutsScreensTest {
     private fun state(chosen: List<AppShortcut>) =
         ShortcutsState(listOf(ShortcutGroup(title = null, all)), chosen, isLoading = false)
 
+    private val more = ShortcutsTags.GROUP_PREFIX + "more"
+
+    private fun ComposeUiTest.tapGroup() {
+        onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(more))
+        onNodeWithTag(more).performClick()
+    }
+
     @Test
     fun theRow_opensAShortcut() = runComposeUiTest {
         setContent { ShortcutRow(all.take(2), onOpen = { sent += it.id }, onEdit = { sent += "edit" }) }
@@ -184,6 +200,7 @@ class ShortcutsScreensTest {
         setContent { EditShortcutsScreen(state(all.take(5)), sent::add) {} }
         onNodeWithTag(OrderListTags.UP_PREFIX + "a").assertIsNotEnabled()
         onNodeWithTag(OrderListTags.DOWN_PREFIX + "a").performClick()
+        tapGroup()
         fun scrollTo(id: String) =
             onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(ShortcutsTags.CHOICE_PREFIX + id))
         scrollTo("a")
@@ -200,7 +217,50 @@ class ShortcutsScreensTest {
     fun withNoneChosen_thePageSaysSo() = runComposeUiTest {
         setContent { EditShortcutsScreen(state(emptyList()), sent::add) {} }
         onNodeWithText("None chosen yet.").assertExists()
+        onNodeWithTag(more).assertTextEquals("More · none chosen")
+        tapGroup()
         onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").performClick()
         assertEquals<List<Any>>(listOf(ShortcutsIntent.Choose("a", isChosen = true)), sent)
+    }
+
+    @Test
+    fun aGroup_startsClosed_andItsHeadingOpensAndClosesIt() = runComposeUiTest {
+        setContent { EditShortcutsScreen(state(all.take(2)), sent::add) {} }
+        fun says(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
+        onNodeWithTag(more)
+            .assertTextEquals("More · 2 chosen")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assert(says("Collapsed"))
+            .assertHeightIsAtLeast(48.dp)
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").assertDoesNotExist()
+
+        tapGroup()
+        onNodeWithTag(more).assert(says("Expanded"))
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").assertExists()
+
+        tapGroup()
+        onNodeWithTag(more).assert(says("Collapsed"))
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").assertDoesNotExist()
+    }
+
+    @Test
+    fun openingAGroup_leavesTheOthersClosed_andEachCountsItsOwn() = runComposeUiTest {
+        val groups = listOf(ShortcutGroup(Res.string.shortcuts_title, all.take(3)), ShortcutGroup(null, all.drop(3)))
+        setContent { EditShortcutsScreen(ShortcutsState(groups, all.take(2), isLoading = false), sent::add) {} }
+        onNodeWithTag(more).assertTextEquals("More · none chosen")
+        onNodeWithTag(ShortcutsTags.GROUP_PREFIX + "shortcuts_title")
+            .assertTextEquals("Shortcuts · 2 chosen")
+            .performClick()
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "c").assertExists()
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "d").assertDoesNotExist()
+    }
+
+    @Test
+    fun anOpenGroup_staysOpenWhenThePhoneMakesThePageAnew() = runComposeUiTest {
+        val phone = StateRestorationTester(this)
+        phone.setContent { EditShortcutsScreen(state(emptyList()), sent::add) {} }
+        tapGroup()
+        phone.emulateSaveAndRestore()
+        onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").assertExists()
     }
 }

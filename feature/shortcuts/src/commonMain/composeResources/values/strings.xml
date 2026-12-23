@@ -8,5 +8,11 @@
     <string name="shortcuts_order">On Home, in this order</string>
     <string name="shortcuts_none">None chosen yet.</string>
     <string name="shortcuts_more">More</string>
+    <!-- The heading of a group, such as Japa, and how many of its shortcuts are on Home. -->
+    <string name="shortcuts_group_chosen">%1$s · %2$s chosen</string>
+    <string name="shortcuts_group_none">%1$s · none chosen</string>
+    <!-- Screen readers say it after the heading. -->
+    <string name="shortcuts_group_open">Expanded</string>
+    <string name="shortcuts_group_closed">Collapsed</string>
     <string name="error_storage">Couldn't save — please try again.</string>
 </resources>

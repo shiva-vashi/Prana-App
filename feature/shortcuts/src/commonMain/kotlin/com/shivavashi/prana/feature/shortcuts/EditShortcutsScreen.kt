@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.shortcuts
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,15 +11,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.Hint
@@ -31,6 +40,10 @@ import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.text
 import com.shivavashi.prana.feature.shortcuts.generated.resources.Res
 import com.shivavashi.prana.feature.shortcuts.generated.resources.error_storage
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_chosen
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_closed
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_none
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_open
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_hint
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_more
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_none
@@ -39,13 +52,17 @@ import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_titl
 import com.shivavashi.prana.model.MAX_SHORTCUTS
 import org.jetbrains.compose.resources.stringResource
 
-/** What is on Home, to put in order, above everything that can be there. Each change is saved at once. */
+/**
+ * What is on Home, to put in order, above everything that can be there, in groups that start closed. Each change is
+ * saved at once.
+ */
 @Composable
 fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Unit, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     MessageEffect(Res.string.error_storage.takeIf { state.hasError }, snackbar) {
         onIntent(ShortcutsIntent.DismissError)
     }
+    var open by rememberSaveable { mutableStateOf(emptyList<String>()) }
     PageScaffold(stringResource(Res.string.shortcuts_title), onBack, snackbar) {
         if (state.isLoading) return@PageScaffold
         LazyColumn(
@@ -62,15 +79,53 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
                 )
             }
             state.groups.forEach { group ->
-                item { SectionHeader(stringResource(group.title ?: Res.string.shortcuts_more)) }
-                items(group.shortcuts) { shortcut ->
-                    val isChosen = state.chosen.any { it.id == shortcut.id }
-                    ChoiceRow(shortcut, isChosen, isEnabled = isChosen || !state.isFull) {
-                        onIntent(ShortcutsIntent.Choose(shortcut.id, it))
+                val isOpen = group.key in open
+                item {
+                    GroupHeader(group, group.shortcuts.count { it in state.chosen }, isOpen) {
+                        open = if (isOpen) open - group.key else open + group.key
+                    }
+                }
+                if (isOpen) {
+                    items(group.shortcuts) { shortcut ->
+                        val isChosen = state.chosen.any { it.id == shortcut.id }
+                        ChoiceRow(shortcut, isChosen, isEnabled = isChosen || !state.isFull) {
+                            onIntent(ShortcutsIntent.Choose(shortcut.id, it))
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Opens and closes a group. Screen readers say which it is instead of the arrow. */
+@Composable
+private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onToggle: () -> Unit) {
+    val title = stringResource(group.title ?: Res.string.shortcuts_more)
+    val state = stringResource(if (isOpen) Res.string.shortcuts_group_open else Res.string.shortcuts_group_closed)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics {
+                heading()
+                stateDescription = state
+            }
+            .heightIn(min = 48.dp)
+            .testTag(ShortcutsTags.GROUP_PREFIX + group.key),
+    ) {
+        Text(if (isOpen) "▾" else "▸", Modifier.clearAndSetSemantics {})
+        Text(
+            if (chosen == 0) {
+                stringResource(Res.string.shortcuts_group_none, title)
+            } else {
+                stringResource(Res.string.shortcuts_group_chosen, title, chosen.toString())
+            },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

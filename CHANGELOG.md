@@ -37,6 +37,8 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
+  Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
 - **Backups hold more:** the last choices on the Breathe page, the last count and Home's shortcuts. Backup files are
   now version 7. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa. It has
