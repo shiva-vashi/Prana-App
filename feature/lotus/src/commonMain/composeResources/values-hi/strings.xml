@@ -43,4 +43,5 @@
     <string name="edit_label">सरोवर में जप</string>
     <string name="edit_limit">0 से %1$s तक</string>
     <string name="edit_undo">मेरा दर्ज जप इस्तेमाल करें</string>
+    <string name="lotus_shortcut_summary">कमल का सारांश</string>
 </resources>

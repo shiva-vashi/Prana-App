@@ -12,6 +12,11 @@ class ObserveCountUseCase(private val repository: CountsRepository) {
     operator fun invoke(id: Long): Flow<Count?> = repository.observeCount(id)
 }
 
+class ObserveLastCountUseCase(private val repository: CountsRepository) {
+    /** The count last added to; null once it is deleted or locked. */
+    operator fun invoke(): Flow<Count?> = repository.observeLastCounted()
+}
+
 class CreateCountUseCase(private val repository: CountsRepository) {
     /** With [groupId] the count is in that group from the start. */
     suspend operator fun invoke(title: String, goal: Int?, groupId: Long? = null): Outcome<Long> =

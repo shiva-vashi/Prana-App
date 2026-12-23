@@ -38,6 +38,7 @@ flowchart TD
     app --> reminder[":feature:reminder"]
     app --> crash[":feature:crash"]
     app --> widget[":feature:widget"]
+    app --> shortcuts[":feature:shortcuts"]
     app --> settings[":feature:settings"]
     app --> breath[":feature:breath"]
     app --> sankalpa[":feature:sankalpa"]
@@ -73,6 +74,8 @@ flowchart TD
     crash --> designsystem
     widget --> common
     widget --> designsystem
+    shortcuts --> domain
+    shortcuts --> designsystem
     testing[":core:testing"] -. fakes .-> domain
 ```
 
@@ -96,6 +99,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures, and those of the light on the bottom), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
+| `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
 | `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
@@ -114,7 +118,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 
 | Backend layer | Where it lives here |
 | --- | --- |
-| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence`, `:feature:crash`, `:feature:widget` (screens and ViewModels), Home in `:composeApp` |
+| ui | `:feature:counter`, `:feature:reminder`, `:feature:settings`, `:feature:breath`, `:feature:sankalpa`, `:feature:lotus`, `:feature:silence`, `:feature:crash`, `:feature:widget`, `:feature:shortcuts` (screens and ViewModels), Home in `:composeApp` |
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |

@@ -12,9 +12,12 @@ import com.shivavashi.prana.feature.breath.BreathViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The breath and Om timer. */
+/**
+ * The breath and Om timer. [pattern] is the name of the rhythm to choose at first, or null for the last one. The
+ * ViewModel reads it from its `SavedStateHandle`.
+ */
 @Serializable
-data object BreathRoute
+data class BreathRoute(val pattern: String? = null)
 
 /** The feature's navigation entry point. */
 fun NavGraphBuilder.breathSection(onBack: () -> Unit) {

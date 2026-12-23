@@ -6,6 +6,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.shivavashi.prana.feature.sankalpa.NewVowScreen
 import com.shivavashi.prana.feature.sankalpa.NewVowViewModel
 import com.shivavashi.prana.feature.sankalpa.SankalpaIntent
@@ -14,9 +15,9 @@ import com.shivavashi.prana.feature.sankalpa.SankalpaViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The user's vows. */
+/** The user's vows, scrolled to the one with [vowId]; 0 is none. */
 @Serializable
-data object SankalpaRoute
+data class SankalpaRoute(val vowId: Long = 0)
 
 /** Making a vow. */
 @Serializable
@@ -24,14 +25,14 @@ data object NewVowRoute
 
 /** The feature's navigation entry point. */
 fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
-    composable<SankalpaRoute> {
+    composable<SankalpaRoute> { entry ->
         val viewModel: SankalpaViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         LifecycleResumeEffect(viewModel) {
             viewModel.onIntent(SankalpaIntent.Shown)
             onPauseOrDispose {}
         }
-        SankalpaScreen(state, viewModel::onIntent, onNewVow, onBack)
+        SankalpaScreen(state, viewModel::onIntent, onNewVow, onBack, shownVowId = entry.toRoute<SankalpaRoute>().vowId)
     }
     composable<NewVowRoute> {
         val viewModel: NewVowViewModel = koinViewModel()

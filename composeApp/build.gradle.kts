@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.feature.silence)
             implementation(projects.feature.crash)
             implementation(projects.feature.widget)
+            implementation(projects.feature.shortcuts)
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)

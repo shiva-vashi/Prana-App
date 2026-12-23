@@ -69,4 +69,5 @@
     <string name="silence_delete_body">ఇది మీ గణాంకాల నుండి కూడా తొలగిపోతుంది. దీన్ని తిరిగి తీసుకురాలేరు.</string>
     <string name="silence_alarm_title">మీ మౌనం పూర్తయింది</string>
     <string name="silence_alarm_text">ఎలా గడిచిందో రాయడానికి ప్రాణ తెరవండి.</string>
+    <string name="silence_shortcut_insights">మౌనం గణాంకాలు</string>
 </resources>

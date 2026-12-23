@@ -66,12 +66,4 @@ class ObserveTodayUseCaseTest {
         vows.vows.value = listOf(vow(1, status = VowStatus.COMPLETED))
         assertNull(observe().first().actionsLeft)
     }
-
-    @Test
-    fun lastCount_isTheOneCountedOn() = runTest {
-        counts.create("Gayatri", null, null)
-        counts.create("Shiva", null, null)
-        counts.adjust(1, 1)
-        assertEquals("Gayatri", observe().first().lastCount?.title)
-    }
 }

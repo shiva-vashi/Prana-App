@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.breath
 
+import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
@@ -11,6 +12,7 @@ import com.shivavashi.prana.testing.Readers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -48,7 +50,10 @@ class BreathViewModelTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun TestScope.closedPage(clock: TimeSource = testTimeSource) = BreathViewModel(
+    private fun TestScope.closedPage(
+        clock: TimeSource = testTimeSource,
+        saved: SavedStateHandle = SavedStateHandle(),
+    ) = BreathViewModel(
         ObserveCounterSettingsUseCase(
             object : SettingsRepository by settings {
                 override fun observe() = readers.count(settings.observe())
@@ -57,6 +62,7 @@ class BreathViewModelTest {
         GetBreathChoicesUseCase(breath),
         SaveBreathChoicesUseCase(breath),
         clock,
+        saved,
     )
 
     /** With its page open for the whole test. */
@@ -66,6 +72,27 @@ class BreathViewModelTest {
     private fun TestScope.pass(time: Duration) {
         advanceTimeBy(time)
         runCurrent()
+    }
+
+    @Test
+    fun openedForARhythm_itIsChosenOnce_withTheLastTimes() = runTest(dispatcher) {
+        breath.saved = BreathChoices("BOX", boxSeconds = 6, omSeconds = 21, minutes = 10.0)
+        val saved = SavedStateHandle(mapOf("pattern" to "OM"))
+        val vm = closedPage(saved = saved)
+        backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        assertEquals(BreathPattern.OM, vm.state.value.pattern)
+        assertEquals(10.0, vm.state.value.minutes)
+        assertEquals(21, vm.state.value.omSeconds)
+        assertEquals(BreathStatus.SETUP, vm.state.value.status)
+
+        // The system closed the app after another choice, and the page comes back.
+        vm.onIntent(BreathIntent.ChoosePattern(BreathPattern.EVEN))
+        runCurrent()
+        val again = closedPage(saved = saved)
+        backgroundScope.launch { again.state.collect {} }
+        runCurrent()
+        assertEquals(BreathPattern.EVEN, again.state.value.pattern)
     }
 
     @Test

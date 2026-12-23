@@ -63,4 +63,5 @@
     <string name="new_restart">Start again after a missed day</string>
     <string name="new_restart_sub">The traditional way: a missed day takes you back to day 1. Otherwise it is marked, and the sankalpa goes on.</string>
     <string name="new_begin">Begin today</string>
+    <string name="sankalpa_shortcut_all">All sankalpas</string>
 </resources>

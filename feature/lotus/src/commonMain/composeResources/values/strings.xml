@@ -51,4 +51,5 @@
     <string name="edit_label">Japa in the pond</string>
     <string name="edit_limit">From 0 to %1$s</string>
     <string name="edit_undo">Use my recorded japa</string>
+    <string name="lotus_shortcut_summary">Lotus summary</string>
 </resources>

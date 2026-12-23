@@ -686,7 +686,7 @@ $core = @(
     @{ Name = 'Settings again'; Do = 'tap'; Arg = 'Settings'; Expect = '=Count with volume keys' }
     @{ Name = 'Volume keys off'; Do = 'switch'; Arg = 'Count with volume keys', $false }
     @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Count with volume keys' }
-    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }
+    @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Edit shortcuts', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }
     @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'a little late'; Absent = '=Remove' }
     @{ Name = 'Add a reminder'; Do = 'tap'; Arg = 'Add a reminder'; Expect = '=Reminder time', '=OK' }
     @{ Name = 'The first one asks permission'; Do = 'tap'; Arg = 'OK'; Expect = '=Allow' }
@@ -831,19 +831,19 @@ $breathe = @(
     @{ Name = 'Back to 3 minutes'; Do = 'tap'; Arg = '3 min'; Checked = '3 min' }
     @{ Name = 'Animations off'; Do = 'run'; Arg = { Set-Animations $false } }
 
-    # A backup keeps the choices and Home's Continue card
+    # A backup keeps the choices and Home's shortcut to the last count
     @{ Name = 'Choices to back up'; Do = 'run'; Arg = { Invoke-Taps 'Box breath', '10 min' }; Expect = '=6'; Checked = 'Box breath', '10 min' }
-    @{ Name = 'Count to go on with'; Do = 'run'; Arg = { Invoke-Path '<'; Add-CountedCount; $null = Wait-Node $script:counted }; Expect = '=Continue' }
+    @{ Name = 'Count to go on with'; Do = 'run'; Arg = { Invoke-Path '<'; Add-CountedCount; $null = Wait-Node $script:counted }; Expect = '=Silence insights' }
     @{ Name = 'Back up'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Back up and restore'; Save-BackupFile }; Expect = '=Backup saved.' }
     @{ Name = 'Other choices'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Breathe', 'Even breath', '3 min' }; Checked = 'Even breath', '3 min' }
     @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
-    @{ Name = 'Nothing to go on with'; Do = 'back'; Expect = '=Breathe'; Absent = '=Continue' }
+    @{ Name = 'Nothing to go on with'; Do = 'back'; Expect = '=Breathe', '=Last count' }
     @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
     @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
-    @{ Name = 'Continue is back'; Do = 'run'; Arg = { Restart-App; $null = Wait-Node $script:counted }; Expect = '=Continue' }
+    @{ Name = 'The shortcut is back'; Do = 'run'; Arg = { Restart-App; $null = Wait-Node $script:counted }; Expect = '=Silence insights'; Absent = '=Last count' }
     @{ Name = 'The choices are back'; Do = 'tap'; Arg = 'Breathe'; Expect = '=6'; Checked = 'Box breath', '10 min' }
     @{ Name = 'Clean up: usual choices'; Do = 'run'; Arg = { Invoke-Taps 'Even breath', '3 min' }; Checked = 'Even breath', '3 min' }
-    @{ Name = 'Continue opens the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Continue' }; Expect = '=1', '=Add one' }
+    @{ Name = 'Shortcut opens the count'; Do = 'run'; Arg = { Invoke-Path '<', $script:counted }; Expect = '=1', '=Add one' }
     @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 

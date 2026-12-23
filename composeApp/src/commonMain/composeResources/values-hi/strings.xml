@@ -14,7 +14,6 @@
     <string name="home_lotus_sub">आपके जप के साथ खिलता है</string>
     <string name="home_more">अन्य</string>
     <string name="home_more_sub">सुझाव, गोपनीयता, ऐप के बारे में</string>
-    <string name="home_continue">जारी रखें</string>
     <string name="home_japa_today">आज %1$s</string>
     <plurals name="home_japa_today_malas">
         <item quantity="one">आज %1$s · %2$s माला</item>

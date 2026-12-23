@@ -43,4 +43,5 @@
     <string name="edit_label">కొలనులో జపం</string>
     <string name="edit_limit">0 నుండి %1$s వరకు</string>
     <string name="edit_undo">నమోదైన నా జపాన్ని వాడండి</string>
+    <string name="lotus_shortcut_summary">కమలాల సారాంశం</string>
 </resources>

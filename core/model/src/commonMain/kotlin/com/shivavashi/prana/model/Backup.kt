@@ -23,8 +23,10 @@ data class BackupData(
     val silence: List<SilenceSession> = emptyList(),
     /** What was last chosen on the Breathe page, or null if nothing was. */
     val breath: BreathChoices? = null,
-    /** The one of [counts] that Home's Continue card opens, if there is one. */
+    /** The one of [counts] last counted on, for Home's "Last count", if there is one. */
     val lastCountedId: Long? = null,
+    /** The ids of the shortcuts on Home, in order, or null if none were ever chosen. */
+    val shortcuts: List<String>? = null,
 )
 
 /** Why a picked file can't be restored. */

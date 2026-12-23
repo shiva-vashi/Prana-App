@@ -174,4 +174,7 @@
     <string name="insights_day_average">Average on active days</string>
     <string name="insights_since">Daily history since %1$s. Japa from before that is only in the total.</string>
     <string name="insights_no_history">No daily history yet. Japa you count from now is recorded day by day, with your streaks.</string>
+    <string name="shortcut_last_count">Last count</string>
+    <string name="shortcut_all_counts">All counts</string>
+    <string name="shortcut_insights">%1$s: insights</string>
 </resources>

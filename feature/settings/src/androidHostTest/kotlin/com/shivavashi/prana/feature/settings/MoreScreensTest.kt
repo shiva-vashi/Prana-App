@@ -67,6 +67,8 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.CRASH_REPORT).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SETTINGS))
         onNodeWithTag(MoreTags.SETTINGS).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.SHORTCUTS))
+        onNodeWithTag(MoreTags.SHORTCUTS).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.REMINDER))
         onNodeWithTag(MoreTags.REMINDER).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.BACKUP))

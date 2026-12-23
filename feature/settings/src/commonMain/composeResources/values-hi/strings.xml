@@ -14,9 +14,12 @@
     <string name="more_share_sub">यह ऐप किसी मित्र को भेजें</string>
     <string name="more_share_text">%1$s — %2$s यहाँ से डाउनलोड करें: %3$s</string>
     <string name="settings_title">सेटिंग</string>
+    <string name="settings_shortcuts">होम पर शॉर्टकट</string>
     <string name="more_settings_sub">गिनती, आवाज़, कंपन, स्क्रीन और थीम</string>
     <string name="more_language">भाषा</string>
     <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
+    <string name="more_shortcuts">शॉर्टकट बदलें</string>
+    <string name="more_shortcuts_sub">होम पर सबसे ऊपर क्या दिखे, यह चुनें</string>
     <string name="reminder_title">रिमाइंडर</string>
     <string name="more_reminder_sub">जप के लिए बैठने की एक सौम्य याद</string>
     <string name="more_backup">बैकअप और वापसी</string>

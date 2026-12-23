@@ -9,10 +9,15 @@ workflow.
 ## [Unreleased]
 
 ### Added
-- **Home shows today:** a **Continue** card opens the count you last counted on, the Japa tile shows today's japa and
-  malas over all counts, and the Sankalpa tile the actions left today. The card is there after the next japa, and not
-  while that count is locked or deleted. Stored in `lastCountedEntity` (migration `18.sqm`, schema version 19) and in
-  backup files.
+- **Home shows today:** the Japa tile shows today's japa and malas over all counts, and the Sankalpa tile the actions left
+  today.
+- **Shortcuts on Home** (new `:feature:shortcuts` module): a row of up to 5 small icons above the tiles. **More →
+  Edit shortcuts** chooses them and their order from every page of the app, each of your counts, groups and active
+  sankalpas, and each breathing rhythm, such as Om or Box breath, which opens ready to start. At first they are the
+  last count, the silence insights and the reminders. A shortcut goes away with its count, group or sankalpa. The last count is in `lastCountedEntity`
+  (migration `18.sqm`, schema version 19), the choice in `shortcutsEntity` (migration `19.sqm`, schema version 20), and
+  both are in backup files. **Settings → Shortcuts on Home** hides the row and keeps the choice (`showShortcuts`,
+  migration `20.sqm`, schema version 21).
 - **Home screen widget (Android):** buttons that open the sections you choose from Japa, Sankalpa, Breathe, Silence and
   Lotus. A new widget has Japa, Breathe and Silence; touch and hold it to change them. Each widget keeps its own choice,
   which is not in backup files. It can be resized, follows the phone's light or dark mode and is in the app's language.
@@ -26,8 +31,8 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
-- **Backups hold more:** the last choices on the Breathe page and the count on Home's **Continue** card. Backup files are
-  now version 6. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- **Backups hold more:** the last choices on the Breathe page, the last count and Home's shortcuts. Backup files are
+  now version 7. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
@@ -40,7 +45,8 @@ workflow.
   below it, where they left the pond only a strip.
 - The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
-  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines.
+  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
+  the package name to enter when you create the app. The store name is now just Prana, in all three languages.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 

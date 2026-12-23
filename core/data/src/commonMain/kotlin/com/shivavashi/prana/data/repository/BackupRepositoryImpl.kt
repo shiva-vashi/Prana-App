@@ -31,6 +31,7 @@ class BackupRepositoryImpl(
     private val reminders = database.reminderQueries
     private val silence = database.silenceQueries
     private val breath = database.breathQueries
+    private val shortcuts = database.shortcutsQueries
 
     override suspend fun export(): Outcome<ByteArray> = storage.catching {
         val bytes = BackupFormat.encode(snapshot())
@@ -61,6 +62,7 @@ class BackupRepositoryImpl(
             silence = silence.selectSessions().executeAsList().map { it.toDomain() }.filter { it.isSaved },
             breath = breath.selectChoices().executeAsOneOrNull()?.toDomain(),
             lastCountedId = counts.selectLastCounted().executeAsOneOrNull()?.id,
+            shortcuts = shortcuts.chosen(),
         )
     }
 
@@ -82,6 +84,8 @@ class BackupRepositoryImpl(
         vows.deleteAllActions()
         vows.deleteAllTicks()
         silence.deleteAllSessions()
+        // The same id in a shortcut can be another count, group or vow in the file.
+        shortcuts.forgetChosen()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.lastCountedId?.let(counts::setLastCounted)
@@ -102,6 +106,7 @@ class BackupRepositoryImpl(
         settings.save(data.settings)
         // Older files don't have them; the phone's own choices then stay.
         data.breath?.let(breath::save)
+        data.shortcuts?.let(shortcuts::save)
     }
 
     private fun Vow.isSameVowAs(other: Vow) =

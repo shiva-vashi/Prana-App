@@ -2,7 +2,6 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.VowsRepository
-import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.vowProgress
@@ -14,8 +13,6 @@ import kotlinx.datetime.LocalDate
 
 /** Where the user's practice stands today, for the Home page. */
 data class Today(
-    /** The count to go on with; see [CountsRepository.observeLastCounted]. */
-    val lastCount: Count? = null,
     /** Net japa over all counts; never below 0. */
     val japa: Long = 0,
     /** Actions not ticked yet, over all sankalpas that ask for something today; null when none does. */
@@ -29,8 +26,8 @@ class ObserveTodayUseCase(
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<Today> = currentDay.day.flatMapLatest { day ->
-        combine(counts.observeLastCounted(), counts.observeTotalOf(day), vows.observeVows()) { count, japa, vows ->
-            Today(count, japa.coerceAtLeast(0), actionsLeft(vows, day))
+        combine(counts.observeTotalOf(day), vows.observeVows()) { japa, vows ->
+            Today(japa.coerceAtLeast(0), actionsLeft(vows, day))
         }
     }
 }

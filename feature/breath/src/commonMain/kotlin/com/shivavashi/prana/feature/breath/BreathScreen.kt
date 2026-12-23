@@ -113,7 +113,7 @@ object BreathTags {
     const val MINUTES_PREFIX = "breath_minutes_"
 }
 
-private val BreathPattern.label: StringResource
+internal val BreathPattern.label: StringResource
     get() = when (this) {
         BreathPattern.EVEN -> Res.string.breath_even
         BreathPattern.BOX -> Res.string.breath_box

@@ -14,7 +14,6 @@
     <string name="home_lotus_sub">మీ జపంతో వికసిస్తుంది</string>
     <string name="home_more">మరిన్ని</string>
     <string name="home_more_sub">అభిప్రాయం, గోప్యత, యాప్ గురించి</string>
-    <string name="home_continue">కొనసాగించండి</string>
     <string name="home_japa_today">ఈ రోజు %1$s</string>
     <plurals name="home_japa_today_malas">
         <item quantity="one">ఈ రోజు %1$s · %2$s మాల</item>

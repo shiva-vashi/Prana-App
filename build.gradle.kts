@@ -38,6 +38,7 @@ dependencies {
         ":feature:silence",
         ":feature:crash",
         ":feature:widget",
+        ":feature:shortcuts",
     ).forEach { kover(project(it)) }
 }
 

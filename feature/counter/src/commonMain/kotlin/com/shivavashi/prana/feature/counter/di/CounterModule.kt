@@ -1,5 +1,7 @@
 package com.shivavashi.prana.feature.counter.di
 
+import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
+import com.shivavashi.prana.feature.counter.JapaShortcuts
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.insights.CountInsightsViewModel
@@ -11,9 +13,11 @@ import com.shivavashi.prana.feature.counter.list.GroupViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val counterModule = module {
+    singleOf(::JapaShortcuts) bind ShortcutSource::class
     singleOf(::IncomingGroupLinks)
     factoryOf(::CountActions)
     factoryOf(::GroupActions)

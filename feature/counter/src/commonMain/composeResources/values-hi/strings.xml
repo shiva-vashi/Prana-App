@@ -152,4 +152,7 @@
     <string name="insights_day_average">जप वाले दिनों का औसत</string>
     <string name="insights_since">रोज़ का इतिहास %1$s से। उससे पहले का जप सिर्फ़ कुल में है।</string>
     <string name="insights_no_history">अभी रोज़ का इतिहास नहीं है। अब से आप जो जप गिनेंगे, वह हर दिन दर्ज होगा, लगातार दिनों के साथ।</string>
+    <string name="shortcut_last_count">पिछला जप</string>
+    <string name="shortcut_all_counts">सभी जप</string>
+    <string name="shortcut_insights">%1$s: आँकड़े</string>
 </resources>

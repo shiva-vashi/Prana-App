@@ -39,7 +39,7 @@
 
 ## Features
 
-- **Home page** with a tile for each section, today's japa, the sankalpa actions left, and a card to continue your last count
+- **Home page** with a tile for each section, today's japa, the sankalpa actions left, and up to 5 shortcuts of your choice
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
@@ -133,6 +133,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/lotus/` | The lotus pond that grows with japa |
 | `feature/crash/` | Crash reports that the user can read, send or delete |
 | `feature/widget/` | Android home screen widget with shortcuts |
+| `feature/shortcuts/` | The shortcuts on Home and the page to choose them |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, crash reporting (no-op), test fakes |

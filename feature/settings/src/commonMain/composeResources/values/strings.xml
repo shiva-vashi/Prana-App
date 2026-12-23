@@ -15,10 +15,13 @@
     <string name="more_share_sub">Send the app to a friend</string>
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
     <string name="settings_title">Settings</string>
+    <string name="settings_shortcuts">Shortcuts on Home</string>
     <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
     <string name="more_language">Language</string>
     <!-- Each language in its own script, so that it can be found from any other. -->
     <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
+    <string name="more_shortcuts">Edit shortcuts</string>
+    <string name="more_shortcuts_sub">Choose what is at the top of Home</string>
     <string name="reminder_title">Reminders</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>

@@ -28,7 +28,7 @@ class PranaDatabaseSchemaTest {
 
     @Test
     fun schemaIsAtVersionNineteen() {
-        assertEquals(19L, PranaDatabase.Schema.version)
+        assertEquals(21L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -102,6 +102,7 @@ class PranaDatabaseSchemaTest {
         exec(V3_COUNT_TABLE)
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
         PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 11)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
@@ -181,10 +182,11 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK');")
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 11)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 1, volumeKeys = 0),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, 0, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         val count = db.japaCountQueries.selectAll().executeAsOne()
@@ -203,10 +205,11 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 1);")
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 12)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, volumeKeys = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, 1, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
@@ -370,6 +373,15 @@ class PranaDatabaseSchemaTest {
         exec("DROP TABLE lastCountedEntity;")
         PranaDatabase.Schema.create(driver)
         assertEquals(migrated, tables("lastCountedEntity"))
+    }
+
+    @Test
+    fun migrationFromV19AddsTheShortcutsTable() {
+        PranaDatabase.Schema.migrate(driver, oldVersion = 19, newVersion = 20)
+        val migrated = tables("shortcutsEntity")
+        exec("DROP TABLE shortcutsEntity;")
+        PranaDatabase.Schema.create(driver)
+        assertEquals(migrated, tables("shortcutsEntity"))
     }
 
     /** Each table's columns, as SQLite describes them. */

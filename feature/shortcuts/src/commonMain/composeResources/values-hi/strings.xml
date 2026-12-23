@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="shortcuts_title">शॉर्टकट</string>
+    <string name="shortcuts_hint">होम के लिए %1$s तक चुनें।</string>
+    <string name="shortcuts_order">होम पर, इसी क्रम में</string>
+    <string name="shortcuts_none">अभी कोई नहीं चुना गया।</string>
+    <string name="shortcuts_earlier">%1$s को ऊपर ले जाएँ</string>
+    <string name="shortcuts_later">%1$s को नीचे ले जाएँ</string>
+    <string name="shortcuts_more">अन्य</string>
+    <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+</resources>

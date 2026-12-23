@@ -71,6 +71,8 @@ data class CounterSettings(
     val keepScreenOn: Boolean = true,
     /** Count with the volume keys on the counter screen (Android only). */
     val volumeKeys: Boolean = false,
+    /** Show the chosen shortcuts at the top of Home. */
+    val showShortcuts: Boolean = true,
 )
 
 /** Sorts counts by [option]; ties fall back to newest first. */

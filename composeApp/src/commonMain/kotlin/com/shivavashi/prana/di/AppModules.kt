@@ -13,6 +13,7 @@ import com.shivavashi.prana.feature.lotus.di.lotusModule
 import com.shivavashi.prana.feature.reminder.di.reminderModule
 import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
 import com.shivavashi.prana.feature.settings.di.settingsModule
+import com.shivavashi.prana.feature.shortcuts.di.shortcutsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
 import com.shivavashi.prana.feature.widget.di.widgetModule
 import com.shivavashi.prana.home.HomeViewModel
@@ -46,4 +47,5 @@ val appModules: List<Module> = listOf(
     silenceModule,
     crashModule,
     widgetModule,
+    shortcutsModule,
 )

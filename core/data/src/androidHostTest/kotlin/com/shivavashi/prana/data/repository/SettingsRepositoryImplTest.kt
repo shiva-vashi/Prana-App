@@ -51,6 +51,7 @@ class SettingsRepositoryImplTest {
             theme = ThemeMode.DARK,
             keepScreenOn = false,
             volumeKeys = true,
+            showShortcuts = false,
         )
         repository.update { custom }
         assertEquals(custom, repository.observe().first())

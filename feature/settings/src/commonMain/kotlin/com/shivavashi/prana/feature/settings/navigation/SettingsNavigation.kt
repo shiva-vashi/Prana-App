@@ -35,11 +35,12 @@ data object LicensesRoute
 
 /**
  * The feature's navigation entry point. [settingsFields] are shown on the Settings page.
- * [onOpenReminders] and [onOpenCrashReport] leave for other features.
+ * [onEditShortcuts], [onOpenReminders] and [onOpenCrashReport] leave for other features.
  */
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
+    onEditShortcuts: () -> Unit,
     onOpenReminders: () -> Unit,
     hasCrashReport: @Composable () -> Boolean,
     onOpenCrashReport: () -> Unit,
@@ -49,6 +50,7 @@ fun NavGraphBuilder.settingsSection(
         when (destination) {
             MoreDestination.CrashReport -> onOpenCrashReport()
             MoreDestination.Settings -> navController.navigate(SettingsRoute)
+            MoreDestination.Shortcuts -> onEditShortcuts()
             MoreDestination.Reminder -> onOpenReminders()
             MoreDestination.Backup -> navController.navigate(BackupRoute)
             MoreDestination.Privacy -> navController.navigate(PrivacyRoute)

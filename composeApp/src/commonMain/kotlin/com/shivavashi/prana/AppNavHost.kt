@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,7 +17,6 @@ import com.shivavashi.prana.feature.breath.navigation.breathSection
 import com.shivavashi.prana.feature.counter.common.GlobalSettingsFields
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
-import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
 import com.shivavashi.prana.feature.crash.CrashReportQuestion
 import com.shivavashi.prana.feature.crash.hasCrashReport
@@ -32,6 +32,9 @@ import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.navigation.MoreRoute
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
+import com.shivavashi.prana.feature.shortcuts.HomeShortcuts
+import com.shivavashi.prana.feature.shortcuts.navigation.EditShortcutsRoute
+import com.shivavashi.prana.feature.shortcuts.navigation.shortcutsSection
 import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
 import com.shivavashi.prana.feature.silence.navigation.silenceSection
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
@@ -73,8 +76,7 @@ data object HomeRoute
  * The app opens on [HomeRoute], whose tiles lead to each section.
  */
 @Composable
-fun AppNavHost() {
-    val navController = rememberNavController()
+fun AppNavHost(navController: NavHostController = rememberNavController()) {
     val back: () -> Unit = { navController.popBackStackSafely() }
 
     // A tapped group link is imported by the Japa list, so take the user there.
@@ -102,8 +104,7 @@ fun AppNavHost() {
             val today by koinViewModel<HomeViewModel>().today.collectAsStateWithLifecycle()
             HomeScreen(
                 tiles = homeTiles(navController, japaStatus(today.japa), sankalpaStatus(today.actionsLeft)),
-                lastCount = today.lastCount,
-                onContinue = { navController.navigate(CounterRoute(it)) },
+                shortcuts = { HomeShortcuts(onOpen = { navController.navigate(it.route) }) },
             )
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)
@@ -115,11 +116,13 @@ fun AppNavHost() {
         settingsSection(
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
+            onEditShortcuts = { navController.navigate(EditShortcutsRoute) },
             onOpenReminders = { navController.navigate(ReminderRoute) },
             hasCrashReport = { hasCrashReport() },
             onOpenCrashReport = openCrashReport,
             onBack = back,
         )
+        shortcutsSection(onBack = back)
         crashSection(AppInfo.SUPPORT_EMAIL, onBack = back)
     }
 }
@@ -131,19 +134,20 @@ fun AppNavHost() {
 private fun NavController.open(shortcut: Shortcut) {
     val (route, type) = when (shortcut) {
         Shortcut.JAPA -> CountListRoute to CountListRoute::class
-        Shortcut.SANKALPA -> SankalpaRoute to SankalpaRoute::class
-        Shortcut.BREATHE -> BreathRoute to BreathRoute::class
+        Shortcut.SANKALPA -> SankalpaRoute() to SankalpaRoute::class
+        Shortcut.BREATHE -> BreathRoute() to BreathRoute::class
         Shortcut.SILENCE -> SilenceRoute to SilenceRoute::class
         Shortcut.LOTUS -> LotusRoute to LotusRoute::class
     }
     if (currentDestination?.hasRoute(type) == true) return
-    if (shortcut == Shortcut.BREATHE && popBackStack(BreathRoute, inclusive = false)) return
-    val base = if (hasOnStack(BreathRoute)) BreathRoute else HomeRoute
-    navigate(route) { popUpTo(base) }
+    if (shortcut == Shortcut.BREATHE && popBackStack<BreathRoute>(inclusive = false)) return
+    val isBreathing = hasBreathPage()
+    navigate(route) { if (isBreathing) popUpTo<BreathRoute>() else popUpTo(HomeRoute) }
 }
 
-private fun NavController.hasOnStack(route: Any): Boolean = try {
-    getBackStackEntry(route)
+/** With any rhythm chosen. */
+private fun NavController.hasBreathPage(): Boolean = try {
+    getBackStackEntry<BreathRoute>()
     true
 } catch (_: IllegalArgumentException) {
     false
@@ -177,12 +181,12 @@ private fun homeTiles(navController: NavController, japa: String?, sankalpa: Str
     )
     add(
         HomeTile("sankalpa", "🙏", Res.string.home_sankalpa, Res.string.home_sankalpa_sub, sankalpa) {
-            navController.navigate(SankalpaRoute)
+            navController.navigate(SankalpaRoute())
         },
     )
     add(
         HomeTile("breath", "🌬️", Res.string.home_breath, Res.string.home_breath_sub) {
-            navController.navigate(BreathRoute)
+            navController.navigate(BreathRoute())
         },
     )
     add(

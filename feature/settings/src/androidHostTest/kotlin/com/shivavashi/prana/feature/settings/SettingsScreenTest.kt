@@ -73,6 +73,14 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun shortcuts_canBeTurnedOff() = runComposeUiTest {
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
+        onNodeWithTag(MoreTags.SHORTCUTS_SWITCH).performScrollTo().assertIsOn().performClick()
+        onNodeWithTag(MoreTags.SHORTCUTS_SWITCH).assertIsOff()
+        assertEquals(CounterSettings(showShortcuts = false), saved())
+    }
+
+    @Test
     fun aFailedSave_goesBackAndSaysSo() = runComposeUiTest {
         repository.failWrites = true
         setContent { SettingsScreen({}, opened::add, fields, viewModel()) }

@@ -77,11 +77,21 @@ class SankalpaScreensTest {
         ActiveVow(vow, vowProgress(vow, today), today)
 
     private fun ComposeUiTest.show(state: SankalpaState) = setContent {
-        SankalpaScreen(state, sent::add, { sent += "new" }) { sent += "back" }
+        SankalpaScreen(state, sent::add, onNewVow = { sent += "new" }, onBack = { sent += "back" })
     }
 
     private fun list(vararg active: ActiveVow, closed: List<Vow> = emptyList()) =
         SankalpaState(active.toList(), closed, isLoading = false)
+
+    @Test
+    fun openedForOneVow_thePageScrollsToIt() = runComposeUiTest {
+        val vows = (1L..6L).map { id -> vow.copy(id = id).let { ActiveVow(it, vowProgress(it, today), today) } }
+        setContent {
+            SankalpaScreen(list(*vows.toTypedArray()), sent::add, {}, {}, shownVowId = 5)
+        }
+        onNodeWithTag(SankalpaTags.END_PREFIX + 5).assertExists()
+        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+    }
 
     private fun ComposeUiTest.scrollTo(tag: String) =
         onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasTestTag(tag))

@@ -1,0 +1,2 @@
+-- Migration v20 -> v21: whether Home shows the shortcuts.
+ALTER TABLE counterSettingsEntity ADD COLUMN showShortcuts INTEGER NOT NULL DEFAULT 1;

@@ -56,6 +56,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.more_settings_s
 import com.shivavashi.prana.feature.settings.generated.resources.more_share
 import com.shivavashi.prana.feature.settings.generated.resources.more_share_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_share_text
+import com.shivavashi.prana.feature.settings.generated.resources.more_shortcuts
+import com.shivavashi.prana.feature.settings.generated.resources.more_shortcuts_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_title
 import com.shivavashi.prana.feature.settings.generated.resources.more_updates
 import com.shivavashi.prana.feature.settings.generated.resources.more_updates_sub
@@ -69,11 +71,11 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { CrashReport, Settings, Reminder, Backup, Privacy, About, Licenses }
+enum class MoreDestination { CrashReport, Settings, Shortcuts, Reminder, Backup, Privacy, About, Licenses }
 
 /**
- * The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. The crash report's
- * row is there only while there is one.
+ * The "More" page: feedback, updates, share, settings, shortcuts, reminders, backup, privacy, about, licences. The
+ * crash report's row is there only while there is one.
  */
 @Composable
 fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashReport: Boolean = false) {
@@ -147,6 +149,16 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
                     MoreTags.SETTINGS,
                 ) {
                     onOpen(MoreDestination.Settings)
+                }
+            }
+            item {
+                MoreRow(
+                    "📌",
+                    stringResource(Res.string.more_shortcuts),
+                    stringResource(Res.string.more_shortcuts_sub),
+                    MoreTags.SHORTCUTS,
+                ) {
+                    onOpen(MoreDestination.Shortcuts)
                 }
             }
             item {
@@ -340,6 +352,8 @@ object MoreTags {
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
     const val SETTINGS = "more_settings"
+    const val SHORTCUTS = "more_shortcuts"
+    const val SHORTCUTS_SWITCH = "settings_shortcuts"
     const val LANGUAGE = "more_language"
     const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"

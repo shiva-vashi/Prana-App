@@ -58,6 +58,13 @@ The settings for the whole app (`CounterSettings`): theme, sound, haptics, the l
 | `observe()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `update(change)` | `Outcome<Unit>` | Applies `change` to the stored settings, in the order of the calls |
 
+## `ShortcutsRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<List<String>?>` | The ids of Home's shortcuts, in order; null before the first choice |
+| `update(change)` | `Outcome<Unit>` | Applies `change` to the stored ids, in the order of the calls |
+
 ## `GroupsRepository` (`:core:domain`)
 
 | Method | Returns | Notes |
@@ -206,6 +213,7 @@ whenever it is shown.
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
+    onEditShortcuts: () -> Unit,
     onOpenReminders: () -> Unit,
     hasCrashReport: @Composable () -> Boolean,
     onOpenCrashReport: () -> Unit,
@@ -237,10 +245,33 @@ in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` a
 
 ## App start page (`:composeApp`)
 
-`HomeRoute` is the start destination. `HomeScreen(tiles, lastCount, onContinue)` draws the
-**Continue** card for `lastCount`, if there is one, above a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
-one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. `HomeViewModel` gets all of this from
+`HomeRoute` is the start destination. `HomeScreen(tiles, shortcuts)` draws the
+shortcuts above a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
+one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. `HomeViewModel` gets these from
 `ObserveTodayUseCase` as a `Today`.
+
+## Entry points of the shortcuts (`:feature:shortcuts`)
+
+```kotlin
+@Composable fun HomeShortcuts(onOpen: (AppShortcut) -> Unit)
+fun NavGraphBuilder.shortcutsSection(onBack: () -> Unit)
+```
+
+Route: `EditShortcutsRoute`, which opens from More. What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
+
+```kotlin
+interface ShortcutSource {
+    val title: StringResource?                  // null: under "More"
+    val order: Int
+    fun observe(): Flow<List<AppShortcut>>      // id, icon, name and route
+}
+```
+
+To offer a new page, add an `AppShortcut` to its feature's source, such as `SilenceShortcuts`. A new feature writes a
+source and binds it: `singleOf(::MyShortcuts) bind ShortcutSource::class`. Home, the Edit page, the database and
+backup files need no change. Only a new kind of the user's own things, with ids from the database, also needs a
+`ShortcutTarget`, so that a restore drops shortcuts to deleted ones. `AppNavigationTest` fails for a page that is
+neither offered nor left out on purpose.
 
 ## Feature entry point (`:feature:breath`)
 
@@ -248,7 +279,7 @@ one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. 
 fun NavGraphBuilder.breathSection(onBack: () -> Unit)
 ```
 
-Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
+Route: `BreathRoute(pattern)`, where `pattern` is the name of the rhythm to choose at first; null is the last one. `breathModule` binds a monotonic `TimeSource`; tests pass their own.
 
 ## Feature entry point (`:feature:sankalpa`)
 
@@ -256,7 +287,7 @@ Route: `BreathRoute`. `breathModule` binds a monotonic `TimeSource`; tests pass 
 fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit)
 ```
 
-Routes: `SankalpaRoute` and `NewVowRoute`.
+Routes: `SankalpaRoute(vowId)`, which scrolls to that vow (0 is none), and `NewVowRoute`.
 
 ## Feature entry point (`:feature:lotus`)
 

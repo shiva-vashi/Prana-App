@@ -60,10 +60,15 @@ erDiagram
         TEXT themeMode
         INTEGER keepScreenOn
         INTEGER volumeKeys
+        INTEGER showShortcuts
     }
     lastCountedEntity {
         INTEGER id PK "always 0"
         INTEGER countId "the count that japa was last added to"
+    }
+    shortcutsEntity {
+        INTEGER id PK "always 0"
+        TEXT chosen "shortcut ids with a space between them"
     }
     sankalpaEntity {
         INTEGER id PK
@@ -128,10 +133,17 @@ erDiagram
 `breathEntity` holds what was last chosen on the Breathe page and has no row before the first
 choice. A backup holds it. Restoring a file without it leaves the phone's own choices.
 
-`lastCountedEntity` is for Home's **Continue** card and has no row before the first tap. Undoing, typing a
+`lastCountedEntity` is for Home's **Last count** shortcut and has no row before the first tap. Undoing, typing a
 total or resetting doesn't change it. `selectLastCounted` finds nothing once that count is deleted or locked.
 A backup holds the id `selectLastCounted` finds. A restore of a file without one clears it, because the old id can
 be another count in the file.
+
+`shortcutsEntity` holds the ids of Home's shortcuts, in order. Without a row Home has the ones marked `isDefault`; an
+empty text means the user wants none. An id is either fixed, such as `silence.insights` or `breathe:OM`, or a
+`ShortcutTarget` with the row's own id, such as `count:7`. Ids never change, and one that nothing offers (any more) is
+not shown, so new pages need no migration. A backup holds them. Restoring a file without them brings the defaults
+back, because an id can be another count in the file. Shortcuts to counts, groups or sankalpas that aren't in the file
+are left out.
 
 The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: a set of
 `Shortcut` names for each widget id. They belong to the phone, so a backup file leaves them out.
@@ -211,6 +223,7 @@ classDiagram
         ThemeMode theme
         Boolean keepScreenOn
         Boolean volumeKeys
+        Boolean showShortcuts
     }
     class Reminder {
         Long id
@@ -263,27 +276,28 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `6` |
+| `format`, `version` | `"prana-backup"`, `7` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
 | `members` | `groupId`, `countId`, `baseline` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
-| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys` |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys`, `showShortcuts` |
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 | `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
 | `breath` | Last choices on the Breathe page: `pattern`, `boxSeconds`, `omSeconds`, `minutes`; or `null` |
-| `lastCountedId` | The count that Home's **Continue** card opens, or `null` |
+| `lastCountedId` | The count last counted on, or `null` |
+| `shortcuts` | The ids of Home's shortcuts, in order, or `null` if none were ever chosen |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
 nothing was added. `silence` came with version 5; without it there are no sessions. `breath` and
-`lastCountedId` came with version 6 and are `null` without it. An open session
+`lastCountedId` came with version 6 and are `null` without it, like `shortcuts` before version 7. An open session
 is never in the file. Its `taps` may be missing (older files). Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
-days on which that was reached, like migration `14.sqm`. `keepScreenOn` and `volumeKeys` may be missing (older files); they then default to
-`true` and `false`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
+days on which that was reached, like migration `14.sqm`. `keepScreenOn`, `volumeKeys` and `showShortcuts` may be missing (older files); they then default to
+`true`, `false` and `true`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Reminders are **not** included, and
 neither are memberships or daily rows of deleted counts. What the pond last showed isn't
 included either.
