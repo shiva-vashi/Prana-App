@@ -10,20 +10,15 @@ import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
 import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.model.Count
-import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
-import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupInput
-import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
-import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
-import com.shivavashi.prana.model.WidgetButtons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -36,120 +31,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /** Backup and restore against the real queries, and the checks on a picked file. */
 class BackupRepositoryImplTest {
 
-    private val clock = object : Clock {
-        override fun now() = Instant.parse("2026-12-21T10:00:00Z")
-    }
+    private val clock = backupClock
+    private val data = fullBackup
 
     private val drivers = mutableListOf<JdbcSqliteDriver>()
     private lateinit var backups: BackupRepositoryImpl
-
-    /** Every field away from its default, including a finished count and a negative day. */
-    private val data = BackupData(
-        createdAt = clock.now(),
-        counts = listOf(
-            Count(
-                id = 3,
-                title = "गायत्री \"108\"",
-                done = 108,
-                goal = 108,
-                startedAt = Instant.fromEpochMilliseconds(1_000),
-                view = CounterViewMode.CLASSIC,
-                sound = false,
-                haptics = true,
-                completedAt = Instant.fromEpochMilliseconds(2_000),
-            ),
-            Count(id = 7, title = "Hanuman", done = 0, goal = null, startedAt = Instant.fromEpochMilliseconds(3_000)),
-        ),
-        groups = listOf(
-            CountGroup(
-                id = 5,
-                name = "Navaratri",
-                description = "Family",
-                target = 1000,
-                targetDate = LocalDate(2026, 12, 31),
-                createdAt = Instant.fromEpochMilliseconds(4_000),
-                collapsed = true,
-            ),
-            CountGroup(6, "Empty", null, 1, null, Instant.fromEpochMilliseconds(5_000)),
-        ),
-        members = listOf(GroupMember(5, 3, 2), GroupMember(5, 7, 0)),
-        daily = listOf(
-            DailyCount(3, LocalDate(2026, 12, 19), 110),
-            DailyCount(3, LocalDate(2026, 12, 20), -2),
-        ),
-        settings = CounterSettings(
-            defaultView = CounterViewMode.BIG_MINUS,
-            sound = false,
-            haptics = false,
-            sort = SortOption(SortField.TITLE, descending = false),
-            theme = ThemeMode.DARK,
-            keepScreenOn = false,
-            volumeKeys = true,
-            showShortcuts = false,
-        ),
-        vows = listOf(
-            Vow(
-                id = 5,
-                name = "Morning",
-                intention = "",
-                actions = listOf("Lamp", "Shloka"),
-                lengthDays = 21,
-                startDay = LocalDate(2026, 12, 15),
-                restartOnMiss = false,
-                done = mapOf(LocalDate(2026, 12, 15) to setOf(0, 1), LocalDate(2026, 12, 17) to setOf(1)),
-            ),
-            Vow(
-                id = 2,
-                name = "Gayatri",
-                intention = "For peace",
-                actions = listOf("108 japa"),
-                lengthDays = 40,
-                startDay = LocalDate(2026, 10, 1),
-                restartOnMiss = true,
-                status = VowStatus.COMPLETED,
-                closedDay = LocalDate(2026, 11, 12),
-                keptDays = 40,
-                missedDays = 2,
-            ),
-        ),
-        lotusCarried = 5_000,
-        lotusAdded = -300,
-        silence = listOf(
-            SilenceSession(
-                4,
-                clock.now(),
-                LocalDate(2026, 12, 21),
-                600,
-                510,
-                thoughts = 9,
-                attempts = 5,
-                note = "Windy",
-            ),
-            SilenceSession(
-                2,
-                Instant.fromEpochMilliseconds(6_000),
-                LocalDate(2026, 12, 20),
-                300,
-                300,
-                0,
-                0,
-                taps = listOf(7, 300),
-            ),
-        ),
-        breath = BreathChoices("OM", boxSeconds = 6, omSeconds = 21, minutes = 0.5),
-        lastCountedId = 7,
-        shortcuts = listOf("sankalpa:5", "breathe:OM", "count:7", "silence.insights"),
-        widgets = listOf(
-            WidgetButtons(listOf("LOTUS", "JAPA"), hasHomeShortcuts = false),
-            WidgetButtons(emptyList(), hasHomeShortcuts = true),
-        ),
-    )
 
     /** What a file from before version 6 has of [data]. */
     private val dataBeforeVersion6 =
@@ -183,6 +73,12 @@ class BackupRepositoryImplTest {
     private suspend fun json(): String {
         backups.restore(data)
         return (backups.export() as Outcome.Success).value.decodeToString()
+    }
+
+    /** The file of version 8 with [data], on a phone that has the same data. */
+    private suspend fun version8Json(): String {
+        backups.restore(data)
+        return BACKUP_FILE_VERSION_8
     }
 
     private suspend fun assertRejected(reason: BackupRejection, text: String) =
@@ -313,7 +209,7 @@ class BackupRepositoryImplTest {
     @Test
     fun aFileFromBeforeTheNewerSettingsStillRestores() = runTest {
         val newFields = ",\"keepScreenOn\":false,\"volumeKeys\":true,\"showShortcuts\":false"
-        val good = json()
+        val good = version8Json()
         assertTrue(newFields in good, good)
 
         val read = backups.read(good.replace(newFields, "").encodeToByteArray())
@@ -326,7 +222,7 @@ class BackupRepositoryImplTest {
 
     /** The file with version [number], without `vows` and what follows it, and then [end]. */
     private suspend fun olderFile(number: Int, end: String): String {
-        val good = json()
+        val good = version8Json()
         return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":8", "\"version\":$number") + end + "}"
     }
 
@@ -368,6 +264,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun japaVowsOfOlderFiles_becomeActionsAndKeepTheirDays() = runTest {
+        val memberOfDeletedCount = "{\"groupId\":5,\"countId\":12,\"baseline\":0}"
         // Count 3 has 110 on the 19th; count 12 was deleted and is only in the file for its vow and group 5.
         val file = fileWithJapaVows(
             japaVow(id = 1, countId = 3),
@@ -376,7 +273,7 @@ class BackupRepositoryImplTest {
             japaVow(id = 6, countId = 3, status = "\"ENDED\",\"closedDay\":\"2026-12-20\""),
         )
             .replace("\"amount\":-2}", "\"amount\":-2},{\"countId\":12,\"day\":\"2026-12-20\",\"amount\":11}")
-            .replace("\"baseline\":2}", "\"baseline\":2},{\"groupId\":5,\"countId\":12,\"baseline\":0}")
+            .replace("\"countId\":7,\"baseline\":0}", "\"countId\":7,\"baseline\":0},$memberOfDeletedCount")
 
         val expected = dataBeforeVersion6.copy(
             vows = listOf(
@@ -415,7 +312,7 @@ class BackupRepositoryImplTest {
         assertInvalid(japaVow(1, 3, status = "\"WON\",\"closedDay\":null"))
         // Each version takes only its own kind of vow.
         assertRejected(BackupRejection.INVALID, fileWithJapaVows(japaVow(1, 3), version = 4))
-        assertRejected(BackupRejection.INVALID, json().replace("\"version\":8", "\"version\":3"))
+        assertRejected(BackupRejection.INVALID, version8Json().replace("\"version\":8", "\"version\":3"))
     }
 
     @Test
@@ -450,7 +347,7 @@ class BackupRepositoryImplTest {
     @Test
     fun aVersionFourFileStillRestoresWithoutSilence() = runTest {
         backups.restore(data)
-        val good = json()
+        val good = version8Json()
         val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":8", "\"version\":4") + "}"
         assertEquals(
             dataBeforeVersion6.copy(silence = emptyList()),
@@ -460,7 +357,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun aVersionFiveFileStillRestoresAndKeepsThePhonesBreathChoices() = runTest {
-        val good = json()
+        val good = version8Json()
         val old = good.substring(0, good.indexOf(",\"breath\":")).replace("\"version\":8", "\"version\":5") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
@@ -474,7 +371,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun aVersionSixFileStillRestoresAndKeepsThePhonesOwnShortcuts() = runTest {
-        val good = json()
+        val good = version8Json()
         val old = good.substring(0, good.indexOf(",\"shortcuts\":")).replace("\"version\":8", "\"version\":6") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
@@ -493,7 +390,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun aVersionSevenFileStillRestoresAndLeavesThePhonesWidgetsAlone() = runTest {
-        val good = json()
+        val good = version8Json()
         val old = good.substring(0, good.indexOf(",\"widgets\":")).replace("\"version\":8", "\"version\":7") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
@@ -587,7 +484,7 @@ class BackupRepositoryImplTest {
 
     @Test
     fun aFileFromBeforeTapsStillRestores() = runTest {
-        val old = json().replace(Regex(",\"taps\":\\[[^]]*]"), "")
+        val old = version8Json().replace(Regex(",\"taps\":\\[[^]]*]"), "")
         assertEquals(
             data.silence.map { it.copy(taps = emptyList()) },
             assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data.silence,
@@ -613,7 +510,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":8", "\"version\":0")
+        assertInvalidWith("\"version\":9", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -624,7 +521,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":8", "\"version\":9,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":9", "\"version\":10,\"panchang\":[[{}]]"),
         )
     }
 
@@ -644,7 +541,6 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"done\":108", "\"done\":99999999999")
         assertInvalidWith("\"goal\":108", "\"goal\":-1")
         assertInvalidWith("\"target\":1000", "\"target\":-1")
-        assertInvalidWith("\"baseline\":2", "\"baseline\":-1")
         assertInvalidWith("\"startedAt\":1000", "\"startedAt\":-1")
         assertInvalidWith("\"completedAt\":2000", "\"completedAt\":999999999999999999")
         assertInvalidWith("\"title\":\"Hanuman\"", "\"title\":\"${"x".repeat(10_001)}\"")

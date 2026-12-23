@@ -24,8 +24,6 @@ data class CountGroup(
     val target: Int,
     val targetDate: LocalDate?,
     val createdAt: Instant,
-    /** From an earlier design: nothing sets it any more, but it is still stored and in backup files. */
-    val collapsed: Boolean = false,
 )
 
 /** What the user fills in to create or edit a group. */
@@ -40,11 +38,8 @@ data class GroupInput(
 /** Japa done on one day. */
 data class DayTotal(val day: LocalDate, val amount: Int)
 
-/**
- * A count's membership in a group. Groups count each member's full total, so
- * [baseline] is 0 (kept in storage from an earlier design; subtracted if set).
- */
-data class GroupMember(val groupId: Long, val countId: Long, val baseline: Int)
+/** A count's membership in a group. Groups count each member's full total. */
+data class GroupMember(val groupId: Long, val countId: Long)
 
 /** A group with its members and everything derived for display. */
 data class GroupProgress(
@@ -82,12 +77,11 @@ data class GroupProgress(
             countsById: Map<Long, Count>,
             today: LocalDate,
         ): GroupProgress {
-            val enrolled = members.filter { it.groupId == group.id }
-                .mapNotNull { member -> countsById[member.countId]?.let { it to member.baseline } }
+            val counts = members.filter { it.groupId == group.id }.mapNotNull { countsById[it.countId] }
             return GroupProgress(
                 group = group,
-                counts = enrolled.map { it.first },
-                done = enrolled.sumOf { (count, baseline) -> (count.done - baseline).coerceAtLeast(0) },
+                counts = counts,
+                done = counts.sumOf { it.done },
                 daysLeft = group.targetDate?.let { today.daysUntil(it) },
             )
         }

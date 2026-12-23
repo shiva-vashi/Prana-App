@@ -26,7 +26,7 @@ interface GroupsRepository {
     /** Syncs which groups one count belongs to. */
     suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>): Outcome<Unit>
 
-    /** Resets every member count to 0 and its baseline in this group to 0. */
+    /** Resets every member count to 0. */
     suspend fun reset(id: Long): Outcome<Unit>
 
     suspend fun delete(id: Long, deleteCounts: Boolean): Outcome<Unit>

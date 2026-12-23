@@ -4,8 +4,7 @@ CREATE TABLE japaGroupEntity (
     description TEXT,
     target INTEGER NOT NULL,
     targetDate TEXT,
-    createdAt INTEGER NOT NULL,
-    collapsed INTEGER NOT NULL DEFAULT 0
+    createdAt INTEGER NOT NULL
 );
 
 -- Memberships outlive a deleted count on purpose, so undoing the delete restores
@@ -13,7 +12,6 @@ CREATE TABLE japaGroupEntity (
 CREATE TABLE groupMemberEntity (
     groupId INTEGER NOT NULL,
     countId INTEGER NOT NULL,
-    baseline INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (groupId, countId)
 );
 
@@ -44,8 +42,8 @@ WHERE id = :id;
 
 -- Enroll a count (no-op if already a member). The group counts its full total.
 enroll:
-INSERT OR IGNORE INTO groupMemberEntity(groupId, countId, baseline)
-SELECT :groupId, id, 0 FROM japaCountEntity WHERE id = :countId;
+INSERT OR IGNORE INTO groupMemberEntity(groupId, countId)
+SELECT :groupId, id FROM japaCountEntity WHERE id = :countId;
 
 unenroll:
 DELETE FROM groupMemberEntity
@@ -64,18 +62,13 @@ UPDATE japaCountEntity
 SET done = 0, completedAt = NULL
 WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
 
-resetBaselinesOfGroup:
-UPDATE groupMemberEntity
-SET baseline = 0
-WHERE groupId = :groupId;
-
 -- Backup restore keeps ids, so memberships stay linked.
 restoreGroup:
-INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt, collapsed)
+INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt)
 VALUES ?;
 
 restoreMember:
-INSERT INTO groupMemberEntity(groupId, countId, baseline)
+INSERT INTO groupMemberEntity(groupId, countId)
 VALUES ?;
 
 deleteAllGroups:

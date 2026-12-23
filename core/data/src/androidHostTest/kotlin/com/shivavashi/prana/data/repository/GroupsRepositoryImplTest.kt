@@ -60,14 +60,14 @@ class GroupsRepositoryImplTest {
         assertEquals(id, group.id)
         assertEquals("Family", group.description)
         assertEquals(LocalDate(2026, 12, 20), group.targetDate)
-        assertEquals(0, groups.observeMembers().first().single().baseline)
+        assertEquals(GroupMember(id, a), groups.observeMembers().first().single())
     }
 
     @Test
     fun aCountCreatedInAGroupIsAMemberFromTheStart() = runTest {
         val g = (groups.create(GroupInput("G", null, 10, null, emptySet())) as Outcome.Success).value
         val id = (counts.create("Gayatri", 108, groupId = g) as Outcome.Success).value
-        assertEquals(GroupMember(g, id, baseline = 0), groups.observeMembers().first().single())
+        assertEquals(GroupMember(g, id), groups.observeMembers().first().single())
         assertEquals(108, counts.observeCount(id).first()!!.goal)
     }
 
@@ -103,12 +103,12 @@ class GroupsRepositoryImplTest {
     }
 
     @Test
-    fun resetZeroesCountsAndBaselines() = runTest {
+    fun resetZeroesCountsAndKeepsThemInTheGroup() = runTest {
         val a = count("A", 30)
         val g = (groups.create(GroupInput("G", null, 10, null, setOf(a))) as Outcome.Success).value
         groups.reset(g)
         assertEquals(0, counts.observeCount(a).first()!!.done)
-        assertEquals(0, groups.observeMembers().first().single().baseline)
+        assertEquals(GroupMember(g, a), groups.observeMembers().first().single())
     }
 
     @Test

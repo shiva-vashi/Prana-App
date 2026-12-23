@@ -25,7 +25,7 @@ internal data class BackupJapaVow(
  * The same file with each vow as a single action such as "108 japa", like migration `14.sqm`. The days and
  * memberships of deleted counts that were only there for a vow go; their japa stays in the lotus.
  */
-internal fun BackupFile<BackupJapaVow>.withActions(): BackupFile<BackupVow> {
+internal fun CurrentGroupsFile<BackupJapaVow>.withActions(): CurrentGroupsFile<BackupVow> {
     vows.forEach {
         // It follows a group or a count, not both.
         require(if (it.groupId == null) it.countId > 0 else it.countId == 0L)
@@ -52,7 +52,7 @@ internal fun BackupFile<BackupJapaVow>.withActions(): BackupFile<BackupVow> {
     )
 }
 
-private fun BackupJapaVow.withAction(file: BackupFile<BackupJapaVow>) = BackupVow(
+private fun BackupJapaVow.withAction(file: CurrentGroupsFile<BackupJapaVow>) = BackupVow(
     id = id,
     name = file.groups.find { it.id == groupId }?.name ?: file.counts.find { it.id == countId }?.title ?: countTitle,
     intention = intention,
@@ -68,7 +68,7 @@ private fun BackupJapaVow.withAction(file: BackupFile<BackupJapaVow>) = BackupVo
 )
 
 /** The days on which its japa reached the daily amount. Days are yyyy-MM-dd, so their text sorts by date. */
-private fun BackupJapaVow.keptDaysIn(file: BackupFile<BackupJapaVow>): List<String> {
+private fun BackupJapaVow.keptDaysIn(file: CurrentGroupsFile<BackupJapaVow>): List<String> {
     val followed = file.members.filter { it.groupId == groupId }.map { it.countId }.toSet() + countId
     return file.daily.filter { it.countId in followed && it.day >= startDay }
         .groupBy { it.day }

@@ -48,7 +48,7 @@ workflow.
   Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
 - **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
   the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
-  next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+  next ones you add. Backup files are now version 9. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
 - Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
   after a sitting.
 - Build: Detekt's check for magic numbers now covers the app's code. Before, it skipped `commonMain` and `androidMain`,
@@ -81,6 +81,9 @@ workflow.
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Removed
+- Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
+  groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
+  the id of a deleted one. New backup files leave both out, and older ones still restore.
 - Code only: the `:core:analytics` module, whose crash reporter did nothing. Crash reports, sent only by you, stay as
   they are.
 

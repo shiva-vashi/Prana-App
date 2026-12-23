@@ -1,0 +1,44 @@
+-- Migration v21 -> v22: drops groupMemberEntity.baseline (always 0) and japaGroupEntity.collapsed (never set).
+-- Rebuilds both tables, because the SQLite of Android 12 has no DROP COLUMN.
+ALTER TABLE japaGroupEntity RENAME TO collapsibleGroupEntity;
+
+CREATE TABLE japaGroupEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    target INTEGER NOT NULL,
+    targetDate TEXT,
+    createdAt INTEGER NOT NULL
+);
+
+INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt)
+SELECT id, name, description, target, targetDate, createdAt
+FROM collapsibleGroupEntity;
+
+-- The rename took the last id given out along. Copied back, so that no new group gets a deleted one's id, which a
+-- shortcut may still point at. The copy above left a lower one, or none if there were no groups.
+DELETE FROM sqlite_sequence
+WHERE name = 'japaGroupEntity';
+
+INSERT INTO sqlite_sequence(name, seq)
+SELECT 'japaGroupEntity', seq
+FROM sqlite_sequence
+WHERE name = 'collapsibleGroupEntity';
+
+DROP TABLE collapsibleGroupEntity;
+
+ALTER TABLE groupMemberEntity RENAME TO baselineMemberEntity;
+
+CREATE TABLE groupMemberEntity (
+    groupId INTEGER NOT NULL,
+    countId INTEGER NOT NULL,
+    PRIMARY KEY (groupId, countId)
+);
+
+-- Also the memberships of deleted counts (see JapaGroup.sq), in the order they were made.
+INSERT INTO groupMemberEntity(groupId, countId)
+SELECT groupId, countId
+FROM baselineMemberEntity
+ORDER BY rowid;
+
+DROP TABLE baselineMemberEntity;

@@ -1,6 +1,6 @@
 ---
 title: 9. Architecture decisions
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 9. Architecture decisions
@@ -48,7 +48,7 @@ last_updated: 2026-12-22
 - **Status:** Accepted (supersedes an earlier baseline design)
 - **Source:** [count-groups.md](../plan/count-groups.md)
 - **Context:** The first design counted only japa done after a count joined a group.
-- **Decision:** A group counts each member's whole total. `groupMemberEntity.baseline` stays in the schema and is 0.
+- **Decision:** A group counts each member's whole total. Migration `21.sqm` removed `groupMemberEntity.baseline`, which was always 0.
 - **Consequences:** Adding a count to a group immediately raises the group's progress.
 
 ## ADR-007: Release on GitHub; Google Play on hold
