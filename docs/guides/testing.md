@@ -92,6 +92,8 @@ reads the screen and checks the expected texts.
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
+- **Icons:** on the counter, the Japa list, a new sankalpa and the page to choose shortcuts it checks that the controls
+  have their names, and that no character such as "⚙" is read out for their icons.
 - **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
   real volume keys on the counter, and checks in `dumpsys window` that the app
@@ -113,7 +115,7 @@ reads the screen and checks the expected texts.
   that the choices are remembered, tries a box breath with 6 seconds for each side, and lets
   a half-minute session end by itself. Then it backs up, changes the choices, deletes a count and restores, and
   checks that the choices and Home's shortcut to the last count come back.
-- **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
+- **Sankalpa:** one with two actions, one of them removed and added again: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.
 - **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
@@ -218,7 +220,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Use cases | Use `FakeCountsRepository`, `FakeGroupsRepository` and the other fakes from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `PranaIconsTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |
 

@@ -69,10 +69,6 @@
     <string name="group_ended_short">समाप्त · %1$s कम रहे</string>
     <string name="group_last_day">आख़िरी दिन · %1$s शेष</string>
     <string name="group_days_left_pace">%1$s शेष · ~%2$s/दिन</string>
-    <plurals name="days_count">
-        <item quantity="one">%1$s दिन</item>
-        <item quantity="other">%1$s दिन</item>
-    </plurals>
     <plurals name="counter_malas">
         <item quantity="one">%1$s माला · %2$s / %3$s</item>
         <item quantity="other">%1$s मालाएँ · %2$s / %3$s</item>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -77,7 +79,7 @@ fun GroupScreen(
                         IconButton(
                             onClick = { onOpenInsights.group(progress.group.id) },
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
-                        ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
+                        ) { Icon(PranaIcons.Insights, contentDescription = null) }
                         GroupMenu(
                             actions = PAGE_ACTIONS,
                         ) { onGroupAction(it, progress) }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -108,7 +110,7 @@ fun CountListScreen(
                     IconButton(
                         onClick = { onIntent(CountListIntent.OpenDialog(ListDialog.GlobalSettings)) },
                         modifier = Modifier.testTag(TestTags.SETTINGS).semantics { contentDescription = settingsLabel },
-                    ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
+                    ) { Icon(PranaIcons.Settings, contentDescription = null) }
                     IconButton(
                         // A restore there replaces everything, so a pending Undo must not outlive it.
                         onClick = {
@@ -116,7 +118,7 @@ fun CountListScreen(
                             onOpenMore()
                         },
                         modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
-                    ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
+                    ) { Icon(PranaIcons.Bars, contentDescription = null) }
                 },
             )
         },

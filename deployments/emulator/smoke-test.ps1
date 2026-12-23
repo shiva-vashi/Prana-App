@@ -827,6 +827,8 @@ $count = 'Smoke Count'
 $count2 = 'Smoke Two'
 $group = 'Smoke Group'
 $eyes = 'Counting with eyes closed.'
+# Controls have drawn icons, so that screen readers say only their names and never one of these characters.
+$signs = '←', '📊', '↺', '=⚙', '=≡', '⋮', '✕'
 $lq = [char]0x201C; $rq = [char]0x201D   # the snackbar's curly quotes
 $core = @(
     @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
@@ -834,10 +836,10 @@ $core = @(
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }
     @{ Name = 'Add menu'; Do = 'tap'; Arg = 'Add'; Expect = '=New count', '=New group' }
     @{ Name = 'New count opens counter'; Do = 'tap'; Arg = 'New count'; Expect = '=0', 'japa done', '=Undo one', '=Add one' }
-    @{ Name = 'Add one counts 1'; Do = 'tap'; Arg = 'Add one'; Expect = '=1', 'japa done' }
+    @{ Name = 'Add one counts 1'; Do = 'tap'; Arg = 'Add one'; Expect = '=1', 'japa done', '=Back', '=Insights', '=Reset to 0', '=Settings'; Absent = $signs }
     @{ Name = 'Counter settings dialog'; Do = 'tap'; Arg = 'Settings'; Expect = 'Goal (empty = none)', '=View', 'Default (Big Plus)', '=Click sound', '=Haptics', '=Cancel' }
     @{ Name = 'Counter settings cancel'; Do = 'tap'; Arg = 'Cancel'; Expect = '=Add one'; Absent = 'Goal (empty = none)' }
-    @{ Name = 'Back to list'; Do = 'back'; Expect = '=Japa', '=Add' }
+    @{ Name = 'Back to list'; Do = 'back'; Expect = '=Japa', '=Add', '=Settings', '=More', '=More options'; Absent = $signs + '=+' }
     @{ Name = 'Row menu'; Do = 'menuFor'; Arg = '^1 · Started', 'More options'; Expect = '=Rename', 'Groups…', '=Settings', '=Reset to 0', '=Delete' }
     @{ Name = 'Rename dialog'; Do = 'tap'; Arg = 'Rename'; Expect = '=Title', '=Save', '=Cancel' }
     @{ Name = 'Type new title'; Do = 'type'; Arg = 'Title', $count; Expect = "=$count" }
@@ -1064,7 +1066,9 @@ $sankalpa = @(
     @{ Name = 'New sankalpa'; Do = 'tap'; Arg = 'New sankalpa'; Expect = '=Name', '=Action 1', '=Add an action'; Checked = '21 days'; Disabled = 'Begin today'; Absent = '=Action 2' }
     @{ Name = 'Name'; Do = 'fill'; Arg = 'Name', $vow; Expect = "=$vow"; Disabled = 'Begin today' }
     @{ Name = 'First action'; Do = 'fill'; Arg = 'Action 1', 'Light the lamp'; Expect = '=Light the lamp'; Enabled = 'Begin today' }
-    @{ Name = 'Add an action'; Do = 'tap'; Arg = 'Add an action'; Expect = '=Action 2' }
+    @{ Name = 'Add an action'; Do = 'tap'; Arg = 'Add an action'; Expect = '=Action 2', '=Remove action 1', '=Remove action 2'; Absent = $signs }
+    @{ Name = 'Remove the second action'; Do = 'tap'; Arg = 'Remove action 2'; Expect = '=Light the lamp'; Absent = '=Action 2', '=Remove action 1' }
+    @{ Name = 'Add it again'; Do = 'tap'; Arg = 'Add an action'; Expect = '=Action 2' }
     @{ Name = 'Second action'; Do = 'fill'; Arg = 'Action 2', 'Read one shloka'; Expect = '=Read one shloka'; Enabled = 'Begin today' }
     @{ Name = 'Own length'; Do = 'fill'; Arg = 'Days', '33'; Expect = '=33'; Unchecked = '21 days', '40 days', '108 days'; Enabled = 'Begin today' }
     @{ Name = 'No days'; Do = 'fill'; Arg = 'Days', '0'; Expect = "=$daysError"; Disabled = 'Begin today' }
@@ -1151,7 +1155,7 @@ $reminders = @(
 $shortcuts = @(
     $start
     @{ Name = 'The first shortcuts'; Do = 'run'; Arg = { $null = Wait-For 'their order' { Test-ShortcutOrder 'Silence insights' 'Reminders' } } }
-    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up', '=Japa · 1 chosen', '=Sankalpa · none chosen'; Absent = '=Add a reminder', '=All counts' }
+    @{ Name = 'Touch and hold one'; Do = 'run'; Arg = { Invoke-LongPress 'Reminders' }; Expect = '=Shortcuts', '=On Home, in this order', '=Move Reminders up', '=Japa · 1 chosen', '=Sankalpa · none chosen'; Absent = '=Add a reminder', '=All counts', '↑', '↓', '=≡', '▸', '▾' }
     @{ Name = 'Open a group'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=All counts'; Unchecked = 'All counts' }
     @{ Name = 'Close it again'; Do = 'run'; Arg = { Switch-ShortcutGroup 'Japa' }; Expect = '=Japa · 1 chosen'; Absent = '=All counts' }
     @{ Name = 'Move it up'; Do = 'tap'; Arg = 'Move Reminders up' }

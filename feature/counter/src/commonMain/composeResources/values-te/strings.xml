@@ -69,10 +69,6 @@
     <string name="group_ended_short">ముగిసింది · %1$s తక్కువ</string>
     <string name="group_last_day">చివరి రోజు · ఇంకా %1$s</string>
     <string name="group_days_left_pace">%1$s మిగిలి · ~%2$s/రోజు</string>
-    <plurals name="days_count">
-        <item quantity="one">%1$s రోజు</item>
-        <item quantity="other">%1$s రోజులు</item>
-    </plurals>
     <plurals name="counter_malas">
         <item quantity="one">%1$s మాల · %2$s / %3$s</item>
         <item quantity="other">%1$s మాలలు · %2$s / %3$s</item>

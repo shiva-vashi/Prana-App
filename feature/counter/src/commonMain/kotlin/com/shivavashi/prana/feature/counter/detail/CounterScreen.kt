@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
@@ -127,19 +129,19 @@ fun CounterScreen(
                         IconButton(
                             onClick = onOpenInsights,
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
-                        ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
+                        ) { Icon(PranaIcons.Insights, contentDescription = null) }
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
                                 modifier = Modifier.semantics { contentDescription = resetLabel },
-                            ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                            ) { Icon(PranaIcons.Reset, contentDescription = null) }
                         }
                         IconButton(
                             onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) },
                             modifier = Modifier
                                 .testTag(TestTags.SETTINGS)
                                 .semantics { contentDescription = settingsLabel },
-                        ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
+                        ) { Icon(PranaIcons.Settings, contentDescription = null) }
                     }
                 },
             )

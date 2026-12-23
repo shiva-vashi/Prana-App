@@ -3,6 +3,7 @@ package com.shivavashi.prana.designsystem
 import androidx.compose.runtime.Composable
 import com.shivavashi.prana.designsystem.generated.resources.Res
 import com.shivavashi.prana.designsystem.generated.resources.date_day
+import com.shivavashi.prana.designsystem.generated.resources.days_count
 import com.shivavashi.prana.designsystem.generated.resources.month_1
 import com.shivavashi.prana.designsystem.generated.resources.month_10
 import com.shivavashi.prana.designsystem.generated.resources.month_11
@@ -20,6 +21,7 @@ import com.shivavashi.prana.designsystem.generated.resources.time_pm
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.math.ceil
@@ -34,6 +36,10 @@ fun formatCount(value: Long): String {
     val grouped = digits.reversed().chunked(GROUP).joinToString(",").reversed()
     return if (value < 0) "−$grouped" else grouped
 }
+
+/** "1 day" or "1,080 days", in the app's language. */
+@Composable
+fun formatDays(count: Int): String = pluralStringResource(Res.plurals.days_count, count, formatCount(count))
 
 /** "3 Nov 2026", in the app's language. */
 @Composable

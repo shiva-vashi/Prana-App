@@ -69,10 +69,6 @@
     <string name="silence_stat_quiet">Sessions without thoughts</string>
     <string name="silence_stat_recent">Thoughts per 10 min, last 30 days</string>
     <string name="silence_stat_earlier">The 30 days before</string>
-    <plurals name="silence_days">
-        <item quantity="one">%1$s day</item>
-        <item quantity="other">%1$s days</item>
-    </plurals>
     <string name="silence_history">Past sessions</string>
     <!-- %1$s and %2$s are times such as 10:00: how long it was, and how long it was meant to be. -->
     <string name="silence_row_time">%1$s of %2$s</string>

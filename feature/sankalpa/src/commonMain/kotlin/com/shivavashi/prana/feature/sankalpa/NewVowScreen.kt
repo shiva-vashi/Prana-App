@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
@@ -125,7 +127,7 @@ private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
                 IconButton(
                     onClick = { onIntent(NewVowIntent.RemoveAction(index)) },
                     modifier = Modifier.semantics { contentDescription = label },
-                ) { Text("✕", style = MaterialTheme.typography.titleMedium) }
+                ) { Icon(PranaIcons.Close, contentDescription = null) }
             }
         }
     }

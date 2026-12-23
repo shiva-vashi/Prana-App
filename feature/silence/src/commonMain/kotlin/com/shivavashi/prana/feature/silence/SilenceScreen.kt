@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -56,6 +57,7 @@ import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
@@ -176,7 +178,7 @@ private fun TopBar(actions: SilenceActions) {
             IconButton(
                 onClick = actions.onInsights,
                 modifier = Modifier.semantics { contentDescription = insightsLabel }.testTag(SilenceTags.INSIGHTS),
-            ) { Text("📊", style = MaterialTheme.typography.titleLarge) }
+            ) { Icon(PranaIcons.Insights, contentDescription = null) }
         },
     )
 }

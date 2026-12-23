@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -183,21 +185,21 @@ private fun OrderRow(
         }
         val up = stringResource(Res.string.order_up, item.name)
         val down = stringResource(Res.string.order_down, item.name)
-        MoveButton("↑", up, OrderListTags.UP_PREFIX + item.id, isEnabled = !isFirst) { onMove(-1) }
-        MoveButton("↓", down, OrderListTags.DOWN_PREFIX + item.id, isEnabled = !isLast) { onMove(1) }
+        MoveButton(PranaIcons.ArrowUp, up, OrderListTags.UP_PREFIX + item.id, isEnabled = !isFirst) { onMove(-1) }
+        MoveButton(PranaIcons.ArrowDown, down, OrderListTags.DOWN_PREFIX + item.id, isEnabled = !isLast) { onMove(1) }
         // Screen readers have the arrows instead.
         Box(
             contentAlignment = Alignment.Center,
             modifier = handle.size(48.dp).clearAndSetSemantics { testTag = OrderListTags.HANDLE_PREFIX + item.id },
-        ) { Text("≡", style = MaterialTheme.typography.titleLarge) }
+        ) { Icon(PranaIcons.Bars, contentDescription = null) }
     }
 }
 
 @Composable
-private fun MoveButton(sign: String, label: String, tag: String, isEnabled: Boolean, onClick: () -> Unit) {
+private fun MoveButton(icon: ImageVector, label: String, tag: String, isEnabled: Boolean, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
         enabled = isEnabled,
         modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
-    ) { Text(sign, Modifier.clearAndSetSemantics {}) }
+    ) { Icon(icon, contentDescription = null) }
 }

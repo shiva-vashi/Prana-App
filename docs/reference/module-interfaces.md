@@ -348,12 +348,14 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 
 | Function | Does |
 | --- | --- |
-| `BackButton(onClick, modifier)` | The "←" of a page's top bar, read out as "Back" |
+| `PranaIcons` | The icons on controls, such as `PranaIcons.Settings`. Draw them with Material's `Icon`, which gives them the colour of the text around them, and `contentDescription = null`: the control says its name. `Back` and `ChevronRight` turn around in right-to-left layouts |
+| `BackButton(onClick, modifier)` | The back arrow of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
 | `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
 | `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off; the whole row is the switch, so screen readers say its label |
+| `StatRow(label, value)` | One number of an insights page with its name; screen readers say both at once |
 | `OrderList(items, onMove, modifier)` | A short list to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
-| `formatCount`, `formatDay`, `formatTime`, `formatClock` | "1,080", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
+| `formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock` | "1,080", "12 days", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

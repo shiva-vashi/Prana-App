@@ -40,6 +40,9 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Icons:** the buttons for back, insights, reset, settings, menus, adding, removing and moving have drawn icons instead of
+  characters such as "⚙", so they look the same on every phone and follow the light or dark theme.
+- The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
 - **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
   Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
 - **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and

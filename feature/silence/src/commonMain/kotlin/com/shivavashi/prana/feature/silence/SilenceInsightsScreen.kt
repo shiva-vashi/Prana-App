@@ -41,16 +41,17 @@ import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.StatRow
 import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
+import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.SilenceStats
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.action_delete
 import com.shivavashi.prana.feature.silence.generated.resources.action_save
-import com.shivavashi.prana.feature.silence.generated.resources.silence_days
 import com.shivavashi.prana.feature.silence.generated.resources.silence_delete_body
 import com.shivavashi.prana.feature.silence.generated.resources.silence_delete_title
 import com.shivavashi.prana.feature.silence.generated.resources.silence_edit_title
@@ -72,7 +73,6 @@ import com.shivavashi.prana.feature.silence.generated.resources.silence_stat_ses
 import com.shivavashi.prana.feature.silence.generated.resources.silence_stat_streak
 import com.shivavashi.prana.model.SilenceSession
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -163,24 +163,13 @@ private fun <T : Enum<T>> Choices(
 private fun Stats(stats: SilenceStats) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat(Res.string.silence_stat_sessions, formatCount(stats.sessions))
-            Stat(Res.string.silence_stat_streak, days(stats.currentStreak))
-            Stat(Res.string.silence_stat_longest, days(stats.longestStreak))
-            Stat(Res.string.silence_stat_quiet, formatCount(stats.withoutThoughts))
-            Stat(Res.string.silence_stat_recent, stats.recentThoughts?.let(::formatValue) ?: "–")
-            Stat(Res.string.silence_stat_earlier, stats.earlierThoughts?.let(::formatValue) ?: "–")
+            StatRow(stringResource(Res.string.silence_stat_sessions), formatCount(stats.sessions))
+            StatRow(stringResource(Res.string.silence_stat_streak), formatDays(stats.currentStreak))
+            StatRow(stringResource(Res.string.silence_stat_longest), formatDays(stats.longestStreak))
+            StatRow(stringResource(Res.string.silence_stat_quiet), formatCount(stats.withoutThoughts))
+            StatRow(stringResource(Res.string.silence_stat_recent), stats.recentThoughts?.let(::formatValue) ?: "–")
+            StatRow(stringResource(Res.string.silence_stat_earlier), stats.earlierThoughts?.let(::formatValue) ?: "–")
         }
-    }
-}
-
-@Composable
-private fun days(value: Int): String = pluralStringResource(Res.plurals.silence_days, value, formatCount(value))
-
-@Composable
-private fun Stat(label: StringResource, value: String) {
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall)
     }
 }
 

@@ -1,0 +1,163 @@
+package com.shivavashi.prana.designsystem
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/**
+ * The icons on the app's controls, the same on every phone, which characters such as "⚙" are not. Draw them with
+ * Material's `Icon`, which gives them the colour of the text around them. The control says its name to screen
+ * readers, so the icon's own `contentDescription` is null. Those that point back or forward turn around in
+ * right-to-left layouts.
+ */
+object PranaIcons {
+    val Back: ImageVector by lazy {
+        icon("Back", isDirectional = true) {
+            stroke {
+                line(20f, 12f, 5f, 12f)
+                line(12f, 5f, 5f, 12f, 12f, 19f)
+            }
+        }
+    }
+
+    val ArrowUp: ImageVector by lazy {
+        icon("ArrowUp") {
+            stroke {
+                line(12f, 20f, 12f, 5f)
+                line(5f, 12f, 12f, 5f, 19f, 12f)
+            }
+        }
+    }
+
+    val ArrowDown: ImageVector by lazy {
+        icon("ArrowDown") {
+            stroke {
+                line(12f, 4f, 12f, 19f)
+                line(5f, 12f, 12f, 19f, 19f, 12f)
+            }
+        }
+    }
+
+    val ChevronRight: ImageVector by lazy {
+        icon("ChevronRight", isDirectional = true) { stroke { line(9f, 6f, 15f, 12f, 9f, 18f) } }
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        icon("ChevronDown") { stroke { line(6f, 9f, 12f, 15f, 18f, 9f) } }
+    }
+
+    /** Three lines: the More page, and the handle to drag a row by. */
+    val Bars: ImageVector by lazy {
+        icon("Bars") {
+            stroke {
+                line(4f, 6f, 20f, 6f)
+                line(4f, 12f, 20f, 12f)
+                line(4f, 18f, 20f, 18f)
+            }
+        }
+    }
+
+    /** Three dots, for a menu. */
+    val More: ImageVector by lazy {
+        icon("More") {
+            stroke {
+                circle(12f, 5f, radius = 1f)
+                circle(12f, 12f, radius = 1f)
+                circle(12f, 19f, radius = 1f)
+            }
+        }
+    }
+
+    val Add: ImageVector by lazy {
+        icon("Add") {
+            stroke {
+                line(12f, 5f, 12f, 19f)
+                line(5f, 12f, 19f, 12f)
+            }
+        }
+    }
+
+    val Close: ImageVector by lazy {
+        icon("Close") {
+            stroke {
+                line(6f, 6f, 18f, 18f)
+                line(18f, 6f, 6f, 18f)
+            }
+        }
+    }
+
+    /** A bar chart. */
+    val Insights: ImageVector by lazy {
+        icon("Insights") {
+            stroke(width = 4f, cap = StrokeCap.Butt) {
+                line(6f, 20f, 6f, 10f)
+                line(12f, 20f, 12f, 4f)
+                line(18f, 20f, 18f, 13f)
+            }
+        }
+    }
+
+    /** An arrow that runs back around a circle. */
+    val Reset: ImageVector by lazy {
+        icon("Reset") {
+            stroke {
+                moveTo(12f, 6f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = true, isPositiveArc = true, 5f, 13f)
+                line(15f, 3f, 12f, 6f, 15f, 9f)
+            }
+        }
+    }
+
+    /** A gear: a ring with eight teeth. */
+    val Settings: ImageVector by lazy {
+        icon("Settings") {
+            stroke(width = 3f) { circle(12f, 12f, radius = 5.5f) }
+            stroke(width = 3.5f, cap = StrokeCap.Butt) {
+                line(12f, 6f, 12f, 2f)
+                line(16.2f, 7.8f, 19.1f, 4.9f)
+                line(18f, 12f, 22f, 12f)
+                line(16.2f, 16.2f, 19.1f, 19.1f)
+                line(12f, 18f, 12f, 22f)
+                line(7.8f, 16.2f, 4.9f, 19.1f)
+                line(6f, 12f, 2f, 12f)
+                line(7.8f, 7.8f, 4.9f, 4.9f)
+            }
+        }
+    }
+}
+
+private fun icon(name: String, isDirectional: Boolean = false, draw: ImageVector.Builder.() -> Unit): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = isDirectional).apply(draw).build()
+
+/** Black, because `Icon` puts its own colour over it. */
+private fun ImageVector.Builder.stroke(
+    width: Float = 2f,
+    cap: StrokeCap = StrokeCap.Round,
+    draw: PathBuilder.() -> Unit,
+) {
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = width,
+        strokeLineCap = cap,
+        strokeLineJoin = StrokeJoin.Round,
+        pathBuilder = draw,
+    )
+}
+
+/** From one point to the next, each an x and a y. */
+private fun PathBuilder.line(vararg points: Float) {
+    moveTo(points[0], points[1])
+    for (i in 2..<points.size step 2) lineTo(points[i], points[i + 1])
+}
+
+private fun PathBuilder.circle(x: Float, y: Float, radius: Float) {
+    moveTo(x - radius, y)
+    arcToRelative(radius, radius, 0f, isMoreThanHalf = true, isPositiveArc = true, 2 * radius, 0f)
+    arcToRelative(radius, radius, 0f, isMoreThanHalf = true, isPositiveArc = true, -2 * radius, 0f)
+    close()
+}
