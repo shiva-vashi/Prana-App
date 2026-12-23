@@ -56,6 +56,7 @@
 - **Silence:** sit until the bell, tap when a thought comes, then see when they
   came on a ring of beads, and your calm over 30, 90 or 360 days
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
+- **In English, Hindi and Telugu**
 - **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account
 - **Offline and private:** everything is stored locally with SQLDelight

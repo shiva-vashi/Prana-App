@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Prana</string>
     <string name="error_storage">Couldn't save — please try again.</string>
 
     <!-- More pages -->
@@ -15,6 +16,9 @@
     <string name="more_share_text">%1$s — %2$s Download it here: %3$s</string>
     <string name="settings_title">Settings</string>
     <string name="more_settings_sub">Counting, sound, vibration, screen and theme</string>
+    <string name="more_language">Language</string>
+    <!-- Each language in its own script, so that it can be found from any other. -->
+    <string name="more_language_sub">English, हिन्दी, తెలుగు</string>
     <string name="reminder_title">Reminders</string>
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>

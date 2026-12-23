@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.formatCount
+import com.shivavashi.prana.designsystem.formatMonth
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
@@ -249,7 +250,7 @@ private fun DayColumn(
             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            if (showMonth) monthShort(day.day) else "",
+            if (showMonth) formatMonth(day.day.month) else "",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -327,8 +328,6 @@ private fun compact(value: Int): String = when {
     value >= THOUSAND -> "${value / THOUSAND}.${value % THOUSAND / (THOUSAND / 10)}k"
     else -> value.toString()
 }
-
-private fun monthShort(day: LocalDate): String = day.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
 
 private const val PERCENT = 100
 private const val THOUSAND = 1_000

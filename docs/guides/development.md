@@ -1,6 +1,6 @@
 ---
 title: Development guide
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Development guide
@@ -75,8 +75,18 @@ build.
 - **Privacy policy:** its text is in the `strings.xml` of `:feature:settings` (`privacy_*`). Keep it in sync with
   [privacy-policy.md](../privacy-policy.md).
 
-To add a language, create `values-<code>/strings.xml` (for example `values-hi`) with
-the same names. Any string it leaves out falls back to English.
+The app is in English, Hindi (`values-hi`) and Telugu (`values-te`). A new or changed text goes in all three.
+`TranslationsTest` fails when a translation is missing or loses a placeholder. Only the text of the privacy policy stays
+in English; a text without a translation falls back to English.
+
+To add a language:
+
+1. Create `values-<code>/strings.xml` in every module that has `values/strings.xml`, with the same names. That includes
+   the month names of `:core:designsystem` and the short day names of `:feature:reminder`.
+2. Add its code to `localeFilters` in `androidApp/build.gradle.kts`, to `res/xml/locales_config.xml`, to
+   `CFBundleLocalizations` in `iosApp/Info.plist` and to `TranslationsTest`.
+3. Add its own name to `more_language_sub` in every language.
+4. Look at every page in it on the emulator, and have a native speaker read it.
 
 ## Changing the database
 

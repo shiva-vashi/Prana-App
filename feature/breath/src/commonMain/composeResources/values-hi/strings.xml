@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="breath_title">श्वास</string>
+    <string name="breath_pattern_header">लय</string>
+    <string name="breath_even">समान श्वास</string>
+    <string name="breath_even_sub">4 तक साँस लें, 4 तक छोड़ें</string>
+    <string name="breath_box">बॉक्स श्वास</string>
+    <string name="breath_box_sub">%1$s तक साँस लें, %1$s तक रोकें, %1$s तक छोड़ें, %1$s तक रोकें</string>
+    <string name="breath_box_seconds_label">हर चरण के सेकंड</string>
+    <string name="breath_seconds_error">%1$s से %2$s तक कोई संख्या लिखें।</string>
+    <string name="breath_om">ॐ जप</string>
+    <string name="breath_om_sub">4 तक साँस लें, फिर %1$s तक अ, %2$s तक उ, %3$s तक म, 4 तक विश्राम</string>
+    <string name="breath_om_seconds_label">पूरे ॐ के सेकंड</string>
+    <string name="breath_seconds">%1$s से॰</string>
+    <string name="breath_length_header">अवधि</string>
+    <string name="breath_minutes">%1$s मिनट</string>
+    <string name="breath_minutes_label">मिनट</string>
+    <string name="breath_minutes_error">%1$s से %2$s तक कोई संख्या लिखें।</string>
+    <string name="breath_dizzy">चक्कर आए तो रुक जाएँ और सामान्य रूप से साँस लें।</string>
+    <string name="breath_start">शुरू करें</string>
+    <string name="breath_inhale">साँस लें</string>
+    <string name="breath_hold">रोकें</string>
+    <string name="breath_exhale">साँस छोड़ें</string>
+    <string name="breath_chant_a">अ</string>
+    <string name="breath_chant_u">उ</string>
+    <string name="breath_chant_m">म</string>
+    <string name="breath_om_sign">ॐ</string>
+    <string name="breath_rest">विश्राम</string>
+    <string name="breath_paused">रुका हुआ</string>
+    <string name="breath_time_left">%1$s शेष</string>
+    <string name="breath_pause">विराम</string>
+    <string name="breath_resume">जारी रखें</string>
+    <string name="breath_stop">समाप्त करें</string>
+    <string name="breath_finished">सत्र पूरा हुआ</string>
+    <string name="breath_finished_sub">कुछ पल शांत बैठें और साँस को सहज चलने दें।</string>
+    <string name="breath_done">हो गया</string>
+</resources>

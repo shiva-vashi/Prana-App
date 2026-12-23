@@ -19,6 +19,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.error_storage
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_language
+import com.shivavashi.prana.feature.settings.generated.resources.more_language_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_reminder_sub
 import com.shivavashi.prana.feature.settings.generated.resources.reminder_title
 import com.shivavashi.prana.feature.settings.generated.resources.settings_title
@@ -44,6 +46,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val actions = rememberPlatformActions()
     val snackbar = remember { SnackbarHostState() }
     MessageEffect(Res.string.error_storage.takeIf { state.saveFailed }, snackbar) {
         viewModel.onIntent(SettingsIntent.MessageShown)
@@ -56,6 +59,14 @@ fun SettingsScreen(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            if (actions.canChooseLanguage) {
+                MoreRow(
+                    "🌐",
+                    stringResource(Res.string.more_language),
+                    stringResource(Res.string.more_language_sub),
+                    MoreTags.LANGUAGE,
+                ) { actions.openLanguageSettings() }
+            }
             MoreRow(
                 "⏰",
                 stringResource(Res.string.reminder_title),

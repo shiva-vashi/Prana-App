@@ -17,6 +17,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import com.shivavashi.prana.R
 import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.feature.silence.SilenceAlarm
@@ -50,7 +51,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
     private val vibrator: Vibrator = this.context.getSystemService(VibratorManager::class.java).defaultVibrator
 
     // By name: a channel keeps this address for ever, and an app update can change the number in R.
-    private val bell = Uri.parse("android.resource://${this.context.packageName}/raw/silence_bell")
+    private val bell = "android.resource://${this.context.packageName}/raw/silence_bell".toUri()
     private var isRinging = false
 
     /** Only while notifications are off. */

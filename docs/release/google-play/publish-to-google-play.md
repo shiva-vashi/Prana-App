@@ -1,6 +1,6 @@
 # Publish Prana to Google Play — First-Time Guide
 
-> **Planned.** You need a developer account and, for a personal account, a 14-day closed test with 12+ testers.
+> **Planned.** You need a developer account of the right type (**settle this first, see Step 1**) and, for a personal account, a 14-day closed test with 12+ testers.
 >
 > **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
 > - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one, and back it up first: GitHub's `KEYSTORE_BASE64` secret can't be read back.
@@ -19,9 +19,10 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App version 1.1.0 | `gradle/libs.versions.toml` | ✅ |
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
-| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but without the newest sections until `improvements` is merged into `main`. Merge before you submit |
+| Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
+| Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
-| Screenshots + feature graphic | `docs/release/google-play/` | ✅ |
+| Phone and foldable screenshots + feature graphic | `docs/release/google-play/` | ✅ |
 | Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
 
 ---
@@ -29,12 +30,27 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 ## Step 1 — Create a Google Play developer account (one time)
 
 1. Go to **play.google.com/console** and sign in with the Google account you want to own the app. It can be **shiva.vashi.hari@gmail.com**.
-2. Choose **Yourself** (personal account).
+2. Choose the account type, see below. **Ask Google before you pay.**
 3. Pay the **one-time US$25** fee.
 4. Verify your identity. Google asks for ID and may take a few days.
 5. Verify a phone number and the contact email.
 
-> A personal account shows your **legal name** as the developer on the Play Store.
+### Personal or organization?
+
+Google's rules don't say clearly which one Prana needs:
+
+- "Health apps, such as Medical apps and Human Subjects Research apps" [must use an **organization** account](https://support.google.com/googleplay/android-developer/answer/10788890).
+- Prana is not a medical app. But Google's [list of health apps](https://support.google.com/googleplay/android-developer/answer/13996367) also names stress management and meditation, which is what Breathe and Silence are.
+
+So ask [Play Console support](https://support.google.com/googleplay/android-developer/gethelp) (you must be signed in; if it wants a developer account first, ask in the [developer community](https://support.google.com/googleplay/android-developer/community)): *"My app is a mantra counter with a breathing timer and a meditation timer. It is not medical. In the health apps declaration I will choose Stress Management, Relaxation, Mental Acuity. Do I need an organization account?"* Keep the answer.
+
+| | Personal | Organization |
+|---|---|---|
+| Needs | Your ID | A registered organization and its [D-U-N-S number](https://support.google.com/googleplay/android-developer/answer/13634885) |
+| Shown on Google Play | Your **legal name** | The organization's name |
+| Closed test with 12 testers (Step 7) | Required | Google asks it only of personal accounts |
+
+Don't choose "no health features" in the declaration to get around this. Breathe and Silence are in the store text, so the answer would be wrong, and Google can remove an app for that.
 
 ## Step 2 — Put the privacy policy online (done)
 
@@ -110,7 +126,8 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 | **Government app** | No |
 | **Financial features** | None |
 | **Health apps** | **Stress Management, Relaxation, Mental Acuity**, for Breathe and Silence. No medical advice, no Health Connect. Keep the health note in the store description: Google's health policy asks for it. |
-| **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots |
+| **Store listing** | Paste from `docs/release/google-play/store-listing.md`, upload the icon, feature graphic and screenshots. Then **Manage translations**: add Hindi and Telugu from [store-listing-translations.md](store-listing-translations.md) |
+| **Trader status** | [Every account must answer this](https://support.google.com/googleplay/android-developer/answer/17594752) by 1 February 2027, and a new one at once: are you a trader under EEA and UK law? The question is under **Manage account → Account details → About you**, and each app confirms it under **App content**. Decide for yourself: Google Play shows a trader's address and phone number to everyone |
 | **App category** | Lifestyle; contact email shiva.vashi.hari@gmail.com |
 
 **Data safety answers:**
@@ -121,6 +138,8 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 
 ## Step 7 — Closed test (required for new personal accounts)
 
+> With an organization account you may skip this, unless Play Console asks for it.
+
 Google requires new personal developer accounts to run a **closed test with at least 12 testers for 14 days in a row** before going public.
 
 1. **Testing → Closed testing → Create track.** Name it `Friends`.
@@ -128,7 +147,7 @@ Google requires new personal developer accounts to run a **closed test with at l
 3. **Create new release → upload** `androidApp-release.aab`.
    - When asked about **Play App Signing**, choose what you decided at the top of this page: the existing key keeps updates working for people who have the GitHub app, and **Use Google-generated key** doesn't.
    - Release name: `1.1.0`
-   - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500).
+   - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500), and the Hindi and Telugu ones from [store-listing-translations.md](store-listing-translations.md).
 4. **Review → Start rollout.** Google reviews it, usually within 1–3 days.
 5. Share the **opt-in link** from the track page with your testers. Each must open it, tap **Become a tester**, and install the app.
 6. Testers keep it installed for **14 days**. Ask them for feedback (they can use **More → Send feedback**).
@@ -153,6 +172,18 @@ After 14 days, Play Console unlocks **Apply for production**.
 2. Add a line to `CHANGELOG.md`.
 3. Merge to `main`, run App Release and download the `.aab` (Step 4).
 4. **Play Console → Production → Create new release**, upload, then roll out.
+
+## Google's next deadlines
+
+Checked on 23 December 2026 against Google's [policy deadlines](https://support.google.com/googleplay/android-developer/table/12921780). Look there again before each release.
+
+| From | What Google asks | Prana |
+|---|---|---|
+| 1 February 2027 | Trader status declared | ⚠️ yours to answer (Step 6) |
+| 15 February 2027 | [Memory limits](https://support.google.com/googleplay/android-developer/answer/18852573), and optimized code in apps with more than 10 MB of it | ✅ 5 MB of code, optimized by R8. Memory is only measured once people use the app: see **Android vitals** |
+| April 2027 | [Layouts that fill every screen](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) and keep their place when it is turned or unfolded | ✅ checked in foldable and landscape sizes |
+| April 2027 | 3 foldable screenshots besides the phone ones | ✅ in `screenshots/foldable/` |
+| August 2027 | Target Android 17 (API 37) | ✅ |
 
 ## Common problems
 

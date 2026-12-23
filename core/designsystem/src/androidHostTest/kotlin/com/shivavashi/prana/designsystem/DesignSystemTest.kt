@@ -47,7 +47,22 @@ class DesignSystemTest {
     }
 
     @Test
-    fun formatDay_hasNoLeadingZero() = assertEquals("3 Nov 2026", formatDay(LocalDate(2026, 11, 3)))
+    fun formatDay_hasNoLeadingZero() = assertDay("3 Nov 2026")
+
+    @Test
+    @Config(qualifiers = "hi")
+    fun formatDay_inHindi() = assertDay("3 नव॰ 2026")
+
+    @Test
+    @Config(qualifiers = "te")
+    fun formatDay_inTelugu() = assertDay("3 నవం 2026")
+
+    private fun assertDay(expected: String) = runComposeUiTest {
+        var text = ""
+        setContent { text = formatDay(LocalDate(2026, 11, 3)) }
+        waitForIdle()
+        assertEquals(expected, text)
+    }
 
     @Test
     fun formatTime_followsThePhonesClock() = runComposeUiTest {

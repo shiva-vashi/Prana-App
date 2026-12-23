@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_ok">ठीक है</string>
+    <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="reminder_title">रिमाइंडर</string>
+    <string name="reminder_intro">अपने चुने हुए समय और दिनों पर एक सौम्य याद पाएँ। ऐप खोलने के लिए उस पर टैप करें।</string>
+    <string name="reminder_add">रिमाइंडर जोड़ें</string>
+    <string name="reminder_max">आप ज़्यादा से ज़्यादा %1$s रिमाइंडर रख सकते हैं।</string>
+    <string name="reminder_switch">%1$s का रिमाइंडर</string>
+    <string name="reminder_change_time">समय बदलें</string>
+    <string name="reminder_repeat">दिन में बार-बार</string>
+    <string name="reminder_every">हर</string>
+    <string name="reminder_minutes">मिनट</string>
+    <string name="reminder_hours">घंटे</string>
+    <string name="reminder_every_error">10 मिनट से 12 घंटे के बीच चुनें।</string>
+    <string name="reminder_until">कब तक</string>
+    <string name="reminder_until_error">%1$s के बाद का समय चुनें।</string>
+    <string name="reminder_times">दिन में %1$s बार, सिर्फ़ %2$s से %3$s तक</string>
+    <string name="reminder_repeat_limited">फ़ोन सिर्फ़ अगले रिमाइंडर रखता है, ज़्यादा से ज़्यादा 64। वे आते रहें, इसके लिए कभी-कभी प्राण खोलें।</string>
+    <string name="reminder_remove">हटाएँ</string>
+    <string name="day_1">सोमवार</string>
+    <string name="day_2">मंगलवार</string>
+    <string name="day_3">बुधवार</string>
+    <string name="day_4">गुरुवार</string>
+    <string name="day_5">शुक्रवार</string>
+    <string name="day_6">शनिवार</string>
+    <string name="day_7">रविवार</string>
+    <string name="day_short_1">सो</string>
+    <string name="day_short_2">मं</string>
+    <string name="day_short_3">बु</string>
+    <string name="day_short_4">गु</string>
+    <string name="day_short_5">शु</string>
+    <string name="day_short_6">श</string>
+    <string name="day_short_7">र</string>
+    <string name="reminder_for">किसके लिए: %1$s</string>
+    <string name="reminder_for_title">किसकी याद दिलाएँ</string>
+    <string name="reminder_for_any">कोई भी जप</string>
+    <string name="reminder_for_ended">एक संकल्प जो समाप्त हो चुका है</string>
+    <string name="reminder_vow_skips">उस दिन का सब कुछ पूरा हो जाए तो संकल्प का रिमाइंडर नहीं आता, और संकल्प समाप्त होने पर बंद हो जाता है।</string>
+    <string name="reminder_vow_repeats">संकल्प का रिमाइंडर संकल्प समाप्त होने पर बंद हो जाता है। यह उन दिनों भी आता है जब आप सब कुछ पूरा कर चुके हों।</string>
+    <string name="reminder_over">यह रिमाइंडर अब नहीं आता। याद के लिए कुछ और चुनें, या इसे हटा दें।</string>
+    <string name="reminder_time_title">रिमाइंडर का समय</string>
+    <string name="reminder_late">रिमाइंडर थोड़ी देर से आ सकते हैं, कभी-कभी एक घंटे तक: बैटरी बचाने के लिए समय फ़ोन चुनता है।</string>
+    <string name="reminder_refused">रिमाइंडर बंद है, क्योंकि प्राण को सूचनाएँ दिखाने की अनुमति नहीं है। रिमाइंडर के लिए फ़ोन की सेटिंग में सूचनाओं की अनुमति दें, फिर उन्हें यहाँ चालू करें।</string>
+    <string name="reminder_blocked">आपके रिमाइंडर चालू हैं, पर दिखाए नहीं जा सकते, क्योंकि प्राण को सूचनाएँ दिखाने की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमति दें।</string>
+    <string name="reminder_open_settings">सेटिंग खोलें</string>
+    <string name="reminder_notification_title">जप का समय</string>
+    <string name="reminder_notification_text">आज की साधना के लिए एक शांत पल।</string>
+    <string name="reminder_notification_vow_title">आज का आपका संकल्प</string>
+    <string name="reminder_notification_vow_text">आज की साधना आपकी प्रतीक्षा कर रही है।</string>
+</resources>

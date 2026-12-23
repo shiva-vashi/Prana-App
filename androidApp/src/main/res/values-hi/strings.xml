@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="app_name">प्राण</string>
+    <string name="reminder_channel_name">रिमाइंडर</string>
+    <string name="reminder_channel_description">ऐप में आपके चुने हुए समय और दिनों पर।</string>
+    <string name="reminder_title">जप का समय</string>
+    <string name="reminder_text">आज की साधना के लिए एक शांत पल।</string>
+    <string name="reminder_vow_title">आज का आपका संकल्प</string>
+    <string name="reminder_vow_text">आज की साधना आपकी प्रतीक्षा कर रही है।</string>
+    <string name="silence_channel_name">मौन की घंटी</string>
+    <string name="silence_channel_description">आपका शुरू किया हुआ मौन पूरा होने पर बजती है।</string>
+    <string name="silence_alarm_title">आपका मौन पूरा हुआ</string>
+    <string name="silence_alarm_text">कैसा रहा, यह लिखने के लिए प्राण खोलें।</string>
+</resources>

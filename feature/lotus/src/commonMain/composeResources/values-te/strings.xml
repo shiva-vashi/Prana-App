@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="lotus_title">కమలాల కొలను</string>
+    <string name="action_cancel">రద్దు చేయండి</string>
+    <string name="action_save">సేవ్ చేయండి</string>
+    <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="section_red">ఎరుపు</string>
+    <string name="section_yellow">పసుపు</string>
+    <string name="section_blue">నీలం</string>
+    <string name="section_violet">ఊదా</string>
+    <string name="section_red_title">ఎరుపు · మూలాధార</string>
+    <string name="section_yellow_title">పసుపు · మణిపూర (నాభి)</string>
+    <string name="section_blue_title">నీలం · విశుద్ధ (కంఠం)</string>
+    <string name="section_violet_title">ఊదా · సహస్రార (శిరస్సు)</string>
+    <string name="section_red_meaning">ఆధారం, స్థిరత్వం</string>
+    <string name="section_yellow_meaning">శక్తి, సంకల్ప బలం</string>
+    <string name="section_blue_meaning">వ్యక్తీకరణ, సత్యం</string>
+    <string name="section_violet_meaning">చైతన్యం, స్పష్టత</string>
+    <string name="pond_description">నాలుగు రంగుల కమలాలున్న కొలను. వికసించిన పూలు: ఎరుపు %1$s, పసుపు %2$s, నీలం %3$s, ఊదా %4$s. దీపాలు: %5$s.</string>
+    <string name="pond_section_description">%1$s, వికసించిన పూలు: %2$s</string>
+    <string name="pond_total">%1$s జపం</string>
+    <string name="pond_next_red">తదుపరి ఎరుపు పువ్వు: ఇంకా %1$s జపం</string>
+    <string name="pond_next">తదుపరి పువ్వు: ఇంకా %1$s జపం</string>
+    <string name="pond_hint">నీటిని తాకండి, లేదా ఒక రంగును నొక్కి ఆ పూలను మాత్రమే చూడండి.</string>
+    <string name="pond_growing">పెరుగుతోంది: %2$sలో %1$s జపం</string>
+    <string name="pond_not_drawn">ఇక్కడ చూపని మరో %1$s పూలు</string>
+    <string name="pond_cleared">%1$s పూర్తయింది: దాని 100 పూలు కలిసి %2$s రంగులో ఒక కొత్త పువ్వు అయ్యాయి.</string>
+    <string name="pond_zoom_in">పెద్దది చేయండి</string>
+    <string name="pond_zoom_out">చిన్నది చేయండి</string>
+    <string name="pond_all">అన్ని పూలు</string>
+    <string name="pond_whole">మొత్తం కొలను</string>
+    <string name="summary_title">సారాంశం</string>
+    <string name="summary_edit">మొత్తాన్ని మార్చండి</string>
+    <string name="summary_added">మీరు కలిపిన %1$s ఇందులో ఉన్నాయి</string>
+    <string name="summary_left_out">మీరు తగ్గించిన %1$s ఇందులో లేవు</string>
+    <string name="summary_bloomed">వికసించినవి: %1$s · %2$s జపం</string>
+    <string name="summary_diyas">దీపాలు</string>
+    <string name="summary_diyas_count">పూర్తయిన సంకల్పాలు: %1$s</string>
+    <string name="summary_explanation">మీ జపమంతా కొలనును పెంచుతుంది, ప్రతి జపం నాలుగు రంగుల తదుపరి పువ్వుకూ లెక్కకు వస్తుంది. ఒక రంగులో 100 పూలు అయినప్పుడు, అవి తదుపరి రంగులో ఒక పువ్వు అవుతాయి. జపం చేయని రోజు ఏదీ తగ్గదు, ఒక లెక్కను తొలగించినా తగ్గదు.</string>
+    <string name="edit_title">మొత్తాన్ని మార్చండి</string>
+    <string name="edit_body">యాప్ రాకముందు చేసిన జపం కోసం, లేదా కొలను పెరగడం చూడడం కోసం. కొలను మాత్రమే మారుతుంది: మీ లెక్కలు, సంకల్పాలు అలాగే ఉంటాయి, కొత్త జపం దీనికి కలుస్తుంది.</string>
+    <string name="edit_label">కొలనులో జపం</string>
+    <string name="edit_limit">0 నుండి %1$s వరకు</string>
+    <string name="edit_undo">నమోదైన నా జపాన్ని వాడండి</string>
+</resources>

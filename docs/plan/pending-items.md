@@ -1,6 +1,6 @@
 ---
 title: Pending items
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Pending items
@@ -77,7 +77,8 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Texts Google Play asks for.** The health note is in the store text and on the About page, and the privacy
   policy says how long data is kept and how it is protected.
 - [ ] **Publish on Google Play.** Follow the
-  [guide](../release/google-play/publish-to-google-play.md), and settle the signing key first.
+  [guide](../release/google-play/publish-to-google-play.md), and settle two things first: the signing key, and whether
+  Google wants an organization account (Step 1).
 - [x] **Point the app at Google Play.** On Android, Share Prana and Check for updates open the Play
   page. The iOS app has no store page and still opens GitHub. **Don't run App Release for users
   before the listing is live**, or both links lead to a missing page.
@@ -93,7 +94,9 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
   ([known issue](../architecture/11-risks.md#known-issues)).
-- [ ] Other languages. **On hold by choice**, so don't start this without asking.
+- [x] Hindi and Telugu, in the app and the store listing.
+- [ ] A native speaker reads the Hindi and Telugu texts, the health note above all. Do this before the release.
+- [ ] More languages. Ask before starting one.
 
 ## Already done
 

@@ -33,6 +33,13 @@ android {
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
+    // The app's own languages, also in res/xml/locales_config.xml. Without this, the libraries' translations make
+    // Google Play list 80 languages.
+    androidResources.localeFilters += listOf("en", "hi", "te")
+
+    // Every phone gets all languages, so that changing the language works offline.
+    bundle.language.enableSplit = false
+
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
         // Robolectric unit tests read the app's texts and the bell.
@@ -84,6 +91,13 @@ val checkUploadKey = tasks.register("checkUploadKey") {
     }
 }
 tasks.matching { it.name == "buildReleasePreBundle" }.configureEach { dependsOn(checkUploadKey) }
+
+// TranslationsTest reads the texts of every module.
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        rootProject.fileTree(".") { include("*/src/**/values*/strings.xml", "*/*/src/**/values*/strings.xml") },
+    ).withPropertyName("texts").withPathSensitivity(PathSensitivity.RELATIVE)
+}
 
 dependencies {
     implementation(projects.composeApp)

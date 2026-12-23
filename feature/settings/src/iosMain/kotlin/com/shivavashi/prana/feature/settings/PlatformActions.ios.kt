@@ -14,6 +14,7 @@ import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
 import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIDevice
 import platform.posix.uname
 import platform.posix.utsname
@@ -46,6 +47,10 @@ private class IosPlatformActions : PlatformActions {
     override fun openUrl(url: String) {
         NSURL.URLWithString(url)?.let(::open)
     }
+
+    override val canChooseLanguage: Boolean = true
+
+    override fun openLanguageSettings() = openUrl(UIApplicationOpenSettingsURLString)
 
     override fun shareText(text: String) = presentShareSheet(text)
 

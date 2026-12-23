@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="sankalpa_title">సంకల్పం</string>
+    <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="sankalpa_empty">సంకల్పం ఒక వ్రతం: మీరు ఎంచుకున్నన్ని రోజులు ప్రతిరోజూ చేసే పనులు. ప్రతిరోజూ ఇక్కడ వాటికి టిక్ పెట్టండి. 21, 40, 108 రోజులు సంప్రదాయం.</string>
+    <string name="sankalpa_new">కొత్త సంకల్పం</string>
+    <string name="sankalpa_past">గతంలోవి</string>
+    <string name="vow_day">%2$sలో %1$sవ రోజు</string>
+    <string name="vow_today">ఈ రోజు</string>
+    <string name="vow_today_kept">ఈ రోజు: పాటించారు ✓</string>
+    <string name="vow_yesterday">నిన్న</string>
+    <string name="vow_yesterday_kept">నిన్న: పాటించారు ✓</string>
+    <string name="vow_yesterday_show">నిన్నటిని చూపండి</string>
+    <string name="vow_yesterday_hide">నిన్నటిని దాచండి</string>
+    <string name="vow_finished">అన్ని రోజులూ పూర్తయ్యాయి 🙏 తదుపరి సారి ఈ పేజీ తెరిచినప్పుడు ఇది “గతంలోవి”కి వెళ్తుంది.</string>
+    <string name="vow_kept_missed">పాటించినవి: %1$s · తప్పినవి: %2$s</string>
+    <string name="vow_restarts">మళ్లీ ప్రారంభం: %1$s</string>
+    <string name="vow_restart_rule">ఒక రోజు తప్పితే ఇది మళ్లీ 1వ రోజు నుండి మొదలవుతుంది.</string>
+    <string name="vow_last_day">చివరి రోజు: %1$s</string>
+    <string name="vow_end">ముందే ముగించండి</string>
+    <string name="vow_completed">సంకల్పం పూర్తయింది 🙏</string>
+    <string name="vow_ended">ముగిసింది</string>
+    <string name="vow_terms">%1$s రోజుల పాటు ప్రతిరోజూ:</string>
+    <string name="vow_dates">%1$s నుండి %2$s వరకు</string>
+    <string name="vow_share">షేర్ చేయండి</string>
+    <string name="vow_remove">తీసివేయండి</string>
+    <string name="vow_share_text">🙏 సంకల్పం పూర్తయింది: %1$s, %2$s రోజుల పాటు. పాటించిన రోజులు: %2$sలో %3$s.</string>
+    <string name="vow_end_title">ఈ సంకల్పాన్ని ముగించాలా?</string>
+    <string name="vow_end_body">ఇప్పటి వరకు పాటించిన రోజులతో ఇది “గతంలోవి”కి వెళ్తుంది, మళ్లీ కొనసాగించలేరు.</string>
+    <string name="vow_remove_title">ఈ సంకల్పాన్ని తీసివేయాలా?</string>
+    <string name="vow_remove_body">దీన్ని తిరిగి తీసుకురాలేరు.</string>
+    <string name="vow_remove_completed_body">దీని దీపం కూడా మీ కమలాల కొలను నుండి తొలగిపోతుంది. దీన్ని తిరిగి తీసుకురాలేరు.</string>
+    <string name="new_name">పేరు</string>
+    <string name="new_name_hint">ఉదాహరణ: ఉదయం సాధన</string>
+    <string name="new_actions_header">ప్రతిరోజూ ఏం చేయాలి</string>
+    <string name="new_action">పని %1$s</string>
+    <string name="new_action_hint">ఉదాహరణ: దీపం వెలిగించడం. అన్ని పనులకూ టిక్ పెట్టినప్పుడు ఆ రోజు పాటించినట్లు.</string>
+    <string name="new_action_add">పని జోడించండి</string>
+    <string name="new_action_remove">పని %1$s తీసివేయండి</string>
+    <string name="new_number_error">1 నుండి %1$s వరకు ఒక సంఖ్య రాయండి.</string>
+    <string name="new_length_header">వ్యవధి</string>
+    <string name="new_length">రోజులు</string>
+    <string name="new_days">%1$s రోజులు</string>
+    <string name="new_intention">ఉద్దేశం</string>
+    <string name="new_intention_hint">మీరు ఈ సంకల్పం ఎందుకు చేస్తున్నారు? ఇది మీకు మాత్రమే కనిపిస్తుంది.</string>
+    <string name="new_restart">ఒక రోజు తప్పితే మళ్లీ ప్రారంభించండి</string>
+    <string name="new_restart_sub">సంప్రదాయ పద్ధతి: ఒక రోజు తప్పితే మళ్లీ 1వ రోజు నుండి. లేకపోతే ఆ రోజు గుర్తించబడి, సంకల్పం కొనసాగుతుంది.</string>
+    <string name="new_begin">ఈ రోజే ప్రారంభించండి</string>
+</resources>

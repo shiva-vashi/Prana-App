@@ -72,6 +72,11 @@ class LotusScreenshotsTest {
     @Test
     fun oneColour() = pond("pond_section", LotusGrowth(1_234_567), open = PondSection.YELLOW)
 
+    /** On its side the phone shows the words beside the pond, not under it. */
+    @Test
+    @Config(qualifiers = "+land")
+    fun pondOnItsSide() = pond("pond_landscape", LotusGrowth(1_234_567, diyas = 1))
+
     /** As deep as two fingers can zoom, where plants and flowers are still sharp. */
     @OptIn(ExperimentalTestApi::class)
     @Test

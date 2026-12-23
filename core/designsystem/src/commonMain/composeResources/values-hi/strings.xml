@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="action_back">वापस</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="time_am">%1$s AM</string>
+    <string name="time_pm">%1$s PM</string>
+    <string name="date_day">%1$s %2$s %3$s</string>
+    <string name="month_1">जन॰</string>
+    <string name="month_2">फ़र॰</string>
+    <string name="month_3">मार्च</string>
+    <string name="month_4">अप्रैल</string>
+    <string name="month_5">मई</string>
+    <string name="month_6">जून</string>
+    <string name="month_7">जुल॰</string>
+    <string name="month_8">अग॰</string>
+    <string name="month_9">सित॰</string>
+    <string name="month_10">अक्तू॰</string>
+    <string name="month_11">नव॰</string>
+    <string name="month_12">दिस॰</string>
+</resources>

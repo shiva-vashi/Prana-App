@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="sankalpa_title">संकल्प</string>
+    <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="sankalpa_empty">संकल्प एक व्रत है: वे काम जो आप अपने चुने हुए दिनों तक हर दिन करते हैं। हर दिन यहाँ उन पर निशान लगाएँ। 21, 40 और 108 दिन पारंपरिक हैं।</string>
+    <string name="sankalpa_new">नया संकल्प</string>
+    <string name="sankalpa_past">पिछले</string>
+    <string name="vow_day">%2$s में से दिन %1$s</string>
+    <string name="vow_today">आज</string>
+    <string name="vow_today_kept">आज: निभाया ✓</string>
+    <string name="vow_yesterday">कल</string>
+    <string name="vow_yesterday_kept">कल: निभाया ✓</string>
+    <string name="vow_yesterday_show">बीता कल दिखाएँ</string>
+    <string name="vow_yesterday_hide">बीता कल छिपाएँ</string>
+    <string name="vow_finished">सभी दिन पूरे हुए 🙏 अगली बार यह पेज खोलने पर यह “पिछले” में चला जाएगा।</string>
+    <string name="vow_kept_missed">निभाए: %1$s · छूटे: %2$s</string>
+    <string name="vow_restarts">फिर से शुरू: %1$s</string>
+    <string name="vow_restart_rule">एक दिन छूटने पर यह फिर दिन 1 से शुरू होता है।</string>
+    <string name="vow_last_day">आख़िरी दिन: %1$s</string>
+    <string name="vow_end">पहले समाप्त करें</string>
+    <string name="vow_completed">संकल्प पूरा हुआ 🙏</string>
+    <string name="vow_ended">समाप्त</string>
+    <string name="vow_terms">%1$s दिनों तक हर दिन:</string>
+    <string name="vow_dates">%1$s से %2$s तक</string>
+    <string name="vow_share">साझा करें</string>
+    <string name="vow_remove">हटाएँ</string>
+    <string name="vow_share_text">🙏 संकल्प पूरा हुआ: %1$s, %2$s दिनों के लिए। निभाए दिन: %2$s में से %3$s।</string>
+    <string name="vow_end_title">यह संकल्प समाप्त करें?</string>
+    <string name="vow_end_body">यह अब तक निभाए दिनों के साथ “पिछले” में चला जाएगा, और इसे जारी नहीं रखा जा सकेगा।</string>
+    <string name="vow_remove_title">यह संकल्प हटाएँ?</string>
+    <string name="vow_remove_body">इसे वापस नहीं लाया जा सकता।</string>
+    <string name="vow_remove_completed_body">इसका दीप भी आपके कमल सरोवर से हट जाएगा। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="new_name">नाम</string>
+    <string name="new_name_hint">उदाहरण: सुबह की साधना</string>
+    <string name="new_actions_header">हर दिन क्या करना है</string>
+    <string name="new_action">कार्य %1$s</string>
+    <string name="new_action_hint">उदाहरण: दीप जलाना। सभी कार्यों पर निशान लगने पर दिन निभाया माना जाता है।</string>
+    <string name="new_action_add">कार्य जोड़ें</string>
+    <string name="new_action_remove">कार्य %1$s हटाएँ</string>
+    <string name="new_number_error">1 से %1$s तक कोई संख्या लिखें।</string>
+    <string name="new_length_header">अवधि</string>
+    <string name="new_length">दिन</string>
+    <string name="new_days">%1$s दिन</string>
+    <string name="new_intention">उद्देश्य</string>
+    <string name="new_intention_hint">आप यह संकल्प क्यों ले रहे हैं? यह सिर्फ़ आपको दिखता है।</string>
+    <string name="new_restart">एक दिन छूटने पर फिर से शुरू करें</string>
+    <string name="new_restart_sub">पारंपरिक तरीका: एक दिन छूटे तो फिर दिन 1 से। नहीं तो उस दिन पर निशान लगता है और संकल्प चलता रहता है।</string>
+    <string name="new_begin">आज से शुरू करें</string>
+</resources>

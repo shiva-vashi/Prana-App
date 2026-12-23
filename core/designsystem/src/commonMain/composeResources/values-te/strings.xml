@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="action_back">వెనుకకు</string>
+    <string name="action_cancel">రద్దు చేయండి</string>
+    <string name="time_am">%1$s AM</string>
+    <string name="time_pm">%1$s PM</string>
+    <string name="date_day">%1$s %2$s %3$s</string>
+    <string name="month_1">జన</string>
+    <string name="month_2">ఫిబ్ర</string>
+    <string name="month_3">మార్చి</string>
+    <string name="month_4">ఏప్రి</string>
+    <string name="month_5">మే</string>
+    <string name="month_6">జూన్</string>
+    <string name="month_7">జులై</string>
+    <string name="month_8">ఆగ</string>
+    <string name="month_9">సెప్టెం</string>
+    <string name="month_10">అక్టో</string>
+    <string name="month_11">నవం</string>
+    <string name="month_12">డిసెం</string>
+</resources>

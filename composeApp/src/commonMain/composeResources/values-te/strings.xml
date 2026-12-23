@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="home_title">ప్రాణ</string>
+    <string name="home_japa">జపం</string>
+    <string name="home_japa_sub">మీ లెక్కలు, సమూహాలు</string>
+    <string name="home_sankalpa">సంకల్పం</string>
+    <string name="home_sankalpa_sub">ప్రతిరోజూ పాటించే వ్రతం</string>
+    <string name="home_breath">శ్వాస</string>
+    <string name="home_breath_sub">ప్రశాంత శ్వాస, ఓం</string>
+    <string name="home_silence">మౌనం</string>
+    <string name="home_silence_sub">నిశ్శబ్దంగా కూర్చోండి, మీ ప్రశాంతత పెరగడం చూడండి</string>
+    <string name="home_lotus">కమలం</string>
+    <string name="home_lotus_sub">మీ జపంతో వికసిస్తుంది</string>
+    <string name="home_more">మరిన్ని</string>
+    <string name="home_more_sub">అభిప్రాయం, గోప్యత, యాప్ గురించి</string>
+</resources>

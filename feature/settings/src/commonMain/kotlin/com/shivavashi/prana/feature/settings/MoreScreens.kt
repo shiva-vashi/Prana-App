@@ -34,6 +34,7 @@ import com.shivavashi.prana.feature.settings.generated.resources.about_descripti
 import com.shivavashi.prana.feature.settings.generated.resources.about_health
 import com.shivavashi.prana.feature.settings.generated.resources.about_made_by
 import com.shivavashi.prana.feature.settings.generated.resources.about_tagline
+import com.shivavashi.prana.feature.settings.generated.resources.app_name
 import com.shivavashi.prana.feature.settings.generated.resources.feedback_details
 import com.shivavashi.prana.feature.settings.generated.resources.library_line
 import com.shivavashi.prana.feature.settings.generated.resources.licences_apache
@@ -74,13 +75,14 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
     val actions = rememberPlatformActions()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val feedbackSubject = stringResource(Res.string.more_feedback_subject, AppInfo.NAME, actions.appVersion)
+    val appName = stringResource(Res.string.app_name)
+    val feedbackSubject = stringResource(Res.string.more_feedback_subject, appName, actions.appVersion)
     val feedbackDetails =
-        stringResource(Res.string.feedback_details, AppInfo.NAME, actions.appVersion, actions.deviceInfo)
+        stringResource(Res.string.feedback_details, appName, actions.appVersion, actions.deviceInfo)
     val shareText =
         stringResource(
             Res.string.more_share_text,
-            AppInfo.NAME,
+            appName,
             stringResource(Res.string.about_tagline),
             actions.downloadUrl,
         )
@@ -113,7 +115,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
             item {
                 MoreRow(
                     "↗",
-                    stringResource(Res.string.more_share, AppInfo.NAME),
+                    stringResource(Res.string.more_share, appName),
                     stringResource(Res.string.more_share_sub),
                 ) {
                     actions.shareText(shareText)
@@ -219,7 +221,11 @@ fun AboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Text("🪷", style = MaterialTheme.typography.displayMedium)
             Spacer(Modifier.height(8.dp))
-            Text(AppInfo.NAME, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(Res.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
             Text(
                 stringResource(Res.string.more_version, actions.appVersion),
                 style = MaterialTheme.typography.bodyMedium,
@@ -251,7 +257,7 @@ fun AboutScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                stringResource(Res.string.about_health, AppInfo.NAME),
+                stringResource(Res.string.about_health, stringResource(Res.string.app_name)),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -266,7 +272,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text(
-                    stringResource(Res.string.licences_intro, AppInfo.NAME),
+                    stringResource(Res.string.licences_intro, stringResource(Res.string.app_name)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -316,6 +322,7 @@ object MoreTags {
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
     const val SETTINGS = "more_settings"
+    const val LANGUAGE = "more_language"
     const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"
     const val PRIVACY_TEXT = "privacy_text"
