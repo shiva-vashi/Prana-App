@@ -181,4 +181,4 @@ private const val RING_WIDTH = 9f
 private const val RING_TRACK = 0.35f
 private const val RING_LIGHTER = 0.35f
 private const val TOP = -90f
-private const val FULL_TURN = 360f
+internal const val FULL_TURN = 360f

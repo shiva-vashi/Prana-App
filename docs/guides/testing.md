@@ -42,7 +42,7 @@ starts the `prana_pixel` emulator if needed, builds and installs the debug app,
 then opens Home, and taps through the Japa list,
 counter, row and sort menus, global settings, More
 (reminders, privacy, about, licences) and a group with its Insights, and then through
-the Settings page, Breathe, Sankalpa, Lotus, the reminders' choices, Home's shortcuts
+the Settings page, Breathe, Silence, Sankalpa, Lotus, the reminders' choices, Home's shortcuts
 and the home screen widget. After each step it
 reads the screen and checks the expected texts.
 
@@ -52,7 +52,7 @@ reads the screen and checks the expected texts.
 
 - `-SkipBuild` reuses the last debug APK.
 - `-Part` runs only some parts, each on its own data: `Core`, `Settings`, `Breathe`,
-  `Sankalpa`, `Lotus`, `Reminders`, `Shortcuts`,
+  `Silence`, `Sankalpa`, `Lotus`, `Reminders`, `Shortcuts`,
   `Widget`. To run only those your change touches:
 
   ```powershell
@@ -64,16 +64,17 @@ reads the screen and checks the expected texts.
   (from `JAVA_HOME`, or else the PATH) and the newest SDK platform and build tools, into
   `deployments/emulator/out/reader/`, and runs it on the emulator. Nothing is installed.
 - It turns the emulator's animations off, except while Breathe runs, and sets them back at the
-  end. A run stopped with Ctrl+C leaves them off: check them in Developer options.
+  end, also after Ctrl+C. A run that was killed leaves them off: check them in Developer options.
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is
   on screen, saves a screenshot to `deployments/emulator/out/` (gitignored) and
   skips the rest. The crash log (`logcat -b crash`) must be empty at the end.
   The script exits 1 on any failure.
-- It creates "Smoke Count", "Smoke Two" and "Smoke Group" and deletes them, so the
-  emulator keeps its data. A run that stops early can leave them behind:
-  delete them by hand.
+- It sets up its own data, so it doesn't matter what is in the debug app: it puts the app's data aside, starts every
+  part with an empty app, and puts the data back at the end, also after a failed step or Ctrl+C. The data waits in
+  `before-smoke.tar` in the app's own folder. If the run was killed, the next one says so and puts it back. Until then
+  the app holds test data, and what you add to it is lost.
 - `type` taps a field, waits until the keyboard is fully open (keys sent
   earlier can be lost), clears the field and types, and tries again (up to 3
   times) if the field doesn't hold exactly the typed text. It leaves the
@@ -84,7 +85,7 @@ reads the screen and checks the expected texts.
 - **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
   alarm is set, fires it with the app open, which must show nothing, then with the app left, reads the
   notification and taps it to open the app,
-  then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
+  then removes the reminder and checks the alarm is gone. Each run first takes
   the debug app's notification permission back, so that the app asks for it.
   - Only the system may fire the alarm, so that step briefly runs adb as root.
     This works on the `google_apis` image the setup scripts install, not on a
@@ -92,6 +93,8 @@ reads the screen and checks the expected texts.
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
+- **Icons:** on the counter, the Japa list, a new sankalpa and the page to choose shortcuts it checks that the controls
+  have their names, and that no character such as "⚙" is read out for their icons.
 - **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
   real volume keys on the counter, and checks in `dumpsys window` that the app
@@ -101,9 +104,7 @@ reads the screen and checks the expected texts.
   and leaves once by holding and once with Back. Vibrations can't be checked there.
 - **Back up and restore:** it saves a backup through Android's file picker, adds
   one japa, restores the backup and checks that the old count is back. It then
-  damages the file and checks that it is refused. The restore replaces the debug
-  app's data with the backup taken moments before, so the emulator's own counts
-  come back. The run deletes the file it made and no other.
+  damages the file and checks that it is refused. The run deletes the file it made and no other.
   - The picker must be showing Downloads. It opens in the folder last used.
 - **Settings page:** it changes the click sound and the theme, starts the app again, and
   checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
@@ -113,9 +114,8 @@ reads the screen and checks the expected texts.
   that the choices are remembered, tries a box breath with 6 seconds for each side, and lets
   a half-minute session end by itself. Then it backs up, changes the choices, deletes a count and restores, and
   checks that the choices and Home's shortcut to the last count come back.
-- **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
+- **Sankalpa:** one with two actions, one of them removed and added again: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
-  It needs a debug app without sankalpas and reminders.
 - **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
   out again. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
@@ -137,9 +137,14 @@ reads the screen and checks the expected texts.
   Add the debug app's widget to the launcher's first page by hand once; without it this part fails and says so.
 - **Shortcuts:** it touches and holds one, checks that the groups start closed, opens and closes one, changes the
   order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.
-- **Home's shortcuts:** every run uses the first ones, because the steps look for them. The emulator's own choice, and
-  the widget's buttons and size, are put back at the end. A run stopped with Ctrl+C doesn't put them back.
-- **Silence** isn't in the smoke test yet. Unit tests cover its course, its bell and its pages.
+- **Home's shortcuts:** every part starts with the first ones, as in a new app. The widget's size is put back at the end.
+- **Groups from the counter:** it makes a group from the counter's settings, closes the app the way the system does while
+  its form is open, and checks that the form comes back with what was typed. Then the counter shows the group, until the
+  count is taken out of it.
+- **Silence:** it refuses 0 minutes, starts a sitting, taps for a thought and ends early. It changes the form with the
+  − and + buttons and a note, closes the app the way the system does, and checks that the form comes back. It saves the
+  form, checks that the next sitting starts with an empty one and discards that, and deletes the saved sitting in the
+  insights. The bell is only in the unit tests.
 - To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`
@@ -214,11 +219,12 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 
 | Layer | Approach |
 | --- | --- |
-| Model (`GroupProgress`, `GroupShare`, `vowProgress`) | Plain unit tests on pure functions |
+| Model (`GroupProgress`, `GroupShare`, `vowProgress`, `CountChange`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository`, `FakeGroupsRepository` and the other fakes from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `PranaIconsTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| A page with two ViewModels | The page's host with both ViewModels over fakes, for what they do together: closing a dialog and saving, one message for the errors of both (`CounterPageTest`, `SilencePageTest`) |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |
 

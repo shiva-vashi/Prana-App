@@ -4,6 +4,7 @@ import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
@@ -60,9 +61,11 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override suspend fun rename(id: Long, title: String) = update(id) { it.copy(title = title) }
 
-    override suspend fun adjust(id: Long, delta: Int) = write {
+    override suspend fun adjust(id: Long, delta: Int): Outcome<CountChange?> = write {
+        val before = counts.find { it.id == id }
         update(id) { if (it.isCompleted) it else it.copy(done = (it.done + delta).coerceAtLeast(0)) }
         if (delta > 0) lastCounted.value = id
+        before?.let { CountChange(it.done, counts.first { count -> count.id == id }.done, it.goal) }
     }
 
     override suspend fun setDone(id: Long, done: Int) =
@@ -104,9 +107,8 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
         countsState.value = countsState.value.map { if (it.id == id) transform(it) else it }
     }
 
-    private inline fun write(block: () -> Unit): Outcome<Unit> {
+    private inline fun <T> write(block: () -> T): Outcome<T> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
-        block()
-        return Outcome.Success(Unit)
+        return Outcome.Success(block())
     }
 }

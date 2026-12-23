@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionNineteen() {
-        assertEquals(21L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionTwentyTwo() {
+        assertEquals(22L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -86,8 +86,7 @@ class PranaDatabaseSchemaTest {
         val db = PranaDatabase(driver)
         db.japaGroupQueries.insertGroup("Navaratri", null, 1000, "2026-12-20", 0)
         db.japaGroupQueries.enroll(groupId = 1, countId = 1)
-        val member = db.japaGroupQueries.selectMembers().executeAsOne()
-        assertEquals(0L, member.baseline)
+        assertEquals(GroupMemberEntity(1, 1), db.japaGroupQueries.selectMembers().executeAsOne())
     }
 
     @Test
@@ -384,6 +383,188 @@ class PranaDatabaseSchemaTest {
         assertEquals(migrated, tables("shortcutsEntity"))
     }
 
+    /** A database of v21, made by every migration since the first version. */
+    private fun createV21() {
+        exec(V1_SESSION_TABLE)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 21)
+    }
+
+    /** Every table with a row, groups that share members, and the members of a deleted count and group. */
+    private fun fillV21() {
+        exec(
+            "INSERT INTO japaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt) " +
+                "VALUES (1, 'गायत्री', 108, 108, 7, 'CLASSIC', 0, 1, 9), (2, 'B', 5, NULL, 8, NULL, NULL, NULL, NULL);",
+        )
+        exec(
+            "INSERT INTO japaGroupEntity(id, name, description, target, targetDate, createdAt, collapsed) VALUES " +
+                "(2, 'నవరాత్రి ''నవ''', '$LONG_TEXT', 99999999, '2026-12-31', 1797847200000, 0), " +
+                "(5, 'Shared', NULL, 1, NULL, 0, 1), (6, '', '', 0, NULL, 3, 0), (9, 'Newest', NULL, 1, NULL, 4, 0);",
+        )
+        // Not in the order of the ids: a group shows its counts in the order they joined.
+        exec(
+            "INSERT INTO groupMemberEntity(groupId, countId, baseline) VALUES " +
+                "(5, 2, 0), (5, 1, 0), (2, 1, 0), (2, 77, 0), (9, 1, 0);",
+        )
+        exec("DELETE FROM groupMemberEntity WHERE groupId = 9;")
+        exec("DELETE FROM japaGroupEntity WHERE id = 9;")
+        exec("INSERT INTO dailyCountEntity VALUES (1, '2026-12-22', 108), (77, '2026-12-22', -3);")
+        exec("INSERT INTO lastCountedEntity VALUES (0, 2);")
+        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 1, 0);")
+        exec(
+            "INSERT INTO sankalpaEntity(id, name, intention, lengthDays, startDay, restartOnMiss) " +
+                "VALUES (4, 'V', '', 9, '2026-12-22', 0);",
+        )
+        exec("INSERT INTO sankalpaActionEntity VALUES (4, 0, 'Lamp');")
+        exec("INSERT INTO sankalpaTickEntity VALUES (4, '2026-12-22', 0);")
+        exec("INSERT INTO lotusEntity VALUES (0, 7, 5, 12);")
+        exec("INSERT INTO reminderEntity VALUES (3, 1, 390, 127, 4, 45, 1260);")
+        exec("INSERT INTO silenceEntity VALUES (1, 7, '2026-12-22', 600, 480, 4, 2, 'calm', '7,300');")
+        exec("INSERT INTO breathEntity VALUES (0, 'OM', 6, 21, 0.5);")
+        exec("INSERT INTO shortcutsEntity VALUES (0, 'group:2 group:9');")
+    }
+
+    @Test
+    fun migrationFromV21KeepsEveryRowAndValue() {
+        createV21()
+        fillV21()
+        val before = tableNames(driver).associateWith { rows(it, columnsOf(it) - setOf("collapsed", "baseline")) }
+        assertEquals(emptySet(), before.filterValues { it.isEmpty() }.keys, "every table needs a row")
+
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+
+        // Also sqlite_sequence, which holds the last id given out for each table.
+        assertEquals(before.toSortedMap(), tableNames(driver).associateWith { rows(it, columnsOf(it)) }.toSortedMap())
+        val q = PranaDatabase(driver).japaGroupQueries
+        assertEquals(
+            listOf(
+                JapaGroupEntity(2, "నవరాత్రి 'నవ'", LONG_TEXT, 99_999_999, "2026-12-31", 1_797_847_200_000),
+                JapaGroupEntity(5, "Shared", null, 1, null, 0),
+                JapaGroupEntity(6, "", "", 0, null, 3),
+            ),
+            q.selectGroups().executeAsList(),
+        )
+        assertEquals(
+            listOf(GroupMemberEntity(5, 2), GroupMemberEntity(5, 1), GroupMemberEntity(2, 1)),
+            q.selectMembers().executeAsList(),
+        )
+        // Undoing the delete of count 77 brings it back into its group.
+        exec("INSERT INTO japaCountEntity(id, title, startedAt) VALUES (77, 'Back', 0);")
+        assertTrue(GroupMemberEntity(2, 77) in q.selectMembers().executeAsList())
+    }
+
+    @Test
+    fun migrationFromV21NeverGivesADeletedGroupsIdToANewOne() {
+        createV21()
+        fillV21()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+        assertEquals(10L, idOfANewGroup())
+        assertEquals(11L, idOfANewGroup())
+    }
+
+    @Test
+    fun migrationFromV21RemembersTheLastIdWithoutAnyGroupLeft() {
+        createV21()
+        fillV21()
+        exec("DELETE FROM japaGroupEntity;")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+        assertEquals(10L, idOfANewGroup())
+    }
+
+    @Test
+    fun migrationFromV21OfAnEmptyDatabaseStartsLikeANewOne() {
+        createV21()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+        // SQLite may keep a last id of 0 in its own table.
+        val tables = tableNames(driver) - "sqlite_sequence"
+        assertEquals(emptyList(), tables.filter { rows(it, columnsOf(it)).isNotEmpty() })
+        assertEquals(1L, idOfANewGroup())
+    }
+
+    private fun idOfANewGroup(): Long {
+        val q = PranaDatabase(driver).japaGroupQueries
+        q.insertGroup("New", null, 1, null, 0)
+        return q.lastInsertId().executeAsOne()
+    }
+
+    @Test
+    fun aMigratedDatabaseHasTheSchemaOfANewOne() {
+        createV21()
+        fillV21()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = PranaDatabase.Schema.version)
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        try {
+            PranaDatabase.Schema.create(fresh)
+            assertEquals(schemaOf(fresh), schemaOf(driver))
+            // The rebuilt tables are the same to the letter, AUTOINCREMENT included.
+            listOf("japaGroupEntity", "groupMemberEntity").forEach {
+                assertEquals(sqlOf(fresh, it), sqlOf(driver, it))
+            }
+        } finally {
+            fresh.close()
+        }
+    }
+
+    @Test
+    fun migrationFromTheOldestVersionToTheNewestKeepsCountsAndGroups() {
+        exec(V1_SESSION_TABLE)
+        exec("INSERT INTO japaSessionEntity VALUES ('2026-11-03', 108), ('2026-11-27', 54);")
+        // Groups came with v4, where a member could still have a baseline.
+        PranaDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 4)
+        exec("INSERT INTO japaGroupEntity(name, target, createdAt) VALUES ('Family', 1000, 5), ('Deleted', 1, 6);")
+        exec("INSERT INTO groupMemberEntity(groupId, countId, baseline) VALUES (1, 1, 33);")
+        exec("DELETE FROM japaGroupEntity WHERE id = 2;")
+
+        PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = PranaDatabase.Schema.version)
+
+        val db = PranaDatabase(driver)
+        val count = db.japaCountQueries.selectAll().executeAsOne()
+        assertEquals(listOf<Any?>(1L, "My Japa", 54L, 108L), listOf(count.id, count.title, count.done, count.goal))
+        assertEquals(
+            JapaGroupEntity(1, "Family", null, 1_000, null, 5),
+            db.japaGroupQueries.selectGroups().executeAsOne(),
+        )
+        assertEquals(GroupMemberEntity(1, 1), db.japaGroupQueries.selectMembers().executeAsOne())
+        assertEquals(3L, idOfANewGroup())
+    }
+
+    /** The first [columns] of every row that [sql] gives. */
+    private fun texts(from: JdbcSqliteDriver, sql: String, columns: Int = 1): List<List<String?>> =
+        from.executeQuery(null, sql, { cursor ->
+            val rows = mutableListOf<List<String?>>()
+            while (cursor.next().value) rows += List(columns) { cursor.getString(it) }
+            QueryResult.Value(rows)
+        }, 0).value
+
+    /** Every table, with SQLite's own sqlite_sequence. */
+    private fun tableNames(from: JdbcSqliteDriver): List<String> =
+        texts(from, "SELECT name FROM sqlite_master WHERE type = 'table'").map { checkNotNull(it.single()) }
+
+    private fun columnsOf(table: String): Set<String> =
+        texts(driver, "SELECT name FROM pragma_table_info('$table')").map { checkNotNull(it.single()) }.toSet()
+
+    /** The [columns] of every row in [table], in the order they were added, with each value's type. */
+    private fun rows(table: String, columns: Set<String>): List<List<String?>> {
+        // The rows of sqlite_sequence have no order of their own.
+        val order = if (table == "sqlite_sequence") "name" else "rowid"
+        val values = columns.joinToString { "typeof($it) || ':' || quote($it)" }
+        return texts(driver, "SELECT $values FROM $table ORDER BY $order", columns.size)
+    }
+
+    /** Every table and index with its columns, defaults and keys, as SQLite describes them. */
+    private fun schemaOf(from: JdbcSqliteDriver): Map<String, List<List<String?>>> {
+        val names = texts(from, "SELECT type, name, tbl_name FROM sqlite_master ORDER BY type, name", 3)
+        return names.associate { (type, name, table) ->
+            "$type $name on $table" to if (type == "index") {
+                texts(from, "PRAGMA index_xinfo($name)", INDEX_INFO_COLUMNS)
+            } else {
+                texts(from, "PRAGMA table_info($name)", TABLE_INFO_COLUMNS)
+            }
+        }
+    }
+
+    private fun sqlOf(from: JdbcSqliteDriver, table: String) =
+        texts(from, "SELECT sql FROM sqlite_master WHERE name = '$table'").single().single()
+
     /** Each table's columns, as SQLite describes them. */
     private fun tables(vararg names: String): Map<String, List<String>> = names.associateWith { table ->
         driver.executeQuery(null, "PRAGMA table_info($table)", { cursor ->
@@ -394,6 +575,16 @@ class PranaDatabaseSchemaTest {
     }
 
     private companion object {
+        const val TABLE_INFO_COLUMNS = 6
+        const val INDEX_INFO_COLUMNS = 6
+
+        /** As long as a backup file takes, over two lines. */
+        val LONG_TEXT = "ॐ नमः शिवाय \n".repeat(800)
+
+        /** The only table of the first version. */
+        const val V1_SESSION_TABLE =
+            "CREATE TABLE japaSessionEntity (date TEXT NOT NULL PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);"
+
         const val GROUP_TABLE =
             "CREATE TABLE japaGroupEntity (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, " +
                 "description TEXT, target INTEGER NOT NULL, targetDate TEXT, createdAt INTEGER NOT NULL, " +

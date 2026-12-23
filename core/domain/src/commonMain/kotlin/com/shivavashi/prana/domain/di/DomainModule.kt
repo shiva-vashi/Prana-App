@@ -18,6 +18,7 @@ import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
@@ -82,6 +83,7 @@ val domainModule = module {
     singleOf(::CurrentDay)
     factoryOf(::ObserveCountListUseCase)
     factoryOf(::ObserveGroupProgressUseCase)
+    factoryOf(::ObserveCountDetailUseCase)
     factoryOf(::SaveGroupUseCase)
     factoryOf(::SetGroupsForCountUseCase)
     factoryOf(::ResetGroupUseCase)

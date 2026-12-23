@@ -18,8 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.formatCount
+import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.days_count
 import com.shivavashi.prana.feature.counter.generated.resources.group_completed
 import com.shivavashi.prana.feature.counter.generated.resources.group_completed_early
 import com.shivavashi.prana.feature.counter.generated.resources.group_days_left_pace
@@ -27,7 +27,6 @@ import com.shivavashi.prana.feature.counter.generated.resources.group_ended_shor
 import com.shivavashi.prana.feature.counter.generated.resources.group_japa_line
 import com.shivavashi.prana.feature.counter.generated.resources.group_last_day
 import com.shivavashi.prana.model.GroupProgress
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** "2,700 / 10,000 japa". */
@@ -43,17 +42,14 @@ internal fun GroupProgress.japaLine(): String =
 internal fun GroupProgress.statusLine(): String? {
     val days = daysLeft
     return when {
-        isCompleted && days != null && days > 0 -> stringResource(Res.string.group_completed_early, days(days))
+        isCompleted && days != null && days > 0 -> stringResource(Res.string.group_completed_early, formatDays(days))
         isCompleted -> stringResource(Res.string.group_completed)
         days == null -> null
         days < 0 -> stringResource(Res.string.group_ended_short, formatCount(remaining))
         days == 0 -> stringResource(Res.string.group_last_day, formatCount(remaining))
-        else -> stringResource(Res.string.group_days_left_pace, days(days), formatCount(dailyPace ?: 0))
+        else -> stringResource(Res.string.group_days_left_pace, formatDays(days), formatCount(dailyPace ?: 0))
     }
 }
-
-@Composable
-private fun days(n: Int): String = pluralStringResource(Res.plurals.days_count, n, formatCount(n))
 
 @Composable
 internal fun statusColor(progress: GroupProgress): Color = when {

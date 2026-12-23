@@ -43,7 +43,7 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `observeTotalOf(day)` | `Flow<Long>` | Net japa of one day, all counts, deleted ones included |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
-| `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
+| `adjust(id, delta)` | `Outcome<CountChange?>` | Clamped at 0; records daily total. Returns done before and after and the goal at that moment, the same done twice for a locked count, null without the count |
 | `setDone(id, done)` | `Outcome<Unit>` | A correction. Clamped at 0; records the difference in the daily total |
 | `reset(id)` | `Outcome<Unit>` | Sets 0; the daily total keeps the japa |
 | `undoReset(id, done)` | `Outcome<Unit>` | Adds back what `reset` took; the daily total doesn't change |
@@ -131,17 +131,23 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase`, `ObserveCountDetailUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase`, `UndoResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+`ObserveCountDetailUseCase(countId)` is a `CountDetail`, all that the counter page follows: the count (null once it is
+deleted), the counter settings and every group's progress.
 
 Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
 
 Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
 zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`
 (the date as a flow that moves on, for pages that stay open).
+
+Counting: `AdjustCountUseCase` returns the `CountChange`. Its pure functions `completesMala(id, groups)` and
+`completesQuarter(id, groups)`, in `:core:model`, say which milestone the tap reached.
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`
@@ -348,12 +354,14 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 
 | Function | Does |
 | --- | --- |
-| `BackButton(onClick, modifier)` | The "←" of a page's top bar, read out as "Back" |
+| `PranaIcons` | The icons on controls, such as `PranaIcons.Settings`. Draw them with Material's `Icon`, which gives them the colour of the text around them, and `contentDescription = null`: the control says its name. `Back` and `ChevronRight` turn around in right-to-left layouts |
+| `BackButton(onClick, modifier)` | The back arrow of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
 | `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
 | `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off; the whole row is the switch, so screen readers say its label |
+| `StatRow(label, value)` | One number of an insights page with its name; screen readers say both at once |
 | `OrderList(items, onMove, modifier)` | A short list to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
-| `formatCount`, `formatDay`, `formatTime`, `formatClock` | "1,080", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
+| `formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock` | "1,080", "12 days", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
 
 ## Phone controls for features (`:core:designsystem`, `device/`)
 

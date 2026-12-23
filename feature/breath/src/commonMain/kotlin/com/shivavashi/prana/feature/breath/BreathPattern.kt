@@ -27,14 +27,15 @@ enum class BreathPattern {
      */
     fun rhythm(boxSeconds: Int = DEFAULT_BOX_SECONDS, omSeconds: Int = DEFAULT_OM_SECONDS) = BreathRhythm(
         when (this) {
-            EVEN -> listOf(inhale(4), out(BreathPhase.EXHALE, 4))
+            EVEN -> listOf(inhale(EVEN_SECONDS), out(BreathPhase.EXHALE, EVEN_SECONDS))
             BOX -> listOf(
                 inhale(boxSeconds),
                 BreathStep(BreathPhase.HOLD, boxSeconds.seconds, from = 1f, to = 1f),
                 out(BreathPhase.EXHALE, boxSeconds),
                 BreathStep(BreathPhase.HOLD, boxSeconds.seconds, from = 0f, to = 0f),
             )
-            OM -> listOf(inhale(4)) + chant(omSeconds) + BreathStep(BreathPhase.REST, 4.seconds, from = 0f, to = 0f)
+            OM -> listOf(inhale(OM_INHALE_SECONDS)) + chant(omSeconds) +
+                BreathStep(BreathPhase.REST, OM_REST_SECONDS.seconds, from = 0f, to = 0f)
         },
     )
 }
@@ -96,6 +97,10 @@ val OM_SECONDS = listOf(7, 14, 21, 28, 35)
 
 const val DEFAULT_OM_SECONDS = 14
 
+private const val EVEN_SECONDS = 4
+private const val OM_INHALE_SECONDS = 4
+private const val OM_REST_SECONDS = 4
+
 private fun inhale(seconds: Int) = BreathStep(BreathPhase.INHALE, seconds.seconds, from = 0f, to = 1f)
 
 private fun out(phase: BreathPhase, seconds: Int) = BreathStep(phase, seconds.seconds, from = 1f, to = 0f)
@@ -103,9 +108,11 @@ private fun out(phase: BreathPhase, seconds: Int) = BreathStep(phase, seconds.se
 /** [seconds] divided over A, U and M on one out-breath, each twice as long as the one before. */
 private fun chant(seconds: Int): List<BreathStep> {
     val a = seconds.seconds / 7
+    val u = a * 2
+    val m = u * 2
     return listOf(
         BreathStep(BreathPhase.CHANT_A, a, from = 1f, to = 6 / 7f),
-        BreathStep(BreathPhase.CHANT_U, a * 2, from = 6 / 7f, to = 4 / 7f),
-        BreathStep(BreathPhase.CHANT_M, a * 4, from = 4 / 7f, to = 0f),
+        BreathStep(BreathPhase.CHANT_U, u, from = 6 / 7f, to = 4 / 7f),
+        BreathStep(BreathPhase.CHANT_M, m, from = 4 / 7f, to = 0f),
     )
 }

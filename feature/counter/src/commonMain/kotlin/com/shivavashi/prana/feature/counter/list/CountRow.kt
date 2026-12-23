@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatStarted
@@ -165,7 +167,7 @@ private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
         IconButton(
             onClick = { open = true },
             modifier = Modifier.testTag(TestTags.ROW_MENU).semantics { contentDescription = menuLabel },
-        ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        ) { Icon(PranaIcons.More, contentDescription = null) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // A completed count can't be reset.
             RowAction.entries.filterNot { locked && it == RowAction.Reset }.forEach { action ->

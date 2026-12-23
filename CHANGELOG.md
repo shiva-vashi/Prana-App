@@ -40,11 +40,23 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Icons:** the buttons for back, insights, reset, settings, menus, adding, removing and moving have drawn icons instead of
+  characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
+  buttons of the silence form.
+- The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
 - **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
   Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
 - **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
   the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
-  next ones you add. Backup files are now version 8. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+  next ones you add. Backup files are now version 9. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
+  after a sitting.
+- Build: Detekt's check for magic numbers now covers the app's code. Before, it skipped `commonMain` and `androidMain`,
+  where nearly all of it is. Layout and drawing code and tests stay out.
+- Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
+  system closed the app.
+- Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
+  comes back at the end, also after a failed step or Ctrl+C.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
@@ -70,7 +82,16 @@ workflow.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
+### Removed
+- Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
+  groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
+  the id of a deleted one. New backup files leave both out, and older ones still restore.
+- Code only: the `:core:analytics` module, whose crash reporter did nothing. Crash reports, sent only by you, stay as
+  they are.
+
 ### Fixed
+- A tap that completes a mala always vibrates for it, also when you correct or reset the count right after it. Before, the
+  vibration could be lost.
 - Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
   corrections of a count could end with the older one.
 - A backup finishes saving when you leave the page meanwhile. Before, half a file could be left.
@@ -78,6 +99,8 @@ workflow.
 - **Silence:** tapping a thought no longer sets the bell's alarm again. On iPhone, music that the bell interrupted can go on
   after it.
 - The widget keeps following Home's shortcuts after an error. Before, it stood still until the app was started again.
+- **Android:** a stuck database call no longer holds up a reminder's or a silence's broadcast for more than 8 seconds.
+  Before, Android could report the app as not responding.
 - **Crash report:** its shortcut also works from the widget right after the app starts, and a full phone no longer closes the
   app when you answer the question.
 - A quick double tap no longer opens a page twice.

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.OrderItem
 import com.shivavashi.prana.designsystem.OrderList
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.text
@@ -116,7 +118,7 @@ private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onTo
             .heightIn(min = 48.dp)
             .testTag(ShortcutsTags.GROUP_PREFIX + group.key),
     ) {
-        Text(if (isOpen) "▾" else "▸", Modifier.clearAndSetSemantics {})
+        Icon(if (isOpen) PranaIcons.ChevronDown else PranaIcons.ChevronRight, contentDescription = null)
         Text(
             if (chosen == 0) {
                 stringResource(Res.string.shortcuts_group_none, title)

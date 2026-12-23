@@ -218,7 +218,7 @@ class PageVisitsTest {
         feature.counter(1, saved).onIntent(CounterIntent.OpenDialog(CounterDialog.NewGroup))
         val vm = feature.counter(1, saved).also { open(it.state) }
         assertEquals(CounterDialog.NewGroup, vm.state.value.dialog)
-        vm.onIntent(CounterIntent.CreateGroup(GroupInput("Yearly", null, 1000, null, emptySet())))
+        vm.onIntent(CounterIntent.DismissDialog)
         assertNull(feature.counter(1, saved).also { open(it.state) }.state.value.dialog)
     }
 }

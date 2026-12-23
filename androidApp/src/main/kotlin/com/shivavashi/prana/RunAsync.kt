@@ -14,7 +14,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Keeps the broadcast alive while [work], which starts on the main thread, reads the database or a file.
  * A failure is logged instead of closing the app, and the broadcast always finishes in time: a read that keeps
- * failing would otherwise wait for ever.
+ * failing would otherwise wait for ever. Work that takes too long is cancelled. A database call can't be, so the
+ * broadcast doesn't wait for it any longer, and it may still end afterwards.
  */
 internal fun <T> T.runAsync(work: suspend () -> Unit) where T : BroadcastReceiver, T : KoinComponent {
     val logger = get<AppLogger>()
@@ -23,7 +24,12 @@ internal fun <T> T.runAsync(work: suspend () -> Unit) where T : BroadcastReceive
     val logFailure = CoroutineExceptionHandler { _, error -> logger.error(TAG, "A broadcast's work failed", error) }
     CoroutineScope(get<DispatcherProvider>().main).launch(logFailure) {
         try {
-            withTimeoutOrNull(TIME_LIMIT) { work() } ?: logger.error(TAG, "A broadcast's work took too long")
+            // Limits the waiting, not the work: a timeout around the work itself would wait for a database call.
+            val job = launch { work() }
+            withTimeoutOrNull(TIME_LIMIT) { job.join() } ?: run {
+                logger.error(TAG, "A broadcast's work took too long")
+                job.cancel()
+            }
         } finally {
             pending?.finish()
         }

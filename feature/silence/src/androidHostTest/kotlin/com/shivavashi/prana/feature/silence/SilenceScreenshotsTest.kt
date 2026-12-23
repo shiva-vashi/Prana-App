@@ -33,13 +33,13 @@ class SilenceScreenshotsTest {
 
     @Test
     fun form() = shot("silence_form") {
-        Page(SilenceState(SilenceStatus.FORM, session = ENDED, form = SilenceForm("9", "5", "Windy outside")))
+        Page(SilenceState(SilenceStatus.FORM), SilenceFormState(ENDED, SilenceForm("9", "5", "Windy outside")))
     }
 
     @Test
     fun beads() = shot("silence_form_beads_dark", dark = true) {
         val session = ENDED.copy(taps = listOf(20, 95, 97, 99, 101, 240, 300, 303, 520))
-        Page(SilenceState(SilenceStatus.FORM, session = session, form = SilenceForm("9")))
+        Page(SilenceState(SilenceStatus.FORM), SilenceFormState(session, SilenceForm("9")))
     }
 
     @Test
@@ -51,7 +51,8 @@ class SilenceScreenshotsTest {
     }
 
     @Composable
-    private fun Page(state: SilenceState) = SilenceScreen(state, {}, SilenceActions({}, {}, {}, {}))
+    private fun Page(state: SilenceState, form: SilenceFormState = SilenceFormState()) =
+        SilenceScreen(state, {}, SilenceActions({}, {}, {}, {}), form)
 
     // CI verifies on Linux; its text anti-aliasing differs slightly from other systems.
     private val options =

@@ -11,6 +11,7 @@ import com.shivavashi.prana.domain.repository.WidgetButtonsRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.MAX_BACKUP_WIDGETS
 import com.shivavashi.prana.model.ShortcutTarget
@@ -73,7 +74,7 @@ class BackupRepositoryImpl(
             createdAt = clock.now(),
             counts = counts.selectAll().executeAsList().map { it.toDomain() },
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
-            members = groups.selectMembers(::toMember).executeAsList(),
+            members = groups.selectMembers(::GroupMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
             vows = savedVows(),
@@ -110,9 +111,7 @@ class BackupRepositoryImpl(
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.lastCountedId?.let(counts::setLastCounted)
         data.groups.forEach { groups.restoreGroup(it.toEntity()) }
-        data.members.forEach {
-            groups.restoreMember(GroupMemberEntity(it.groupId, it.countId, it.baseline.toLong()))
-        }
+        data.members.forEach { groups.restoreMember(GroupMemberEntity(it.groupId, it.countId)) }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
         data.vows.forEach { vow ->
             vows.restoreVow(vow.toEntity())

@@ -6,18 +6,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.silence_attempts
 import com.shivavashi.prana.feature.silence.generated.resources.silence_count_error
@@ -72,9 +75,12 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(question, style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepButton("−", stringResource(Res.string.silence_less, question), tag + SilenceTags.LESS, value != 0) {
-                onChange(((value ?: 0) - 1).coerceAtLeast(0).toString())
-            }
+            StepButton(
+                PranaIcons.Remove,
+                stringResource(Res.string.silence_less, question),
+                tag + SilenceTags.LESS,
+                value != 0,
+            ) { onChange(((value ?: 0) - 1).coerceAtLeast(0).toString()) }
             OutlinedTextField(
                 value = typed,
                 onValueChange = { text -> onChange(typedDigits(text, COUNT_DIGITS)) },
@@ -85,7 +91,7 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
                 modifier = Modifier.weight(1f).semantics { contentDescription = question }.testTag(tag),
             )
             StepButton(
-                "+",
+                PranaIcons.Add,
                 stringResource(Res.string.silence_more, question),
                 tag + SilenceTags.MORE,
                 value != MAX_SILENCE_COUNT,
@@ -102,12 +108,12 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
 }
 
 @Composable
-private fun StepButton(sign: String, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+private fun StepButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
-    ) { Text(sign, style = MaterialTheme.typography.titleLarge) }
+    ) { Icon(icon, contentDescription = null) }
 }
 
 /** As many digits as [MAX_SILENCE_COUNT] has. */

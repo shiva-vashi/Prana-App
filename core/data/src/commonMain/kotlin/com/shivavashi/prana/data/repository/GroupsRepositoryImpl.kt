@@ -23,7 +23,7 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
     override fun observeGroups(): Flow<List<CountGroup>> = storage.observeList(queries.selectGroups()) { it.toDomain() }
 
     override fun observeMembers(): Flow<List<GroupMember>> =
-        storage.observeList(queries.selectMembers(::toMember)) { it }
+        storage.observeList(queries.selectMembers(::GroupMember)) { it }
 
     override fun observeDailyTotals(groupId: Long): Flow<List<DayTotal>> =
         storage.observeList(countQueries.dailyForGroup(groupId)) { DayTotal(LocalDate.parse(it.day), it.total.toInt()) }
@@ -52,7 +52,7 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
                 input.targetDate?.toString(),
                 id,
             )
-            val current = queries.selectMembers(::toMember).executeAsList()
+            val current = queries.selectMembers(::GroupMember).executeAsList()
                 .filter { it.groupId == id }
                 .map { it.countId }
                 .toSet()
@@ -63,7 +63,7 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
 
     override suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>) = storage.catching {
         queries.transaction {
-            val current = queries.selectMembers(::toMember).executeAsList()
+            val current = queries.selectMembers(::GroupMember).executeAsList()
                 .filter { it.countId == countId }
                 .map { it.groupId }
                 .toSet()
@@ -72,12 +72,7 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
         }
     }
 
-    override suspend fun reset(id: Long) = storage.catching {
-        queries.transaction {
-            queries.resetCountsOfGroup(id)
-            queries.resetBaselinesOfGroup(id)
-        }
-    }
+    override suspend fun reset(id: Long): Outcome<Unit> = storage.catching { queries.resetCountsOfGroup(id) }
 
     override suspend fun delete(id: Long, deleteCounts: Boolean) = storage.catching {
         queries.transaction {
@@ -95,7 +90,6 @@ internal fun JapaGroupEntity.toDomain() = CountGroup(
     target = target.toInt(),
     targetDate = targetDate?.let(LocalDate::parse),
     createdAt = Instant.fromEpochMilliseconds(createdAt),
-    collapsed = collapsed != 0L,
 )
 
 internal fun CountGroup.toEntity() = JapaGroupEntity(
@@ -105,7 +99,4 @@ internal fun CountGroup.toEntity() = JapaGroupEntity(
     target = target.toLong(),
     targetDate = targetDate?.toString(),
     createdAt = createdAt.toEpochMilliseconds(),
-    collapsed = collapsed.toLong(),
 )
-
-internal fun toMember(groupId: Long, countId: Long, baseline: Long) = GroupMember(groupId, countId, baseline.toInt())

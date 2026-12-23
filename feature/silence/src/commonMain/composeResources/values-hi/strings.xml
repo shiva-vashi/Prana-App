@@ -57,10 +57,6 @@
     <string name="silence_stat_quiet">बिना विचार वाले सत्र</string>
     <string name="silence_stat_recent">हर 10 मिनट में विचार, पिछले 30 दिन</string>
     <string name="silence_stat_earlier">उससे पहले के 30 दिन</string>
-    <plurals name="silence_days">
-        <item quantity="one">%1$s दिन</item>
-        <item quantity="other">%1$s दिन</item>
-    </plurals>
     <string name="silence_history">पिछले सत्र</string>
     <string name="silence_row_time">%2$s में से %1$s</string>
     <string name="silence_row_counts">विचार: %1$s · प्रयास: %2$s</string>

@@ -9,7 +9,10 @@ import android.os.Looper
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.testing.RecordingLogger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -84,6 +87,30 @@ class RunAsyncTest {
         assertFalse(isFinished)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9))
         assertTrue(isFinished)
+        assertEquals(1, recorder.errors.size)
+    }
+
+    /** As a stuck database write is: `StorageAccess` never cancels one. */
+    @Test
+    fun workThatCannotBeCancelled_doesNotHoldUpTheBroadcast() {
+        val write = CompletableDeferred<Unit>()
+        var isWritten = false
+        try {
+            broadcastTo {
+                withContext(NonCancellable) {
+                    write.await()
+                    isWritten = true
+                }
+            }
+            assertFalse(isFinished)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9))
+            assertTrue(isFinished)
+            assertFalse(isWritten)
+        } finally {
+            write.complete(Unit)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertTrue(isWritten)
         assertEquals(1, recorder.errors.size)
     }
 

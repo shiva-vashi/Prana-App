@@ -12,6 +12,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.count_new_title
@@ -70,7 +72,7 @@ internal fun GroupMenu(actions: List<GroupAction> = GroupAction.entries, onMenu:
         IconButton(
             onClick = { open = true },
             modifier = Modifier.testTag(TestTags.GROUP_MENU).semantics { contentDescription = menuLabel },
-        ) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        ) { Icon(PranaIcons.More, contentDescription = null) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 DropdownMenuItem(
@@ -100,7 +102,7 @@ internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
         FloatingActionButton(
             onClick = { open = true },
             modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = addLabel },
-        ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+        ) { Icon(PranaIcons.Add, contentDescription = null) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.count_new_title)) },

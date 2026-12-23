@@ -68,14 +68,12 @@ flowchart TD
     breath --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
-    app --> analytics[":core:analytics"]
     counter --> domain[":core:domain"]
     counter --> designsystem[":core:designsystem"]
     data --> domain
     data --> database
     domain --> model[":core:model"]
     domain --> common[":core:common"]
-    analytics --> common
     crash --> common
     crash --> designsystem
     widget --> common
@@ -105,18 +103,17 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:feature:backup` | `prana.kmp.feature` | Back up and restore: `BackupScreen`, `BackupViewModel`, `BackupFilePicker` (`expect`/`actual`), `backupSection` and `backupModule`. The file format and the restore are in `:core:data` |
 | `:feature:breath` | `prana.kmp.feature` | Breath and Om timer: `BreathPattern` and `BreathRhythm` (pure timing), `BreathViewModel`, `BreathScreen`, `OmGuide` (the A-U-M bar and the ॐ), `breathSection` and `breathModule` |
 | `:feature:sankalpa` | `prana.kmp.feature` | Vows: `SankalpaScreen`, `NewVowScreen`, their ViewModels, `sankalpaSection` and `sankalpaModule` |
-| `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, their ViewModels, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
+| `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, `SilenceViewModel` (from the length to the bell), `SilenceFormViewModel` (the form that closes a sitting), `SilenceInsightsViewModel`, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures, and those of the light on the bottom), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
 | `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ChosenShortcuts` (the same ones for the widget), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
-| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
+| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountChange`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
 | `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state), `retryLater` (starts a failed flow again) |
-| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `navigateOnce` and `popBackStackSafely` (`navigation/`) |
+| `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock`), `PranaIcons` (the icons on controls, drawn as vectors), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `StatRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `navigateOnce` and `popBackStackSafely` (`navigation/`) |
 | `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
 | `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `widgetGrid`, which divides its buttons over rows for its size; `WidgetSettingsActivity`, where its buttons are chosen and put in order, and `WidgetChoices`, which keeps them; `AndroidWidgetButtonsRepository`, which puts them in backups; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `HomeShortcutsSource`, which `:androidApp` binds to give that page Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
-| `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
 
@@ -130,7 +127,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |
-| common | `:core:common`, `:core:designsystem`, `:core:analytics` |
+| common | `:core:common`, `:core:designsystem` |
 | config | `di/` packages (Koin), `:composeApp`, `:androidApp`, `build-logic`, `config/detekt` |
 | tests | `src/androidHostTest` next to the code in each module; shared fakes in `:core:testing` |
 
@@ -144,7 +141,7 @@ Everything is under `com.shivavashi.prana.feature.counter`:
 | Package | Contents |
 | --- | --- |
 | `list` | Master page and group page: `CountListScreen`, `GroupScreen`, `CountRow`, `ListControls`, `ListDialogs`, `CountListViewModel` and `GroupViewModel` (what is on screen, one for each page), `PageChanges` (what both do: dialogs, changes, undo, errors) with `CountActions` and `GroupActions` (what is saved), `CountListContract`, `GroupContract` |
-| `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel`, `CounterContract` |
+| `detail` | One count: `CounterScreen`, `CounterLayouts`, `EyesClosedCounter`, `CountingPulses`, `CounterViewModel` (counting, the count's settings, and which dialog is open) with `CounterContract`, `CountGroupsViewModel` (saves the count's groups) with `CountGroupsContract` |
 | `groups` | Group widgets and dialogs (`GroupsUi`, `GroupDialogs`), `IncomingGroupLinks` |
 | `insights` | `GroupInsightsScreen`, `GroupInsightsViewModel`, `CountInsightsScreen`, `CountInsightsViewModel`, `dayRange` (the days both draw) |
 | `common` | Shared within the feature: count dialogs, `SettingsDialogs`, `Format`, `Feedback` (what mutes the app-wide feedback on the counter), `UiError`, `TestTags` |
@@ -164,6 +161,7 @@ C4Component
         Component(changes, "PageChanges", "class", "Dialogs, changes, undo and errors of both pages")
         Component(actions, "CountActions, GroupActions", "class", "What both pages save")
         Component(counterVm, "CounterViewModel", "ViewModel", "One count; tap, edit, settings")
+        Component(countGroupsVm, "CountGroupsViewModel", "ViewModel", "The groups of that count")
         Component(insVm, "Insights ViewModels", "ViewModel", "Daily totals chart, count streaks")
         Component(links, "IncomingGroupLinks", "Koin single", "Holds a link the app was opened with")
     }
@@ -171,7 +169,8 @@ C4Component
 
     Rel(nav, listVm, "koinViewModel()")
     Rel(nav, groupVm, "koinViewModel(groupId)")
-    Rel(nav, counterVm, "koinViewModel()")
+    Rel(nav, counterVm, "koinViewModel(countId)")
+    Rel(nav, countGroupsVm, "koinViewModel(countId)")
     Rel(nav, insVm, "koinViewModel(groupId)")
     Rel(links, listVm, "OpenGroupLink intent")
     Rel(listVm, changes, "PageIntent")
@@ -181,5 +180,6 @@ C4Component
     Rel(groupVm, uc, "Observes")
     Rel(actions, uc, "Calls")
     Rel(counterVm, uc, "Calls")
+    Rel(countGroupsVm, uc, "Calls")
     Rel(insVm, uc, "Calls")
 ```

@@ -108,6 +108,9 @@ Yearly 1 Lakh · 12,451 / 100,000
 
 ## 7. Data model
 
+> The first design. `collapsed` and `baseline` are gone since migration `21.sqm`; see
+> [data models](../reference/data-models.md) for the current one.
+
 ```kotlin
 data class JapaGroup(
     val id: Long,

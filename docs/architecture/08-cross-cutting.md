@@ -23,6 +23,7 @@ last_updated: 2026-12-23
   `ShortcutsRepository` work this way.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
+  Work that takes longer is cancelled. A database call can't be, so it may still end after the broadcast has finished.
 - The app follows the saved reminders while the process lives (`keepInStep` on both platforms, built on `follow` in
   `:feature:reminder`). A failure is logged, and the next change is still followed.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
@@ -33,7 +34,7 @@ last_updated: 2026-12-23
 ## Dependency injection
 
 Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
-(`commonModule`, `analyticsModule`, `driverModule`, `databaseModule`, `dataModule`,
+(`commonModule`, `driverModule`, `databaseModule`, `dataModule`,
 `domainModule`, and one for each feature, such as `counterModule`, `reminderModule` and `settingsModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
 
@@ -50,6 +51,10 @@ Where there are many, related intents share a sealed sub-interface that a collab
 list and a group's page have in common, and `PageChanges` handles it for both ViewModels. Of these, `CountChange` and
 `GroupChange` go on to `CountActions` and `GroupActions`.
 
+A ViewModel has one job and at most 8 constructor parameters, which Detekt checks. A page that does more has two of them:
+the counter (`CounterViewModel`, `CountGroupsViewModel`) and silence (`SilenceViewModel`, `SilenceFormViewModel`). Its
+host composable collects both states and hands them to the screen, and the two don't know each other.
+
 State is collected with `collectAsStateWithLifecycle`, so a page of an app in the background isn't updated. ViewModels
 stop their work too, 5 seconds after the page is gone (`:core:common`). Turning the phone is quicker, so it stops nothing.
 There are two ways:
@@ -64,7 +69,7 @@ what the user does on the page. Work that must go on without a page, such as `Si
 `LaunchedEffect` of `App` instead.
 
 What the user typed survives the system closing the app. A form held by a ViewModel is saved in its `SavedStateHandle`,
-which Koin supplies (`NewVowViewModel`, `SilenceViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
+which Koin supplies (`NewVowViewModel`, `SilenceFormViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
 and the ViewModel saves that the dialog is open. Dialogs that ask little, such as Rename, aren't kept.
 
 Pages are opened with `navigateOnce` from `:core:designsystem`, so a double tap doesn't open one twice.
@@ -108,10 +113,8 @@ test dispatcher. SQLDelight flows map on `io`.
 ## Logging and crash reporting
 
 `AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `keepInStep` log failures with it: the exception
-only, never titles, notes or other user content. `CrashReporter` is
-vendor-neutral and wired to an implementation that does nothing, which keeps the app fully
-offline. There is no analytics. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
-so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
+only, never titles, notes or other user content. `commonModule` binds it to
+`DefaultLogger`, which only prints. There is no analytics and no crash reporting vendor, which keeps the app fully offline.
 
 `CrashReports` keeps the last crash's report on the phone, and only the user can send it: see
 [the runtime view](06-runtime-view.md#reporting-a-crash).

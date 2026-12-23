@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.Hint
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_flower_worth
@@ -164,9 +167,11 @@ internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -
 /** With an arrow, which hints that a tap leads somewhere. */
 @Composable
 private fun LinkTitle(text: String, style: TextStyle) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = style)
-        Text("›", color = linkColor(), style = style, modifier = Modifier.clearAndSetSemantics {})
+        // As large as the text, also with a large phone font size. Its own margin keeps it off the text.
+        val size = with(LocalDensity.current) { style.fontSize.toDp() }
+        Icon(PranaIcons.ChevronRight, contentDescription = null, Modifier.size(size), tint = linkColor())
     }
 }
 

@@ -10,6 +10,7 @@ import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
@@ -26,6 +27,7 @@ import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
+import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.list.CountActions
 import com.shivavashi.prana.feature.counter.list.CountListViewModel
@@ -90,16 +92,18 @@ internal class CounterFeature(
 
     fun counter(id: Long, saved: SavedStateHandle = SavedStateHandle()) = CounterViewModel(
         id,
-        ObserveCountUseCase(repository),
-        ObserveCounterSettingsUseCase(settings),
+        ObserveCountDetailUseCase(
+            ObserveCountUseCase(repository),
+            ObserveCounterSettingsUseCase(settings),
+            ObserveGroupProgressUseCase(repository, groups, currentDay),
+        ),
         AdjustCountUseCase(repository),
         SetDoneUseCase(repository),
         ResetCountUseCase(repository),
         UndoResetCountUseCase(repository),
         UpdateCountSettingsUseCase(repository),
-        ObserveGroupProgressUseCase(repository, groups, currentDay),
-        SetGroupsForCountUseCase(groups),
-        SaveGroupUseCase(groups),
         saved,
     )
+
+    fun countGroups(id: Long) = CountGroupsViewModel(id, SetGroupsForCountUseCase(groups), SaveGroupUseCase(groups))
 }

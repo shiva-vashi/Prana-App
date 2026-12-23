@@ -59,7 +59,7 @@ internal fun Offset.nearest(others: List<Offset>): Float =
 
 private fun Random.between(from: Float, to: Float) = from + nextFloat() * (to - from)
 
-private fun Random.turn() = between(0f, 360f)
+private fun Random.turn() = between(0f, FULL_TURN)
 
 /** [litter] on the water, where it sways and the ripples rock it. */
 internal fun DrawScope.drawLitter(pictures: PondPictures, scale: Float, seconds: Float, ripples: List<Ripple>) {

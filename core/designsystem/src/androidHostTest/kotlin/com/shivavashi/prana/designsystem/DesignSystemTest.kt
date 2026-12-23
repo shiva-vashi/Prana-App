@@ -90,6 +90,24 @@ class DesignSystemTest {
     }
 
     @Test
+    fun formatDays_isSingularOnlyForOne() = assertDays("0 days", "1 day", "1,080 days")
+
+    @Test
+    @Config(qualifiers = "hi")
+    fun formatDays_inHindi() = assertDays("0 दिन", "1 दिन", "1,080 दिन")
+
+    @Test
+    @Config(qualifiers = "te")
+    fun formatDays_inTelugu() = assertDays("0 రోజులు", "1 రోజు", "1,080 రోజులు")
+
+    private fun assertDays(vararg expected: String) = runComposeUiTest {
+        var texts = emptyList<String>()
+        setContent { texts = listOf(0, 1, 1080).map { formatDays(it) } }
+        waitForIdle()
+        assertEquals(expected.toList(), texts)
+    }
+
+    @Test
     fun formatTime_followsThePhonesClock() = runComposeUiTest {
         val texts = mutableListOf<String>()
         setContent {
@@ -100,6 +118,12 @@ class DesignSystemTest {
         }
         waitForIdle()
         assertEquals(listOf("18:05", "6:05 PM", "12:00 AM"), texts)
+    }
+
+    @Test
+    fun statRow_isReadOutAsOne() = runComposeUiTest {
+        setContent { PranaTheme { StatRow("Longest streak", "12 days") } }
+        onNode(hasText("Longest streak") and hasText("12 days")).assertExists()
     }
 
     @Test

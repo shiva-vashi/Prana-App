@@ -77,10 +77,6 @@
     <string name="group_ended_short">Ended · %1$s short</string>
     <string name="group_last_day">Last day · %1$s to go</string>
     <string name="group_days_left_pace">%1$s left · ~%2$s/day</string>
-    <plurals name="days_count">
-        <item quantity="one">%1$s day</item>
-        <item quantity="other">%1$s days</item>
-    </plurals>
 
     <!-- Malas: whole malas, beads in the current one, beads per mala -->
     <plurals name="counter_malas">

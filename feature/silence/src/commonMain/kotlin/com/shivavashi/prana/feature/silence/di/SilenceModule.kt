@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.silence.di
 
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
+import com.shivavashi.prana.feature.silence.SilenceFormViewModel
 import com.shivavashi.prana.feature.silence.SilenceInsightsViewModel
 import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.feature.silence.SilenceShortcuts
@@ -15,5 +16,6 @@ val silenceModule = module {
     singleOf(::SilenceShortcuts) bind ShortcutSource::class
     singleOf(::SilenceKeeper)
     viewModelOf(::SilenceViewModel)
+    viewModelOf(::SilenceFormViewModel)
     viewModelOf(::SilenceInsightsViewModel)
 }

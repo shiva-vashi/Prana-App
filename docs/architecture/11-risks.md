@@ -19,10 +19,7 @@ last_updated: 2026-12-23
 
 ## Technical debt
 
-- `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
-- `CrashReporter` has no real vendor. We hear of a crash only if the user sends its report, and never of native crashes or freezes.
-- `japaGroupEntity.collapsed` is only stored and backed up; nothing sets it any more. Removing it needs a migration,
-  and backup files contain it.
+- There is no crash reporting vendor. We hear of a crash only if the user sends its report, and never of native crashes or freezes.
 - iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so
   how it behaves is checked by hand on a Mac or iPhone.
 

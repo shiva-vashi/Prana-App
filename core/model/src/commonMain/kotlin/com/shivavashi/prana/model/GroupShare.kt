@@ -72,10 +72,10 @@ object GroupShare {
         while (i < value.length) {
             val c = value[i]
             if (c == '%' && i + 2 < value.length) {
-                val hex = value.substring(i + 1, i + 3).toIntOrNull(HEX_RADIX)
+                val hex = value.substring(i + 1, i + ESCAPE_LENGTH).toIntOrNull(HEX_RADIX)
                 if (hex != null) {
                     bytes.add(hex.toByte())
-                    i += 3
+                    i += ESCAPE_LENGTH
                     continue
                 }
             }
@@ -89,4 +89,7 @@ object GroupShare {
     private const val NIBBLE = 4
     private const val NIBBLE_MASK = 0xF
     private const val HEX_RADIX = 16
+
+    /** A `%` and its two hex digits. */
+    private const val ESCAPE_LENGTH = 3
 }

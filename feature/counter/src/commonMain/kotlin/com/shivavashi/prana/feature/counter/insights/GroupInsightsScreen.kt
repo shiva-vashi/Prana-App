@@ -48,11 +48,11 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.formatCount
+import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.designsystem.formatMonth
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
-import com.shivavashi.prana.feature.counter.generated.resources.days_count
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.insights_avg
 import com.shivavashi.prana.feature.counter.generated.resources.insights_best
@@ -70,7 +70,6 @@ import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupProgress
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A group's insights: daily progress against the pace needed, and each count's share. */
@@ -125,10 +124,7 @@ private fun Summary(progress: GroupProgress) {
                 }
                 progress.daysLeft?.takeIf { it >= 0 && !progress.isCompleted }?.let {
                     add(
-                        stringResource(
-                            Res.string.insights_days_left,
-                            pluralStringResource(Res.plurals.days_count, it, formatCount(it)),
-                        ),
+                        stringResource(Res.string.insights_days_left, formatDays(it)),
                     )
                 }
             }
@@ -324,11 +320,15 @@ internal fun InsightsHint(text: String) = SmallHint(text, Modifier.padding(top =
 
 /** 1234 → "1.2k", so labels fit above a narrow bar. */
 private fun compact(value: Int): String = when {
-    value >= MILLION -> "${value / MILLION}.${value % MILLION / (MILLION / 10)}m"
-    value >= THOUSAND -> "${value / THOUSAND}.${value % THOUSAND / (THOUSAND / 10)}k"
+    value >= MILLION -> "${oneDecimal(value, MILLION)}m"
+    value >= THOUSAND -> "${oneDecimal(value, THOUSAND)}k"
     else -> value.toString()
 }
 
+/** [value] in [unit]s, cut off after one decimal. */
+private fun oneDecimal(value: Int, unit: Int) = "${value / unit}.${value % unit / (unit / TENTHS)}"
+
+private const val TENTHS = 10
 private const val PERCENT = 100
 private const val THOUSAND = 1_000
 private const val MILLION = 1_000_000

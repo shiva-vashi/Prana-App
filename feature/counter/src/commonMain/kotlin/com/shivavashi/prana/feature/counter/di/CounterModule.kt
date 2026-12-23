@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.counter.di
 
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
 import com.shivavashi.prana.feature.counter.JapaShortcuts
+import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.insights.CountInsightsViewModel
@@ -25,6 +26,7 @@ val counterModule = module {
     // The id of the count or group is passed with parametersOf(...) from the nav entry.
     viewModelOf(::GroupViewModel)
     viewModelOf(::CounterViewModel)
+    viewModelOf(::CountGroupsViewModel)
     viewModelOf(::GroupInsightsViewModel)
     viewModelOf(::CountInsightsViewModel)
 }

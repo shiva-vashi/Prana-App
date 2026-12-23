@@ -3,6 +3,7 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import kotlinx.coroutines.flow.Flow
 
@@ -28,7 +29,8 @@ class RenameCountUseCase(private val repository: CountsRepository) {
 }
 
 class AdjustCountUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(id: Long, delta: Int): Outcome<Unit> = repository.adjust(id, delta)
+    /** What this changed, or null once the count is deleted. */
+    suspend operator fun invoke(id: Long, delta: Int): Outcome<CountChange?> = repository.adjust(id, delta)
 }
 
 class SetDoneUseCase(private val repository: CountsRepository) {

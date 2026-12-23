@@ -1,11 +1,13 @@
 package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.Undoable
+import com.shivavashi.prana.feature.counter.detail.CountGroupsIntent
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.list.CountListIntent
@@ -259,7 +261,7 @@ class CounterViewModelsTest {
     fun createGroupFromCounterEnrollsCount() = runTest {
         repository.create("Gayatri", null)
         val counter = counterVm(1)
-        counter.onIntent(CounterIntent.CreateGroup(input("Yearly", 100000)))
+        feature.countGroups(1).onIntent(CountGroupsIntent.CreateGroup(input("Yearly", 100000)))
         assertEquals(listOf("Yearly"), counter.state.value.memberGroups.map { it.group.name })
     }
 
@@ -428,6 +430,31 @@ class CounterViewModelsTest {
         vm.onIntent(CounterIntent.SaveDone(1080))
         vm.onIntent(CounterIntent.ConfirmReset)
         assertEquals(0, vm.state.value.malaPulses)
+    }
+
+    @Test
+    fun tapThatIsSavedAfterAnEditOrResetWasMade_stillPulsesItsMalaOnce() = runTest {
+        val turns = Channel<Unit>()
+        val slow = object : CountsRepository by repository {
+            override suspend fun adjust(id: Long, delta: Int) = turns.receive().let { repository.adjust(id, delta) }
+            override suspend fun setDone(id: Long, done: Int) = turns.receive().let { repository.setDone(id, done) }
+            override suspend fun reset(id: Long) = turns.receive().let { repository.reset(id) }
+        }
+        listOf(CounterIntent.SaveDone(216), CounterIntent.ConfirmReset).forEach { next ->
+            val id = (repository.create("Gayatri", null) as Outcome.Success).value
+            repository.setDone(id, 107)
+            val vm = CounterFeature(slow, groups, settings, currentDay).counter(id).also { it.state.launchIn(pages) }
+            // Both are made before either is saved.
+            vm.onIntent(CounterIntent.Increment)
+            vm.onIntent(next)
+            assertEquals(0, vm.state.value.malaPulses, "$next")
+            turns.send(Unit)
+            assertEquals(108, vm.state.value.count!!.done)
+            assertEquals(1, vm.state.value.malaPulses, "$next")
+            turns.send(Unit)
+            assertEquals(if (next is CounterIntent.SaveDone) next.done else 0, vm.state.value.count!!.done)
+            assertEquals(1, vm.state.value.malaPulses, "$next")
+        }
     }
 
     @Test

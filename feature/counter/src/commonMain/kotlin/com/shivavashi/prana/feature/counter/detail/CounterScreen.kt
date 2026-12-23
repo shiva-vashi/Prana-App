@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.feature.counter.common.ConfirmResetDialog
@@ -56,7 +58,10 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupProgress
 import org.jetbrains.compose.resources.stringResource
 
-/** One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic). */
+/**
+ * One count's counter, laid out per its effective view (Big Plus / Big Minus / Classic).
+ * [onGroupsIntent] gets the changes to the count's groups, after [onIntent] has closed their dialog.
+ */
 @Composable
 fun CounterScreen(
     state: CounterState,
@@ -64,9 +69,15 @@ fun CounterScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInsights: () -> Unit = {},
+    groupsState: CountGroupsState = CountGroupsState(),
+    onGroupsIntent: (CountGroupsIntent) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    MessageEffect(state.error?.message, snackbar) { onIntent(CounterIntent.DismissError) }
+    // One message, also when both have an error.
+    MessageEffect((state.error ?: groupsState.error)?.message, snackbar) {
+        onIntent(CounterIntent.DismissError)
+        onGroupsIntent(CountGroupsIntent.DismissError)
+    }
     UndoEffect(state.undoable, snackbar) { isUndone ->
         onIntent(if (isUndone) CounterIntent.UndoReset else CounterIntent.ClearUndo)
     }
@@ -127,19 +138,19 @@ fun CounterScreen(
                         IconButton(
                             onClick = onOpenInsights,
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
-                        ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
+                        ) { Icon(PranaIcons.Insights, contentDescription = null) }
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },
                                 modifier = Modifier.semantics { contentDescription = resetLabel },
-                            ) { Text("↺", style = MaterialTheme.typography.titleLarge) }
+                            ) { Icon(PranaIcons.Reset, contentDescription = null) }
                         }
                         IconButton(
                             onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) },
                             modifier = Modifier
                                 .testTag(TestTags.SETTINGS)
                                 .semantics { contentDescription = settingsLabel },
-                        ) { Text("⚙", style = MaterialTheme.typography.titleLarge) }
+                        ) { Icon(PranaIcons.Settings, contentDescription = null) }
                     }
                 },
             )
@@ -164,7 +175,7 @@ fun CounterScreen(
         }
     }
 
-    if (count != null) CounterDialogs(count, state, onIntent)
+    if (count != null) CounterDialogs(count, state, onIntent, onGroupsIntent)
 }
 
 @Composable
@@ -206,8 +217,17 @@ private fun GroupLines(groups: List<GroupProgress>) {
 }
 
 @Composable
-private fun CounterDialogs(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+private fun CounterDialogs(
+    count: Count,
+    state: CounterState,
+    onIntent: (CounterIntent) -> Unit,
+    onGroupsIntent: (CountGroupsIntent) -> Unit,
+) {
     val dismiss = { onIntent(CounterIntent.DismissDialog) }
+    val saveGroups = { change: CountGroupsIntent ->
+        dismiss()
+        onGroupsIntent(change)
+    }
     when (state.dialog) {
         null -> Unit
         CounterDialog.EditCount -> EditDoneDialog(
@@ -230,7 +250,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
         CounterDialog.Groups -> CountGroupsDialog(
             count = count,
             groups = state.groups,
-            onSave = { onIntent(CounterIntent.SaveGroups(it)) },
+            onSave = { saveGroups(CountGroupsIntent.SaveGroups(it)) },
             onNewGroup = { onIntent(CounterIntent.OpenDialog(CounterDialog.NewGroup)) },
             onDismiss = dismiss,
         )
@@ -239,7 +259,7 @@ private fun CounterDialogs(count: Count, state: CounterState, onIntent: (Counter
             memberIds = setOf(count.id),
             allCounts = listOf(count),
             existingNames = state.groups.map { it.group.name },
-            onSave = { onIntent(CounterIntent.CreateGroup(it)) },
+            onSave = { saveGroups(CountGroupsIntent.CreateGroup(it)) },
             onDismiss = dismiss,
         )
     }

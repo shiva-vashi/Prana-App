@@ -27,6 +27,7 @@ import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.WidgetButtons
 import com.shivavashi.prana.model.isGroupTargetDate
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Instant
@@ -40,10 +41,11 @@ internal object BackupFormat {
     /**
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
      * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
-     * 8 added `widgets`.
+     * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]).
      */
-    const val VERSION = 8
+    const val VERSION = 9
     private const val FIRST_WITH_ACTIONS = 4
+    private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
 
     private val strict = Json { encodeDefaults = true }
@@ -52,7 +54,7 @@ internal object BackupFormat {
     private val lenient = Json { ignoreUnknownKeys = true }
 
     fun encode(data: BackupData): ByteArray =
-        strict.encodeToString(BackupFile.serializer(BackupVow.serializer()), data.toFile()).encodeToByteArray()
+        strict.encodeToString(currentGroups(BackupVow.serializer()), data.toFile()).encodeToByteArray()
 
     /** Treats [bytes] as untrusted: anything unexpected is a rejection, never an exception. */
     fun decode(bytes: ByteArray): BackupReadResult {
@@ -65,11 +67,15 @@ internal object BackupFormat {
                 header.format != MARKER || header.version < 1 -> rejected(BackupRejection.INVALID)
                 header.version > VERSION -> rejected(BackupRejection.NEWER_VERSION)
                 header.version < FIRST_WITH_ACTIONS -> {
-                    val file = strict.decodeFromString(BackupFile.serializer(BackupJapaVow.serializer()), text)
-                    BackupReadResult.Ready(file.withActions().toData())
+                    val file = strict.decodeFromString(collapsibleGroups(BackupJapaVow.serializer()), text)
+                    BackupReadResult.Ready(file.withCurrentGroups().withActions().toData())
+                }
+                header.version < FIRST_WITH_CURRENT_GROUPS -> {
+                    val file = strict.decodeFromString(collapsibleGroups(BackupVow.serializer()), text)
+                    BackupReadResult.Ready(file.withCurrentGroups().toData())
                 }
                 else -> {
-                    val file = strict.decodeFromString(BackupFile.serializer(BackupVow.serializer()), text)
+                    val file = strict.decodeFromString(currentGroups(BackupVow.serializer()), text)
                     BackupReadResult.Ready(file.toData())
                 }
             }
@@ -79,6 +85,12 @@ internal object BackupFormat {
             rejected(BackupRejection.INVALID)
         }
     }
+
+    private fun <V> currentGroups(vows: KSerializer<V>) =
+        BackupFile.serializer(vows, BackupGroup.serializer(), BackupMember.serializer())
+
+    private fun <V> collapsibleGroups(vows: KSerializer<V>) =
+        BackupFile.serializer(vows, BackupCollapsibleGroup.serializer(), BackupBaselineMember.serializer())
 
     private fun rejected(reason: BackupRejection) = BackupReadResult.Rejected(reason)
 
@@ -107,10 +119,9 @@ internal object BackupFormat {
                 target = it.target,
                 targetDate = it.targetDate?.toString(),
                 createdAt = it.createdAt.toEpochMilliseconds(),
-                collapsed = it.collapsed,
             )
         },
-        members = members.map { BackupMember(it.groupId, it.countId, it.baseline) },
+        members = members.map { BackupMember(it.groupId, it.countId) },
         daily = daily.map { BackupDay(it.countId, it.day.toString(), it.amount) },
         settings = BackupSettings(
             defaultView = settings.defaultView.name,
@@ -161,15 +172,14 @@ internal object BackupFormat {
         done = done.map { (day, positions) -> BackupVowDay(day.toString(), positions.toList()) },
     )
 
-    private fun BackupFile<BackupVow>.toData(): BackupData {
+    private fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
         val countIds = counts.map { it.id }.requireUnique()
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
         daily.map { it.countId to it.day }.requireUnique()
         // A sum of net changes, so it can be negative.
         require(lotusCarried in -MAX_JAPA..MAX_JAPA)
-        // What brings any recorded total to any the user may type in.
-        require(lotusAdded in -2 * MAX_JAPA..2 * MAX_JAPA)
+        require(lotusAdded in -MAX_LOTUS_ADDED..MAX_LOTUS_ADDED)
         vows.map { it.id }.requireUnique()
         silence.map { it.id }.requireUnique()
         require(members.all { it.groupId in groupIds && it.countId in countIds })
@@ -182,10 +192,7 @@ internal object BackupFormat {
             createdAt = instant(createdAt),
             counts = counts.map { it.toDomain() },
             groups = groups.map { it.toDomain() },
-            members = members.map {
-                require(it.baseline >= 0)
-                GroupMember(it.groupId, it.countId, it.baseline)
-            },
+            members = members.map { GroupMember(it.groupId, it.countId) },
             // A day's amount is a net change, so it can be negative.
             daily = daily.map { DailyCount(it.countId, date(it.day), it.amount) },
             settings = CounterSettings(
@@ -246,7 +253,6 @@ internal object BackupFormat {
             // A link could once set a year that the file's dates can't hold. Such a backup still restores.
             targetDate = targetDate?.let(LocalDate::parse)?.takeIf { it.isGroupTargetDate },
             createdAt = instant(createdAt),
-            collapsed = collapsed,
         )
     }
 
@@ -324,6 +330,9 @@ internal object BackupFormat {
     // More than anyone can chant.
     private const val MAX_JAPA = 1_000_000_000_000L
 
+    // What brings any recorded total to any the user may type in.
+    private const val MAX_LOTUS_ADDED = 2 * MAX_JAPA
+
     // 9999-12-31T23:59:59.999Z
     private const val MAX_MILLIS = 253_402_300_799_999L
     private const val MAX_TEXT = 10_000
@@ -343,14 +352,15 @@ internal object BackupFormat {
 @Serializable
 private data class BackupHeader(val format: String, val version: Int)
 
+/** Vows, groups and memberships had another shape in older files, so [V], [G] and [M] are what a version has. */
 @Serializable
-internal data class BackupFile<V>(
+internal data class BackupFile<V, G, M>(
     val format: String,
     val version: Int,
     val createdAt: Long,
     val counts: List<BackupCount>,
-    val groups: List<BackupGroup>,
-    val members: List<BackupMember>,
+    val groups: List<G>,
+    val members: List<M>,
     val daily: List<BackupDay>,
     val settings: BackupSettings,
     // Defaults, because older files don't have them.
@@ -363,6 +373,9 @@ internal data class BackupFile<V>(
     val shortcuts: List<String>? = null,
     val widgets: List<BackupWidget> = emptyList(),
 )
+
+/** A file with the groups and memberships of today. */
+internal typealias CurrentGroupsFile<V> = BackupFile<V, BackupGroup, BackupMember>
 
 @Serializable
 internal data class BackupCount(
@@ -385,11 +398,10 @@ internal data class BackupGroup(
     val target: Int,
     val targetDate: String?,
     val createdAt: Long,
-    val collapsed: Boolean,
 )
 
 @Serializable
-internal data class BackupMember(val groupId: Long, val countId: Long, val baseline: Int)
+internal data class BackupMember(val groupId: Long, val countId: Long)
 
 @Serializable
 internal data class BackupDay(val countId: Long, val day: String, val amount: Int)

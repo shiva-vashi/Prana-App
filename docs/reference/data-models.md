@@ -38,12 +38,10 @@ erDiagram
         INTEGER target
         TEXT targetDate "nullable, yyyy-MM-dd"
         INTEGER createdAt "epoch ms"
-        INTEGER collapsed
     }
     groupMemberEntity {
         INTEGER groupId PK
         INTEGER countId PK
-        INTEGER baseline "always 0"
     }
     dailyCountEntity {
         INTEGER countId PK
@@ -207,6 +205,13 @@ classDiagram
         malas() Int
         beads() Int
     }
+    class CountChange {
+        Int before
+        Int after
+        Int? goal
+        completesMala(id, groups) Boolean
+        completesQuarter(id, groups) Boolean
+    }
     class CountGroup {
         Long id
         String name
@@ -214,7 +219,6 @@ classDiagram
         Int target
         LocalDate? targetDate
         Instant createdAt
-        Boolean collapsed
     }
     class GroupProgress {
         CountGroup group
@@ -274,7 +278,7 @@ classDiagram
 
 - `LotusGrowth`: for each `PondSection`, `flowersEver` = total japa / `japaPerFlower`; `flowers` = that % 100 (violet: all of them); `japaTowardsNext` = total % `japaPerFlower`; `progress` is its share, never quite 1.
 - `Count.malas` = `done / 108`; `Count.beads` = `done % 108`, the beads in the current mala.
-- `GroupProgress.done` = sum of `max(0, count.done − baseline)` over members.
+- `GroupProgress.done` = sum of `count.done` over members.
 - `daysLeft` = days from today to `targetDate`; negative once passed.
 - `dailyPace` = `ceil(remaining / (daysLeft + 1))`; null if no date, complete or ended.
 - `isFinished` = complete or ended → shown in the Completed section.
@@ -287,11 +291,11 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `8` |
+| `format`, `version` | `"prana-backup"`, `9` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
-| `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
-| `members` | `groupId`, `countId`, `baseline` |
+| `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
+| `members` | `groupId`, `countId` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys`, `showShortcuts` |
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
@@ -309,7 +313,10 @@ nothing was added. `silence` came with version 5; without it there are no sessio
 version 8; without it, as with an empty list, the phone's widgets stay as they are. An open session
 is never in the file. Its `taps` may be missing (older files). Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
-days on which that was reached, like migration `14.sqm`. `keepScreenOn`, `volumeKeys` and `showShortcuts` may be missing (older files); they then default to
+days on which that was reached, like migration `14.sqm`. Up to version 8 each group also had `collapsed` and each membership
+`baseline` (`BackupCollapsibleGroup`). Those files must have them, and they are left out when reading, like migration
+`21.sqm`: the app always wrote `baseline` as 0, and a group counts the whole total even if an edited file has another number.
+A negative one is refused. `keepScreenOn`, `volumeKeys` and `showShortcuts` may be missing (older files); they then default to
 `true`, `false` and `true`. Times are epoch ms; optional values are `null`. Ids are kept, so links stay
 intact. Reminders are **not** included, and
 neither are memberships or daily rows of deleted counts. What the pond last showed isn't
