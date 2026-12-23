@@ -82,6 +82,8 @@ workflow.
 - **Silence:** tapping a thought no longer sets the bell's alarm again. On iPhone, music that the bell interrupted can go on
   after it.
 - The widget keeps following Home's shortcuts after an error. Before, it stood still until the app was started again.
+- **Android:** a stuck database call no longer holds up a reminder's or a silence's broadcast for more than 8 seconds.
+  Before, Android could report the app as not responding.
 - **Crash report:** its shortcut also works from the widget right after the app starts, and a full phone no longer closes the
   app when you answer the question.
 - A quick double tap no longer opens a page twice.

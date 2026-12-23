@@ -23,6 +23,7 @@ last_updated: 2026-12-23
   `ShortcutsRepository` work this way.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
+  Work that takes longer is cancelled. A database call can't be, so it may still end after the broadcast has finished.
 - The app follows the saved reminders while the process lives (`keepInStep` on both platforms, built on `follow` in
   `:feature:reminder`). A failure is logged, and the next change is still followed.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
