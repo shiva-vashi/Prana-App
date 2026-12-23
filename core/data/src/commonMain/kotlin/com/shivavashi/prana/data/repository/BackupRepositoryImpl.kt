@@ -10,6 +10,7 @@ import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.ShortcutTarget
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
@@ -84,8 +85,6 @@ class BackupRepositoryImpl(
         vows.deleteAllActions()
         vows.deleteAllTicks()
         silence.deleteAllSessions()
-        // The same id in a shortcut can be another count, group or vow in the file.
-        shortcuts.forgetChosen()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.lastCountedId?.let(counts::setLastCounted)
@@ -106,7 +105,17 @@ class BackupRepositoryImpl(
         settings.save(data.settings)
         // Older files don't have them; the phone's own choices then stay.
         data.breath?.let(breath::save)
-        data.shortcuts?.let(shortcuts::save)
+        val chosen = data.shortcuts ?: shortcutsThatStay()
+        shortcuts.forgetChosen()
+        chosen?.let(shortcuts::save)
+    }
+
+    /** Leaves out those to a count, group or vow, since the same id can be another one in the file. */
+    private fun shortcutsThatStay(): List<String>? {
+        val chosen = shortcuts.chosen() ?: return null
+        val staying = chosen.filter { id -> ShortcutTarget.entries.none { it.thingIn(id) != null } }
+        // Null brings the first ones back, unless the user wanted none.
+        return staying.takeIf { it.isNotEmpty() || chosen.isEmpty() }
     }
 
     private fun Vow.isSameVowAs(other: Vow) =

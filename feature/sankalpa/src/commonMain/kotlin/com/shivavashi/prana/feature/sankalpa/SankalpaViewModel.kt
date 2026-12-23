@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowProgress
 import com.shivavashi.prana.model.VowStatus
@@ -33,7 +33,7 @@ data class SankalpaState(
 )
 
 sealed interface SankalpaIntent {
-    /** The page came to the front: a new day may have begun, or a vow finished. */
+    /** The page came to the front: a vow may have finished. */
     data object Shown : SankalpaIntent
 
     /** Ticks or unticks the action at [position] on [day]. */
@@ -49,13 +49,12 @@ class SankalpaViewModel(
     private val settle: SettleVowsUseCase,
     private val end: EndVowUseCase,
     private val delete: DeleteVowUseCase,
-    private val today: TodayProvider,
+    currentDay: CurrentDay,
 ) : ViewModel() {
 
-    private val day = MutableStateFlow(today.today())
     private val hasError = MutableStateFlow(false)
 
-    val state: StateFlow<SankalpaState> = combine(observe(), day, hasError) { vows, today, error ->
+    val state: StateFlow<SankalpaState> = combine(observe(), currentDay.day, hasError) { vows, today, error ->
         val (active, closed) = vows.partition { it.status == VowStatus.ACTIVE }
         SankalpaState(
             active = active.map { ActiveVow(it, vowProgress(it, today), today) },
@@ -67,14 +66,9 @@ class SankalpaViewModel(
 
     fun onIntent(intent: SankalpaIntent) {
         when (intent) {
-            SankalpaIntent.Shown -> {
-                day.value = today.today()
-                viewModelScope.launch { settle() }
-            }
-            is SankalpaIntent.SetDone -> {
-                write { setDone(intent.vow, intent.day, intent.position, intent.isDone) }
-                // The page may have been open since before midnight.
-                day.value = today.today()
+            SankalpaIntent.Shown -> viewModelScope.launch { settle() }
+            is SankalpaIntent.SetDone -> write {
+                setDone(intent.vow, intent.day, intent.position, intent.isDone)
             }
             is SankalpaIntent.End -> write { end(intent.vow) }
             is SankalpaIntent.Remove -> write { delete(intent.vowId) }

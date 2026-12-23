@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -37,10 +36,10 @@ import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.UndoEffect
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_undo
-import com.shivavashi.prana.feature.counter.generated.resources.list_deleted
 import com.shivavashi.prana.feature.counter.generated.resources.list_empty
 import com.shivavashi.prana.feature.counter.generated.resources.list_more
 import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
@@ -81,7 +80,7 @@ fun CountListScreen(
         onIntent(CountListIntent.CountOpened)
         onOpenCount(id)
     }
-    PageEffects(state.lastDeleted, state.error, onIntent, snackbar)
+    PageEffects(state.undoable, state.error, onIntent, snackbar)
     LaunchedEffect(state.notice) {
         val notice = state.notice ?: return@LaunchedEffect
         // Clear only after it's shown: clearing first restarts this effect and cancels the snackbar.
@@ -113,7 +112,7 @@ fun CountListScreen(
                     IconButton(
                         // A restore there replaces everything, so a pending Undo must not outlive it.
                         onClick = {
-                            onIntent(CountListIntent.ClearDeleted)
+                            onIntent(CountListIntent.ClearUndo)
                             onOpenMore()
                         },
                         modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
@@ -182,23 +181,16 @@ fun CountListScreen(
     ListDialogs(state, onIntent)
 }
 
-/** Offers to undo a delete and shows errors, on the list and on a group's page. */
+/** Offers to undo a delete or a reset and shows errors, on the list and on a group's page. */
 @Composable
 internal fun PageEffects(
-    lastDeleted: Count?,
+    undoable: Undoable?,
     error: UiError?,
     onIntent: (PageIntent) -> Unit,
     snackbar: SnackbarHostState,
 ) {
-    LaunchedEffect(lastDeleted) {
-        val deleted = lastDeleted ?: return@LaunchedEffect
-        val result = snackbar.showSnackbar(
-            message = getString(Res.string.list_deleted, deleted.title),
-            actionLabel = getString(Res.string.action_undo),
-            withDismissAction = true,
-        )
-        val undo = result == SnackbarResult.ActionPerformed
-        onIntent(if (undo) CountListIntent.UndoDelete else CountListIntent.ClearDeleted)
+    UndoEffect(undoable, snackbar) { isUndone ->
+        onIntent(if (isUndone) CountListIntent.Undo else CountListIntent.ClearUndo)
     }
     MessageEffect(error?.message, snackbar) { onIntent(CountListIntent.DismissError) }
 }

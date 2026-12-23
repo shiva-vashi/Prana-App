@@ -34,13 +34,19 @@ data class ReminderItem(val reminder: Reminder, val vow: Vow?, private val progr
 class ObserveRemindersUseCase(
     private val reminders: ReminderRepository,
     private val vows: ObserveVowsUseCase,
+    private val currentDay: CurrentDay,
     private val today: TodayProvider,
 ) {
-    operator fun invoke(): Flow<List<ReminderItem>> = combine(reminders.observe(), vows()) { list, all ->
-        list.map { reminder ->
-            val vow = all.find { it.id == reminder.vowId && it.status == VowStatus.ACTIVE }
-            ReminderItem(reminder, vow, vow?.let { vowProgress(it, today.today()) })
-        }
+    /**
+     * Comes again at midnight while the app is open. The date itself is asked for each time, because reminders are
+     * also read in the background, where [CurrentDay] stands still.
+     */
+    operator fun invoke(): Flow<List<ReminderItem>> =
+        combine(reminders.observe(), vows(), currentDay.day) { list, all, _ -> items(list, all) }
+
+    private fun items(list: List<Reminder>, all: List<Vow>) = list.map { reminder ->
+        val vow = all.find { it.id == reminder.vowId && it.status == VowStatus.ACTIVE }
+        ReminderItem(reminder, vow, vow?.let { vowProgress(it, today.today()) })
     }
 }
 

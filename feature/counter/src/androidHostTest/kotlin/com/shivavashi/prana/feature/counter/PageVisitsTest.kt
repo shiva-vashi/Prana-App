@@ -5,6 +5,7 @@ import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.detail.CounterDialog
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.list.CountListIntent
@@ -179,14 +180,14 @@ class PageVisitsTest {
         leave(visit)
         open(vm.state)
         val state = vm.state.value
-        assertEquals(gayatri, state.lastDeleted)
+        assertEquals(Undoable.Deleted(gayatri), state.undoable)
         assertEquals(2L, state.openCountId)
         assertEquals(ListNotice.NotALink, state.notice)
         assertEquals(ListDialog.GlobalSettings, state.dialog)
         assertEquals(UiError.Storage, state.error)
 
         repository.failWrites = false
-        vm.onIntent(CountListIntent.UndoDelete)
+        vm.onIntent(CountListIntent.Undo)
         assertTrue(gayatri in vm.state.value.counts)
     }
 

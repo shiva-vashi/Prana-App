@@ -55,7 +55,7 @@ class PranaApplication : Application() {
     /** A widget can show Home's shortcuts, which change with the user's counts, groups and sankalpas. */
     private fun keepWidgetInStep(koin: Koin) {
         launchLogged(koin, "Widget", "Keeping the widget in step failed") {
-            ShortcutsWidget.followHomeShortcuts(this, koin.get<ChosenShortcuts>().observe())
+            ShortcutsWidget.followHomeShortcuts(this, koin.get<ChosenShortcuts>().observe(), koin.get())
         }
     }
 

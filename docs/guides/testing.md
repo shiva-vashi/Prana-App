@@ -92,6 +92,7 @@ reads the screen and checks the expected texts.
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
+- **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
   real volume keys on the counter, and checks in `dumpsys window` that the app
   keeps the screen on there and lets go after leaving. It leaves "Keep screen on
@@ -115,14 +116,15 @@ reads the screen and checks the expected texts.
 - **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.
-- **Lotus:** it looks at a section up close, and 108 japa grow the pond. It edits the total to
+- **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
+  out again. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
   Then it goes back to the recorded japa, which stays when the count is deleted.
 - **Reminder choices:** it turns off the day the alarm is due and checks in `dumpsys alarm`
   that it moves to the next one, then tries its own interval and hours.
 - **Not covered:** a completed sankalpa, a missed day, ticking yesterday and a lamp in the pond need days to
   pass, so only unit tests cover them.
-- **Group reset:** it finishes a count in the group, checks that it is locked,
+- **Group reset:** it finishes a count in the group, checks that it is locked and that a higher goal unlocks it,
   resets the group and checks that it can be counted again.
 - **Widget:** it chooses the widget's buttons, checks them on the launcher, opens a section, Reminders and the last count
   from there, and takes a shortcut away in the app to see it leave the widget. It also drags a section to the front.

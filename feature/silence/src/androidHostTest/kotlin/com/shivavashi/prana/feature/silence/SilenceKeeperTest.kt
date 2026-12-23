@@ -28,6 +28,7 @@ internal class FakeSilenceAlarm : SilenceAlarm {
     var settingsOpened = 0
     var scheduled: Instant? = null
     var isRinging = false
+    var timesScheduled = 0
 
     override suspend fun isAllowed() = allowed
     override fun isExact() = exact
@@ -37,6 +38,7 @@ internal class FakeSilenceAlarm : SilenceAlarm {
 
     override suspend fun schedule(at: Instant) {
         scheduled = at
+        timesScheduled++
     }
 
     override suspend fun ring() {
@@ -102,6 +104,19 @@ class SilenceKeeperTest {
         assertEquals(null, alarm.scheduled)
         pass(20.minutes)
         assertFalse(alarm.isRinging)
+    }
+
+    @Test
+    fun aTappedThought_leavesTheBellAsItIs() = runTest {
+        keepSittingStarted(ago = Duration.ZERO)
+        repeat(3) {
+            repository.addTap(1, second = it)
+            runCurrent()
+        }
+        assertEquals(3, session.taps.size)
+        assertEquals(1, alarm.timesScheduled)
+        pass(10.minutes)
+        assertTrue(alarm.isRinging)
     }
 
     @Test

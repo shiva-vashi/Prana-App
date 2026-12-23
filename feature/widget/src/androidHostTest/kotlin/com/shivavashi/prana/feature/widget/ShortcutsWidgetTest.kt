@@ -14,13 +14,16 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.view.children
+import com.shivavashi.prana.common.logging.DefaultLogger
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -123,7 +126,7 @@ class ShortcutsWidgetTest {
             var reads = 0
             val home = MutableStateFlow(listOf(onHome("count:7", "Gayatri")))
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                ShortcutsWidget.followHomeShortcuts(context, home.onStart { reads++ })
+                ShortcutsWidget.followHomeShortcuts(context, home.onStart { reads++ }, DefaultLogger())
             }
             assertEquals(0, reads)
 
@@ -138,6 +141,27 @@ class ShortcutsWidgetTest {
             assertEquals(emptyList(), WidgetHomeShortcuts(context).buttons)
             assertEquals(1, reads)
         }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aPlacedWidget_followsAgainAfterAFailure() = runTest(UnconfinedTestDispatcher()) {
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)
+        WidgetChoices(context)[id] = WidgetChoice(emptyList(), hasHomeShortcuts = true)
+        var isBroken = true
+        val home = flow {
+            if (isBroken) error("broken")
+            emit(listOf(onHome("count:7", "Gayatri")))
+        }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            ShortcutsWidget.followHomeShortcuts(context, home, DefaultLogger())
+        }
+        assertEquals(emptyList(), WidgetHomeShortcuts(context).buttons)
+
+        isBroken = false
+        advanceTimeBy(1_100)
+        assertEquals(listOf("Gayatri"), labels(manager.getViewFor(id)))
+    }
 
     @Test
     fun thePickersPreview_showsTheDefaultButtons() {

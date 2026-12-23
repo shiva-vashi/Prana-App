@@ -49,7 +49,7 @@ class CountListViewModel(
             settings = settings,
             isLoading = false,
             dialog = page.dialog,
-            lastDeleted = page.lastDeleted,
+            undoable = page.undoable,
             error = page.error,
             openCountId = local.openCountId,
             notice = local.notice,

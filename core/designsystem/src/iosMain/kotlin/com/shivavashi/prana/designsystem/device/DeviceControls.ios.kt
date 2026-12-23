@@ -10,9 +10,17 @@ import platform.UIKit.UIApplication
 @Composable
 actual fun KeepScreenOn(enabled: Boolean) {
     DisposableEffect(enabled) {
-        UIApplication.sharedApplication.idleTimerDisabled = enabled
-        onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
+        if (enabled) changeScreenHolders(by = 1)
+        onDispose { if (enabled) changeScreenHolders(by = -1) }
     }
+}
+
+/** How many pages keep the screen on: the next page opens before the last one is gone. */
+private var screenHolders = 0
+
+private fun changeScreenHolders(by: Int) {
+    screenHolders += by
+    UIApplication.sharedApplication.idleTimerDisabled = screenHolders > 0
 }
 
 @Composable

@@ -49,6 +49,7 @@ import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.TodayProvider
+import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import kotlinx.datetime.todayIn
@@ -65,6 +66,7 @@ val domainModule = module {
     factoryOf(::AdjustCountUseCase)
     factoryOf(::SetDoneUseCase)
     factoryOf(::ResetCountUseCase)
+    factoryOf(::UndoResetCountUseCase)
     factoryOf(::CompleteReachedCountsUseCase)
     factoryOf(::UpdateCountSettingsUseCase)
     factoryOf(::DeleteCountUseCase)

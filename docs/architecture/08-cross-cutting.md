@@ -12,13 +12,15 @@ last_updated: 2026-12-23
 - `AppError` is the only error type that crosses layers. `Storage` is its only case, since the app has no network.
 - Repository writes return `Outcome<T>` (`Success` / `Failure`); they never throw across a boundary.
 - Every repository uses the database through `StorageAccess` in `:core:data`:
-  - `catching` runs each write on the IO dispatcher, logs an exception and maps it to `AppError.Storage`.
+  - `catching` runs each write on the IO dispatcher, logs an exception and maps it to `AppError.Storage`. Writes take
+    turns in the order they were asked for, and one that was asked for is finished even if its page is closed.
   - `observeList` and `observeOne` turn a query into a flow. A read that fails is logged and tried again after 1, 2, 3…
     and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
-    does the same for a flow made of several queries.
+    does the same for a flow made of several queries. The waiting is `retryLater` in `:core:common`, which the reminders
+    and the widget use too.
 - Settings are changed with a function, not a whole new value: `update { it.copy(sound = false) }`. It is applied
-  to what is stored at that moment, one call at a time, so quick changes can't undo each other. `SettingsRepository`
-  works this way.
+  to what is stored at that moment, so quick changes can't undo each other. `SettingsRepository` and
+  `ShortcutsRepository` work this way.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
 - The app follows the saved reminders while the process lives (`keepInStep` on both platforms, built on `follow` in
@@ -64,6 +66,8 @@ what the user does on the page. Work that must go on without a page, such as `Si
 What the user typed survives the system closing the app. A form held by a ViewModel is saved in its `SavedStateHandle`,
 which Koin supplies (`NewVowViewModel`, `SilenceViewModel`); one held by a dialog uses `rememberSaveable` (`GroupDialog`),
 and the ViewModel saves that the dialog is open. Dialogs that ask little, such as Rename, aren't kept.
+
+Pages are opened with `navigateOnce` from `:core:designsystem`, so a double tap doesn't open one twice.
 
 The top bar's `BackButton` and the plain `ConfirmDialog` (a title, a text, one action and "Cancel") come from
 `:core:designsystem`, with their own strings. A dialog with other content is built where it is used. `NumberField`,

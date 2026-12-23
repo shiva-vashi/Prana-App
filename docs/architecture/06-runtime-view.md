@@ -46,6 +46,13 @@ first that applies:
 
 Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
 
+### Correcting, resetting and undoing
+
+An edit of the number is a correction: the difference goes into today's japa, so typing 0 after a mistake takes the
+mistake out of the history and the pond. A reset starts the count again; the japa was done, so the history keeps it.
+Its snackbar offers **Undo**, on the list, a group's page and the counter. Undo adds back what the reset took, on top of
+what was counted since, and records nothing. It is offered only once the reset is saved. A group's reset has no Undo.
+
 Nothing vibrates for what changed while the page was closed. `CounterState.visits` grows when the page starts reading
 again, and `CountingPulses` then compares with nothing from before.
 
@@ -101,8 +108,8 @@ after the last tick, so a slip of the finger can be undone.
 - **Time zones:** today is the phone's current day. After travelling west a day can come
   twice, so it can still be kept; a day skipped by travelling east is missed, unless it is
   ticked the next day.
-- **A page left open past midnight:** a tick counts for the day the page shows. The page then
-  moves on to the new day.
+- **A page left open past midnight:** it moves on to the new day by itself (`CurrentDay`). A tick counts for the day
+  the page showed.
 
 ## Growing the lotus
 
@@ -235,7 +242,8 @@ flowchart TD
 A count with a goal locks once `done >= goal` **and** the user returns to the list.
 `CountListScreen` sends `CountListIntent.Shown`, which runs
 `CompleteReachedCountsUseCase`. Locked counts reject `adjust` and `setDone` at the
-SQL level (`WHERE completedAt IS NULL`).
+SQL level (`WHERE completedAt IS NULL`). The lock goes away when the goal is raised above `done` or removed
+(`updateCountSettings`), and when the count's group is reset.
 
 ## Reminders (Android)
 
@@ -333,7 +341,7 @@ goes above it.
 A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. While one does,
 `PranaApplication` follows them for as long as the process lives (`followHomeShortcuts`), keeps a copy with the names in
 the app's language in `WidgetHomeShortcuts`, and draws the widgets again when it changes. Android can ask for a widget at
-any time, and the copy is there without waiting for the database. It is emptied when no widget shows them any more.
+any time, and the copy is there without waiting for the database. After an error it follows them again a little later. It is emptied when no widget shows them any more.
 Turning the row off in Settings hides it on Home only. A widget that has nothing else and finds no shortcuts shows
 the default sections.
 
@@ -354,7 +362,7 @@ replaces an older one.
 
 At the next start `CrashReportQuestion` in `AppNavHost` asks once whether to send it. Send opens a draft in the email app
 with that same file attached through a `FileProvider`, or the share menu. The report stays under **More → Send crash
-report** until the user deletes it. Not caught: crashes in native code, freezes, and a crash before Koin has started.
+report** until the user deletes it. A file that can't be read or written, as on a full phone, is only logged. Not caught: crashes in native code, freezes, and a crash before Koin has started.
 
 ## Creating a count inside a group
 
@@ -368,5 +376,6 @@ saved, and the page says that it couldn't save.
 `dailyPace` come from the target date and today. Groups that are complete or past
 their date move to the Completed section.
 
-Today comes from `CurrentDay.day`, a flow, so these figures move on without any change in the database. `App` runs
+Today comes from `CurrentDay.day`, a flow, so these figures move on without any change in the database. So do the
+insights, the sankalpas and the Reminders page. `App` runs
 `CurrentDay.follow` while it is in front: it reads the date when the user returns, and again at each midnight.

@@ -159,7 +159,7 @@ class GroupsRepositoryImplTest {
         val id = (groups.create(GroupInput("Navaratri", null, 1000, null, setOf(a, b))) as Outcome.Success).value
         counts.adjust(b, 10)
         counts.adjust(b, -2)
-        counts.setDone(a, 0) // a reset is not japa
+        counts.reset(a) // the japa was done all the same
         val days = groups.observeDailyTotals(id).first()
         assertEquals(58, days.single().amount)
     }

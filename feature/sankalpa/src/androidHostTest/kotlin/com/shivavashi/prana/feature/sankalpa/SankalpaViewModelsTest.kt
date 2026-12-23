@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.sankalpa
 
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -12,24 +13,29 @@ import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SankalpaViewModelsTest {
@@ -37,8 +43,9 @@ class SankalpaViewModelsTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val vows = FakeVowsRepository()
     private val start = LocalDate(2026, 12, 1)
-    private var now = start
-    private val today = TodayProvider { now }
+    private val clock = FakeClock(start)
+    private val currentDay = CurrentDay(clock) { TimeZone.UTC }
+    private val today = TodayProvider { clock.now().toLocalDateTime(TimeZone.UTC).date }
     private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 21, startDay = start, false)
 
     @BeforeTest
@@ -55,8 +62,14 @@ class SankalpaViewModelsTest {
             SettleVowsUseCase(observe, vows, today),
             EndVowUseCase(vows, today),
             DeleteVowUseCase(vows),
-            today,
+            currentDay,
         ).also { it.state.launchIn(this) }
+    }
+
+    /** That many days later the user returns to the app. */
+    private fun TestScope.returnAfter(days: Int) {
+        clock.time += days.days
+        backgroundScope.launch { currentDay.follow() }
     }
 
     private fun newVowViewModel(saved: SavedStateHandle = SavedStateHandle()) =
@@ -83,15 +96,13 @@ class SankalpaViewModelsTest {
     }
 
     @Test
-    fun tickingOnAPageLeftOpenPastMidnight_countsForTheDayItShows() = runTest(dispatcher) {
+    fun tickingAtMidnight_countsForTheDayThePageShows() = runTest(dispatcher) {
         vows.create(vow)
         val vm = backgroundScope.listViewModel()
-        now = start.plus(1, DateTimeUnit.DAY)
+        // The page doesn't know yet.
+        clock.time += 1.days
         vm.onIntent(SankalpaIntent.SetDone(vm.state.value.active.single().vow, start, position = 0, isDone = true))
-        val active = vm.state.value.active.single()
-        assertEquals(mapOf(start to setOf(0)), active.vow.done)
-        assertEquals(now, active.today)
-        assertEquals(2, active.progress.dayNumber)
+        assertEquals(mapOf(start to setOf(0)), vm.state.value.active.single().vow.done)
     }
 
     @Test
@@ -105,12 +116,11 @@ class SankalpaViewModelsTest {
     }
 
     @Test
-    fun shownOnANewDay_movesTheVowOn() = runTest(dispatcher) {
+    fun aNewDay_movesTheVowOnByItself() = runTest(dispatcher) {
         vows.create(vow)
         val vm = backgroundScope.listViewModel()
-        now = start.plus(2, DateTimeUnit.DAY)
         assertEquals(1, vm.state.value.active.single().progress.dayNumber)
-        vm.onIntent(SankalpaIntent.Shown)
+        returnAfter(days = 2)
         assertEquals(3, vm.state.value.active.single().progress.dayNumber)
         assertEquals(2, vm.state.value.active.single().progress.missedDays)
     }
@@ -118,7 +128,7 @@ class SankalpaViewModelsTest {
     @Test
     fun shownAfterTheLastDay_movesTheVowToCompleted() = runTest(dispatcher) {
         vows.create(vow.copy(done = mapOf(start to setOf(0))))
-        now = start.plus(22, DateTimeUnit.DAY)
+        returnAfter(days = 22)
         val vm = backgroundScope.listViewModel()
         vm.onIntent(SankalpaIntent.Shown)
         assertTrue(vm.state.value.active.isEmpty())

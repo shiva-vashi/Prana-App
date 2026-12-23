@@ -141,9 +141,9 @@ be another count in the file.
 `shortcutsEntity` holds the ids of Home's shortcuts, in order. Without a row Home has the ones marked `isDefault`; an
 empty text means the user wants none. An id is either fixed, such as `silence.insights` or `breathe:OM`, or a
 `ShortcutTarget` with the row's own id, such as `count:7`. Ids never change, and one that nothing offers (any more) is
-not shown, so new pages need no migration. A backup holds them. Restoring a file without them brings the defaults
-back, because an id can be another count in the file. Shortcuts to counts, groups or sankalpas that aren't in the file
-are left out.
+not shown, so new pages need no migration. A backup holds them. Restoring a file without them keeps the phone's own,
+except those with a `ShortcutTarget`, because an id can be another count in the file; if none are left, the defaults come
+back. Shortcuts to counts, groups or sankalpas that aren't in the file are left out.
 
 The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: for each
 widget id the `Shortcut` names in the user's order, with a space between them, and `HOME_SHORTCUTS` at the end if it shows
@@ -161,8 +161,9 @@ on purpose, so Undo restores them; reads join against existing counts.
 | `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
 | Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
+| A goal above `done`, or none, unlocks | `updateCountSettings` clears `completedAt` unless `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
-| Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; a reset to 0 isn't recorded |
+| Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
 | A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |

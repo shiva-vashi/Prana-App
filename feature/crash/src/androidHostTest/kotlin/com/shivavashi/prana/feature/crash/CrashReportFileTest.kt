@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.crash
 
 import android.app.Application
 import android.content.Context
+import com.shivavashi.prana.common.logging.DefaultLogger
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -28,7 +29,7 @@ class CrashReportFileTest {
     fun aCrash_isWrittenToTheFileThatCanBeAttached_andStillReachesAndroid() {
         val reachedAndroid = mutableListOf<Throwable>()
         Thread.setDefaultUncaughtExceptionHandler { _, error -> reachedAndroid += error }
-        val reports = CrashReports(AndroidCrashReportPlatform(context), Clock.System)
+        val reports = CrashReports(AndroidCrashReportPlatform(context), Clock.System, DefaultLogger())
         reports.recordCrashes()
 
         val crash = IllegalStateException("secret")

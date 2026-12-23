@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CountStats
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveCountInsightsUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.countStats
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
 
@@ -27,11 +27,11 @@ data class CountInsightsState(
 }
 
 /** One count's insights: streaks, best day and japa per day. */
-class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase, today: TodayProvider) : ViewModel() {
+class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase, currentDay: CurrentDay) :
+    ViewModel() {
 
-    val state: StateFlow<CountInsightsState> = observe(countId)
-        .map { insights ->
-            val date = today.today()
+    val state: StateFlow<CountInsightsState> =
+        combine(observe(countId), currentDay.day) { insights, date ->
             val stats = countStats(insights.days, date)
             CountInsightsState(
                 isLoading = false,
@@ -49,5 +49,5 @@ class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase
                 today = date,
             )
         }
-        .stateIn(viewModelScope, WhilePageIsOpen, CountInsightsState())
+            .stateIn(viewModelScope, WhilePageIsOpen, CountInsightsState())
 }

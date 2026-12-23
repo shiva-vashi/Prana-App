@@ -44,8 +44,10 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
 | `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
-| `setDone(id, done)` | `Outcome<Unit>` | Clamped at 0 |
-| `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
+| `setDone(id, done)` | `Outcome<Unit>` | A correction. Clamped at 0; records the difference in the daily total |
+| `reset(id)` | `Outcome<Unit>` | Sets 0; the daily total keeps the japa |
+| `undoReset(id, done)` | `Outcome<Unit>` | Adds back what `reset` took; the daily total doesn't change |
+| `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default. Unlocks a count that is below its new goal |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
 
@@ -128,7 +130,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | --- | --- |
 | `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
-| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
+| `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase`, `UndoResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
@@ -241,7 +243,7 @@ Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNa
 shortcuts (`HomeShortcut`). `IncomingShortcuts` hands it to `AppNavHost`, and
 `ShortcutsWidget.refresh(context)` draws the widgets again. A button opens the app's launcher activity. The launcher
 opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
-`ShortcutsWidget.followHomeShortcuts(context, shortcuts)` keeps the widgets the same as Home; `PranaApplication` gives it
+`ShortcutsWidget.followHomeShortcuts(context, shortcuts, logger)` keeps the widgets the same as Home; `PranaApplication` gives it
 `ChosenShortcuts.observe()` from `:feature:shortcuts`. To add a section, add it to `Shortcut`
 in the order of Home's tiles, with its emoji and label in `ShortcutsWidget.kt` and its route in `AppNavHost`.
 `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages.
@@ -340,7 +342,7 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | Function | Does |
 | --- | --- |
 | `rememberHaptics()` | `Haptics`: `tick`, `shortPulse`, `longPulse`, `celebrate`. The caller checks the user's Haptics setting |
-| `KeepScreenOn(enabled)` | Keeps the screen awake while it is on screen and enabled |
+| `KeepScreenOn(enabled)` | Keeps the screen awake while it is on screen and enabled. With several, until the last one is gone |
 | `rememberShareText()` | Opens the share sheet with a text |
 | `rememberNotificationPermission(onAnswered)` | Asks for the notification permission, or opens its settings |
 | `rememberReduceMotion()` | Whether the phone asks for less motion |

@@ -13,6 +13,7 @@ import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,7 +69,8 @@ class BackupViewModel(
 
     fun onIntent(intent: BackupIntent) {
         when (intent) {
-            is BackupIntent.Save -> run { save(intent.document) }
+            // Leaving the page must not leave half a file behind.
+            is BackupIntent.Save -> run { withContext(NonCancellable) { save(intent.document) } }
             is BackupIntent.Open -> run { open(intent.document) }
             BackupIntent.ConfirmRestore -> {
                 val data = _state.value.pending ?: return

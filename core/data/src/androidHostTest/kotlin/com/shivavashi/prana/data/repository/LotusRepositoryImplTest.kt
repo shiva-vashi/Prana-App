@@ -57,7 +57,7 @@ class LotusRepositoryImplTest {
         val deleted = phone.countWith(100)
         val kept = phone.countWith(50)
         phone.counts.delete(deleted)
-        phone.counts.setDone(kept, 0)
+        phone.counts.reset(kept)
         assertEquals(150L, phone.total())
         phone.counts.adjust(kept, 10)
         phone.counts.adjust(kept, -1)

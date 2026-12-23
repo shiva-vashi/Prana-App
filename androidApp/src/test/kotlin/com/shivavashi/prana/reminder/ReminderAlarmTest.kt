@@ -21,6 +21,7 @@ import com.shivavashi.prana.R
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.domain.repository.ReminderRepository
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -124,7 +125,9 @@ class ReminderAlarmTest {
     }
 
     private fun observe(from: ReminderRepository = repository) =
-        ObserveRemindersUseCase(from, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
+        ObserveRemindersUseCase(from, ObserveVowsUseCase(vows), CurrentDay(Clock.System) { zone }) {
+            now.toLocalDateTime(zone).date
+        }
 
     @After
     fun tearDown() = stopKoin()

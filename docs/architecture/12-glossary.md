@@ -1,6 +1,6 @@
 ---
 title: 12. Glossary
-last_updated: 2026-12-21
+last_updated: 2026-12-23
 ---
 
 # 12. Glossary
@@ -13,7 +13,7 @@ last_updated: 2026-12-21
 | Count | One named japa tally (`Count`) |
 | Done | How many japa a count has so far |
 | Goal | Optional target for one count; reaching it and leaving the counter locks the count |
-| Completed (count) | Locked count: no more counting, editing or resetting |
+| Completed (count) | Locked count: no more counting, correcting or resetting. It can still be renamed. A higher goal, no goal, or a reset of its group unlocks it |
 | Group | Shared target across several counts (`CountGroup`), optionally by a date |
 | Target date | Date a group aims to finish by |
 | Days left | Days from today to the target date; negative once passed |

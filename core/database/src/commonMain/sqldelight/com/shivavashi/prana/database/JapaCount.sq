@@ -46,9 +46,11 @@ UPDATE japaCountEntity
 SET done = max(0, :done)
 WHERE id = :id AND completedAt IS NULL;
 
+-- A locked count is open again once its goal is higher than its japa, or gone.
 updateCountSettings:
 UPDATE japaCountEntity
-SET goal = :goal, viewMode = :viewMode, sound = :sound, haptics = :haptics
+SET goal = :goal, viewMode = :viewMode, sound = :sound, haptics = :haptics,
+    completedAt = CASE WHEN done >= :goal THEN completedAt END
 WHERE id = :id;
 
 deleteById:

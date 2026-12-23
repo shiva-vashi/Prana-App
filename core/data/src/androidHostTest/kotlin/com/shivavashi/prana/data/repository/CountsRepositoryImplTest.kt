@@ -18,7 +18,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -97,6 +99,59 @@ class CountsRepositoryImplTest {
         dated.delete(second)
         assertEquals(12L, dated.observeTotalOf(LocalDate(2026, 12, 21)).first())
         assertEquals(0L, dated.observeTotalOf(LocalDate(2026, 12, 20)).first())
+    }
+
+    private suspend fun recorded(id: Long) = repository.observeDailyTotals(id).first().sumOf { it.amount }
+
+    @Test
+    fun correctingDone_recordsTheDifference_alsoDownTo0() = runTest {
+        val id = newCount(goal = null)
+        repository.setDone(id, 5000)
+        assertEquals(5000, recorded(id))
+        repository.setDone(id, 1)
+        assertEquals(1, recorded(id))
+        repository.setDone(id, 0)
+        assertEquals(0, recorded(id))
+    }
+
+    @Test
+    fun resetAndItsUndo_leaveTheHistoryAsItIs() = runTest {
+        val id = newCount(goal = null)
+        repository.setDone(id, 5000)
+
+        repository.reset(id)
+        assertEquals(0, repository.observeCount(id).first()!!.done)
+        assertEquals(5000, recorded(id))
+
+        // What was counted before Undo was tapped stays.
+        repository.adjust(id, 2)
+        repository.undoReset(id, 5000)
+        assertEquals(5002, repository.observeCount(id).first()!!.done)
+        assertEquals(5002, recorded(id))
+    }
+
+    @Test
+    fun aHigherGoalOrNone_opensALockedCountAgain() = runTest {
+        suspend fun isLockedAfter(goal: Int?): Boolean {
+            val id = newCount(goal = 3)
+            repository.setDone(id, 3)
+            repository.completeReached()
+            repository.updateCountSettings(id, CountSettings(goal, null, null, null))
+            return repository.observeCount(id).first()!!.isCompleted
+        }
+        assertTrue(isLockedAfter(goal = 3))
+        assertTrue(isLockedAfter(goal = 2))
+        assertFalse(isLockedAfter(goal = 4))
+        assertFalse(isLockedAfter(goal = null))
+    }
+
+    @Test
+    fun aLockedCount_isNotReset() = runTest {
+        val id = newCount(goal = 3)
+        repository.setDone(id, 3)
+        repository.completeReached()
+        repository.reset(id)
+        assertEquals(3, repository.observeCount(id).first()!!.done)
     }
 
     @Test

@@ -1,5 +1,10 @@
 package com.shivavashi.prana.feature.crash
 
+import com.shivavashi.prana.common.dispatcher.DefaultDispatcherProvider
+import com.shivavashi.prana.common.logging.DefaultLogger
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,11 +17,13 @@ import kotlin.time.Instant
 class CrashReportsTest {
 
     private val files = mutableMapOf<String, String>()
+    private var isFull = false
 
     private val platform = object : CrashReportPlatform {
         override val details = "Prana 1.0.0 (1)\nAndroid 14 · Google Pixel 8"
         override fun read(name: String) = files[name]
         override fun write(name: String, text: String) {
+            if (isFull) throw IOException("No space left")
             files[name] = text
         }
         override fun delete(name: String) {
@@ -28,7 +35,7 @@ class CrashReportsTest {
         override fun now() = Instant.parse("2026-12-23T08:00:00Z")
     }
 
-    private val reports = CrashReports(platform, clock)
+    private val reports = CrashReports(platform, clock, DefaultLogger())
 
     private fun recorded(error: Throwable): CrashReport {
         reports.record(error)
@@ -67,6 +74,22 @@ class CrashReportsTest {
         reports.markAsked()
         assertEquals(true, reports.latest.value?.isAsked)
         assertFalse(recorded(IllegalArgumentException()).isAsked)
+    }
+
+    @Test
+    fun markAsked_onAFullPhone_stillEndsTheQuestion() {
+        recorded(IllegalStateException())
+        isFull = true
+        reports.markAsked()
+        assertEquals(true, reports.latest.value?.isAsked)
+    }
+
+    @Test
+    fun theShortcut_isThereBeforeAnyPageLoadedTheReport() {
+        val shortcuts = CrashShortcuts(reports, DefaultDispatcherProvider())
+        assertEquals(emptyList(), runBlocking { shortcuts.observe().first() })
+        reports.record(IllegalStateException())
+        assertEquals(listOf("crash"), runBlocking { shortcuts.observe().first() }.map { it.id })
     }
 
     @Test

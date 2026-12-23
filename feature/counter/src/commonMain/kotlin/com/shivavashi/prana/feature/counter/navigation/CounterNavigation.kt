@@ -8,6 +8,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
@@ -59,11 +60,11 @@ fun NavGraphBuilder.counterSection(
 ) {
     composable<CountListRoute> {
         CountListHost(
-            onOpenCount = { navController.navigate(CounterRoute(it)) },
+            onOpenCount = { navController.navigateOnce(CounterRoute(it)) },
             onOpenMore = onOpenMore,
             onBack = onBackFromList,
             onOpenInsights = navController.openInsights(),
-            onOpenGroup = { navController.navigate(GroupRoute(it)) },
+            onOpenGroup = { navController.navigateOnce(GroupRoute(it)) },
         )
     }
     composable<GroupRoute> { entry ->
@@ -74,7 +75,7 @@ fun NavGraphBuilder.counterSection(
         GroupScreen(
             state = state,
             onIntent = viewModel::onIntent,
-            onOpenCount = { navController.navigate(CounterRoute(it)) },
+            onOpenCount = { navController.navigateOnce(CounterRoute(it)) },
             onOpenInsights = navController.openInsights(),
             onBack = { navController.popBackStackSafely() },
         )
@@ -88,7 +89,7 @@ fun NavGraphBuilder.counterSection(
         CounterHost(
             countId = route.countId,
             onBack = { navController.popBackStackSafely() },
-            onOpenInsights = { navController.navigate(CountInsightsRoute(route.countId)) },
+            onOpenInsights = { navController.navigateOnce(CountInsightsRoute(route.countId)) },
         )
     }
     composable<CountInsightsRoute> { entry ->
@@ -98,8 +99,8 @@ fun NavGraphBuilder.counterSection(
 }
 
 private fun NavController.openInsights() = OpenInsights(
-    group = { navigate(GroupInsightsRoute(it)) },
-    count = { navigate(CountInsightsRoute(it)) },
+    group = { navigateOnce(GroupInsightsRoute(it)) },
+    count = { navigateOnce(CountInsightsRoute(it)) },
 )
 
 @Composable

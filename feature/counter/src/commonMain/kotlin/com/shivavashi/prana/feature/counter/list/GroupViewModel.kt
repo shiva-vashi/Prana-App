@@ -36,7 +36,7 @@ class GroupViewModel(
             settings = settings,
             isLoading = false,
             dialog = page.dialog as? PageDialog,
-            lastDeleted = page.lastDeleted,
+            undoable = page.undoable,
             error = page.error,
         )
     }.stateIn(viewModelScope, WhilePageIsOpen, GroupState())

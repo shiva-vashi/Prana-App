@@ -7,7 +7,9 @@ import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.RenameCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
+import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.defaultCountTitle
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.GroupProgress
@@ -18,6 +20,7 @@ class CountActions(
     private val createCount: CreateCountUseCase,
     private val renameCount: RenameCountUseCase,
     private val resetCount: ResetCountUseCase,
+    private val undoResetCount: UndoResetCountUseCase,
     private val updateSettings: UpdateCountSettingsUseCase,
     private val deleteCount: DeleteCountUseCase,
     private val restoreCount: RestoreCountUseCase,
@@ -25,7 +28,6 @@ class CountActions(
 ) {
     suspend fun apply(change: CountChange): Outcome<Unit> = when (change) {
         is CountListIntent.Rename -> renameCount(change.id, change.title)
-        is CountListIntent.ConfirmReset -> resetCount(change.id)
         is CountListIntent.SaveCountSettings -> updateSettings(change.id, change.settings)
     }
 
@@ -38,8 +40,13 @@ class CountActions(
 
     suspend fun delete(count: Count): Outcome<Unit> = deleteCount(count.id)
 
-    /** Undoes [delete]. */
-    suspend fun restore(count: Count): Outcome<Unit> = restoreCount(count)
+    suspend fun reset(count: Count): Outcome<Unit> = resetCount(count.id)
+
+    /** Undoes [delete] or [reset]. */
+    suspend fun undo(undoable: Undoable): Outcome<Unit> = when (undoable) {
+        is Undoable.Deleted -> restoreCount(undoable.count)
+        is Undoable.Reset -> undoResetCount(undoable.count.id, undoable.count.done)
+    }
 
     /** Locks the counts that reached their goal. */
     suspend fun completeReached(): Outcome<Unit> = completeReachedCounts()

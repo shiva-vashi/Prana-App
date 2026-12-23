@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.domain.repository.ReminderRepository
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
@@ -28,6 +29,7 @@ import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import com.shivavashi.prana.testing.Readers
@@ -48,6 +50,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -97,7 +100,7 @@ class ReminderTest {
     private fun closedPage(repository: ReminderRepository): ReminderViewModel {
         val observeVows = ObserveVowsUseCase(vows)
         return ReminderViewModel(
-            ObserveRemindersUseCase(repository, observeVows) { start },
+            ObserveRemindersUseCase(repository, observeVows, CurrentDay(FakeClock(start)) { TimeZone.UTC }) { start },
             observeVows,
             SaveReminderUseCase(repository),
             DeleteReminderUseCase(repository),

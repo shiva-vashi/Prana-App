@@ -1,11 +1,14 @@
 package com.shivavashi.prana.designsystem
 
+import android.view.View
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOn
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.generated.resources.Res
 import com.shivavashi.prana.designsystem.generated.resources.action_back
 import com.shivavashi.prana.designsystem.theme.PranaTheme
@@ -28,7 +32,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +44,25 @@ import kotlin.time.Duration.Companion.seconds
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class DesignSystemTest {
+
+    @Test
+    fun keepScreenOn_lastsUntilTheLastPageThatNeedsItIsGone() = runComposeUiTest {
+        var pages by mutableStateOf(setOf("a"))
+        lateinit var view: View
+        setContent {
+            view = LocalView.current
+            listOf("a", "b", "off").filter { it in pages }.forEach { key(it) { KeepScreenOn(enabled = it != "off") } }
+        }
+        fun isOnWith(vararg open: String): Boolean {
+            pages = open.toSet()
+            waitForIdle()
+            return view.keepScreenOn
+        }
+        assertTrue(isOnWith("a"))
+        assertTrue(isOnWith("a", "b"))
+        assertTrue(isOnWith("b", "off"))
+        assertFalse(isOnWith("off"))
+    }
 
     @Test
     fun formatClock_roundsUpSoZeroIsTheEnd() {

@@ -1,8 +1,10 @@
 package com.shivavashi.prana.feature.crash
 
+import com.shivavashi.prana.common.logging.AppLogger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.time.Clock
 
 /** What the phone supplies for [CrashReports]. */
@@ -25,9 +27,14 @@ data class CrashReport(
 
 /**
  * Keeps a report of the last crash on the phone, for the user to read, send or delete. It never leaves the phone by
- * itself. Apart from [latest], everything here reads or writes a file.
+ * itself. Apart from [latest], everything here reads or writes a file. Only [record] throws when that fails, as on a
+ * full disk; the others log it.
  */
-class CrashReports(private val platform: CrashReportPlatform, private val clock: Clock) {
+class CrashReports(
+    private val platform: CrashReportPlatform,
+    private val clock: Clock,
+    private val logger: AppLogger,
+) {
 
     private val _latest = MutableStateFlow<CrashReport?>(null)
 
@@ -40,19 +47,29 @@ class CrashReports(private val platform: CrashReportPlatform, private val clock:
         platform.delete(ASKED)
     }
 
-    fun load() {
+    fun load() = logged {
         _latest.value = platform.read(REPORT)?.let { CrashReport(it, isAsked = platform.read(ASKED) != null) }
     }
 
     fun markAsked() {
-        platform.write(ASKED, "")
-        load()
+        // First, so that the question goes away even if this can't be saved.
+        _latest.update { it?.copy(isAsked = true) }
+        logged { platform.write(ASKED, "") }
     }
 
     fun delete() {
-        platform.delete(REPORT)
-        platform.delete(ASKED)
+        logged {
+            platform.delete(REPORT)
+            platform.delete(ASKED)
+        }
         load()
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun logged(work: () -> Unit) = try {
+        work()
+    } catch (error: Exception) {
+        logger.error("CrashReports", "Reading or writing the crash report failed", error)
     }
 
     private companion object {

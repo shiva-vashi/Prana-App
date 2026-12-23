@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.counter.detail
 
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
@@ -30,6 +31,8 @@ data class CounterState(
     val quarterPulses: Int = 0,
     /** The dark full-screen mode that counts with gestures instead of buttons. */
     val isEyesClosed: Boolean = false,
+    /** The last reset, kept so the snackbar can undo it. */
+    val undoable: Undoable.Reset? = null,
     val error: UiError? = null,
 ) {
     val view: CounterViewMode get() = count?.effectiveView(settings) ?: settings.defaultView
@@ -62,10 +65,15 @@ sealed interface CounterIntent {
     data object CloseEyesClosed : CounterIntent
     data class OpenDialog(val dialog: CounterDialog) : CounterIntent
     data object DismissDialog : CounterIntent
-    data class SaveDone(val done: Int) : CounterIntent
-    data class SaveSettings(val settings: CountSettings) : CounterIntent
-    data object ConfirmReset : CounterIntent
-    data class SaveGroups(val groupIds: Set<Long>) : CounterIntent
-    data class CreateGroup(val input: GroupInput) : CounterIntent
+    data class SaveDone(val done: Int) : CounterChange
+    data class SaveSettings(val settings: CountSettings) : CounterChange
+    data object ConfirmReset : CounterChange
+    data object UndoReset : CounterIntent
+    data object ClearUndo : CounterIntent
+    data class SaveGroups(val groupIds: Set<Long>) : CounterChange
+    data class CreateGroup(val input: GroupInput) : CounterChange
     data object DismissError : CounterIntent
 }
+
+/** A dialog's answer: closes the dialog and saves. */
+sealed interface CounterChange : CounterIntent

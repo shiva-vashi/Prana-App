@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.feature.lotus.LotusIntent
 import com.shivavashi.prana.feature.lotus.LotusViewModel
 import com.shivavashi.prana.feature.lotus.PondScreen
@@ -32,7 +33,7 @@ fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Uni
         PondScreen(
             state = state,
             onIntent = viewModel::onIntent,
-            onSummary = { navController.navigate(LotusSummaryRoute) { launchSingleTop = true } },
+            onSummary = { navController.navigateOnce(LotusSummaryRoute) },
             onBack = onBack,
             open = open?.let(PondSection::valueOf),
             onOpened = { entry.savedStateHandle[OPEN_SECTION] = null },

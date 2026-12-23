@@ -36,7 +36,12 @@ class SetDoneUseCase(private val repository: CountsRepository) {
 }
 
 class ResetCountUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.setDone(id, 0)
+    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.reset(id)
+}
+
+class UndoResetCountUseCase(private val repository: CountsRepository) {
+    /** [done] is what the count had before the reset. */
+    suspend operator fun invoke(id: Long, done: Int): Outcome<Unit> = repository.undoReset(id, done)
 }
 
 class UpdateCountSettingsUseCase(private val repository: CountsRepository) {

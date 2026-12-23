@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.counter.list
 
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.GroupProgress
@@ -15,8 +16,8 @@ data class GroupState(
     val settings: CounterSettings = CounterSettings(),
     val isLoading: Boolean = true,
     val dialog: PageDialog? = null,
-    /** Just-deleted count, kept so the snackbar can undo it. */
-    val lastDeleted: Count? = null,
+    /** The last delete or reset, kept so the snackbar can undo it. */
+    val undoable: Undoable? = null,
     val error: UiError? = null,
 )
 

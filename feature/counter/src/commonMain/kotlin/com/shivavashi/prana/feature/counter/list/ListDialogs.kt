@@ -82,7 +82,7 @@ internal fun PageDialogs(
         )
         is ListDialog.ConfirmReset -> ConfirmResetDialog(
             title = dialog.count.title,
-            onConfirm = { onIntent(CountListIntent.ConfirmReset(dialog.count.id)) },
+            onConfirm = { onIntent(CountListIntent.ConfirmReset(dialog.count)) },
             onDismiss = { onIntent(CountListIntent.DismissDialog) },
         )
         is ListDialog.CountSettings -> CountSettingsDialog(

@@ -68,8 +68,13 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     override suspend fun setDone(id: Long, done: Int) =
         update(id) { if (it.isCompleted) it else it.copy(done = done.coerceAtLeast(0)) }
 
+    override suspend fun reset(id: Long) = update(id) { if (it.isCompleted) it else it.copy(done = 0) }
+
+    override suspend fun undoReset(id: Long, done: Int) =
+        update(id) { if (it.isCompleted) it else it.copy(done = it.done + done) }
+
     /** Zeroes and unlocks a count, as a group reset does. */
-    internal fun reset(id: Long) = update(id) { it.copy(done = 0, completedAt = null) }
+    internal fun resetAndUnlock(id: Long) = update(id) { it.copy(done = 0, completedAt = null) }
 
     override suspend fun completeReached(): Outcome<Unit> = write {
         countsState.value = countsState.value.map {
@@ -78,7 +83,13 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     }
 
     override suspend fun updateCountSettings(id: Long, settings: CountSettings) = update(id) {
-        it.copy(goal = settings.goal, view = settings.view, sound = settings.sound, haptics = settings.haptics)
+        it.copy(
+            goal = settings.goal,
+            view = settings.view,
+            sound = settings.sound,
+            haptics = settings.haptics,
+            completedAt = it.completedAt.takeIf { _ -> settings.goal?.let { goal -> goal <= it.done } == true },
+        )
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = write {

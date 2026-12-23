@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.feature.settings.AboutScreen
 import com.shivavashi.prana.feature.settings.LicensesScreen
 import com.shivavashi.prana.feature.settings.MoreDestination
@@ -49,13 +50,13 @@ fun NavGraphBuilder.settingsSection(
     val open: (MoreDestination) -> Unit = { destination ->
         when (destination) {
             MoreDestination.CrashReport -> onOpenCrashReport()
-            MoreDestination.Settings -> navController.navigate(SettingsRoute)
+            MoreDestination.Settings -> navController.navigateOnce(SettingsRoute)
             MoreDestination.Shortcuts -> onEditShortcuts()
             MoreDestination.Reminder -> onOpenReminders()
-            MoreDestination.Backup -> navController.navigate(BackupRoute)
-            MoreDestination.Privacy -> navController.navigate(PrivacyRoute)
-            MoreDestination.About -> navController.navigate(AboutRoute)
-            MoreDestination.Licenses -> navController.navigate(LicensesRoute)
+            MoreDestination.Backup -> navController.navigateOnce(BackupRoute)
+            MoreDestination.Privacy -> navController.navigateOnce(PrivacyRoute)
+            MoreDestination.About -> navController.navigateOnce(AboutRoute)
+            MoreDestination.Licenses -> navController.navigateOnce(LicensesRoute)
         }
     }
     composable<MoreRoute> { MoreScreen(onBack = onBack, onOpen = open, hasCrashReport = hasCrashReport()) }

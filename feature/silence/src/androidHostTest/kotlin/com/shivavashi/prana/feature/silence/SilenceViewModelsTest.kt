@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.silence
 
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
@@ -12,6 +13,7 @@ import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -284,7 +287,8 @@ class SilenceViewModelsTest {
             ObserveSilenceUseCase(repository),
             SaveSilenceUseCase(repository),
             DeleteSilenceUseCase(repository),
-        ) { today }
+            CurrentDay(FakeClock(today)) { TimeZone.UTC },
+        )
         backgroundScope.launch { vm.state.collect {} }
         fun send(intent: SilenceInsightsIntent) {
             vm.onIntent(intent)
@@ -308,7 +312,6 @@ class SilenceViewModelsTest {
         assertTrue(vm.state.value.hasError)
         repository.failWrites = false
         send(SilenceInsightsIntent.DismissError)
-        send(SilenceInsightsIntent.Shown)
         send(SilenceInsightsIntent.Delete(1))
         assertEquals(emptyList(), vm.state.value.sessions)
         assertFalse(vm.state.value.hasError)

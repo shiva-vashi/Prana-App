@@ -32,6 +32,7 @@ import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
+import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.list.CountListIntent
 import com.shivavashi.prana.feature.counter.list.CountListScreen
 import com.shivavashi.prana.feature.counter.list.CountListState
@@ -151,7 +152,7 @@ class ListDialogsTest {
     fun confirmReset_resetsTheCount() = runComposeUiTest {
         showList(listState.copy(dialog = ListDialog.ConfirmReset(gayatri)))
         onNodeWithTag(TestTags.CONFIRM).performClick()
-        assertEquals(CountListIntent.ConfirmReset(gayatri.id), intents.last())
+        assertEquals(CountListIntent.ConfirmReset(gayatri), intents.last())
     }
 
     @Test
@@ -344,10 +345,18 @@ class ListDialogsTest {
 
     @Test
     fun deletedCount_undoRestoresIt() = runComposeUiTest {
-        showList(listState.copy(lastDeleted = gayatri))
+        showList(listState.copy(undoable = Undoable.Deleted(gayatri)))
         onNodeWithText("Deleted “Gayatri”").assertExists()
         onNodeWithText("Undo").performClick()
-        waitUntil(timeoutMillis = 10_000) { CountListIntent.UndoDelete in intents }
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.Undo in intents }
+    }
+
+    @Test
+    fun resetCount_offersUndo() = runComposeUiTest {
+        showList(listState.copy(undoable = Undoable.Reset(gayatri)))
+        onNodeWithText("Reset “Gayatri” to 0").assertExists()
+        onNodeWithText("Undo").performClick()
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.Undo in intents }
     }
 
     @Test
@@ -373,10 +382,10 @@ class ListDialogsTest {
 
     @Test
     fun groupScreen_deletedCount_undoRestoresIt() = runComposeUiTest {
-        showGroup(groupState.copy(lastDeleted = gayatri))
+        showGroup(groupState.copy(undoable = Undoable.Deleted(gayatri)))
         onNodeWithText("Deleted “Gayatri”").assertExists()
         onNodeWithText("Undo").performClick()
-        waitUntil(timeoutMillis = 10_000) { CountListIntent.UndoDelete in groupIntents }
+        waitUntil(timeoutMillis = 10_000) { CountListIntent.Undo in groupIntents }
     }
 
     @Test

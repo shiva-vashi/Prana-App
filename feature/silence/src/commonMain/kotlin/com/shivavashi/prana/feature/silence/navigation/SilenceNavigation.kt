@@ -7,8 +7,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.shivavashi.prana.designsystem.device.rememberNotificationPermission
+import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.feature.silence.SilenceActions
-import com.shivavashi.prana.feature.silence.SilenceInsightsIntent
 import com.shivavashi.prana.feature.silence.SilenceInsightsScreen
 import com.shivavashi.prana.feature.silence.SilenceInsightsViewModel
 import com.shivavashi.prana.feature.silence.SilenceIntent
@@ -42,7 +42,7 @@ fun NavGraphBuilder.silenceSection(navController: NavController, onBack: () -> U
             actions = SilenceActions(
                 onStart = { if (state.isAllowed) viewModel.onIntent(SilenceIntent.Start) else permission.request() },
                 onOpenNotificationSettings = permission::openSettings,
-                onInsights = { navController.navigate(SilenceInsightsRoute) { launchSingleTop = true } },
+                onInsights = { navController.navigateOnce(SilenceInsightsRoute) },
                 onBack = onBack,
             ),
         )
@@ -50,10 +50,6 @@ fun NavGraphBuilder.silenceSection(navController: NavController, onBack: () -> U
     composable<SilenceInsightsRoute> {
         val viewModel: SilenceInsightsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        LifecycleResumeEffect(viewModel) {
-            viewModel.onIntent(SilenceInsightsIntent.Shown)
-            onPauseOrDispose {}
-        }
         SilenceInsightsScreen(state, viewModel::onIntent, onBack)
     }
 }

@@ -24,6 +24,7 @@ import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
@@ -148,6 +149,9 @@ class BackupRepositoryImplTest {
     /** What a file from before version 6 has of [data]. */
     private val dataBeforeVersion6 = data.copy(breath = null, lastCountedId = null, shortcuts = null)
 
+    /** The ones of [data] that a restore of a file without shortcuts keeps. */
+    private val shortcutsKept = listOf("breathe:OM", "silence.insights")
+
     private fun newDatabase(): PranaDatabase {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         drivers += driver
@@ -244,8 +248,8 @@ class BackupRepositoryImplTest {
         )
         backups.restore(data)
         backups.restore(empty)
-        // A file without Breathe choices leaves the phone's own.
-        assertEquals(empty.copy(breath = data.breath), exported())
+        // A file without Breathe choices or shortcuts leaves the phone's own.
+        assertEquals(empty.copy(breath = data.breath, shortcuts = shortcutsKept), exported())
     }
 
     @Test
@@ -385,7 +389,9 @@ class BackupRepositoryImplTest {
         )
         assertEquals(BackupReadResult.Ready(expected), backups.read(file.encodeToByteArray()))
         assertIs<Outcome.Success<Unit>>(backups.restore(expected))
-        assertEquals(expected.copy(vows = expected.vows.reversed(), breath = data.breath), exported())
+        val restored =
+            expected.copy(vows = expected.vows.reversed(), breath = data.breath, shortcuts = shortcutsKept)
+        assertEquals(restored, exported())
     }
 
     @Test
@@ -452,20 +458,26 @@ class BackupRepositoryImplTest {
         assertEquals(dataBeforeVersion6, read)
         backups.restore(read)
 
-        assertEquals(dataBeforeVersion6.copy(breath = data.breath), exported())
+        assertEquals(dataBeforeVersion6.copy(breath = data.breath, shortcuts = shortcutsKept), exported())
     }
 
     @Test
-    fun aVersionSixFileStillRestoresAndForgetsThePhonesShortcuts() = runTest {
+    fun aVersionSixFileStillRestoresAndKeepsThePhonesOwnShortcuts() = runTest {
         val good = json()
         val old = good.substring(0, good.indexOf(",\"shortcuts\":")).replace("\"version\":7", "\"version\":6") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
         assertEquals(data.copy(shortcuts = null), read)
-        backups.restore(read)
+        fun shortcutsAfter(chosen: List<String>) = runBlocking {
+            backups.restore(data.copy(shortcuts = chosen))
+            backups.restore(read)
+            exported().shortcuts
+        }
 
-        // Theirs could be to another count with the same id.
-        assertNull(exported().shortcuts)
+        // One to a count could be to another count with the same id.
+        assertEquals(listOf("silence.insights"), shortcutsAfter(listOf("count:7", "silence.insights")))
+        assertNull(shortcutsAfter(listOf("count:7", "sankalpa:5")))
+        assertEquals(emptyList(), shortcutsAfter(emptyList()))
     }
 
     @Test
