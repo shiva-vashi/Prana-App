@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_growing
@@ -133,14 +134,14 @@ internal fun Details(growth: LotusGrowth, section: PondSection?) {
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(Res.string.pond_next_red, formatCount(growth.japaLeft(PondSection.RED))))
-            Quiet(stringResource(Res.string.pond_hint))
+            Hint(stringResource(Res.string.pond_hint))
         } else {
             Text(stringResource(section.texts.title), style = MaterialTheme.typography.titleMedium)
-            Quiet(stringResource(section.texts.meaning))
+            Hint(stringResource(section.texts.meaning))
             Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
-            Quiet(growing(section, growth))
+            Hint(growing(section, growth))
             val notDrawn = growth.flowers(section) - growth.drawn(section)
-            if (notDrawn > 0) Quiet(stringResource(Res.string.pond_not_drawn, formatCount(notDrawn)))
+            if (notDrawn > 0) Hint(stringResource(Res.string.pond_not_drawn, formatCount(notDrawn)))
         }
     }
 }
@@ -154,14 +155,6 @@ internal fun growing(section: PondSection, growth: LotusGrowth): String = string
 )
 
 private fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower - japaTowardsNext(section)
-
-@Composable
-internal fun Quiet(text: String, modifier: Modifier = Modifier) = Text(
-    text,
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = modifier,
-)
 
 /** Also when the theme was chosen in the app and isn't the phone's. */
 @Composable

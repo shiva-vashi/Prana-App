@@ -3,7 +3,6 @@
 package com.shivavashi.prana.feature.counter.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
@@ -16,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_delete
@@ -82,7 +81,7 @@ internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.count_set_title)) },
         text = {
-            NumberField(
+            DigitsField(
                 value = text,
                 onValueChange = { text = it },
                 label = stringResource(Res.string.count_field_done),
@@ -126,15 +125,8 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
 }
 
 @Composable
-internal fun NumberField(value: String, onValueChange: (String) -> Unit, label: String, tag: String) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onValueChange(typedDigits(it, MAX_DIGITS)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        label = { Text(label) },
-        modifier = Modifier.fillMaxWidth().testTag(tag),
-    )
+internal fun DigitsField(value: String, onValueChange: (String) -> Unit, label: String, tag: String) {
+    NumberField(value, { onValueChange(typedDigits(it, MAX_DIGITS)) }, label, Modifier.testTag(tag))
 }
 
 private const val MAX_TITLE = 60

@@ -3,12 +3,11 @@ package com.shivavashi.prana.domain.repository
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The data boundary for japa counts and counter settings. Interface in
+ * The data boundary for japa counts. Interface in
  * :core:domain, SQLDelight implementation in :core:data.
  */
 interface CountsRepository {
@@ -17,8 +16,6 @@ interface CountsRepository {
 
     /** One count, or null once it is deleted. */
     fun observeCount(id: Long): Flow<Count?>
-
-    fun observeSettings(): Flow<CounterSettings>
 
     /** The count's net japa for each day recorded, oldest first. */
     fun observeDailyTotals(countId: Long): Flow<List<DayTotal>>
@@ -44,10 +41,4 @@ interface CountsRepository {
 
     /** Re-inserts a deleted count as it was (undo). */
     suspend fun restore(count: Count): Outcome<Unit>
-
-    /**
-     * Applies [change] to the settings as they are stored now. Calls take effect in the order they are made,
-     * so change only the fields you mean to: the rest may have changed since you read them.
-     */
-    suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit>
 }

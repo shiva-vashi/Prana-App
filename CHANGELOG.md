@@ -8,6 +8,8 @@ workflow.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 - **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
   minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
@@ -105,7 +107,7 @@ workflow.
   - With animations turned off on the phone, the circle stays still. Screen readers
     hear each phase. There is no Om audio.
 - **Settings** (More → Settings): every app-wide setting on one page, with links to
-  Reminders, the Gita widget and Back up and restore. Changes are saved at once. The ⚙
+  Reminders and Back up and restore. Changes are saved at once. The ⚙
   on the Japa page stays, and changes the same settings.
 - **Count with eyes closed** (a button on every counter): a near-black
   full-screen mode. Tap anywhere to add one, swipe left to undo one, press and
@@ -161,47 +163,16 @@ workflow.
   daily totals and settings to a JSON file you choose, and restore it later or
   on another phone. The file is checked completely first, you confirm before it
   replaces everything, and a bad, damaged or newer file changes nothing. No
-  permission is needed. The file is not encrypted, and Gita widget settings are
-  not included.
-- Home page: the app now opens on a grid of tiles, one per section: Japa,
-  Gita widget (Android only) and More. Each tile is a `HomeTile` in
+  permission is needed. The file is not encrypted.
+- Home page: the app now opens on a grid of tiles, one per section: Japa
+  and More. Each tile is a `HomeTile` in
   `AppNavHost`, so a new section needs one tile and one route
   (`composeApp/.../home/HomeScreen.kt`).
-- Gita widget page (new `:feature:widget` module) to control the Bhagavad Gita
-  home-screen widget:
-  - A preview of the verse on the widget now, and **Next verse**, which also
-    changes the widget.
-  - **Add to home screen**, which asks the launcher to place the widget.
-    If the launcher can't, the page explains how to add it by hand.
-    If the widget is already on the home screen, it doesn't add another; the
-    page says it's already there.
-  - **Theme**: System, Light or Dark.
-  - **Show on the widget**: verse number, translation, explanation and word
-    meanings. At least one of the last three stays on.
-  - **Change the verse**: every 30 minutes, every hour, every 6 hours, once a
-    day, or only when ↻ is tapped. Android still wakes the widget every 30
-    minutes; it moves to a new verse only once the chosen time has passed
-    (`RefreshPolicy`).
-  - Settings live in the widget's `gita_widget` SharedPreferences
-    (`GitaWidgetPrefs`). The page talks to Android through the
-    `GitaWidgetController` interface, bound in `PranaApplication`. iOS binds
-    none, so it shows no widget tile.
-- Bhagavad Gita home-screen widget (Android). It shows a random verse
-  (chapter.verse and its English translation) and Android refreshes it every
-  30 minutes (`updatePeriodMillis`, the shortest period allowed; Doze can delay
-  it). The ↻ button shows another verse at once, tapping the verse opens Prana,
-  the same verse never shows twice in a row, and it has light and dark colors.
-  The 701 verses (chapter 13 counted as 35) come from `en.json` of
-  [AdiyogiArts/gita-json](https://github.com/AdiyogiArts/gita-json) (MIT),
-  bundled as `androidApp/src/main/res/raw/gita_en.json` and streamed with
-  `JsonReader`. Code in `androidApp/.../widget/`, unit tests in
-  `SlokaPickerTest`. New test-only dependency: `kotlin-test-junit`.
 - Testing: `deployments/emulator/smoke-test.ps1`, an emulator-only smoke test.
   It builds and installs the debug app on the `prana_pixel` emulator, walks
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
-  It also adds the Gita widget to the home screen and changes its verse, and
-  adds a reminder, fires its alarm, opens its notification and removes it.
+  It also adds a reminder, fires its alarm, opens its notification and removes it.
   It covers malas, count Insights, the volume keys, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.
@@ -219,6 +190,12 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- The privacy policy in the app also says that the moments of tapped thoughts are stored, like the one online.
+- Android's own backup now has explicit rules for Android 12 and newer (`data_extraction_rules.xml`). What it
+  backs up is the same as before: all of the app's data.
+- Google Play: a feature graphic, phone screenshots and a 32-bit icon are ready in `docs/release/google-play/`.
+  The guide uses the App Bundle that App Release builds, and its answer to the health apps form now names
+  meditation and relaxation.
 - On Android, **Check for updates** and **Share Prana** open Google Play instead of GitHub. The
   iPhone app still opens GitHub.
 - **Prana now needs Android 12 or newer** (minSdk 31, was 24). It doesn't run
@@ -229,12 +206,12 @@ workflow.
   No app code needed changing. The `prana_pixel` emulator, the setup scripts
   and CI's `e2e` job now use Android 17 (API 37.2) too, with 6 GB of emulator
   storage, because the default 800 MB is too small to install the app.
-- README brought up to date: Home page and Gita widget in the features, iPhone
-  install, macOS setup, the App Release / Code Release workflows, the
-  `:feature:widget` module and the emulator smoke test.
+- README brought up to date: Home page in the features, iPhone
+  install, macOS setup, the App Release / Code Release workflows and
+  the emulator smoke test.
 - README screenshots replaced with current ones taken on the `prana_pixel`
   emulator (Home, Japa list, counter in dark theme, eyes closed, Sankalpa,
-  Lotus pond, Breathe, Gita widget page, and the widget on the home screen),
+  Lotus pond and Breathe),
   kept in `docs/screenshots/` and left out of GitHub Pages. The old pictures
   showed the counter's first design.
 - The debug app (`com.shivavashi.prana.dev`) is now named **prana-debug** on
@@ -242,13 +219,11 @@ workflow.
   (`androidApp/src/debug/res/values/strings.xml`).
 - The Japa list is no longer the first screen. It has a back arrow to Home,
   and a tapped group link now opens the Japa list to import it.
-- Tapping anywhere on the Gita widget (not just the verse) opens the app.
 - Coverage: Compose resource code generated under `com.shivavashi.prana.*`
   (modules that set `packageOfResClass`) is now excluded like the default
   `pranaapp.*` package already was.
-- Testing: the emulator smoke test and `AppEndToEndTest` start from Home and
-  open the Gita widget page. `androidApp` unit tests now use Robolectric
-  (`GitaWidgetTest`), with Android resources included.
+- Testing: the emulator smoke test and `AppEndToEndTest` start from Home.
+  `androidApp` unit tests now use Robolectric, with Android resources included.
 - All user-facing text in the counter feature (screens, dialogs, menus,
   snackbars, accessibility labels, share and feedback text, the privacy policy)
   now comes from Compose Multiplatform resources
@@ -280,8 +255,15 @@ workflow.
   later `main` runs restore (CodeQL cache-poisoning alert).
 - `main` now requires the `verify` and `review / Dependency Review` checks and no approval, since
   there is one maintainer. Vulnerabilities can be reported privately on GitHub.
+- Code only: the app's settings have a repository of their own, `SettingsRepository`, instead of being part of
+  `CountsRepository`. Saved settings and backup files stay as they are.
+- Code only: pages share one error message effect, number field, section title and hint text from `:core:designsystem`,
+  instead of each having a copy.
+- Code only: the tap feedback of the whole app and going back a page moved from `:feature:counter` to
+  `:core:designsystem`.
 
 ### Removed
+- Code only: the analytics tracker and its events, which nothing used. Prana still has no analytics.
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and
   `counter_settings_dialog.png`: no test records them anymore and nothing
   links to them.
@@ -296,11 +278,29 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- `bundleRelease` stops with an explanation when `keystore.properties` is missing. Before, it signed the bundle with
+  the debug key, which Google Play refuses. `assembleRelease` still falls back to that key for local testing.
+- The privacy policy online says, like the one in the app, that reminders never name your sankalpas either.
+- What you typed in a form is still there when Android closes the app in the background and you come back: a new
+  sankalpa, the form after a silence and its minutes, and **New group** and **Edit group**. An open dialog on a
+  count's page opens again too.
+- Pages you can't see no longer read the database in the background: the Japa list, a count, a group, Reminders, Breathe
+  and Settings stop 5 seconds after you leave them. A count that changed meanwhile doesn't vibrate when you return.
+- A count deleted from a group's page can be brought back with **Undo**, as on the Japa page. Before, the page
+  didn't offer it.
+- "Days left", the pace per day and "Ended" of a group move on at midnight and when you return to the app. Before,
+  a page left open kept showing the day before until something was counted or changed.
+- **New group** opened from a count's page refuses the name of a group you already have, as on the Japa page.
+- Reminders keep following your changes after an error. Before, one alarm that couldn't be set stopped it until the app
+  was started again, and on iOS an error could close the app. An error is now logged, holds up no other reminder and is
+  tried again with the next change.
+- Only one part of the app sets reminders now: it follows what is saved. Before, the Reminders page set them too, even
+  for a sankalpa that is over.
 - A database error no longer closes the app. A failed read is tried again until it works, a failed read of
   the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
   dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
 - Settings changed quickly one after another are all saved. Before, one could be lost, or a switch could jump
-  back for a moment. This covers the Settings page, the Japa page's ⚙ and sort order, and the Gita widget page.
+  back for a moment. This covers the Settings page and the Japa page's ⚙ and sort order.
 - Android reminders no longer go quiet when a sankalpa comes back, for example after a backup is restored or an
   action is unticked: the alarm is set again at once. A reminder that can't be read when it is due is tried
   again 15 minutes later. One that Android holds back a little still comes if the app is opened in the meantime.
@@ -467,5 +467,6 @@ First public release.
 - Release hardening: R8/ProGuard, signed App Bundle, vendor-neutral
   crash/analytics interfaces, baseline profile, and secret scanning.
 
-[Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...main
+[Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.1.0...main
+[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/shiva-vashi/Prana-App/releases/tag/v1.0.0

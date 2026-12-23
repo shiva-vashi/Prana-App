@@ -30,14 +30,7 @@ import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.settings.backup.BackupTags
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
-import com.shivavashi.prana.feature.widget.GitaVerse
-import com.shivavashi.prana.feature.widget.GitaWidgetController
-import com.shivavashi.prana.feature.widget.GitaWidgetSettings
-import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
-import com.shivavashi.prana.model.Reminder
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -55,6 +48,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -110,8 +104,6 @@ class AppNavigationTest {
         onNodeWithTag(HomeTags.GRID).assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "japa").assertExists()
         onNodeWithTag(HomeTags.TILE_PREFIX + "breath").assertExists()
-        // No platform widget controller is bound here, so there is no widget tile.
-        onNodeWithTag(HomeTags.TILE_PREFIX + "widget").assertDoesNotExist()
         assertEquals(false, dark)
     }
 
@@ -230,19 +222,6 @@ class AppNavigationTest {
     }
 
     @Test
-    fun home_widgetTileOpensWidgetPageWhenPlatformHasWidget() = runComposeUiTest {
-        loadKoinModules(module { single<GitaWidgetController> { StubWidgetController() } })
-        setContent { App() }
-        openTile("widget")
-        onNodeWithTag(WidgetTags.PREVIEW).assertExists()
-        waitUntil(timeoutMillis = 5_000) {
-            onAllNodes(hasText("Bhagavad Gita 2.47")).fetchSemanticsNodes().isNotEmpty()
-        }
-        onNodeWithContentDescription("Back").performClick()
-        onNodeWithTag(HomeTags.GRID).assertExists()
-    }
-
-    @Test
     fun more_opensEachPageAndReturns() = runComposeUiTest {
         setContent { App() }
         openJapa()
@@ -308,6 +287,35 @@ class AppNavigationTest {
     }
 
     @Test
+    fun daysLeft_isRightAgainWhenTheUserReturnsAnotherDay() = runComposeUiTest {
+        var now = Instant.parse("2026-12-22T12:00:00Z")
+        loadKoinModules(
+            module {
+                single<Clock> {
+                    object : Clock {
+                        override fun now() = now
+                    }
+                }
+            },
+        )
+        GlobalContext.get().get<IncomingGroupLinks>().offer("prana://group?n=Navaratri&t=1000&d=2026-12-31")
+        fun waitFor(text: String) = waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val phone = setAppContent()
+        waitFor("Add group")
+        onNodeWithText("Add").performClick()
+        waitFor("9 days left")
+        onNodeWithText("Navaratri").performClick()
+        onNodeWithTag(TestTags.GROUP_NEW_COUNT).assertExists()
+
+        runOnIdle { phone.moveTo(Lifecycle.State.CREATED) }
+        now += 2.days
+        runOnIdle { phone.moveTo(Lifecycle.State.RESUMED) }
+        waitFor("7 days left")
+    }
+
+    @Test
     fun newCount_opensCounterAndCountsATap() = runComposeUiTest {
         setContent { App() }
         openJapa()
@@ -352,24 +360,11 @@ class AppNavigationTest {
     }
 }
 
-/** A reminder that is allowed and schedules nothing. */
+/** Reminders are allowed, and none is shown. */
 private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
     override val skipsKeptDays = true
     override val limitsRepeats = false
-    override suspend fun schedule(reminder: Reminder) = Unit
-    override suspend fun cancel(id: Long) = Unit
-}
-
-/** A widget controller with one verse, standing in for the Android one. */
-private class StubWidgetController : GitaWidgetController {
-    override val settings: StateFlow<GitaWidgetSettings> = MutableStateFlow(GitaWidgetSettings())
-    override suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings) = Unit
-    override suspend fun currentVerse() = GitaVerse(2, 47, "You have a right to your actions.")
-    override suspend fun nextVerse() = currentVerse()
-    override fun canAddToHomeScreen() = false
-    override fun isOnHomeScreen() = false
-    override fun requestAddToHomeScreen() = false
 }
 
 /** The app's lifecycle, moved by the test: CREATED is an app in the background. */

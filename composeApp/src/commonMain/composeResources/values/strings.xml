@@ -12,8 +12,6 @@
     <string name="home_silence_sub">Sit quietly and see your calm grow</string>
     <string name="home_lotus">Lotus</string>
     <string name="home_lotus_sub">Grows with your japa</string>
-    <string name="home_widget">Gita widget</string>
-    <string name="home_widget_sub">Theme, what it shows, how often it changes</string>
     <string name="home_more">More</string>
     <string name="home_more_sub">Feedback, privacy, about</string>
 </resources>

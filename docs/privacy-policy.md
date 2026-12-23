@@ -23,7 +23,7 @@ Nothing. The app has no internet permission, no accounts, no ads, no analytics a
 
 ## Notifications
 
-The app shows notifications only for reminders you add (**More → Reminders**) and for the bell at the end of a silence, and asks for permission only when you use one of them. They are made on your phone, and their text never names your counts. You can turn them off in the app, or take the permission back in your phone's settings.
+The app shows notifications only for reminders you add (**More → Reminders**) and for the bell at the end of a silence, and asks for permission only when you use one of them. They are made on your phone, and their text never names your counts or sankalpas. You can turn them off in the app, or take the permission back in your phone's settings.
 
 ## Sharing a group
 

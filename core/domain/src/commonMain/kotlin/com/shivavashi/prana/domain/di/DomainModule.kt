@@ -6,6 +6,7 @@ import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
 import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
@@ -48,6 +49,7 @@ import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import kotlinx.datetime.todayIn
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import kotlin.time.Clock
 
@@ -71,6 +73,7 @@ val domainModule = module {
         val timeZone = get<TimeZoneProvider>()
         TodayProvider { clock.todayIn(timeZone.current()) }
     }
+    singleOf(::CurrentDay)
     factoryOf(::ObserveCountListUseCase)
     factoryOf(::ObserveGroupProgressUseCase)
     factoryOf(::SaveGroupUseCase)

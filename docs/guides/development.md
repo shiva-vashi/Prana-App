@@ -45,6 +45,7 @@ last_updated: 2026-12-22
 
 1. `FooContract.kt`: `data class FooState`, `sealed interface FooIntent`.
 2. `FooViewModel`: `StateFlow<FooState>` and `fun onIntent(intent: FooIntent)`. Map `Outcome.Failure` to `UiError`.
+   Share the state with `WhilePageIsOpen` and save what the user types, as in [Presentation pattern](../architecture/08-cross-cutting.md#presentation-pattern).
 3. `FooScreen(state, onIntent)`: stateless composable.
 4. Register the ViewModel in the feature's Koin module and add a `@Serializable` route.
 
@@ -59,7 +60,8 @@ build.
 - **In a composable:** `stringResource(Res.string.name)`, or
   `stringResource(Res.string.name, arg)` for `%1$s` placeholders. Use
   `pluralStringResource(Res.plurals.name, n, ...)` for counts ("1 day" / "3 days").
-- **In a suspend block** (snackbars in `LaunchedEffect`): `getString(Res.string.name)`.
+- **In a snackbar:** give the resource to `MessageEffect`. With arguments, or in another suspend block:
+  `getString(Res.string.name)`.
 - **In a ViewModel:** don't build text. Put a typed value in state (for example
   `ListNotice.GroupExists(name)`) and let the screen turn it into a string.
 - **Inside `semantics { }` or click lambdas:** these aren't composable. Read the
@@ -68,7 +70,7 @@ build.
   `"42%"`). Don't use `%%` or `%d`.
 - **Apostrophes and quotes:** write them plainly (`doesn't`). Compose resources don't
   unescape `\'` the way Android's own resources do, so a backslash shows on screen.
-- **Not translated:** test tags, log messages, analytics event names, URLs, the app
+- **Not translated:** test tags, log messages, URLs, the app
   name and library names stay in Kotlin (`AppInfo`, `TestTags`).
 - **Privacy policy:** its text is in the `strings.xml` of `:feature:settings` (`privacy_*`). Keep it in sync with
   [privacy-policy.md](../privacy-policy.md).

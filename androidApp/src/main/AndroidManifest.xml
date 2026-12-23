@@ -10,6 +10,7 @@
     <application
         android:name=".PranaApplication"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -58,19 +59,6 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
-        </receiver>
-
-        <!-- Home-screen widget: a random Bhagavad Gita verse; set up on the app's Gita widget page. -->
-        <receiver
-            android:name=".widget.GitaWidgetProvider"
-            android:exported="false"
-            android:label="@string/gita_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/gita_widget_info" />
         </receiver>
     </application>
 

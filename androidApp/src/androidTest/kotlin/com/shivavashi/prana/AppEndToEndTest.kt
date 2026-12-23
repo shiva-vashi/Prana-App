@@ -31,7 +31,6 @@ import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderTags
 import com.shivavashi.prana.feature.settings.MoreTags
-import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
 import org.junit.Before
 import org.junit.Rule
@@ -329,12 +328,12 @@ class AppEndToEndTest {
     }
 
     @Test
-    fun home_listsSectionsAndOpensGitaWidgetPage() {
+    fun home_listsSectionsAndOpensThem() {
         // Expected: back from Japa lands on Home, with a tile per section.
         waitForTag(TestTags.BACK)
         rule.onNodeWithTag(TestTags.BACK).performClick()
         waitForTag(HomeTags.GRID)
-        listOf("japa", "sankalpa", "breath", "lotus", "widget", "more").forEach { scrollToTile(it) }
+        listOf("japa", "sankalpa", "breath", "lotus", "more").forEach { scrollToTile(it) }
 
         // Expected: the lotus is drawn, and a breathing session starts and stops.
         openTile("lotus")
@@ -347,14 +346,6 @@ class AppEndToEndTest {
         waitForText("Breathe out")
         rule.onNodeWithTag(BreathTags.STOP).performClick()
         waitForTag(BreathTags.START)
-        rule.onNodeWithContentDescription("Back").performClick()
-        waitForTag(HomeTags.GRID)
-
-        // Expected: the Gita widget tile opens its page with a verse preview.
-        openTile("widget")
-        waitForTag(WidgetTags.PREVIEW)
-        waitForText("Bhagavad Gita", substring = true)
-        rule.onNodeWithTag(WidgetTags.NEXT).assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").performClick()
         waitForTag(HomeTags.GRID)
     }

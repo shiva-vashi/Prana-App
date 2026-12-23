@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +41,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
@@ -124,12 +125,8 @@ fun SankalpaScreen(
     var ending by remember { mutableStateOf<Vow?>(null) }
     var removing by remember { mutableStateOf<Vow?>(null) }
     val snackbars = remember { SnackbarHostState() }
-    val errorText = stringResource(Res.string.error_storage)
-    LaunchedEffect(state.hasError) {
-        if (state.hasError) {
-            snackbars.showSnackbar(errorText)
-            onIntent(SankalpaIntent.DismissError)
-        }
+    MessageEffect(Res.string.error_storage.takeIf { state.hasError }, snackbars) {
+        onIntent(SankalpaIntent.DismissError)
     }
     Scaffold(
         topBar = { SankalpaTopBar(stringResource(Res.string.sankalpa_title), onBack) },
@@ -252,9 +249,9 @@ private fun ActiveVowCard(
         DayMarks(progress, vow.lengthDays, Modifier.fillMaxWidth())
         OpenDays(active, onSetDone)
         if (progress.isSettled) Text(stringResource(Res.string.vow_finished))
-        SmallText(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
-        if (vow.restartOnMiss) SmallText(stringResource(Res.string.vow_restart_rule))
-        SmallText(stringResource(Res.string.vow_last_day, formatDay(progress.lastDay)))
+        SmallHint(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
+        if (vow.restartOnMiss) SmallHint(stringResource(Res.string.vow_restart_rule))
+        SmallHint(stringResource(Res.string.vow_last_day, formatDay(progress.lastDay)))
         TextButton(onClick = onEnd, modifier = Modifier.testTag(SankalpaTags.END_PREFIX + vow.id)) {
             Text(stringResource(Res.string.vow_end))
         }
@@ -323,9 +320,9 @@ private fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
         )
         Text(stringResource(Res.string.vow_terms, vow.lengthDays.toString()))
         vow.actions.forEach { Text("• $it") }
-        SmallText(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
+        SmallHint(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
         vow.closedDay?.let {
-            SmallText(stringResource(Res.string.vow_dates, formatDay(vow.startDay), formatDay(it)))
+            SmallHint(stringResource(Res.string.vow_dates, formatDay(vow.startDay), formatDay(it)))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isCompleted) {
@@ -356,10 +353,3 @@ private fun resultText(restartOnMiss: Boolean, kept: Int, missed: Int): String =
 } else {
     stringResource(Res.string.vow_kept_missed, kept.toString(), missed.toString())
 }
-
-@Composable
-private fun SmallText(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)

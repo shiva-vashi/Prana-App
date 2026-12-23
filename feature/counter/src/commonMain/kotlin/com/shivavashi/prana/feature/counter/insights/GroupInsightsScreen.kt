@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -188,7 +189,7 @@ internal fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?, sho
             }
         }
         if (showStats && active.isEmpty()) {
-            Hint(stringResource(Res.string.insights_empty_days))
+            InsightsHint(stringResource(Res.string.insights_empty_days))
         }
     }
 }
@@ -260,7 +261,7 @@ private fun DayColumn(
 private fun ShareByCount(progress: GroupProgress) {
     ChartCard(stringResource(Res.string.insights_share)) {
         if (progress.counts.isEmpty()) {
-            Hint(stringResource(Res.string.insights_no_counts))
+            InsightsHint(stringResource(Res.string.insights_no_counts))
             return@ChartCard
         }
         val total = progress.done.coerceAtLeast(1)
@@ -318,14 +319,7 @@ internal fun ChartCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun Hint(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-}
+internal fun InsightsHint(text: String) = SmallHint(text, Modifier.padding(top = 8.dp))
 
 /** 1234 → "1.2k", so labels fit above a narrow bar. */
 private fun compact(value: Int): String = when {

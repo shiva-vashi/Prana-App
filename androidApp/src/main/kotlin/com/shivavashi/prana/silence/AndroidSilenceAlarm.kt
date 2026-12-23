@@ -18,6 +18,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.shivavashi.prana.R
+import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.openAppIntent
@@ -56,8 +57,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
     private var ringing: Job? = null
     private val scope = MainScope()
 
-    override suspend fun isAllowed(): Boolean = notifications.areNotificationsEnabled() &&
-        notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    override suspend fun isAllowed(): Boolean = notifications.canNotify(CHANNEL_ID)
 
     override fun isExact(): Boolean = alarms.canScheduleExactAlarms()
 

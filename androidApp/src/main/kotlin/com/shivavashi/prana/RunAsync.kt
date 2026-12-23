@@ -12,18 +12,20 @@ import org.koin.core.component.get
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Keeps the broadcast alive while [work] reads the database. A failure is logged instead of closing the app,
- * and the broadcast always finishes in time: a read that keeps failing would otherwise wait for ever.
+ * Keeps the broadcast alive while [work], which starts on the main thread, reads the database or a file.
+ * A failure is logged instead of closing the app, and the broadcast always finishes in time: a read that keeps
+ * failing would otherwise wait for ever.
  */
 internal fun <T> T.runAsync(work: suspend () -> Unit) where T : BroadcastReceiver, T : KoinComponent {
     val logger = get<AppLogger>()
-    val pending = goAsync()
+    // Null when called outside a broadcast, as when a test calls onUpdate directly.
+    val pending: BroadcastReceiver.PendingResult? = goAsync()
     val logFailure = CoroutineExceptionHandler { _, error -> logger.error(TAG, "A broadcast's work failed", error) }
     CoroutineScope(get<DispatcherProvider>().main).launch(logFailure) {
         try {
             withTimeoutOrNull(TIME_LIMIT) { work() } ?: logger.error(TAG, "A broadcast's work took too long")
         } finally {
-            pending.finish()
+            pending?.finish()
         }
     }
 }

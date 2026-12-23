@@ -1,6 +1,6 @@
 ---
 title: 4. Solution strategy
-last_updated: 2026-12-05
+last_updated: 2026-12-22
 ---
 
 # 4. Solution strategy
@@ -9,7 +9,7 @@ last_updated: 2026-12-05
 
 | Quality goal | Approach |
 | --- | --- |
-| Privacy | Local-first SQLite; no network library; analytics and crash reporting are no-op interfaces |
+| Privacy | Local-first SQLite; no network library; no analytics; crash reporting is a no-op interface |
 | Reliability | Repository writes run in transactions and return `Outcome`; failures become a visible `UiError` |
 | Maintainability | Clean layered modules (model → domain → data → feature → app) with Koin DI |
 | Portability | KMP `commonMain` for logic and UI; `expect`/`actual` only for drivers, dispatchers, share and feedback |

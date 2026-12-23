@@ -36,14 +36,12 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
-import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.group_page_new_count
 import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
 import com.shivavashi.prana.feature.counter.generated.resources.list_section_completed
 import com.shivavashi.prana.feature.counter.groups.GroupHeaderContent
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -52,26 +50,20 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun GroupScreen(
-    groupId: Long,
-    state: CountListState,
-    onIntent: (CountListIntent) -> Unit,
+    state: GroupState,
+    onIntent: (GroupIntent) -> Unit,
     onOpenCount: (Long) -> Unit,
     onOpenInsights: OpenInsights,
     onBack: () -> Unit,
 ) {
-    val progress = state.group(groupId)
+    val progress = state.progress
     // Leave once the group is gone (e.g. deleted from this page).
     LaunchedEffect(progress == null, state.isLoading) { if (!state.isLoading && progress == null) onBack() }
     val share = rememberShareText()
     val snackbar = remember { SnackbarHostState() }
     var showActive by rememberSaveable { mutableStateOf(true) }
     var showCompleted by rememberSaveable { mutableStateOf(false) }
-    OneOffEffects(state, onIntent, onOpenCount, snackbar)
-    LaunchedEffect(state.error) {
-        val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(error.message))
-        onIntent(CountListIntent.DismissError)
-    }
+    PageEffects(state.lastDeleted, state.error, onIntent, snackbar)
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
 
     Scaffold(
@@ -83,7 +75,7 @@ fun GroupScreen(
                 actions = {
                     if (progress != null) {
                         IconButton(
-                            onClick = { onOpenInsights.group(groupId) },
+                            onClick = { onOpenInsights.group(progress.group.id) },
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
                         ) { Text("📊", style = MaterialTheme.typography.titleMedium) }
                         GroupMenu(
@@ -120,7 +112,7 @@ fun GroupScreen(
                 items(active, key = { "a${it.id}" }) { CountItem(it, onIntent, onOpenCount, onOpenInsights.count) }
                 item(key = "new") {
                     TextButton(
-                        onClick = { onIntent(CountListIntent.NewCount(groupId, open = false)) },
+                        onClick = { onIntent(GroupIntent.NewCount) },
                         modifier = Modifier.testTag(TestTags.GROUP_NEW_COUNT),
                     ) { Text(stringResource(Res.string.group_page_new_count)) }
                 }
@@ -141,7 +133,7 @@ fun GroupScreen(
         }
     }
 
-    ListDialogs(state, onIntent)
+    state.dialog?.let { PageDialogs(it, state.counts, state.groups, state.settings, onIntent) }
 }
 
 /** The group page has its own + and Insights button, so its menu leaves those out. */

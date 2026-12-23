@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Opens the app from a notification. The same intent as the launcher's, so an open app comes back on the page
- * it was on.
+ * Opens the app from a notification. The same intent as the launcher's, so an open app comes
+ * back on the page it was on.
  */
 fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
     context,

@@ -39,7 +39,7 @@ mistakes before pushing (linking and the Swift app still need macOS):
 
 `deployments/emulator/smoke-test.ps1` replaces the manual emulator pass. It
 starts the `prana_pixel` emulator if needed, builds and installs the debug app,
-then opens Home and the Gita widget page, and taps through the Japa list,
+then opens Home, and taps through the Japa list,
 counter, row and sort menus, global settings, More
 (reminders, privacy, about, licences) and a group with its Insights, and then through
 the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices. After each step it
@@ -79,9 +79,6 @@ reads the screen and checks the expected texts.
   `dumpsys window`); then it presses Back to hide it. A Back
   sent while the keyboard is still opening closes the dialog too, so the step
   then checks the field is still on screen and fails if it isn't.
-- **Gita widget:** it adds the widget from the app, finds it on the home screen,
-  taps ↻ and checks that the verse changes, then taps the widget to open the app.
-  The widget stays on the home screen, and later runs use the one already there.
 - **Reminders:** it adds a reminder, allows notifications, turns repeating on and off, checks the
   alarm is set, fires it, reads the notification and taps it to open the app,
   then removes the reminder and checks the alarm is gone. It needs a debug app without reminders. Each run first takes
@@ -134,7 +131,7 @@ reads the screen and checks the expected texts.
 `androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
 drives the real debug app on a device with `createAndroidComposeRule` on
 `MainActivity`. Each test opens Japa from Home first, states its expected
-results in comments and covers one flow: Home with its tiles, the lotus, a breathing session and the Gita widget page, the
+results in comments and covers one flow: Home with its tiles, the lotus and a breathing session, the
 list screen (empty state, then list and Sort), a new count
 incremented to 1, the counter settings dialog, the row menu with delete and
 undo, malas (107 beads, then one tap for the first mala) with the count's
@@ -199,11 +196,10 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Layer | Approach |
 | --- | --- |
 | Model (`GroupProgress`, `GroupShare`, `vowProgress`) | Plain unit tests on pure functions |
-| Use cases | Use `FakeCountsRepository` / `FakeGroupsRepository` from `:core:testing` |
+| Use cases | Use `FakeCountsRepository`, `FakeGroupsRepository` and the other fakes from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
-| ViewModels | Fakes + a test dispatcher; assert on `state` after each intent (`WidgetSettingsViewModelTest` uses `FakeGitaWidgetController`) |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `WidgetSettingsScreenTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
-| Android widget | Robolectric in `androidApp/src/test` (`GitaWidgetTest`): bundled verses, saved settings, rendered `RemoteViews`, the controller |
+| ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |
 

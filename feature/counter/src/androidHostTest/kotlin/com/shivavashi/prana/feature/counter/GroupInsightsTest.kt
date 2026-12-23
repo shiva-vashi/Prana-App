@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.theme.PranaTheme
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
@@ -21,6 +22,7 @@ import com.shivavashi.prana.feature.counter.insights.MAX_DAYS
 import com.shivavashi.prana.feature.counter.insights.dayRange
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +103,8 @@ class GroupInsightsTest {
             val groups = FakeGroupsRepository(counts, now = Instant.parse("2026-11-24T22:00:00Z"))
             groups.create(GroupInput("Navaratri", null, 1_000, null, emptySet()))
             val day = TodayProvider { today }
-            val observe = ObserveGroupInsightsUseCase(ObserveGroupProgressUseCase(counts, groups, day), groups)
+            val currentDay = CurrentDay(FakeClock(today)) { TimeZone.UTC }
+            val observe = ObserveGroupInsightsUseCase(ObserveGroupProgressUseCase(counts, groups, currentDay), groups)
             suspend fun firstDay(zone: TimeZone) =
                 GroupInsightsViewModel(1, observe, day) { zone }.state.first { !it.isLoading }.days.first().day
 

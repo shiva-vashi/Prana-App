@@ -38,7 +38,6 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | --- | --- | --- |
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
-| `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
@@ -47,7 +46,15 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
-| `updateSettings(change)` | `Outcome<Unit>` | Global defaults; applies `change` to the stored ones, in the order of the calls |
+
+## `SettingsRepository` (`:core:domain`)
+
+The settings for the whole app (`CounterSettings`): theme, sound, haptics, the list's sort and the defaults for each count.
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<CounterSettings>` | Defaults if no row yet |
+| `update(change)` | `Outcome<Unit>` | Applies `change` to the stored settings, in the order of the calls |
 
 ## `GroupsRepository` (`:core:domain`)
 
@@ -78,7 +85,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `observe()` | `Flow<List<Reminder>>` | Earliest time first |
-| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` schedules it |
+| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` follows what is saved |
 | `delete(id)` | `Outcome<Unit>` | |
 
 ## `VowsRepository` (`:core:domain`)
@@ -110,14 +117,17 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
-| `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
+| `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
 
-Time comes from three injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
-zone now, which can change while the app runs) and `TodayProvider`.
+Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
+
+Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
+zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`
+(the date as a flow that moves on, for pages that stay open).
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`
@@ -176,14 +186,13 @@ interface ReminderController {
     suspend fun isAllowed(): Boolean
     val skipsKeptDays: Boolean
     val limitsRepeats: Boolean
-    suspend fun schedule(reminder: Reminder)
-    suspend fun cancel(id: Long)
 }
 ```
 
 Android binds `AndroidReminderController` in `PranaApplication` (`androidReminderModule`);
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
-Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app runs.
+Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app
+runs, and nothing else sets them when they change.
 `isAllowed()` can change at any time in the phone's settings, so the page checks it
 whenever it is shown.
 
@@ -194,51 +203,18 @@ fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
     onOpenReminders: () -> Unit,
-    onOpenWidget: (() -> Unit)?,
     onBack: () -> Unit,
 )
 ```
 
 Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
-`settingsFields` are the fields on the Settings page, which saves each change at once. Without `onOpenWidget`
-the row of the Gita widget is left out.
+`settingsFields` are the fields on the Settings page, which saves each change at once.
 
 ## App start page (`:composeApp`)
 
 `HomeRoute` is the start destination. `HomeScreen(tiles: List<HomeTile>)` draws
-a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus, Gita widget (only when a
-`GitaWidgetController` is bound) and More. To add a section, add its route and
+a grid; `AppNavHost` builds the tiles: Japa, Sankalpa, Breathe, Silence, Lotus and More. To add a section, add its route and
 one `HomeTile`.
-
-## Feature entry point (`:feature:widget`)
-
-```kotlin
-fun NavGraphBuilder.widgetSection(onBack: () -> Unit)
-```
-
-Route: `WidgetSettingsRoute`. The page needs a platform `GitaWidgetController`:
-
-```kotlin
-interface GitaWidgetController {
-    val settings: StateFlow<GitaWidgetSettings>
-    suspend fun updateSettings(change: (GitaWidgetSettings) -> GitaWidgetSettings)
-    suspend fun currentVerse(): GitaVerse?
-    suspend fun nextVerse(): GitaVerse?
-    fun canAddToHomeScreen(): Boolean
-    fun isOnHomeScreen(): Boolean
-    fun requestAddToHomeScreen(): Boolean
-}
-```
-
-`requestAddToHomeScreen()` never places a second widget: when
-`isOnHomeScreen()` is true it returns true without asking the launcher, and the
-page says the widget is already there.
-
-Android binds `AndroidGitaWidgetController` in `PranaApplication`
-(`appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule`). iOS binds none, so Home hides the tile:
-`GitaWidgetSupport.isAvailable`, which `AppNavHost` injects, tells whether there is one.
-`RefreshPolicy.isDue(lastChangedMillis, nowMillis, interval)` decides whether a
-widget wake-up shows a new verse.
 
 ## Feature entry point (`:feature:breath`)
 

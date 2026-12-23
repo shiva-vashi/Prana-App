@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.domain.usecase.Lotus
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
@@ -83,7 +84,7 @@ fun SummaryScreen(
                 Text(stringResource(Res.string.summary_diyas), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(Res.string.summary_diyas_count, formatCount(lotus.growth.diyas)))
             }
-            Quiet(stringResource(Res.string.summary_explanation))
+            Hint(stringResource(Res.string.summary_explanation))
         }
     }
 }
@@ -98,8 +99,8 @@ private fun Total(lotus: Lotus, onIntent: (LotusIntent) -> Unit) {
             modifier = Modifier.semantics { heading() },
         )
         when {
-            lotus.added > 0 -> Quiet(stringResource(Res.string.summary_added, formatCount(lotus.added)))
-            lotus.added < 0 -> Quiet(stringResource(Res.string.summary_left_out, formatCount(-lotus.added)))
+            lotus.added > 0 -> Hint(stringResource(Res.string.summary_added, formatCount(lotus.added)))
+            lotus.added < 0 -> Hint(stringResource(Res.string.summary_left_out, formatCount(-lotus.added)))
         }
     }
     OutlinedButton(onClick = { isEditing = true }) { Text(stringResource(Res.string.summary_edit)) }
@@ -125,7 +126,7 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
         FlowerIcon(section, growth, Modifier.size(56.dp))
         Column {
             Text(stringResource(section.texts.title), style = MaterialTheme.typography.titleMedium)
-            Quiet(stringResource(section.texts.meaning))
+            Hint(stringResource(section.texts.meaning))
             Text(
                 stringResource(
                     Res.string.summary_bloomed,
@@ -134,7 +135,7 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
                 ),
             )
             GrowthBar(section, growth, Modifier.padding(vertical = 6.dp))
-            Quiet(growing(section, growth))
+            Hint(growing(section, growth))
         }
     }
 }
@@ -161,7 +162,7 @@ private fun EditTotalDialog(lotus: Lotus, onSet: (Long?) -> Unit, onDismiss: () 
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth().testTag(LotusTags.EDIT_FIELD),
                 )
-                Quiet(stringResource(Res.string.edit_limit, formatCount(MAX_POND_JAPA)))
+                Hint(stringResource(Res.string.edit_limit, formatCount(MAX_POND_JAPA)))
                 if (lotus.added != 0L) {
                     TextButton(onClick = { onSet(null) }) { Text(stringResource(Res.string.edit_undo)) }
                 }

@@ -28,12 +28,12 @@ upload.
    keyPassword=…
    ```
 
-   Without it, release builds fall back to the debug key (fine for local smoke
-   tests, not for Play).
+   Without it, `assembleRelease` falls back to the debug key (fine for local smoke
+   tests) and `bundleRelease` stops with an error, because Play refuses that key.
 
 ## Per-release upload (internal track first)
 
-**Manual (start here):** download the `.aab` from the GitHub Release and upload
+**Manual (start here):** run App Release as a **draft**, download the `.aab` from the draft release and upload
 it to the Play Console **Internal testing** track. Promote to Closed → Production
 with a staged rollout.
 
@@ -48,20 +48,24 @@ asset:
 
 - **Data collected:** none, by default. The japa count and history stay **on the
   device** (SQLDelight) and are never transmitted.
-- **Analytics:** the app ships vendor-neutral analytics interfaces with a no-op
+- **Analytics:** the app has none, only a crash reporting interface with a no-op
   default. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
 - **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional
   reminders and the bell of a silence; asked for only when one is turned on or started),
   `RECEIVE_BOOT_COMPLETED` (sets the reminders and the bell of a silence again after a restart) and `SCHEDULE_EXACT_ALARM`
-  (the bell of a timed silence; off until the user allows it). No internet. Each new permission is
+  (the bell of a timed silence; off until the user allows it; the restricted one is `USE_EXACT_ALARM`, which Prana doesn't use). No internet. Each new permission is
   justified in code review and reflected here.
 - **Account / sync:** none. If sync is added, update this form before shipping it.
 
+## Health apps declaration
+
+Every app must fill in this form. Prana has guided breathing and timed silent sitting, so choose
+**Stress Management, Relaxation, Mental Acuity**. It gives no medical advice and uses no Health Connect data.
+See [Google's help page](https://support.google.com/googleplay/android-developer/answer/14738291).
+
 ## Crash symbols
 
-Upload the R8 `mapping.txt`
-(`composeApp/build/outputs/mapping/release/mapping.txt`) for every version so
-crash reports de-obfuscate. The Play Console accepts it per release; a crash
-vendor (Crashlytics/Sentry) can ingest it directly once wired.
+Nothing to upload: the App Bundle holds the R8 mapping, so Play de-obfuscates crash reports by itself.
+For an APK's crash, the file is `androidApp/build/outputs/mapping/release/mapping.txt` of that same build.

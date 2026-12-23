@@ -163,7 +163,7 @@ internal fun CountSettingsDialog(
                         Text(stringResource(Res.string.settings_open_groups))
                     }
                 }
-                NumberField(
+                DigitsField(
                     value = goal,
                     onValueChange = { goal = it },
                     label = stringResource(Res.string.settings_goal_or_none),

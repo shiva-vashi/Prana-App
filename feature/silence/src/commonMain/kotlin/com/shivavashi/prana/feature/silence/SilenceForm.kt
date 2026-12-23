@@ -29,9 +29,11 @@ import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.MAX_SILENCE_NOTE
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.typedDigits
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 
 /** What the user says about a sitting. The numbers are as typed: digits only, can be empty. */
+@Serializable
 data class SilenceForm(val typedThoughts: String = "0", val typedAttempts: String = "0", val note: String = "") {
     val thoughts: Int? get() = typedThoughts.toIntOrNull()
     val attempts: Int? get() = typedAttempts.toIntOrNull()

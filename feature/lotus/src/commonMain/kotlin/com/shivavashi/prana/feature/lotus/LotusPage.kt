@@ -11,12 +11,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
 import com.shivavashi.prana.feature.lotus.generated.resources.error_storage
-import org.jetbrains.compose.resources.stringResource
 
 /** The frame of both pages: the bar with [title] and [actions], and a message when something can't be saved. */
 @Composable
@@ -29,13 +28,7 @@ internal fun LotusPage(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val snackbars = remember { SnackbarHostState() }
-    val errorText = stringResource(Res.string.error_storage)
-    LaunchedEffect(hasError) {
-        if (hasError) {
-            snackbars.showSnackbar(errorText)
-            onIntent(LotusIntent.DismissError)
-        }
-    }
+    MessageEffect(Res.string.error_storage.takeIf { hasError }, snackbars) { onIntent(LotusIntent.DismissError) }
     Scaffold(
         topBar = {
             TopAppBar(

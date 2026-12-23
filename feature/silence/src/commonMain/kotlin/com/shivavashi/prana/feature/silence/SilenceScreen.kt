@@ -16,13 +16,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -55,9 +53,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.Hint
+import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.designsystem.formatClock
+import com.shivavashi.prana.designsystem.theme.DarkRoom
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.action_save
 import com.shivavashi.prana.feature.silence.generated.resources.silence_allow
@@ -139,13 +142,7 @@ fun SilenceScreen(state: SilenceState, onIntent: (SilenceIntent) -> Unit, action
     val isSitting = state.status == SilenceStatus.RUNNING || state.status == SilenceStatus.RINGING
     KeepScreenOn(isSitting)
     val snackbar = remember { SnackbarHostState() }
-    val error = stringResource(Res.string.silence_error)
-    LaunchedEffect(state.hasError) {
-        if (state.hasError) {
-            snackbar.showSnackbar(error)
-            onIntent(SilenceIntent.DismissError)
-        }
-    }
+    MessageEffect(Res.string.silence_error.takeIf { state.hasError }, snackbar) { onIntent(SilenceIntent.DismissError) }
     if (isSitting) {
         Sitting(state, onIntent, snackbar)
         return
@@ -191,12 +188,7 @@ private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> 
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
     ) {
         Text(stringResource(Res.string.silence_intro), style = MaterialTheme.typography.bodyLarge)
-        Text(
-            stringResource(Res.string.silence_length_header),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
+        SectionHeader(stringResource(Res.string.silence_length_header))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SILENCE_MINUTES.forEachIndexed { index, minutes ->
                 SegmentedButton(
@@ -207,16 +199,14 @@ private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> 
                 ) { Text(stringResource(Res.string.silence_minutes, minutes.toString())) }
             }
         }
-        val rangeError = stringResource(Res.string.silence_minutes_error, MAX_SILENCE_MINUTES.toString())
-        OutlinedTextField(
+        NumberField(
             value = state.typedMinutes,
             onValueChange = { onIntent(SilenceIntent.ChangeMinutes(it)) },
-            label = { Text(stringResource(Res.string.silence_minutes_label)) },
-            isError = state.seconds == null,
-            supportingText = if (state.seconds == null) ({ Text(rangeError) }) else null,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.fillMaxWidth().testTag(SilenceTags.MINUTES),
+            label = stringResource(Res.string.silence_minutes_label),
+            error = stringResource(Res.string.silence_minutes_error, MAX_SILENCE_MINUTES.toString())
+                .takeIf { state.seconds == null },
+            keyboardType = KeyboardType.Decimal,
+            modifier = Modifier.testTag(SilenceTags.MINUTES),
         )
         Hint(stringResource(Res.string.silence_note_silent))
         when {
@@ -244,11 +234,6 @@ private fun PermissionNote(text: String, tag: String, onOpen: () -> Unit) {
         Hint(text)
         TextButton(onClick = onOpen) { Text(stringResource(Res.string.silence_allow)) }
     }
-}
-
-@Composable
-internal fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** The countdown and its bell: near-black in every theme, so it doesn't light up a dark room. */
@@ -379,6 +364,5 @@ private fun ColumnScope.Form(state: SilenceState, onIntent: (SilenceIntent) -> U
     }
 }
 
-private val DarkRoom = Color(0xFF050505)
 private val DimText = Color(0xFF8A8A8A)
 private val BrightText = Color(0xFFE6E6E6)

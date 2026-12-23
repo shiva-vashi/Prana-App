@@ -22,7 +22,7 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** every rule matches a class in the release build, and startup
     is measured before and after.
 - [ ] **Clean up unused code and old docs.**
-  - `:core:analytics` has no real vendor behind it. Removing the module also means moving the
+  - `:core:analytics` holds only the crash reporter, with no real vendor behind it. Removing the module also means moving the
     `AppLogger` binding back to `commonModule` and updating `settings.gradle.kts`, `build.gradle.kts`,
     `composeApp/build.gradle.kts` and the architecture pages.
   - `groupMemberEntity.baseline` is always 0. Removing it needs a migration, and
@@ -71,10 +71,9 @@ in the commit that finishes it, and delete this file when nothing is left.
   passing `verify`.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
   required yet.
-- [ ] **Raise the version.** `appVersionName` is still `1.0.0`, which is already
-  released. The App Release workflow refuses a version that doesn't match it.
-- [ ] **Tell users about Android 12.** The app now needs Android 12 or newer.
-  Phones on Android 7 to 11 get no more updates, so say it in the release notes.
+- [x] **Raise the version.** `appVersionName` is now `1.1.0`.
+- [x] **Tell users about Android 12.** It is in the changelog and in the Play
+  [release notes](../release/google-play/store-listing.md#release-notes-max-500).
 - [ ] **Publish on Google Play.** Follow the
   [guide](../release/google-play/publish-to-google-play.md), and settle the signing key first.
 - [x] **Point the app at Google Play.** On Android, Share Prana and Check for updates open the Play

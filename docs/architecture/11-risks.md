@@ -20,7 +20,7 @@ last_updated: 2026-12-22
 ## Technical debt
 
 - `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
-- `AnalyticsTracker` and `CrashReporter` have no real vendor, and nothing sends analytics events yet.
+- `CrashReporter` has no real vendor, so nobody hears of a crash unless the user reports it.
 - `japaGroupEntity.collapsed` is only stored and backed up; nothing sets it any more. Removing it needs a migration,
   and backup files contain it.
 - iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so

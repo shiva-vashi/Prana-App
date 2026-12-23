@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.sankalpa
 
+import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
@@ -58,7 +59,8 @@ class SankalpaViewModelsTest {
         ).also { it.state.launchIn(this) }
     }
 
-    private fun newVowViewModel() = NewVowViewModel(CreateVowUseCase(vows), today)
+    private fun newVowViewModel(saved: SavedStateHandle = SavedStateHandle()) =
+        NewVowViewModel(CreateVowUseCase(vows), today, saved)
 
     /** The form with everything filled in. */
     private fun filledIn() = newVowViewModel().apply {
@@ -142,6 +144,23 @@ class SankalpaViewModelsTest {
         assertTrue(vm.state.value.hasError)
         vm.onIntent(SankalpaIntent.DismissError)
         assertFalse(vm.state.value.hasError)
+    }
+
+    @Test
+    fun form_isThereAgainAfterTheSystemClosedTheApp() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        val before = newVowViewModel(saved)
+        before.onIntent(NewVowIntent.ChangeName("Morning"))
+        before.onIntent(NewVowIntent.ChangeAction(0, "Lamp"))
+        before.onIntent(NewVowIntent.AddAction)
+        before.onIntent(NewVowIntent.ChangeLength(""))
+        before.onIntent(NewVowIntent.ChangeIntention("For \"peace\""))
+        before.onIntent(NewVowIntent.SetRestartOnMiss(true))
+        vows.failWrites = true
+        before.onIntent(NewVowIntent.Begin)
+
+        val expected = NewVowState("Morning", listOf("Lamp", ""), "", "For \"peace\"", restartOnMiss = true)
+        assertEquals(expected, newVowViewModel(saved).state.value)
     }
 
     @Test

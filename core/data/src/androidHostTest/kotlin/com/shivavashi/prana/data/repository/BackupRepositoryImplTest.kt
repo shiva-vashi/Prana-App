@@ -188,6 +188,43 @@ class BackupRepositoryImplTest {
         assertContentEquals(bytes, (other.export() as Outcome.Success).value)
     }
 
+    /** One field at a time, so that two fields swapped with each other can't go unnoticed. */
+    @Test
+    fun everySettingIsSavedBackedUpAndRestoredIntoItsOwnField() = runTest {
+        listOf(
+            CounterSettings(defaultView = CounterViewMode.CLASSIC),
+            CounterSettings(sound = false),
+            CounterSettings(haptics = false),
+            CounterSettings(sort = SortOption(SortField.COUNT, descending = true)),
+            CounterSettings(sort = SortOption(SortField.STARTED, descending = false)),
+            CounterSettings(theme = ThemeMode.LIGHT),
+            CounterSettings(keepScreenOn = false),
+            CounterSettings(volumeKeys = true),
+        ).forEach { changed ->
+            val database = newDatabase()
+            val settings = SettingsRepositoryImpl(database, testStorage())
+            settings.update { changed }
+            assertEquals(changed, settings.observe().first())
+
+            val saved = exported(repository(database))
+            assertEquals(changed, saved.settings)
+
+            val otherPhone = newDatabase()
+            repository(otherPhone).restore(saved)
+            assertEquals(changed, SettingsRepositoryImpl(otherPhone, testStorage()).observe().first())
+        }
+    }
+
+    /** Files already saved hold these names, so they can never change. */
+    @Test
+    fun theSettingsKeepTheirNamesInTheFile() = runTest {
+        val expected = "\"settings\":{\"defaultView\":\"BIG_MINUS\",\"sound\":false,\"haptics\":false," +
+            "\"sortField\":\"TITLE\",\"sortDescending\":false,\"theme\":\"DARK\"," +
+            "\"keepScreenOn\":false,\"volumeKeys\":true}"
+        val file = json()
+        assertTrue(expected in file, file)
+    }
+
     @Test
     fun anEmptyAppBacksUpAndRestores() = runTest {
         val empty = exported()

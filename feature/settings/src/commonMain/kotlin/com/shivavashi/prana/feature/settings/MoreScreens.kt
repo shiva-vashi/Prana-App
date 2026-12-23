@@ -63,7 +63,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Settings, Reminder, Widget, Backup, Privacy, About, Licenses }
+enum class MoreDestination { Settings, Reminder, Backup, Privacy, About, Licenses }
 
 /** The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. */
 @Composable
@@ -306,7 +306,6 @@ object MoreTags {
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
     const val SETTINGS = "more_settings"
-    const val WIDGET = "more_widget"
     const val REMINDER = "more_reminder"
     const val ABOUT = "more_about"
     const val PRIVACY_TEXT = "privacy_text"

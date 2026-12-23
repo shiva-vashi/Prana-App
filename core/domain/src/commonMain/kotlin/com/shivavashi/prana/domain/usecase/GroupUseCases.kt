@@ -3,9 +3,12 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.SharedGroup
@@ -14,21 +17,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-
-/** Today's date; injectable so tests control "days left". */
-fun interface TodayProvider {
-    fun today(): LocalDate
-}
-
-/** The phone's time zone. Ask each time: it can change while the app runs. */
-fun interface TimeZoneProvider {
-    fun current(): TimeZone
-
-    companion object {
-        val System = TimeZoneProvider { TimeZone.currentSystemDefault() }
-    }
-}
 
 /** Everything the count list shows, already split into sections. */
 data class CountListOverview(
@@ -46,22 +34,20 @@ data class CountListOverview(
 class ObserveCountListUseCase(
     private val counts: CountsRepository,
     private val groups: GroupsRepository,
-    private val today: TodayProvider,
+    private val settings: SettingsRepository,
+    private val currentDay: CurrentDay,
 ) {
     operator fun invoke(): Flow<CountListOverview> = combine(
         counts.observeCounts(),
-        counts.observeSettings(),
+        settings.observe(),
         groups.observeGroups(),
         groups.observeMembers(),
-    ) { allCounts, settings, allGroups, members ->
+        currentDay.day,
+    ) { allCounts, settings, allGroups, members, date ->
         val sorted = allCounts.sortedBy(settings.sort)
         val order = sorted.withIndex().associate { (i, c) -> c.id to i }
-        val byId = allCounts.associateBy { it.id }
-        val date = today.today()
-        val progress = allGroups
-            .map { GroupProgress.of(it, members, byId, date) }
+        val progress = progressByName(allGroups, members, allCounts, date)
             .map { p -> p.copy(counts = p.counts.sortedBy { order[it.id] ?: Int.MAX_VALUE }) }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
         val grouped = members.map { it.countId }.toSet()
         CountListOverview(
             groups = progress.filterNot { it.isFinished },
@@ -76,18 +62,25 @@ class ObserveCountListUseCase(
 class ObserveGroupProgressUseCase(
     private val counts: CountsRepository,
     private val groups: GroupsRepository,
-    private val today: TodayProvider,
+    private val currentDay: CurrentDay,
 ) {
     operator fun invoke(): Flow<List<GroupProgress>> = combine(
         counts.observeCounts(),
         groups.observeGroups(),
         groups.observeMembers(),
-    ) { allCounts, allGroups, members ->
-        val byId = allCounts.associateBy { it.id }
-        val date = today.today()
-        allGroups.map { GroupProgress.of(it, members, byId, date) }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
-    }
+        currentDay.day,
+    ) { allCounts, allGroups, members, date -> progressByName(allGroups, members, allCounts, date) }
+}
+
+private fun progressByName(
+    groups: List<CountGroup>,
+    members: List<GroupMember>,
+    counts: List<Count>,
+    date: LocalDate,
+): List<GroupProgress> {
+    val byId = counts.associateBy { it.id }
+    return groups.map { GroupProgress.of(it, members, byId, date) }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
 }
 
 class SaveGroupUseCase(private val repository: GroupsRepository) {

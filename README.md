@@ -35,13 +35,11 @@
 </p>
 <p align="center">
   <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
-  <img src="docs/screenshots/widget_page_light.png" width="220" alt="Gita widget settings page">
-  <img src="docs/screenshots/widget_home.png" width="220" alt="Bhagavad Gita widget on the Android home screen">
 </p>
 
 ## Features
 
-- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Silence, Lotus, Gita widget and More
+- **Home page** with a tile for each section: Japa, Sankalpa, Breathe, Silence, Lotus and More
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
 - **Easier counting:** the screen stays on, and on Android the volume keys can
@@ -57,8 +55,6 @@
   3, 5, 10 or your own number of minutes
 - **Silence:** sit until the bell, tap when a thought comes, then see when they
   came on a ring of beads, and your calm over 30, 90 or 360 days
-- **Bhagavad Gita home-screen widget** (Android): a new verse every 30 minutes
-  to once a day, or on tap, with its own settings page in the app
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
 - **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account
@@ -80,14 +76,14 @@ Apple ID, see [install on your iPhone](docs/setup/install-on-iphone.md).
 
 Prana is built on **Kotlin Multiplatform + Compose Multiplatform**. The same
 shared UI and logic run on Android and on iPhone; only small platform pieces
-(database driver, sharing, the Android widget) are written per platform.
+(database driver, sharing, reminders) are written per platform.
 
 The foundation is a modular KMP architecture with the Japa Counter vertical
 slice, a full test pyramid (unit, Roborazzi screenshot, instrumented
 end-to-end and an emulator smoke test), a 90% coverage gate, CI, an
 R8-hardened signed release, and **App Release** / **Code Release** workflows
 started from GitHub Actions. A new section is a new `:feature:*` module plus
-one Home tile and one route, as `:feature:widget` did.
+one Home tile and one route, as `:feature:lotus` did.
 
 ## Getting started
 
@@ -123,19 +119,18 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 
 | Path | What |
 | --- | --- |
-| `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types, the Gita home-screen widget |
+| `androidApp/` | Android app shell: `MainActivity`, `PranaApplication`, manifest, icons, signing and build types |
 | `composeApp/` | Shared app library: iOS entry point, Home page, navigation, DI graph |
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/reminder/` | Reminders page (talks to the phone through `ReminderController`) |
 | `feature/settings/` | More, Settings, About, Privacy and Licences pages, backup and restore |
-| `feature/widget/` | Gita widget settings page (talks to Android through `GitaWidgetController`) |
 | `feature/breath/` | Breath and Om timer |
 | `feature/silence/` | Timed silence with its form and insights |
 | `feature/sankalpa/` | Sankalpas: vows of daily actions |
 | `feature/lotus/` | The lotus pond that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
-| `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |
+| `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, crash reporting (no-op), test fakes |
 | `build-logic/` | Gradle convention plugins (`prana.*`) |
 | `iosApp/` | Xcode project that hosts the shared app on iPhone |
 | `deployments/` | Setup scripts, phone-install script and the emulator smoke test |

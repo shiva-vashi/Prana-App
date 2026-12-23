@@ -36,7 +36,6 @@ object TestTags {
     const val MINUS = "counter_minus"
     const val SET_GOAL = "counter_set_goal"
     const val BACK = "counter_back"
-    const val ERROR = "counter_error"
     const val GROUP_NAME = "field_group_name"
     const val GROUP_TARGET = "field_group_target"
     const val GROUP_HEADER = "group_header"

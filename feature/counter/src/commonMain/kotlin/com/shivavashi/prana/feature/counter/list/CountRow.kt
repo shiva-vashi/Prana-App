@@ -66,7 +66,7 @@ private enum class RowAction(val label: StringResource) {
 }
 
 /** Null for Insights, which opens a page instead of asking the ViewModel. */
-private fun RowAction.toIntent(count: Count): CountListIntent? = when (this) {
+private fun RowAction.toIntent(count: Count): PageIntent? = when (this) {
     RowAction.Insights -> null
     RowAction.Rename -> CountListIntent.OpenDialog(ListDialog.Rename(count))
     RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
@@ -79,7 +79,7 @@ private fun RowAction.toIntent(count: Count): CountListIntent? = when (this) {
 @Composable
 internal fun CountItem(
     count: Count,
-    onIntent: (CountListIntent) -> Unit,
+    onIntent: (PageIntent) -> Unit,
     onOpenCount: (Long) -> Unit,
     onOpenInsights: (Long) -> Unit,
 ) {

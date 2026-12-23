@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.silence
 
+import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
@@ -11,7 +12,7 @@ import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,7 +41,7 @@ class SilenceViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val today = LocalDate(2026, 12, 22)
     private val repository = FakeSilenceRepository()
-    private val counts = FakeCountsRepository()
+    private val settings = FakeSettingsRepository()
     private val alarm = FakeSilenceAlarm()
 
     @BeforeTest
@@ -49,11 +50,14 @@ class SilenceViewModelsTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(isWatched: Boolean = true): SilenceViewModel {
+    private fun TestScope.viewModel(
+        isWatched: Boolean = true,
+        saved: SavedStateHandle = SavedStateHandle(),
+    ): SilenceViewModel {
         val clock = testClock()
         val vm = SilenceViewModel(
             ObserveSilenceUseCase(repository),
-            ObserveCounterSettingsUseCase(counts),
+            ObserveCounterSettingsUseCase(settings),
             StartSilenceUseCase(repository, { today }, clock),
             CountThoughtUseCase(repository, clock),
             EndSilenceUseCase(repository, clock),
@@ -61,6 +65,7 @@ class SilenceViewModelsTest {
             DeleteSilenceUseCase(repository),
             alarm,
             clock,
+            saved,
         )
         if (isWatched) backgroundScope.launch { vm.state.collect {} }
         runCurrent()
@@ -186,7 +191,7 @@ class SilenceViewModelsTest {
     fun haptics_followTheSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings { it.copy(haptics = false) }
+        settings.update { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }
@@ -219,6 +224,24 @@ class SilenceViewModelsTest {
         send(vm, SilenceIntent.Discard)
         assertEquals(SilenceStatus.SETUP, vm.state.value.status)
         assertEquals(emptyList(), repository.sessions.value)
+    }
+
+    @Test
+    fun whatWasTyped_isThereAgainAfterTheSystemClosedTheApp() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        send(viewModel(saved = saved), SilenceIntent.ChangeMinutes("7."))
+        val second = viewModel(saved = saved)
+        assertEquals("7.", second.state.value.typedMinutes)
+
+        val form = SilenceForm("3", "", "wind & rain")
+        send(second, SilenceIntent.Start, SilenceIntent.End, SilenceIntent.ChangeForm(form))
+        val third = viewModel(saved = saved)
+        assertEquals(form, third.state.value.form)
+
+        // A saved form isn't offered for the next sitting.
+        send(third, SilenceIntent.ChangeForm(form.copy(typedAttempts = "1")), SilenceIntent.Save, SilenceIntent.Start)
+        send(third, SilenceIntent.End)
+        assertEquals(SilenceForm(), viewModel(saved = saved).state.value.form)
     }
 
     @Test

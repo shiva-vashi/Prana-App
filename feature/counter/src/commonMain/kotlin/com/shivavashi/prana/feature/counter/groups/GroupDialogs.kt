@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -28,14 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
@@ -88,23 +89,26 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-/** Create (group == null) or edit a group, including which counts it holds. */
+/**
+ * Create (group == null) or edit a group, including which counts it holds.
+ * A new group can't take one of the [existingNames], in any case. What is typed survives the activity being made anew.
+ */
 @Composable
 internal fun GroupDialog(
     group: CountGroup?,
     memberIds: Set<Long>,
     allCounts: List<Count>,
+    existingNames: List<String>,
     onSave: (GroupInput) -> Unit,
     onDismiss: () -> Unit,
-    existingNames: List<String> = emptyList(),
     readClipboard: () -> String? = rememberClipboardReader(),
 ) {
-    var name by remember { mutableStateOf(group?.name.orEmpty()) }
-    var description by remember { mutableStateOf(group?.description.orEmpty()) }
-    var target by remember { mutableStateOf(group?.target?.toString().orEmpty()) }
-    var date by remember { mutableStateOf(group?.targetDate) }
-    var members by remember { mutableStateOf(memberIds) }
-    var pickingDate by remember { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf(group?.name.orEmpty()) }
+    var description by rememberSaveable { mutableStateOf(group?.description.orEmpty()) }
+    var target by rememberSaveable { mutableStateOf(group?.target?.toString().orEmpty()) }
+    var date by rememberSaveable(stateSaver = dateSaver) { mutableStateOf(group?.targetDate) }
+    var members by rememberSaveable(stateSaver = idsSaver) { mutableStateOf(memberIds) }
+    var pickingDate by rememberSaveable { mutableStateOf(false) }
     val targetValue = target.toIntOrNull()?.takeIf { it > 0 }
 
     AlertDialog(
@@ -146,13 +150,11 @@ internal fun GroupDialog(
                     label = { Text(stringResource(Res.string.group_field_description)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                NumberField(
                     value = target,
                     onValueChange = { target = typedDigits(it, MAX_TARGET_DIGITS) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text(stringResource(Res.string.group_field_target)) },
-                    modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_TARGET),
+                    label = stringResource(Res.string.group_field_target),
+                    modifier = Modifier.testTag(TestTags.GROUP_TARGET),
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,6 +207,14 @@ internal fun GroupDialog(
         )
     }
 }
+
+/** No date is saved as an empty text: a null would mean that nothing was saved. */
+private val dateSaver = Saver<LocalDate?, String>(
+    save = { it?.toString().orEmpty() },
+    restore = { text -> text.takeIf { it.isNotEmpty() }?.let(LocalDate::parse) },
+)
+
+private val idsSaver = Saver<Set<Long>, LongArray>(save = { it.toLongArray() }, restore = { it.toSet() })
 
 @Composable
 private fun TargetDatePicker(initial: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {

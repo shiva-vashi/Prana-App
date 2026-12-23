@@ -6,7 +6,7 @@ import kotlin.time.Instant
 /** Japa done by one count on one local day. */
 data class DailyCount(val countId: Long, val day: LocalDate, val amount: Int)
 
-/** Everything a backup file holds. The Gita widget's settings are Android-only and left out. */
+/** Everything a backup file holds. The reminders are left out. */
 data class BackupData(
     val createdAt: Instant,
     val counts: List<Count>,

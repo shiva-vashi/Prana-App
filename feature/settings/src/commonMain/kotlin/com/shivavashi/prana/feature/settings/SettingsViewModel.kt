@@ -3,14 +3,16 @@ package com.shivavashi.prana.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.flow.whilePageIsOpen
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.model.CounterSettings
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,22 +30,25 @@ sealed interface SettingsIntent {
 }
 
 /** The Settings page: the same settings as the dialog on the Japa page. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModel(
     private val observe: ObserveCounterSettingsUseCase,
     private val update: UpdateCounterSettingsUseCase,
 ) : ViewModel() {
 
+    /** How many changes were made, and how many of them are no longer being saved. */
+    private data class Saves(val started: Int = 0, val finished: Int = 0) {
+        val areDone: Boolean get() = started == finished
+    }
+
+    private val saves = MutableStateFlow(Saves())
     private val _state = MutableStateFlow(SettingsState())
-    val state: StateFlow<SettingsState> = _state.asStateFlow()
+    val state: StateFlow<SettingsState> = _state.whilePageIsOpen(viewModelScope, showStored())
 
-    /** How many changes are still being saved. */
-    private var saving = 0
-
-    /** Shows what is stored; stopped while [saving], when that lacks the newest changes. */
-    private var showingStored: Job = showStored()
-
-    private fun showStored(): Job =
-        observe().onEach { stored -> _state.update { it.copy(settings = stored) } }.launchIn(viewModelScope)
+    /** Shows what is stored, except while a change is being saved: what is stored lacks the newest changes then. */
+    private fun showStored(): Flow<CounterSettings> = saves
+        .flatMapLatest { if (it.areDone) observe() else emptyFlow() }
+        .onEach { stored -> if (saves.value.areDone) _state.update { it.copy(settings = stored) } }
 
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
@@ -54,13 +59,11 @@ class SettingsViewModel(
 
     /** Shows [change] at once. After the last save the stored settings are read again, which undoes a failed one. */
     private fun save(change: (CounterSettings) -> CounterSettings) {
-        saving++
-        showingStored.cancel()
+        saves.update { it.copy(started = it.started + 1) }
         _state.update { it.copy(settings = it.settings?.let(change)) }
         viewModelScope.launch {
             if (update(change) is Outcome.Failure) _state.update { it.copy(saveFailed = true) }
-            saving--
-            if (saving == 0) showingStored = showStored()
+            saves.update { it.copy(finished = it.finished + 1) }
         }
     }
 }

@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.os.Looper
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.testing.RecordingLogger
 import kotlinx.coroutines.awaitCancellation
 import org.junit.After
 import org.junit.Before
@@ -35,17 +36,6 @@ class RunAsyncTest {
         BroadcastReceiver(),
         KoinComponent {
         override fun onReceive(context: Context, intent: Intent) = runAsync(work)
-    }
-
-    private class RecordingLogger : AppLogger {
-        val errors = mutableListOf<Throwable?>()
-
-        override fun debug(tag: String, message: String) = Unit
-        override fun info(tag: String, message: String) = Unit
-        override fun warn(tag: String, message: String, throwable: Throwable?) = Unit
-        override fun error(tag: String, message: String, throwable: Throwable?) {
-            errors += throwable
-        }
     }
 
     private val recorder = RecordingLogger()

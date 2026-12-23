@@ -1,5 +1,7 @@
 package com.shivavashi.prana.feature.reminder
 
+import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.designsystem.device.areNotificationsAllowed
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -15,7 +17,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DayOfWeek
@@ -29,20 +30,17 @@ import platform.Foundation.NSDateComponents
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
-import platform.UserNotifications.UNAuthorizationStatusAuthorized
-import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
-import kotlin.coroutines.resume
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** Binds the iOS reminders; the iOS entry point adds it to the graph. */
 val iosReminderModule = module {
-    single { IosReminderController(get(), get(), get()) } bind ReminderController::class
+    single { IosReminderController(get(), get(), get(), get()) } bind ReminderController::class
 }
 
 /**
@@ -55,6 +53,7 @@ class IosReminderController(
     private val observe: ObserveRemindersUseCase,
     private val clock: Clock,
     private val timeZone: TimeZoneProvider,
+    private val logger: AppLogger,
 ) : ReminderController {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
@@ -63,32 +62,24 @@ class IosReminderController(
     override val skipsKeptDays: Boolean = false
     override val limitsRepeats: Boolean = true
 
-    /** While the app runs, keeps iOS in step with the reminders and stops those whose sankalpa is over. */
+    /**
+     * While the app runs, keeps iOS in step with the reminders and stops those whose sankalpa is over.
+     * A failure is logged.
+     */
     suspend fun keepInStep() = coroutineScope {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidBecomeActiveNotification,
             `object` = null,
             queue = NSOperationQueue.mainQueue,
-        ) { launch { sync() } }
-        observe().map { it.active() }.distinctUntilChanged().collect { sync() }
+        ) { launch { logger.logFailure { sync() } } }
+        observe().map { it.active() }.distinctUntilChanged().follow(logger) { sync() }
     }
 
-    override suspend fun isAllowed(): Boolean = suspendCancellableCoroutine { continuation ->
-        center.getNotificationSettingsWithCompletionHandler { settings ->
-            val status = settings?.authorizationStatus
-            continuation.resume(
-                status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,
-            )
-        }
-    }
-
-    // They share the limit, so a change to one can change what is left for the others.
-    override suspend fun schedule(reminder: Reminder) = sync()
-
-    override suspend fun cancel(id: Long) = sync()
+    override suspend fun isAllowed(): Boolean = areNotificationsAllowed()
 
     private fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
 
+    /** All of them, because they share the limit: a change to one can change what is left for the others. */
     private suspend fun sync() = syncs.withLock {
         val (repeating, daily) = observe().first().active().partition { it.repeat != null }
         val fixed = daily.flatMap { reminder -> reminder.triggers().map { reminder to it } }

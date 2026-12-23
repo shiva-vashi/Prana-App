@@ -7,7 +7,6 @@ import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.reminder.AndroidReminderController
 import com.shivavashi.prana.reminder.androidReminderModule
 import com.shivavashi.prana.silence.androidSilenceModule
-import com.shivavashi.prana.widget.gitaWidgetModule
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -21,15 +20,16 @@ class PranaApplication : Application() {
         super.onCreate()
         val koin = startKoin {
             androidContext(this@PranaApplication)
-            // The Gita widget and the alarms of reminders and silences are Android code, so they are bound here.
-            modules(appModules + gitaWidgetModule + androidReminderModule + androidSilenceModule)
+            // The alarms of reminders and silences are Android code, so they are bound here.
+            modules(appModules + androidReminderModule + androidSilenceModule)
         }.koin
         keepRemindersInStep(koin)
     }
 
     /**
      * At every process start, because Android drops the alarms without telling the app when the user
-     * force-stops it. A failure is logged: it must not close the app each time it opens.
+     * force-stops it. `keepInStep` logs its own failures and goes on; anything beyond that is logged here, because
+     * it must not close the app each time it opens.
      */
     private fun keepRemindersInStep(koin: Koin) {
         val logger = koin.get<AppLogger>()

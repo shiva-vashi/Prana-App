@@ -18,15 +18,20 @@ import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.common.logging.AppLogger
-import com.shivavashi.prana.common.logging.DefaultLogger
 import com.shivavashi.prana.domain.repository.ReminderRepository
+import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
+import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.feature.reminder.ReminderIntent
+import com.shivavashi.prana.feature.reminder.ReminderViewModel
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
+import com.shivavashi.prana.testing.RecordingLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -74,6 +79,10 @@ class ReminderAlarmTest {
     private val six = Reminder(id = 1, isOn = true, time = LocalTime(6, 0))
     private val repository = FakeReminderRepository(six)
     private val vows = FakeVowsRepository()
+    private val recorder = RecordingLogger()
+
+    /** How many of the next alarms can't be set. */
+    private var failures = 0
     private lateinit var controller: AndroidReminderController
 
     @Before
@@ -83,7 +92,7 @@ class ReminderAlarmTest {
             modules(
                 commonModule,
                 module {
-                    single<AppLogger> { DefaultLogger() }
+                    single<AppLogger> { recorder }
                     single { controller }
                 },
             )
@@ -97,9 +106,18 @@ class ReminderAlarmTest {
         val clock = object : Clock {
             override fun now() = this@ReminderAlarmTest.now
         }
-        val observe = ObserveRemindersUseCase(from, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
-        return AndroidReminderController(context, observe, clock) { zone }
+        val timeZone = TimeZoneProvider {
+            if (failures > 0) {
+                failures--
+                error("broken")
+            }
+            zone
+        }
+        return AndroidReminderController(context, observe(from), clock, timeZone, recorder)
     }
+
+    private fun observe(from: ReminderRepository = repository) =
+        ObserveRemindersUseCase(from, ObserveVowsUseCase(vows)) { now.toLocalDateTime(zone).date }
 
     @After
     fun tearDown() = stopKoin()
@@ -332,6 +350,85 @@ class ReminderAlarmTest {
                 .map { Instant.parse(it).toEpochMilliseconds() }.toSet(),
             alarms.scheduledAlarms.map { it.triggerAtMs }.toSet(),
         )
+    }
+
+    @Test
+    fun inStep_anAlarmThatFails_isLoggedAndTheNextChangeIsStillFollowed() = whileInStep {
+        failures = 1
+        repository.save(six.copy(time = LocalTime(7, 30)))
+        assertAlarmAt("2026-12-21T06:00:00-05:00")
+        assertEquals("broken", recorder.errors.single()?.message)
+
+        repository.save(six.copy(time = LocalTime(8, 0)))
+        assertAlarmAt("2026-12-21T08:00:00-05:00")
+    }
+
+    @Test
+    fun oneAlarmThatFails_doesNotStopTheOthers() = runBlocking {
+        repository.saved.value = listOf(six, six.copy(id = 2, time = LocalTime(18, 0)))
+        failures = 1
+        controller.reschedule()
+        assertAlarmAt("2026-12-21T18:00:00-05:00")
+
+        controller.cancel(2)
+        failures = 1
+        startNewProcess()
+        assertAlarmAt("2026-12-21T18:00:00-05:00")
+    }
+
+    @Test
+    fun newProcess_anEditAfterAFailure_replacesTheOldTime() = runBlocking {
+        controller.schedule(six)
+        failures = 1
+        controller = controller()
+        whileInStep {
+            assertAlarmAt("2026-12-21T06:00:00-05:00")
+            repository.save(six.copy(time = LocalTime(18, 0)))
+            assertAlarmAt("2026-12-21T18:00:00-05:00")
+        }
+    }
+
+    private fun viewModel() = ReminderViewModel(
+        observe(),
+        ObserveVowsUseCase(vows),
+        SaveReminderUseCase(repository),
+        DeleteReminderUseCase(repository),
+        controller,
+    )
+
+    private fun ReminderViewModel.act(intent: ReminderIntent) {
+        onIntent(intent)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun page_onlySaves_andTheAlarmsFollowWhatIsSaved() {
+        repository.saved.value = emptyList()
+        val page = viewModel()
+        page.act(ReminderIntent.Add(LocalTime(6, 0)))
+        assertEquals(listOf(six), repository.saved.value)
+        assertAlarmAt(null)
+
+        whileInStep {
+            assertAlarmAt("2026-12-21T06:00:00-05:00")
+            page.act(ReminderIntent.SetTime(1, LocalTime(7, 30)))
+            assertAlarmAt("2026-12-21T07:30:00-05:00")
+            page.act(ReminderIntent.SetOn(six, false))
+            assertAlarmAt(null)
+            page.act(ReminderIntent.SetOn(six, true))
+            assertAlarmAt("2026-12-21T07:30:00-05:00")
+            page.act(ReminderIntent.Delete(1))
+            assertAlarmAt(null)
+        }
+    }
+
+    @Test
+    fun page_aLateAlarmTurnedOffAndOnAgain_startsAfresh() = whileInStep {
+        val page = viewModel()
+        now = Instant.parse("2026-12-21T06:10:00-05:00")
+        page.act(ReminderIntent.SetOn(six, false))
+        page.act(ReminderIntent.SetOn(six, true))
+        assertAlarmAt("2026-12-22T06:00:00-05:00")
     }
 
     /** Follows the reminders as a new process does, which knows of no alarm yet, until it has set them all. */

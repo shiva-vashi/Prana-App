@@ -16,7 +16,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.ThemeMode
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -38,7 +38,7 @@ import kotlin.test.assertEquals
 @Config(sdk = [34], application = Application::class)
 class SettingsScreenTest {
 
-    private val repository = FakeCountsRepository()
+    private val repository = FakeSettingsRepository()
     private val opened = mutableListOf<MoreDestination>()
 
     /** Stands in for the settings that the app passes in. */
@@ -51,7 +51,7 @@ class SettingsScreenTest {
     private fun viewModel() =
         SettingsViewModel(ObserveCounterSettingsUseCase(repository), UpdateCounterSettingsUseCase(repository))
 
-    private fun saved(): CounterSettings = runBlocking { repository.observeSettings().first() }
+    private fun saved(): CounterSettings = runBlocking { repository.observe().first() }
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -62,7 +62,7 @@ class SettingsScreenTest {
     @Test
     fun changes_areSavedAtOnceAndKeepTheRest() = runComposeUiTest {
         val before = saved()
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
         onNodeWithTag(SOUND).performScrollTo().assertIsOn().performClick()
         onNodeWithTag(SOUND).assertIsOff()
         onNodeWithText("Night").performScrollTo().performClick()
@@ -72,7 +72,7 @@ class SettingsScreenTest {
     @Test
     fun aFailedSave_goesBackAndSaysSo() = runComposeUiTest {
         repository.failWrites = true
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
         onNodeWithTag(HAPTICS).performScrollTo().performClick()
         onNodeWithTag(HAPTICS).assertIsOn()
         onNodeWithText("Couldn't save", substring = true).assertExists()
@@ -80,17 +80,11 @@ class SettingsScreenTest {
 
     @Test
     fun links_leadToTheOtherSettings() = runComposeUiTest {
-        setContent { SettingsScreen({}, hasWidget = true, opened::add, fields, viewModel()) }
-        listOf(MoreTags.REMINDER, MoreTags.WIDGET, MoreTags.BACKUP).forEach {
+        setContent { SettingsScreen({}, opened::add, fields, viewModel()) }
+        listOf(MoreTags.REMINDER, MoreTags.BACKUP).forEach {
             onNodeWithTag(it).performScrollTo().performClick()
         }
-        assertEquals(listOf(MoreDestination.Reminder, MoreDestination.Widget, MoreDestination.Backup), opened)
-    }
-
-    @Test
-    fun withoutAWidget_itsLinkIsLeftOut() = runComposeUiTest {
-        setContent { SettingsScreen({}, hasWidget = false, opened::add, fields, viewModel()) }
-        onNodeWithTag(MoreTags.WIDGET).assertDoesNotExist()
+        assertEquals(listOf(MoreDestination.Reminder, MoreDestination.Backup), opened)
     }
 
     private companion object {

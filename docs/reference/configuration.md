@@ -31,7 +31,7 @@ and per-developer.
 | Type | Launcher name | Application ID | Minify | Signing |
 | --- | --- | --- | --- | --- |
 | `debug` | prana-debug | `com.shivavashi.prana.dev` | No | Debug key |
-| `release` | Prana | `com.shivavashi.prana` | R8 + resource shrinking | `keystore.properties`, else debug key |
+| `release` | Prana | `com.shivavashi.prana` | R8 + resource shrinking | `keystore.properties`, else debug key (APK only; a bundle needs the real key) |
 
 ## Secrets and personal files (gitignored)
 

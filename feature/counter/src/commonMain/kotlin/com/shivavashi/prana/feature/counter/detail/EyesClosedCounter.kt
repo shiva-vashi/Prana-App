@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.theme.DarkRoom
 import com.shivavashi.prana.feature.counter.common.SystemBackHandler
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -88,7 +89,7 @@ internal fun EyesClosedCounter(
     val currentLeave by rememberUpdatedState(onLeave)
     SystemBackHandler { currentLeave() }
 
-    Box(modifier.fillMaxSize().background(EyesClosedBackground)) {
+    Box(modifier.fillMaxSize().background(DarkRoom)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -208,7 +209,6 @@ private suspend fun AwaitPointerEventScope.awaitMove(
     return movement
 }
 
-private val EyesClosedBackground = Color(0xFF050505)
 private val EyesClosedHint = Color(0xFF7A7A7A)
 private const val HINT_MS = 5_000L
 private const val HINT_FADE_MS = 1_000

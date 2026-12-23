@@ -66,9 +66,17 @@ Questions or ideas? Use “Send feedback” in the app.
 
 | Asset | Size | Where |
 |---|---|---|
-| App icon | 512 × 512 PNG | `docs/release/google-play/play-icon-512.png` ✅ |
-| Feature graphic | 1024 × 500 PNG/JPG | **To make.** Saffron background, the ॐ icon, and the words "Prana – Japa Counter". |
-| Phone screenshots | 2–8, at least 1080 px on the short side | Take from your phone (Power + Volume down): count list, groups, Big Plus, Big Minus, night mode. |
+| App icon | 512 × 512, 32-bit PNG | `docs/release/google-play/play-icon-512.png` ✅ |
+| Feature graphic | 1024 × 500, 24-bit PNG | `docs/release/google-play/feature-graphic.png` ✅ |
+| Phone screenshots | 1080 × 1920, 24-bit PNG (Play takes 2–8) | `docs/release/google-play/screenshots/`, in the order of their numbers ✅ |
+
+## Release notes (max 500)
+
+```
+New: Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count.
+
+You can also back up to a file and restore it. Prana now needs Android 12 or newer.
+```
 
 ## Contact details
 

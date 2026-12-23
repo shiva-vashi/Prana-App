@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.device.rememberNotificationPermission
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
@@ -50,7 +51,6 @@ import com.shivavashi.prana.feature.reminder.generated.resources.reminder_title
 import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -80,11 +80,8 @@ internal fun ReminderContent(
     onIntent: (ReminderIntent) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.saveFailed) {
-        if (state.saveFailed) {
-            snackbar.showSnackbar(getString(Res.string.error_storage))
-            onIntent(ReminderIntent.MessageShown)
-        }
+    MessageEffect(Res.string.error_storage.takeIf { state.saveFailed }, snackbar) {
+        onIntent(ReminderIntent.MessageShown)
     }
     PageScaffold(title = stringResource(Res.string.reminder_title), onBack = onBack, snackbar = snackbar) {
         Column(

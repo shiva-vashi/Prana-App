@@ -46,6 +46,9 @@ first that applies:
 
 Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
 
+Nothing vibrates for what changed while the page was closed. `CounterState.visits` grows when the page starts reading
+again, and `CountingPulses` then compares with nothing from before.
+
 ### Eyes-closed counting
 
 `CounterState.isEyesClosed` swaps the counter for `EyesClosedCounter`, on the same
@@ -240,10 +243,10 @@ flowchart TD
     B -- No --> C[Ask for the permission]
     C --> D{Allowed now?}
     D -- No --> E([Saved as off; the page says how to allow it])
-    B -- Yes --> F[Save it, then schedule]
+    B -- Yes --> F[Save it]
     D -- Yes --> F
-    F --> G[Its own inexact alarm at nextReminder]
-    G --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    F --> R
+    G[Its own inexact alarm at nextReminder] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
     P -- Can't be read --> Q([The spare alarm tries again])
     P --> H{Still on, and its sankalpa not over?}
     H -- No --> L([No alarm, until it is active again])
@@ -258,7 +261,9 @@ flowchart TD
 ```
 
 `PranaApplication` starts `AndroidReminderController.keepInStep()` with the process. It follows the saved
-reminders and sankalpas, so a restored backup or an unticked action brings an alarm back. It leaves an alarm that is
+reminders and sankalpas, so the Reminders page only saves, and a restored backup or an unticked action brings an alarm
+back too. An alarm that can't be set is logged; the others are still set, and it is tried again with the next change.
+`keepInStep` leaves an alarm that is
 already right alone: Android may be holding it back, and setting it again would skip it.
 
 A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the
@@ -314,3 +319,6 @@ saved, and the page says that it couldn't save.
 `GroupProgress`. A group's `done` is the sum of its counts' totals; `daysLeft` and
 `dailyPace` come from the target date and today. Groups that are complete or past
 their date move to the Completed section.
+
+Today comes from `CurrentDay.day`, a flow, so these figures move on without any change in the database. `App` runs
+`CurrentDay.follow` while it is in front: it reads the date when the user returns, and again at each midnight.

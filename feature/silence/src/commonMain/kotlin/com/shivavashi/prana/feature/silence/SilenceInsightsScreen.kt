@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.Hint
+import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
@@ -87,12 +88,8 @@ private val SilenceMetric.label: StringResource
 fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsightsIntent) -> Unit, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<SilenceSession?>(null) }
     val snackbar = remember { SnackbarHostState() }
-    val error = stringResource(Res.string.silence_error)
-    LaunchedEffect(state.hasError) {
-        if (state.hasError) {
-            snackbar.showSnackbar(error)
-            onIntent(SilenceInsightsIntent.DismissError)
-        }
+    MessageEffect(Res.string.silence_error.takeIf { state.hasError }, snackbar) {
+        onIntent(SilenceInsightsIntent.DismissError)
     }
     Scaffold(
         topBar = {

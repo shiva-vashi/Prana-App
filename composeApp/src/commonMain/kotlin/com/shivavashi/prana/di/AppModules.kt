@@ -13,7 +13,6 @@ import com.shivavashi.prana.feature.reminder.di.reminderModule
 import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
 import com.shivavashi.prana.feature.settings.di.settingsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
-import com.shivavashi.prana.feature.widget.di.widgetModule
 import org.koin.core.module.Module
 
 /**
@@ -31,7 +30,6 @@ val appModules: List<Module> = listOf(
     counterModule,
     reminderModule,
     settingsModule,
-    widgetModule,
     breathModule,
     sankalpaModule,
     lotusModule,
