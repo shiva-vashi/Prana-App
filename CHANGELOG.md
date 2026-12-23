@@ -28,6 +28,7 @@ workflow.
 ### Changed
 - **Backups hold more:** the last choices on the Breathe page and the count on Home's **Continue** card. Backup files are
   now version 6. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Testing: the emulator smoke test checks that both come back after a restore, and finds Home on a day with japa.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.

@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Testing guide
@@ -107,7 +107,8 @@ reads the screen and checks the expected texts.
 - **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
   comes back to a pause, chants an Om through A, U, M and the rest with 21 seconds in all, checks
   that the choices are remembered, tries a box breath with 6 seconds for each side, and lets
-  a half-minute session end by itself.
+  a half-minute session end by itself. Then it backs up, changes the choices, deletes a count and restores, and
+  checks that the choices and Home's **Continue** card come back.
 - **Sankalpa:** one with two actions: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
   It needs a debug app without sankalpas and reminders.

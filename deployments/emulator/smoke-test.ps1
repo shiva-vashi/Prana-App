@@ -488,7 +488,17 @@ function Restart-App {
     Adb shell am force-stop $pkg
     Open-App
     # Usually 2 seconds, but the emulator's graphics can stall for half a minute while an app starts.
-    $null = Wait-For 'Home' { Find-Node @(Get-Nodes) 'Your counts and groups' } -Seconds 60
+    $null = Wait-For 'Home' { Find-Node @(Get-Nodes) 'Calm breathing and Om' } -Seconds 60
+}
+
+# From Home and back to it: a new count with one japa. It keeps the time it was made as its name.
+function Add-CountedCount {
+    Invoke-Taps 'Japa', 'Add', 'New count', 'Add one'
+    $null = Wait-Node '1'
+    $script:counted = (Wait-For 'the new count' {
+        Get-Nodes | Where-Object { $_.Text -match '^\d{4}-\d\d-\d\dT\d\d:\d\d' } | Select-Object -First 1
+    }).Text
+    Invoke-Path '<', '<'
 }
 
 # From the Japa list and back to it.
@@ -820,6 +830,21 @@ $breathe = @(
     @{ Name = 'Done'; Do = 'tap'; Arg = 'Done'; Expect = '=Start' }
     @{ Name = 'Back to 3 minutes'; Do = 'tap'; Arg = '3 min'; Checked = '3 min' }
     @{ Name = 'Animations off'; Do = 'run'; Arg = { Set-Animations $false } }
+
+    # A backup keeps the choices and Home's Continue card
+    @{ Name = 'Choices to back up'; Do = 'run'; Arg = { Invoke-Taps 'Box breath', '10 min' }; Expect = '=6'; Checked = 'Box breath', '10 min' }
+    @{ Name = 'Count to go on with'; Do = 'run'; Arg = { Invoke-Path '<'; Add-CountedCount; $null = Wait-Node $script:counted }; Expect = '=Continue' }
+    @{ Name = 'Back up'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Back up and restore'; Save-BackupFile }; Expect = '=Backup saved.' }
+    @{ Name = 'Other choices'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Breathe', 'Even breath', '3 min' }; Checked = 'Even breath', '3 min' }
+    @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
+    @{ Name = 'Nothing to go on with'; Do = 'back'; Expect = '=Breathe'; Absent = '=Continue' }
+    @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Taps 'More', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
+    @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
+    @{ Name = 'Continue is back'; Do = 'run'; Arg = { Restart-App; $null = Wait-Node $script:counted }; Expect = '=Continue' }
+    @{ Name = 'The choices are back'; Do = 'tap'; Arg = 'Breathe'; Expect = '=6'; Checked = 'Box breath', '10 min' }
+    @{ Name = 'Clean up: usual choices'; Do = 'run'; Arg = { Invoke-Taps 'Even breath', '3 min' }; Checked = 'Even breath', '3 min' }
+    @{ Name = 'Continue opens the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Continue' }; Expect = '=1', '=Add one' }
+    @{ Name = 'Clean up: delete the count'; Do = 'run'; Arg = { Invoke-Path '<', 'Japa'; Remove-Count $script:counted }; Expect = "Deleted $lq" }
 )
 
 $daysError = 'Enter a number from 1 to 365.'
