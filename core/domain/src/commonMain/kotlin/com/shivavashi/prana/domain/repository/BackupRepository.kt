@@ -12,6 +12,9 @@ interface BackupRepository {
     /** Checks [bytes] completely. Changes nothing. */
     suspend fun read(bytes: ByteArray): BackupReadResult
 
-    /** Replaces all data with [data] in one transaction: on failure, nothing changes. */
+    /**
+     * Replaces all data with [data] in one transaction: on failure, nothing changes. The widgets' buttons follow after
+     * it. If only they fail, that is logged and the restore still succeeds, because the data has been replaced.
+     */
     suspend fun restore(data: BackupData): Outcome<Unit>
 }

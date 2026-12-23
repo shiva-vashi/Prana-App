@@ -2,7 +2,6 @@ package com.shivavashi.prana.feature.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,11 +29,13 @@ class WidgetSettingsActivity :
         val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         // Until the user saves.
         setResult(Activity.RESULT_CANCELED, result)
-        if (!isPlaced(id)) {
+        if (id !in ShortcutsWidget.placedIds(this)) {
             finish()
             return
         }
         val choices = WidgetChoices(this)
+        // Some launchers open this page before the widget's first update.
+        choices.takeRestored(intArrayOf(id))
         // Not from WidgetHomeShortcuts, which is empty until a widget shows them.
         val home = get<HomeShortcutsSource>().observe().map { shortcuts -> shortcuts.map { it.id }.toSet() }
         setContent {
@@ -53,10 +54,5 @@ class WidgetSettingsActivity :
                 )
             }
         }
-    }
-
-    private fun isPlaced(id: Int): Boolean {
-        val manager = getSystemService(AppWidgetManager::class.java) ?: return false
-        return id in manager.getAppWidgetIds(ComponentName(this, ShortcutsWidget::class.java))
     }
 }

@@ -29,7 +29,7 @@ class LotusRepositoryImplTest {
         val vows = VowsRepositoryImpl(database, testStorage())
         val groups = GroupsRepositoryImpl(database, testStorage(), Clock.System)
         val lotus = LotusRepositoryImpl(database, testStorage())
-        private val backups = BackupRepositoryImpl(database, testStorage(), testDispatchers, Clock.System)
+        private val backups = testBackups(database)
 
         suspend fun japa() = lotus.observeJapa().first()
         suspend fun total() = japa().total

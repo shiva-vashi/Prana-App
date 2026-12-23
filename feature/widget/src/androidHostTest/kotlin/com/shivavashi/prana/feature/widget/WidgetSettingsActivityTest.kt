@@ -19,6 +19,7 @@ import androidx.compose.ui.test.v2.runEmptyComposeUiTest
 import com.shivavashi.prana.designsystem.OrderListTags
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
+import com.shivavashi.prana.model.WidgetButtons
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.runner.RunWith
 import org.koin.core.context.startKoin
@@ -181,6 +182,21 @@ class WidgetSettingsActivityTest {
             onNodeWithTag(WidgetTags.HOME_SHORTCUTS).assertIsOn()
             row(Shortcut.LOTUS).assertIsOn()
         }
+    }
+
+    @Test
+    fun aNewWidget_opensWithTheButtonsThatARestoreLeft_evenBeforeItsFirstUpdate() = runEmptyComposeUiTest {
+        val id = placedWidget()
+        val left = WidgetChoice(listOf(Shortcut.LOTUS), hasHomeShortcuts = true)
+        // No widget was placed at the time of the restore.
+        WidgetChoices(context).restore(listOf(WidgetButtons(listOf("LOTUS"), hasHomeShortcuts = true))) { intArrayOf() }
+        open(id).use {
+            onNodeWithTag(WidgetTags.HOME_SHORTCUTS).assertIsOn()
+            row(Shortcut.LOTUS).assertIsOn()
+            row(Shortcut.JAPA).assertIsOff()
+            click(WidgetTags.CANCEL)
+        }
+        assertEquals(left, WidgetChoices(context)[id])
     }
 
     @Test

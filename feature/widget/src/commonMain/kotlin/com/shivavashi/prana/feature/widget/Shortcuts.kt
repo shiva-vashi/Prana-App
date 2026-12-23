@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.asStateFlow
 /** What the app can be asked to open from outside, such as from the widget. */
 sealed interface WidgetTarget
 
-/** The sections that can be opened from outside the app, such as from the widget. In the order of Home's tiles. */
+/**
+ * The sections that can be opened from outside the app, such as from the widget. In the order of Home's tiles.
+ * Backup files hold these names, so they can never change.
+ */
 enum class Shortcut : WidgetTarget { JAPA, SANKALPA, BREATHE, SILENCE, LOTUS }
 
 /**

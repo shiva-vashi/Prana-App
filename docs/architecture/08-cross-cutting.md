@@ -102,6 +102,7 @@ test dispatcher. SQLDelight flows map on `io`.
 | Sending a crash report | `SendReport.android.kt` in `:feature:crash` | `SendReport.ios.kt` (share sheet) |
 | Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
 | Recording a crash | `CrashReports.android.kt` in `:feature:crash` (`UncaughtExceptionHandler`) | `CrashReports.ios.kt` (`setUnhandledExceptionHook`, Kotlin code only) |
+| The widgets' buttons in a backup | `AndroidWidgetButtonsRepository` in `:feature:widget` | Nothing (`WidgetButtonsModule.ios.kt`): there are no widgets |
 | Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 
 ## Logging and crash reporting

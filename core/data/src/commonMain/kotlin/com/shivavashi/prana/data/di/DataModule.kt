@@ -28,7 +28,7 @@ val dataModule = module {
     single<CountsRepository> { CountsRepositoryImpl(get(), get(), get(), get()) }
     single<SettingsRepository> { SettingsRepositoryImpl(get(), get()) }
     single<GroupsRepository> { GroupsRepositoryImpl(get(), get(), get()) }
-    single<BackupRepository> { BackupRepositoryImpl(get(), get(), get(), get()) }
+    single<BackupRepository> { BackupRepositoryImpl(get(), get(), get(), get(), get(), get()) }
     single<ReminderRepository> { ReminderRepositoryImpl(get(), get()) }
     single<LotusRepository> { LotusRepositoryImpl(get(), get()) }
     single<VowsRepository> { VowsRepositoryImpl(get(), get()) }

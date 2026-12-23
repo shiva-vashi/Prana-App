@@ -2,16 +2,20 @@ package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.data.backup.BackupFormat
 import com.shivavashi.prana.database.GroupMemberEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
+import com.shivavashi.prana.domain.repository.WidgetButtonsRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
+import com.shivavashi.prana.model.MAX_BACKUP_WIDGETS
 import com.shivavashi.prana.model.ShortcutTarget
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.WidgetButtons
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
@@ -22,6 +26,8 @@ class BackupRepositoryImpl(
     private val storage: StorageAccess,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock,
+    private val widgets: WidgetButtonsRepository,
+    private val logger: AppLogger,
 ) : BackupRepository {
 
     private val counts = database.japaCountQueries
@@ -44,7 +50,21 @@ class BackupRepositoryImpl(
     override suspend fun read(bytes: ByteArray): BackupReadResult =
         withContext(dispatchers.default) { BackupFormat.decode(bytes) }
 
-    override suspend fun restore(data: BackupData): Outcome<Unit> = storage.catching { replaceAll(data) }
+    override suspend fun restore(data: BackupData): Outcome<Unit> = storage.catching {
+        replaceAll(data)
+        // An older file or a phone without widgets has none; this phone's then stay as they are.
+        if (data.widgets.isNotEmpty()) restoreWidgets(data.widgets)
+    }
+
+    /** Never throws: the data is restored by now, and a failure would say that nothing changed. */
+    private fun restoreWidgets(saved: List<WidgetButtons>) {
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            widgets.restore(saved)
+        } catch (error: Exception) {
+            logger.error("Backup", "Restoring the widgets' buttons failed", error)
+        }
+    }
 
     /** One transaction, so the tables are read at the same moment. */
     private fun snapshot(): BackupData = counts.transactionWithResult {
@@ -64,6 +84,7 @@ class BackupRepositoryImpl(
             breath = breath.selectChoices().executeAsOneOrNull()?.toDomain(),
             lastCountedId = counts.selectLastCounted().executeAsOneOrNull()?.id,
             shortcuts = shortcuts.chosen(),
+            widgets = widgets.placed().take(MAX_BACKUP_WIDGETS),
         )
     }
 

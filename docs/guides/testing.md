@@ -130,7 +130,10 @@ reads the screen and checks the expected texts.
   from there, and takes a shortcut away in the app to see it leave the widget. It puts the pond on Home and checks that its
   section leaves the widget and that the widget's page says why. It also drags a section to the front.
   Last it drags the widget's edges on the launcher: at one cell its two buttons must be above each other, at two cells
-  beside each other. Then the widget gets its old size back. Larger grids and a turned phone are only in the unit tests.
+  beside each other. Then the widget gets its old size back. Before these changes it saves a backup; at the end it also
+  changes the order on Home, restores the backup, and checks that the widget's buttons, the order of its sections and
+  that of Home's shortcuts come back. That a widget added after a restore gets the buttons left over is only in the
+  unit tests. Larger grids and a turned phone are only in the unit tests.
   Add the debug app's widget to the launcher's first page by hand once; without it this part fails and says so.
 - **Shortcuts:** it touches and holds one, checks that the groups start closed, opens and closes one, changes the
   order with the arrows and by dragging, adds up to the limit of five, opens one, and hides and shows the row in Settings.

@@ -6,6 +6,12 @@ import kotlin.time.Instant
 /** Japa done by one count on one local day. */
 data class DailyCount(val countId: Long, val day: LocalDate, val amount: Int)
 
+/**
+ * The buttons of one widget on the phone's home screen: Home's shortcuts if it [hasHomeShortcuts], and [sections] by
+ * their names in `:feature:widget`, in order. A name can be unknown here, from another version of the app.
+ */
+data class WidgetButtons(val sections: List<String>, val hasHomeShortcuts: Boolean)
+
 /** Everything a backup file holds. The reminders are left out. */
 data class BackupData(
     val createdAt: Instant,
@@ -27,6 +33,8 @@ data class BackupData(
     val lastCountedId: Long? = null,
     /** The ids of the shortcuts on Home, in order, or null if none were ever chosen. */
     val shortcuts: List<String>? = null,
+    /** One for each placed widget, in a fixed order. Empty also if the file has none or the phone has no widgets. */
+    val widgets: List<WidgetButtons> = emptyList(),
 )
 
 /** Why a picked file can't be restored. */
@@ -40,3 +48,6 @@ sealed interface BackupReadResult {
 
 /** Largest backup file the app reads. */
 const val MAX_BACKUP_BYTES: Int = 20 * 1024 * 1024
+
+/** Most widgets in a backup file, far more than anyone has. */
+const val MAX_BACKUP_WIDGETS: Int = 100

@@ -363,7 +363,9 @@ that tells only a range of sizes gets views for its two ends, and one that tells
 A new widget starts with Japa, Breathe and Silence. The launcher opens `WidgetSettingsActivity` when the user edits the
 widget. It closes at once for an id that isn't one of Prana's placed widgets, and changes nothing until Save. The choice,
 with the order of the sections, is kept for each widget id, removed with the widget, and moved to the new ids when
-Android restores the phone.
+Android restores the phone. A backup file holds the choices too. Restoring one gives them to the placed widgets and draws
+those again; the rest goes to the next widgets the user adds, in `onUpdate` or, if the launcher opens it first, in
+`WidgetSettingsActivity`. See [the data models](../reference/data-models.md#database-schema).
 
 ## Reporting a crash
 

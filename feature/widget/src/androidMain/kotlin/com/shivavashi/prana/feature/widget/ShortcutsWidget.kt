@@ -25,6 +25,7 @@ import kotlin.math.min
 class ShortcutsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetChoices(context).takeRestored(appWidgetIds)
         draw(context, manager, appWidgetIds)
     }
 
@@ -61,8 +62,12 @@ class ShortcutsWidget : AppWidgetProvider() {
             languages.value = context.resources.configuration.locales
             // Null on a device without widgets.
             val manager = context.getSystemService(AppWidgetManager::class.java) ?: return
-            draw(context, manager, manager.getAppWidgetIds(ComponentName(context, ShortcutsWidget::class.java)))
+            draw(context, manager, placedIds(context))
         }
+
+        /** The ids of the widgets on the home screen. */
+        internal fun placedIds(context: Context): IntArray = context.getSystemService(AppWidgetManager::class.java)
+            ?.getAppWidgetIds(ComponentName(context, ShortcutsWidget::class.java)) ?: intArrayOf()
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val choices = WidgetChoices(context)

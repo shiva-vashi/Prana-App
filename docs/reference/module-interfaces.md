@@ -86,7 +86,10 @@ The settings for the whole app (`CounterSettings`): theme, sound, haptics, the l
 | --- | --- | --- |
 | `export()` | `Outcome<ByteArray>` | A backup of everything, read in one transaction |
 | `read(bytes)` | `BackupReadResult` | `Ready(data)` or `Rejected(reason)`; changes nothing |
-| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction; pass data from `read` |
+| `restore(data)` | `Outcome<Unit>` | Replaces all data in one transaction, then the widgets' buttons; if only those fail, it logs that and succeeds. Pass data from `read` |
+
+`WidgetButtonsRepository` (`:core:domain`) reads and restores the buttons of the placed widgets: `placed()` and
+`restore(saved)`. `:feature:widget` binds it for each platform; on iOS, which has no widgets, it does nothing.
 
 `BackupScreen` (`:feature:settings`) picks files through `BackupFilePicker`:
 the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS.

@@ -147,8 +147,15 @@ back. Shortcuts to counts, groups or sankalpas that aren't in the file are left 
 
 The widget's buttons are not in the database. `WidgetChoices` keeps them in the `widget_shortcuts` preferences: for each
 widget id the `Shortcut` names in the user's order, with a space between them, and `HOME_SHORTCUTS` at the end if it shows
-Home's shortcuts. A section that the widget leaves out because Home's shortcuts already open it stays in the choice. A choice saved before there was an order is a set, which it still reads, in the order of Home. They belong to the
-phone, so a backup file leaves them out. `WidgetHomeShortcuts` keeps the id, icon and name of those shortcuts in the
+Home's shortcuts. A section that the widget leaves out because Home's shortcuts already open it stays in the choice. A choice saved before there was an order is a set, which it still reads, in the order of Home.
+
+A backup holds the choices of the placed widgets, in the order of their ids but without them, because ids differ between
+phones. `AndroidWidgetButtonsRepository` gives them, in that order, to the widgets placed at the restore; widgets beyond
+them keep their own. An app can't place widgets, so what is left over waits under the key `restored`, one choice on each
+line, until the user adds a widget. That widget keeps it from its first update on. The next restore that has widgets
+replaces what is left. A file without widgets changes nothing here. A backup doesn't hold what is still waiting.
+
+`WidgetHomeShortcuts` keeps the id, icon and name of those shortcuts in the
 `widget_home_shortcuts` preferences, only while a widget shows them.
 
 There are no SQL foreign keys. Memberships and daily rows outlive a deleted count
@@ -280,7 +287,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `7` |
+| `format`, `version` | `"prana-backup"`, `8` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt`, `collapsed` |
@@ -294,10 +301,12 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `breath` | Last choices on the Breathe page: `pattern`, `boxSeconds`, `omSeconds`, `minutes`; or `null` |
 | `lastCountedId` | The count last counted on, or `null` |
 | `shortcuts` | The ids of Home's shortcuts, in order, or `null` if none were ever chosen |
+| `widgets` | One for each placed widget, 100 at most: `sections` (the names of `Shortcut` in `:feature:widget`, in order) and `homeShortcuts` (whether it shows Home's shortcuts) |
 
 `vows` and `lotusCarried` came with version 2; without them there are no vows and the total is 0. `lotusAdded` came with version 3; without it
 nothing was added. `silence` came with version 5; without it there are no sessions. `breath` and
-`lastCountedId` came with version 6 and are `null` without it, like `shortcuts` before version 7. An open session
+`lastCountedId` came with version 6 and are `null` without it, like `shortcuts` before version 7. `widgets` came with
+version 8; without it, as with an empty list, the phone's widgets stay as they are. An open session
 is never in the file. Its `taps` may be missing (older files). Up to version 3 a vow was an amount of japa of a count or group
 (`BackupJapaVow`); reading one turns it into a single action such as "108 japa" and ticks the
 days on which that was reached, like migration `14.sqm`. `keepScreenOn`, `volumeKeys` and `showShortcuts` may be missing (older files); they then default to
@@ -308,11 +317,15 @@ included either.
 
 A file is rejected, and nothing changes, if it is too large, isn't valid UTF-8
 JSON with exactly these keys (apart from the optional ones), has a higher `version`, repeats an id, membership
-or count's day, points at a missing count or group, or holds a vow, a silence or Breathe choices with impossible terms, an unknown enum
+or count's day, points at a missing count or group, has a widget that would show nothing or a section twice, or holds a vow, a silence or Breathe choices with impossible terms, an unknown enum
 name, a bad date, a negative number (except `amount`) or a text over 10,000
 characters. A group's target date outside the years 1 to 9999, which older versions took from a link, is left out
 instead. Restore then replaces every table except `reminderEntity` in one transaction; `breathEntity` only
-if the file has `breath`.
+if the file has `breath`. The widgets' buttons are outside the database, so they follow after the transaction; if only
+they fail, that is logged and the restore still succeeds.
+
+A section name that this version doesn't know is kept, like an unknown shortcut id, but not shown. A widget with only
+such names shows the default buttons. The names of `Shortcut` can never change, because files hold them.
 
 ## Group share links
 

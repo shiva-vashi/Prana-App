@@ -23,6 +23,7 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.WidgetButtons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -144,10 +145,15 @@ class BackupRepositoryImplTest {
         breath = BreathChoices("OM", boxSeconds = 6, omSeconds = 21, minutes = 0.5),
         lastCountedId = 7,
         shortcuts = listOf("sankalpa:5", "breathe:OM", "count:7", "silence.insights"),
+        widgets = listOf(
+            WidgetButtons(listOf("LOTUS", "JAPA"), hasHomeShortcuts = false),
+            WidgetButtons(emptyList(), hasHomeShortcuts = true),
+        ),
     )
 
     /** What a file from before version 6 has of [data]. */
-    private val dataBeforeVersion6 = data.copy(breath = null, lastCountedId = null, shortcuts = null)
+    private val dataBeforeVersion6 =
+        data.copy(breath = null, lastCountedId = null, shortcuts = null, widgets = emptyList())
 
     /** The ones of [data] that a restore of a file without shortcuts keeps. */
     private val shortcutsKept = listOf("breathe:OM", "silence.insights")
@@ -159,8 +165,7 @@ class BackupRepositoryImplTest {
         return PranaDatabase(driver)
     }
 
-    private fun repository(database: PranaDatabase) =
-        BackupRepositoryImpl(database, testStorage(), testDispatchers, clock)
+    private fun repository(database: PranaDatabase) = testBackups(database, clock)
 
     @BeforeTest
     fun setUp() {
@@ -248,8 +253,8 @@ class BackupRepositoryImplTest {
         )
         backups.restore(data)
         backups.restore(empty)
-        // A file without Breathe choices or shortcuts leaves the phone's own.
-        assertEquals(empty.copy(breath = data.breath, shortcuts = shortcutsKept), exported())
+        // A file without Breathe choices, shortcuts or widgets leaves the phone's own.
+        assertEquals(empty.copy(breath = data.breath, shortcuts = shortcutsKept, widgets = data.widgets), exported())
     }
 
     @Test
@@ -322,7 +327,7 @@ class BackupRepositoryImplTest {
     /** The file with version [number], without `vows` and what follows it, and then [end]. */
     private suspend fun olderFile(number: Int, end: String): String {
         val good = json()
-        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":7", "\"version\":$number") + end + "}"
+        return good.substring(0, good.indexOf(",\"vows\":")).replace("\"version\":8", "\"version\":$number") + end + "}"
     }
 
     @Test
@@ -389,8 +394,12 @@ class BackupRepositoryImplTest {
         )
         assertEquals(BackupReadResult.Ready(expected), backups.read(file.encodeToByteArray()))
         assertIs<Outcome.Success<Unit>>(backups.restore(expected))
-        val restored =
-            expected.copy(vows = expected.vows.reversed(), breath = data.breath, shortcuts = shortcutsKept)
+        val restored = expected.copy(
+            vows = expected.vows.reversed(),
+            breath = data.breath,
+            shortcuts = shortcutsKept,
+            widgets = data.widgets,
+        )
         assertEquals(restored, exported())
     }
 
@@ -406,7 +415,7 @@ class BackupRepositoryImplTest {
         assertInvalid(japaVow(1, 3, status = "\"WON\",\"closedDay\":null"))
         // Each version takes only its own kind of vow.
         assertRejected(BackupRejection.INVALID, fileWithJapaVows(japaVow(1, 3), version = 4))
-        assertRejected(BackupRejection.INVALID, json().replace("\"version\":7", "\"version\":3"))
+        assertRejected(BackupRejection.INVALID, json().replace("\"version\":8", "\"version\":3"))
     }
 
     @Test
@@ -442,7 +451,7 @@ class BackupRepositoryImplTest {
     fun aVersionFourFileStillRestoresWithoutSilence() = runTest {
         backups.restore(data)
         val good = json()
-        val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":7", "\"version\":4") + "}"
+        val old = good.substring(0, good.indexOf(",\"silence\":")).replace("\"version\":8", "\"version\":4") + "}"
         assertEquals(
             dataBeforeVersion6.copy(silence = emptyList()),
             assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data,
@@ -452,22 +461,24 @@ class BackupRepositoryImplTest {
     @Test
     fun aVersionFiveFileStillRestoresAndKeepsThePhonesBreathChoices() = runTest {
         val good = json()
-        val old = good.substring(0, good.indexOf(",\"breath\":")).replace("\"version\":7", "\"version\":5") + "}"
+        val old = good.substring(0, good.indexOf(",\"breath\":")).replace("\"version\":8", "\"version\":5") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
         assertEquals(dataBeforeVersion6, read)
         backups.restore(read)
 
-        assertEquals(dataBeforeVersion6.copy(breath = data.breath, shortcuts = shortcutsKept), exported())
+        val expected =
+            dataBeforeVersion6.copy(breath = data.breath, shortcuts = shortcutsKept, widgets = data.widgets)
+        assertEquals(expected, exported())
     }
 
     @Test
     fun aVersionSixFileStillRestoresAndKeepsThePhonesOwnShortcuts() = runTest {
         val good = json()
-        val old = good.substring(0, good.indexOf(",\"shortcuts\":")).replace("\"version\":7", "\"version\":6") + "}"
+        val old = good.substring(0, good.indexOf(",\"shortcuts\":")).replace("\"version\":8", "\"version\":6") + "}"
 
         val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
-        assertEquals(data.copy(shortcuts = null), read)
+        assertEquals(data.copy(shortcuts = null, widgets = emptyList()), read)
         fun shortcutsAfter(chosen: List<String>) = runBlocking {
             backups.restore(data.copy(shortcuts = chosen))
             backups.restore(read)
@@ -478,6 +489,18 @@ class BackupRepositoryImplTest {
         assertEquals(listOf("silence.insights"), shortcutsAfter(listOf("count:7", "silence.insights")))
         assertNull(shortcutsAfter(listOf("count:7", "sankalpa:5")))
         assertEquals(emptyList(), shortcutsAfter(emptyList()))
+    }
+
+    @Test
+    fun aVersionSevenFileStillRestoresAndLeavesThePhonesWidgetsAlone() = runTest {
+        val good = json()
+        val old = good.substring(0, good.indexOf(",\"widgets\":")).replace("\"version\":8", "\"version\":7") + "}"
+
+        val read = assertIs<BackupReadResult.Ready>(backups.read(old.encodeToByteArray())).data
+        assertEquals(data.copy(widgets = emptyList()), read)
+        backups.restore(read)
+
+        assertEquals(data, exported())
     }
 
     @Test
@@ -590,7 +613,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":7", "\"version\":0")
+        assertInvalidWith("\"version\":8", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -601,7 +624,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":7", "\"version\":8,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":8", "\"version\":9,\"panchang\":[[{}]]"),
         )
     }
 
