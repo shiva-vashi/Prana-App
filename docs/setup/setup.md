@@ -226,11 +226,12 @@ Android Studio writes its own `local.properties`, so step 2.4 is optional there.
 ```powershell
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 & $adb devices                                   # device/emulator listed
-& $adb shell pidof com.shivavashi.prana.dev      # prints a PID when running
-& $adb exec-out screencap -p > screen.png        # capture the screen
+$serial = "emulator-5554"                        # the emulator from that list
+& $adb -s $serial shell pidof com.shivavashi.prana.dev   # prints a PID when running
+& $adb -s $serial exec-out screencap -p > screen.png     # capture the screen
 ```
 
-You should see the Prana count list. Create a count, tap it a few times, then
+You should see Home with its tiles. Tap **Japa**, create a count, tap it a few times, then
 reopen the app: the count is still there.
 
 ---

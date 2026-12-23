@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Configuration
@@ -52,7 +52,8 @@ and per-developer.
 
 ## In-app settings (stored in `counterSettingsEntity`)
 
-Changed under More → Settings, or with the ⚙ on the Japa page. The list sort is changed on that page only.
+Changed under More → Settings, or with the ⚙ on the Japa page. The list sort is changed on that page only, and
+Shortcuts on Home only under Settings.
 
 | Setting | Default | Per-count override |
 | --- | --- | --- |
@@ -63,6 +64,7 @@ Changed under More → Settings, or with the ⚙ on the Japa page. The list sort
 | Count with volume keys (Android only) | Off | — |
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
+| Shortcuts on Home | On | — |
 
 Reminders (More → Reminders) are stored apart, in `reminderEntity`, because they
 belong to the phone. They are not in backup files. There are none at first, and 8 at most.

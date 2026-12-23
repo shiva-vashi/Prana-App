@@ -52,7 +52,7 @@ asset:
 - **Analytics:** the app has none, and no crash reporting vendor. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
-- **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional
+- **Permissions:** `VIBRATE` (haptics for taps, counting and breathing, and the bell of a silence), `POST_NOTIFICATIONS` (the optional
   reminders and the bell of a silence; asked for only when one is turned on or started),
   `RECEIVE_BOOT_COMPLETED` (sets the reminders and the bell of a silence again after a restart) and `SCHEDULE_EXACT_ALARM`
   (the bell of a timed silence and the reminders on time; off until the user allows it; the restricted one is `USE_EXACT_ALARM`, which Prana doesn't use). No internet. Each new permission is

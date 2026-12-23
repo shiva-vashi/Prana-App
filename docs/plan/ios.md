@@ -1,5 +1,10 @@
 # Prana on iPhone (personal install)
 
+> **History.** The plan as it was written, kept because other pages link to it. The app runs on the iPhone since then:
+> [Building blocks](../architecture/05-building-blocks.md) says how it is now,
+> [Install on your iPhone](../setup/install-on-iphone.md) how to put it there, and
+> [Risks](../architecture/11-risks.md#known-issues) what is still open.
+
 Status: **Running on the iPhone.** Steps 1–5, 7 and 8 are done: Prana is installed and opens on the owner's iPhone 14 Pro Max. Step 6 wasn't run in the simulator; check it on the phone instead (counter, groups, insights, data after a restart, Share, opening a `prana://group?...` link). iOS only builds on macOS.
 
 Known gaps:

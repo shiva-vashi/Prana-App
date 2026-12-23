@@ -28,7 +28,7 @@ last_updated: 2026-12-23
   `:feature:reminder`). A failure is logged, and the next change is still followed.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
   the Reminders page gives up a change after 5 seconds and says that it couldn't save.
-- ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again." Pages show it with
+- ViewModels keep a failure in their state (`UiError` in `:feature:counter`, usually `hasError` elsewhere) and show a message: "Couldn't save — please try again." Pages show it with
   `MessageEffect` from `:core:designsystem`, which tells the ViewModel to clear it once it is gone.
 
 ## Dependency injection
@@ -43,7 +43,8 @@ screens as `LocalVolumeKeys`.
 
 ## Presentation pattern
 
-Each screen has a `*Contract.kt` with an immutable `State` and a sealed `Intent`.
+Each screen has an immutable `State` and, if the user can change something, a sealed `Intent`. The counter, list and group
+pages have them in a `*Contract.kt`, the others next to their ViewModel.
 The ViewModel exposes `StateFlow<State>` and one `onIntent(intent)` entry point. The
 composable is stateless and receives `state` and `onIntent`.
 A `when` over intents, dialogs or menu actions has no `else`, so the compiler points out a new one that nothing handles.
@@ -105,7 +106,7 @@ test dispatcher. SQLDelight flows map on `io`.
 | Asking for notifications | `NotificationPermission.android.kt` in `:core:designsystem` | `NotificationPermission.ios.kt` |
 | Whether notifications are allowed | `canNotify` in `:androidApp` | `areNotificationsAllowed` in `NotificationPermission.ios.kt` |
 | Sending a crash report | `SendReport.android.kt` in `:feature:crash` | `SendReport.ios.kt` (share sheet) |
-| Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
+| Email, store page, open link, language, share | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
 | Recording a crash | `CrashReports.android.kt` in `:feature:crash` (`UncaughtExceptionHandler`) | `CrashReports.ios.kt` (`setUnhandledExceptionHook`, Kotlin code only) |
 | The widgets' buttons in a backup | `AndroidWidgetButtonsRepository` in `:feature:widget` | Nothing (`WidgetButtonsModule.ios.kt`): there are no widgets |
 | Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:backup` | `BackupFilePicker.ios.kt` |

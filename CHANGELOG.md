@@ -61,7 +61,9 @@ workflow.
   no clearly faster for it.
 - Testing: the emulator smoke test is split into files by what they do, with one file of steps for each part, in
   `deployments/emulator/smoke/`. It runs as before, with the same steps.
-- Docs: the first design documents are marked as history, and the pending items, risks and module list match the code.
+- Docs: the first design documents and the iOS plan are marked as history. The other pages were checked against the code and
+  corrected, among them the decisions, the library versions, the pull request checks and the Mac setup, whose manual steps put
+  the Android SDK in the wrong folder.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has

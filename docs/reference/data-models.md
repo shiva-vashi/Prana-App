@@ -173,13 +173,13 @@ on purpose, so Undo restores them; reads join against existing counts.
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |
+| One settings row | `upsertSettings` writes `id = 0` |
 
 Count insights work these out from the daily rows and store nothing. A day is
 active when its net amount is above 0. A streak is active days in a row; the
 current one still stands while today has nothing but yesterday did. Days after
 today, possible after travelling west, count like any other. Days before daily
 recording began are only in `done`.
-| One settings row | `upsertSettings` writes `id = 0` |
 
 `lotusEntity` has no row until the pond is shown, its total is edited or a backup is restored;
 `carried` is 0 or what the file brought. See [Growing the lotus](../architecture/06-runtime-view.md#growing-the-lotus).
@@ -245,8 +245,8 @@ classDiagram
         Boolean isOn
         LocalTime time
         Set~DayOfWeek~ days
-        Long vowId
-        ReminderRepeat repeat
+        Long? vowId
+        ReminderRepeat? repeat
     }
     class Vow {
         Long id

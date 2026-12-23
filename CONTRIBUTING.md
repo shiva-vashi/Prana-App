@@ -21,10 +21,10 @@ command installs the toolchain and builds the app.
 1. Branch from `main`.
 2. Follow the module and MVI patterns in the [development guide](docs/guides/development.md).
 3. Add or update tests ([testing guide](docs/guides/testing.md)).
-4. Run the same gate CI runs:
+4. Run the checks of the required `verify` job:
 
    ```powershell
-   .\gradlew.bat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest :androidApp:lintDebug
+   .\gradlew.bat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest :koverVerify :androidApp:lintDebug
    ```
 
 5. Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and update any doc whose behavior changed, including its `last_updated` date.

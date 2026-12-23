@@ -13,21 +13,21 @@ last_updated: 2026-12-23
 - **Source:** [implementation plan](../plan/implementation-plan.md), [iOS plan](../plan/ios.md)
 - **Context:** The app is Android-first, but iOS and desktop should be possible without a rewrite.
 - **Decision:** Write logic and UI in KMP `commonMain` with Compose Multiplatform.
-- **Consequences:** iOS needed only a Swift shell and a few `actual`s. Some libraries (navigation) are on alpha versions.
+- **Consequences:** iOS needed only a Swift shell and a few `actual`s.
 
 ## ADR-002: Fully offline, no network permission
 
 - **Status:** Accepted
 - **Context:** Devotional practice is personal; users should not have to trust a server.
 - **Decision:** Store everything locally. Ship no analytics or crash vendor.
-- **Consequences:** No backup or sync between devices. Sharing works only through links that carry group definitions, not counts.
+- **Consequences:** No sync between devices. Moving to another phone takes a backup file that the user saves and restores. Group links carry a group's definition, not its counts. We hear of a crash only if the user sends its report.
 
 ## ADR-003: SQLDelight for storage
 
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Schema is plain SQL in `core/database/src/commonMain/sqldelight`. Every schema change ships as a numbered migration (`1.sqm`–`9.sqm` so far).
+- **Consequences:** Schema is plain SQL in `core/database/src/commonMain/sqldelight`. Every schema change ships as a numbered migration (`1.sqm`–`21.sqm` so far).
 
 ## ADR-004: Layered modules with convention plugins
 
@@ -63,6 +63,6 @@ last_updated: 2026-12-23
 - **Status:** Accepted, not live yet
 - **Context:** Prana 1.0.0 went out as an APK on GitHub Releases. The app is moving to Google Play.
 - **Decision:** Once the Play listing is live, Google Play is the only place to get the Android app. GitHub gets source-code-only releases ([Code Release](../release/code-release.md)).
-- **Consequences:** Until then GitHub stays the download page. The app's links must change in the build uploaded to Play; the group share page, README and App Release workflow switch when the listing is live ([pending items](../plan/pending-items.md)). People with the GitHub app can update from Play only if Play signs with the same key.
+- **Consequences:** Until then GitHub stays the download page. The Android app already links to its Play page, so it must not be released to users before the listing is live. The group share page, README and App Release workflow switch then ([pending items](../plan/pending-items.md)). People with the GitHub app can update from Play only if Play signs with the same key.
 
 More background: [implementation plan](../plan/implementation-plan.md), [counter redesign](../plan/counter-redesign.md) (multiple named counts), [count groups](../plan/count-groups.md), [iOS plan](../plan/ios.md).

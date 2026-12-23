@@ -1,6 +1,6 @@
 ---
 title: 3. Context and scope
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 3. Context and scope
@@ -8,8 +8,8 @@ last_updated: 2026-12-22
 [Docs](../README.md) › Architecture › Context
 
 Prana has almost no external context by design. The only outside touch points are
-the operating system's share sheet, a static web page that hands shared group
-links to the app, and the stores you install it from.
+what the phone offers (sharing, email, notifications, files and the home screen), a static web page that
+hands shared group links to the app, and the places you install it from.
 
 ## System context (C4 level 1)
 
@@ -41,7 +41,10 @@ C4Context
 | Group link (web) | out | `https://shiva-vashi.github.io/Prana-App/g.html?…` with the same query |
 | Privacy policy | out (link) | `docs/privacy-policy.md` served by GitHub Pages |
 | Reminders | out | OS notification; generic text, never a count's name (`ReminderController`) |
-| Feedback / rate | out | OS email and store intents (`PlatformActions`) |
+| Feedback, updates, sharing the app | out | Email draft, download page and share sheet (`PlatformActions`) |
+| Backup file | in / out | JSON file the user chooses (`BackupFilePicker`), see [data models](../reference/data-models.md#backup-file) |
+| Crash report | out | Email draft with the report attached, or the share menu, only when the user sends it (`SendReport`) |
+| Widget (Android) | in | Buttons on the phone's home screen that open a page (`ShortcutsWidget`) |
 
-Group links carry only the group's name, description, target and date. Counts and
-progress never leave the device. See [data models](../reference/data-models.md#group-share-links).
+Group links carry only the group's name, description, target and date, never counts or
+progress. Those leave the app only in a backup file the user saves. See [data models](../reference/data-models.md#group-share-links).

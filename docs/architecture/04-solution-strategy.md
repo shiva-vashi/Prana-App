@@ -21,9 +21,8 @@ last_updated: 2026-12-23
 - **SQLDelight** — typed SQL, reactive queries, native drivers on both platforms.
 - **Koin** — lightweight DI that works in common code.
 - **Navigation Compose (JetBrains)** — type-safe `@Serializable` routes.
-- **MVI-style presentation** — each screen has a `Contract` (State + Intent), a ViewModel with `onIntent`, and a stateless screen.
+- **MVI-style presentation** — each screen has a State and Intents, a ViewModel with `onIntent`, and a stateless screen.
 - **Gradle convention plugins** — module setup lives in `build-logic`, not in each module.
 
 See the [decision records](09-decisions.md) for the reasoning. The original
-[implementation plan](../plan/implementation-plan.md) has the full design; code
-comments that cite "Section N" refer to its sections.
+[implementation plan](../plan/implementation-plan.md) is kept as history.

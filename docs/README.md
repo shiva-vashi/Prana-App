@@ -6,7 +6,7 @@ These two files are live on **https://shiva-vashi.github.io/Prana-App/**. Keep t
 
 | File | Live at | What |
 |---|---|---|
-| [privacy-policy.md](privacy-policy.md) | [/Prana-App/](https://shiva-vashi.github.io/Prana-App/) | Privacy policy. Keep in sync with the in-app copy in `AppInfo.kt`. |
+| [privacy-policy.md](privacy-policy.md) | [/Prana-App/](https://shiva-vashi.github.io/Prana-App/) | Privacy policy. Keep in sync with the in-app copy, the `privacy_*` texts of `:feature:settings`. |
 | [g.html](g.html) | [/Prana-App/g.html](https://shiva-vashi.github.io/Prana-App/g.html) | Page shared group links open; it hands the group to the app. |
 
 Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
@@ -76,4 +76,4 @@ Nothing else in `docs/` is published to the site ([_config.yml](_config.yml)).
 | [plan/counter-redesign.md](plan/counter-redesign.md) | Multiple japa counts, list page, views. **History** |
 | [plan/count-groups.md](plan/count-groups.md) | Groups with shared targets and dates. **History** |
 | [plan/japa-master-and-group-view.md](plan/japa-master-and-group-view.md) | Master page (groups + ungrouped counts) and group page (Active / Completed). **History** |
-| [plan/ios.md](plan/ios.md) | Run Prana on your own iPhone (free Apple ID, built on the Mac). **Plan** |
+| [plan/ios.md](plan/ios.md) | Run Prana on your own iPhone (free Apple ID, built on the Mac). **History** |

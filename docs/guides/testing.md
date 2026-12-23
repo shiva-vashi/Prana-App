@@ -214,7 +214,7 @@ PR workflow on that commit so the required `verify` check updates.
 
 The root project merges coverage from every module, so code that one module's
 tests exercise in another counts. The build fails below **90% line coverage**
-(`:koverVerify`, run in the PR and Release workflows).
+(`:koverVerify`, run in the PR, App Release and Code Release workflows).
 
 Excluded from the number, because there is nothing of ours to test:
 

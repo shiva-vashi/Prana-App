@@ -1,6 +1,6 @@
 ---
 title: 10. Quality requirements
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 10. Quality requirements
@@ -41,10 +41,11 @@ flowchart LR
 | --- | --- | --- |
 | Model / use case | kotlin.test, coroutines-test | `core/domain/src/androidHostTest` |
 | Repository + SQL | SQLDelight JDBC driver | `core/data/src/androidHostTest`, `core/database/src/androidHostTest` |
-| ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` |
-| Compose UI | Robolectric | `CounterScreensTest.kt` |
-| Screenshot | Roborazzi | `CounterScreenshotsTest.kt` |
+| ViewModel | Fakes from `:core:testing`, coroutines-test | `feature/counter/.../CounterViewModelsTest.kt` and the like in each feature |
+| Compose UI | Robolectric | `CounterScreensTest.kt` and the like in each feature |
+| Screenshot | Roborazzi | `*ScreenshotsTest.kt` in the counter, breath, silence, sankalpa and lotus features |
 | End to end | Instrumented Compose tests on an emulator (API 37.2 in CI) | `androidApp/src/androidTest/.../AppEndToEndTest.kt` |
+| Smoke test | Script that drives the debug app on an emulator, run by hand | `deployments/emulator/smoke-test.ps1` |
 | DI graph | koin-test | `composeApp/.../AppModulesTest.kt` |
 | Coverage | Kover, merged at the root; build fails below 90% lines | `./gradlew :koverVerify` |
 
