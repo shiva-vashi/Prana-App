@@ -135,7 +135,7 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
                 ),
             )
             GrowthBar(section, growth, Modifier.padding(vertical = 6.dp))
-            Hint(growing(section, growth))
+            NextFlower(section, growth)
         }
     }
 }

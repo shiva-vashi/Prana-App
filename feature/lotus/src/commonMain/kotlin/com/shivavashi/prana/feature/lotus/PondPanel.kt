@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.lotus.generated.resources.Res
-import com.shivavashi.prana.feature.lotus.generated.resources.pond_growing
+import com.shivavashi.prana.feature.lotus.generated.resources.pond_flower_worth
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_hint
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_next
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_next_red
@@ -154,8 +154,7 @@ internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -
         } else {
             LinkTitle(stringResource(section.texts.title), MaterialTheme.typography.titleMedium)
             Hint(stringResource(section.texts.meaning))
-            Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
-            Hint(growing(section, growth))
+            NextFlower(section, growth)
             val notDrawn = growth.flowers(section) - growth.drawn(section)
             if (notDrawn > 0) Hint(stringResource(Res.string.pond_not_drawn, formatCount(notDrawn)))
         }
@@ -171,13 +170,12 @@ private fun LinkTitle(text: String, style: TextStyle) {
     }
 }
 
-/** "Growing: 19 of 108 japa". */
+/** "Next flower: 89 japa to go" and, below it, "1 flower = 108 japa". */
 @Composable
-internal fun growing(section: PondSection, growth: LotusGrowth): String = stringResource(
-    Res.string.pond_growing,
-    formatCount(growth.japaTowardsNext(section)),
-    formatCount(section.japaPerFlower),
-)
+internal fun NextFlower(section: PondSection, growth: LotusGrowth) {
+    Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
+    Hint(stringResource(Res.string.pond_flower_worth, formatCount(section.japaPerFlower)))
+}
 
 private fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower - japaTowardsNext(section)
 

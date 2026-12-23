@@ -43,6 +43,8 @@ workflow.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
+- **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
+  "Growing: 19 of 108 japa".
 - **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
   the water is turquoise. Touch
   the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.

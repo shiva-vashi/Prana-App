@@ -68,7 +68,7 @@ class LotusScreensTest {
         red.assertIsSelected()
         onNodeWithText("Red · Muladhara (root)").assertExists()
         onNodeWithText("Next flower: 58 japa to go").assertExists()
-        onNodeWithText("Growing: 50 of 108 japa").assertExists()
+        onNodeWithText("1 flower = 108 japa").assertExists()
         onNodeWithText("All flowers").performClick()
         red.assertIsNotSelected()
         onNodeWithText("50 japa").assertExists()
@@ -171,13 +171,15 @@ class LotusScreensTest {
     }
 
     @Test
-    fun summary_showsFlowersAndWhatIsGrowing() = runComposeUiTest {
+    fun summary_showsFlowersAndHowFarTheNextOneIs() = runComposeUiTest {
         var opened: PondSection? = null
         showSummary(Lotus(LotusGrowth(1_234_567, diyas = 2))) { opened = it }
-        listOf("0 · 0", "1 · 1,080,000", "14 · 151,200", "31 · 3,348")
-            .forEach { onNodeWithText("In bloom: $it japa", useUnmergedTree = true).assertExists() }
-        listOf("1,234,567 of 108,000,000", "154,567 of 1,080,000", "3,367 of 10,800", "19 of 108")
-            .forEach { onNodeWithText("Growing: $it japa", useUnmergedTree = true).assertExists() }
+        listOf("0 in bloom (0", "1 in bloom (1,080,000", "14 in bloom (151,200", "31 in bloom (3,348")
+            .forEach { onNodeWithText("$it japa)", useUnmergedTree = true).assertExists() }
+        listOf("106,765,433", "925,433", "7,433", "89")
+            .forEach { onNodeWithText("Next flower: $it japa to go", useUnmergedTree = true).assertExists() }
+        listOf("108,000,000", "1,080,000", "10,800", "108")
+            .forEach { onNodeWithText("1 flower = $it japa", useUnmergedTree = true).assertExists() }
         onNodeWithText("Completed sankalpas: 2").assertExists()
         onNodeWithText("by you", substring = true).assertDoesNotExist()
         onNodeWithTag(LotusTags.section(PondSection.YELLOW)).performScrollTo().performClick()
