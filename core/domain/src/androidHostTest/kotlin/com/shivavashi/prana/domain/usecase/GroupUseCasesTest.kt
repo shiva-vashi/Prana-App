@@ -12,6 +12,7 @@ import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -67,7 +68,9 @@ class GroupUseCasesTest {
         save(null, GroupInput("Navaratri", null, 100, today.plus(1, DateTimeUnit.DAY), emptySet()))
         val lists = mutableListOf<CountListOverview>()
         val groupsShown = mutableListOf<GroupProgress>()
-        backgroundScope.launch { ObserveCountListUseCase(counts, groups, currentDay)().toList(lists) }
+        backgroundScope.launch {
+            ObserveCountListUseCase(counts, groups, FakeSettingsRepository(), currentDay)().toList(lists)
+        }
         backgroundScope.launch { progress().collect { groupsShown += it } }
         backgroundScope.launch { currentDay.follow() }
         runCurrent()

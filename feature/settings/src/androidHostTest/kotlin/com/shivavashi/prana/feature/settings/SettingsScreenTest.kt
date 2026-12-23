@@ -16,7 +16,7 @@ import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.ThemeMode
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -38,7 +38,7 @@ import kotlin.test.assertEquals
 @Config(sdk = [34], application = Application::class)
 class SettingsScreenTest {
 
-    private val repository = FakeCountsRepository()
+    private val repository = FakeSettingsRepository()
     private val opened = mutableListOf<MoreDestination>()
 
     /** Stands in for the settings that the app passes in. */
@@ -51,7 +51,7 @@ class SettingsScreenTest {
     private fun viewModel() =
         SettingsViewModel(ObserveCounterSettingsUseCase(repository), UpdateCounterSettingsUseCase(repository))
 
-    private fun saved(): CounterSettings = runBlocking { repository.observeSettings().first() }
+    private fun saved(): CounterSettings = runBlocking { repository.observe().first() }
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

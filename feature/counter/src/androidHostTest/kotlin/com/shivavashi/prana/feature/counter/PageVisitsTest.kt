@@ -1,7 +1,7 @@
 package com.shivavashi.prana.feature.counter
 
 import androidx.lifecycle.SavedStateHandle
-import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -14,6 +14,7 @@ import com.shivavashi.prana.model.GroupInput
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.Readers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,10 +47,11 @@ class PageVisitsTest {
     private val groups = FakeGroupsRepository(repository)
     private val currentDay = CurrentDay(FakeClock(LocalDate(2026, 11, 27))) { TimeZone.UTC }
     private val readers = Readers()
-    private val watched = object : CountsRepository by repository {
-        override fun observeSettings() = readers.count(repository.observeSettings())
+    private val settings = FakeSettingsRepository()
+    private val watched = object : SettingsRepository by settings {
+        override fun observe() = readers.count(settings.observe())
     }
-    private val feature = CounterFeature(watched, groups, currentDay)
+    private val feature = CounterFeature(repository, groups, watched, currentDay)
     private val dispatcher = UnconfinedTestDispatcher()
 
     @BeforeTest

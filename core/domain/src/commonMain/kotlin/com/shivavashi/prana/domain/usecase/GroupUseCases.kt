@@ -3,6 +3,7 @@ package com.shivavashi.prana.domain.usecase
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupInput
@@ -46,11 +47,12 @@ data class CountListOverview(
 class ObserveCountListUseCase(
     private val counts: CountsRepository,
     private val groups: GroupsRepository,
+    private val settings: SettingsRepository,
     private val currentDay: CurrentDay,
 ) {
     operator fun invoke(): Flow<CountListOverview> = combine(
         counts.observeCounts(),
-        counts.observeSettings(),
+        settings.observe(),
         groups.observeGroups(),
         groups.observeMembers(),
         currentDay.day,

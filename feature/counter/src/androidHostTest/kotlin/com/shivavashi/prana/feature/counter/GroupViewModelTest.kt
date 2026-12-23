@@ -12,6 +12,7 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +38,7 @@ class GroupViewModelTest {
 
     private val repository = FakeCountsRepository()
     private val groups = FakeGroupsRepository(repository)
+    private val settings = FakeSettingsRepository()
     private val currentDay = CurrentDay(FakeClock(LocalDate(2026, 11, 27))) { TimeZone.UTC }
     private val pages = CoroutineScope(Dispatchers.Unconfined)
 
@@ -53,7 +55,7 @@ class GroupViewModelTest {
         listOf("Gayatri", "Arunachala", "Hanuman").forEach { repository.create(it, null) }
         groups.create(GroupInput("Navaratri", null, 100, LocalDate(2026, 12, 6), setOf(1, 2)))
         groups.create(GroupInput("Yearly", null, 1000, null, emptySet()))
-        return CounterFeature(repository, groups, currentDay).group(1).also { it.state.launchIn(pages) }
+        return CounterFeature(repository, groups, settings, currentDay).group(1).also { it.state.launchIn(pages) }
     }
 
     private val GroupViewModel.titles get() = state.value.progress?.counts?.map { it.title }
@@ -61,9 +63,9 @@ class GroupViewModelTest {
     @Test
     fun page_showsItsGroupWithTheCountsInTheListsOrder() = runTest {
         val vm = openPage()
-        repository.updateSettings { it.copy(sort = SortOption(SortField.TITLE, descending = false)) }
+        settings.update { it.copy(sort = SortOption(SortField.TITLE, descending = false)) }
         assertEquals(listOf("Arunachala", "Gayatri"), vm.titles)
-        repository.updateSettings { it.copy(sort = SortOption(SortField.TITLE, descending = true)) }
+        settings.update { it.copy(sort = SortOption(SortField.TITLE, descending = true)) }
         assertEquals(listOf("Gayatri", "Arunachala"), vm.titles)
         // To choose from in the dialogs.
         assertEquals(3, vm.state.value.counts.size)

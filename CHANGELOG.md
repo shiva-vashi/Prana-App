@@ -280,6 +280,8 @@ workflow.
   later `main` runs restore (CodeQL cache-poisoning alert).
 - `main` now requires the `verify` and `review / Dependency Review` checks and no approval, since
   there is one maintainer. Vulnerabilities can be reported privately on GitHub.
+- Code only: the app's settings have a repository of their own, `SettingsRepository`, instead of being part of
+  `CountsRepository`. Saved settings and backup files stay as they are.
 
 ### Removed
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and

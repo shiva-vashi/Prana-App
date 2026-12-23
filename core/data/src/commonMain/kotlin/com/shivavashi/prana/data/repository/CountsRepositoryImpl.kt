@@ -2,24 +2,15 @@ package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.database.CounterSettingsEntity
 import com.shivavashi.prana.database.JapaCountEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
-import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
-import com.shivavashi.prana.model.SortField
-import com.shivavashi.prana.model.SortOption
-import com.shivavashi.prana.model.ThemeMode
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -38,17 +29,10 @@ class CountsRepositoryImpl(
 
     private val counts = database.japaCountQueries
     private val groups = database.japaGroupQueries
-    private val settings = database.counterSettingsQueries
-
-    /** Gives waiting changes their turn in the order they were made, which IO threads alone wouldn't. */
-    private val settingsChanges = Mutex()
 
     override fun observeCounts(): Flow<List<Count>> = storage.observeList(counts.selectAll()) { it.toDomain() }
 
     override fun observeCount(id: Long): Flow<Count?> = storage.observeOne(counts.selectById(id)) { it?.toDomain() }
-
-    override fun observeSettings(): Flow<CounterSettings> =
-        storage.observeOne(settings.selectSettings()) { it.orDefaults() }
 
     override fun observeDailyTotals(countId: Long): Flow<List<DayTotal>> =
         storage.observeList(counts.dailyForCount(countId)) { DayTotal(LocalDate.parse(it.day), it.amount.toInt()) }
@@ -103,33 +87,7 @@ class CountsRepositoryImpl(
 
     override suspend fun restore(count: Count): Outcome<Unit> =
         storage.catching { counts.restoreCount(count.toEntity()) }
-
-    // Not cancellable: leaving the page must not drop a change that is waiting for the one before it.
-    override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
-        withContext(NonCancellable) {
-            settingsChanges.withLock {
-                storage.catching {
-                    settings.transaction { write(change(settings.selectSettings().executeAsOneOrNull().orDefaults())) }
-                }
-            }
-        }
-
-    private fun write(changed: CounterSettings) {
-        settings.upsertSettings(
-            defaultView = changed.defaultView.name,
-            sound = changed.sound.toLong(),
-            haptics = changed.haptics.toLong(),
-            sortField = changed.sort.field.name,
-            sortDescending = changed.sort.descending.toLong(),
-            themeMode = changed.theme.name,
-            keepScreenOn = changed.keepScreenOn.toLong(),
-            volumeKeys = changed.volumeKeys.toLong(),
-        )
-    }
 }
-
-/** There is no row until a setting is changed. */
-private fun CounterSettingsEntity?.orDefaults(): CounterSettings = this?.toDomain() ?: CounterSettings()
 
 internal fun Boolean.toLong(): Long = if (this) 1L else 0L
 
@@ -159,17 +117,4 @@ internal fun Count.toEntity() = JapaCountEntity(
     sound = sound?.toLong(),
     haptics = haptics?.toLong(),
     completedAt = completedAt?.toEpochMilliseconds(),
-)
-
-internal fun CounterSettingsEntity.toDomain() = CounterSettings(
-    defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
-    sound = sound != 0L,
-    haptics = haptics != 0L,
-    sort = SortOption(
-        field = enumOrNull<SortField>(sortField) ?: SortField.STARTED,
-        descending = sortDescending != 0L,
-    ),
-    theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
-    keepScreenOn = keepScreenOn != 0L,
-    volumeKeys = volumeKeys != 0L,
 )

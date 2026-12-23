@@ -12,7 +12,7 @@ import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +41,7 @@ class SilenceViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val today = LocalDate(2026, 12, 22)
     private val repository = FakeSilenceRepository()
-    private val counts = FakeCountsRepository()
+    private val settings = FakeSettingsRepository()
     private val alarm = FakeSilenceAlarm()
 
     @BeforeTest
@@ -57,7 +57,7 @@ class SilenceViewModelsTest {
         val clock = testClock()
         val vm = SilenceViewModel(
             ObserveSilenceUseCase(repository),
-            ObserveCounterSettingsUseCase(counts),
+            ObserveCounterSettingsUseCase(settings),
             StartSilenceUseCase(repository, { today }, clock),
             CountThoughtUseCase(repository, clock),
             EndSilenceUseCase(repository, clock),
@@ -191,7 +191,7 @@ class SilenceViewModelsTest {
     fun haptics_followTheSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings { it.copy(haptics = false) }
+        settings.update { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }

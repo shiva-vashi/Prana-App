@@ -16,9 +16,9 @@ last_updated: 2026-12-22
   - `observeList` and `observeOne` turn a query into a flow. A read that fails is logged and tried again after 1, 2, 3…
     and at most 30 seconds. Nothing is emitted meanwhile, because an empty list would look like lost data. `guarded`
     does the same for a flow made of several queries.
-- Settings are changed with a function, not a whole new value: `updateSettings { it.copy(sound = false) }`. It is applied
+- Settings are changed with a function, not a whole new value: `update { it.copy(sound = false) }`. It is applied
   to what is stored at that moment, one call at a time, so quick changes can't undo each other. This holds for
-  `CountsRepository` and `GitaWidgetController`.
+  `SettingsRepository` and `GitaWidgetController` (`updateSettings`).
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
   Its work starts on the main thread, so the Gita widget, which reads a file of 1 MB, moves to the IO dispatcher itself.

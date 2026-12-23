@@ -2,12 +2,12 @@ package com.shivavashi.prana.feature.settings
 
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.ThemeMode
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.Readers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,15 +33,15 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
 
-    private val stored = FakeCountsRepository()
+    private val stored = FakeSettingsRepository()
 
     /** Each value lets the next waiting save go on; false makes it fail. */
     private val saves = Channel<Boolean>()
     private val readers = Readers()
-    private val slow = object : CountsRepository by stored {
-        override fun observeSettings() = readers.count(stored.observeSettings())
-        override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
-            if (saves.receive()) stored.updateSettings(change) else Outcome.Failure(AppError.Storage())
+    private val slow = object : SettingsRepository by stored {
+        override fun observe() = readers.count(stored.observe())
+        override suspend fun update(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
+            if (saves.receive()) stored.update(change) else Outcome.Failure(AppError.Storage())
     }
 
     @BeforeTest
@@ -71,7 +71,7 @@ class SettingsViewModelTest {
         saves.send(true)
 
         val both = CounterSettings(sound = false, theme = ThemeMode.DARK)
-        assertEquals(both, stored.observeSettings().first())
+        assertEquals(both, stored.observe().first())
         assertEquals(listOf(CounterSettings(), CounterSettings(sound = false), both), shown.distinct())
         assertEquals(2, shown.zipWithNext().count { (before, after) -> before != after }) // never back and forth
     }
@@ -86,7 +86,7 @@ class SettingsViewModelTest {
 
         val expected = CounterSettings(theme = ThemeMode.DARK)
         assertEquals(expected, vm.state.value.settings)
-        assertEquals(expected, stored.observeSettings().first())
+        assertEquals(expected, stored.observe().first())
         assertTrue(vm.state.value.saveFailed)
         vm.onIntent(SettingsIntent.MessageShown)
         assertFalse(vm.state.value.saveFailed)
@@ -102,7 +102,7 @@ class SettingsViewModelTest {
         advanceTimeBy(6.seconds)
         assertEquals(0, readers.now)
 
-        stored.updateSettings { it.copy(haptics = false) }
+        stored.update { it.copy(haptics = false) }
         vm.state.launchIn(backgroundScope)
         assertEquals(CounterSettings(haptics = false), vm.state.value.settings)
     }
@@ -138,7 +138,7 @@ class SettingsViewModelTest {
         val vm = viewModel()
         vm.change { it.copy(sound = false) }
         saves.send(true)
-        stored.updateSettings { it.copy(haptics = false) }
+        stored.update { it.copy(haptics = false) }
         assertEquals(CounterSettings(sound = false, haptics = false), vm.state.value.settings)
     }
 }

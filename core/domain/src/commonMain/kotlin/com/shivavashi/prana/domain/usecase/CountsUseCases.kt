@@ -4,17 +4,12 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountSettings
-import com.shivavashi.prana.model.CounterSettings
 import kotlinx.coroutines.flow.Flow
 
 // One action per use case: presentation depends on intentions, not on the repository directly.
 
 class ObserveCountUseCase(private val repository: CountsRepository) {
     operator fun invoke(id: Long): Flow<Count?> = repository.observeCount(id)
-}
-
-class ObserveCounterSettingsUseCase(private val repository: CountsRepository) {
-    operator fun invoke(): Flow<CounterSettings> = repository.observeSettings()
 }
 
 class CreateCountUseCase(private val repository: CountsRepository) {
@@ -55,9 +50,4 @@ class DeleteCountUseCase(private val repository: CountsRepository) {
 
 class RestoreCountUseCase(private val repository: CountsRepository) {
     suspend operator fun invoke(count: Count): Outcome<Unit> = repository.restore(count)
-}
-
-class UpdateCounterSettingsUseCase(private val repository: CountsRepository) {
-    suspend operator fun invoke(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
-        repository.updateSettings(change)
 }

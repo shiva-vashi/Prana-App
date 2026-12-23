@@ -38,7 +38,6 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | --- | --- | --- |
 | `observeCounts()` | `Flow<List<Count>>` | Unsorted |
 | `observeCount(id)` | `Flow<Count?>` | Null once deleted |
-| `observeSettings()` | `Flow<CounterSettings>` | Defaults if no row yet |
 | `observeDailyTotals(countId)` | `Flow<List<DayTotal>>` | One count, oldest first |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
@@ -47,7 +46,15 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `updateCountSettings(id, settings: CountSettings)` | `Outcome<Unit>` | Replaces goal, view, sound and haptics; null = no goal, or use the default |
 | `completeReached()` | `Outcome<Unit>` | Locks counts at their goal |
 | `delete(id)` / `restore(count)` | `Outcome<Unit>` | Restore powers Undo |
-| `updateSettings(change)` | `Outcome<Unit>` | Global defaults; applies `change` to the stored ones, in the order of the calls |
+
+## `SettingsRepository` (`:core:domain`)
+
+The settings for the whole app (`CounterSettings`): theme, sound, haptics, the list's sort and the defaults for each count.
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observe()` | `Flow<CounterSettings>` | Defaults if no row yet |
+| `update(change)` | `Outcome<Unit>` | Applies `change` to the stored settings, in the order of the calls |
 
 ## `GroupsRepository` (`:core:domain`)
 
@@ -110,11 +117,13 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveCountUseCase`, `ObserveCounterSettingsUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase` | `SetGroupsForCountUseCase` |
-| `UpdateCountSettingsUseCase`, `UpdateCounterSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
+| `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
 | `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+
+Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
 
 Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
 zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`

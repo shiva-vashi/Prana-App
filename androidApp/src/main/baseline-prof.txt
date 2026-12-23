@@ -10,3 +10,4 @@ HSPLcom/shivavashi/prana/feature/counter/detail/CounterScreenKt;->CounterScreen(
 HSPLcom/shivavashi/prana/feature/counter/detail/CounterViewModel;-><init>(**)V
 Lcom/shivavashi/prana/designsystem/theme/PranaThemeKt;
 Lcom/shivavashi/prana/data/repository/CountsRepositoryImpl;
+Lcom/shivavashi/prana/data/repository/SettingsRepositoryImpl;

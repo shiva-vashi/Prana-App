@@ -1,7 +1,7 @@
 package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
@@ -20,6 +20,7 @@ import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeGroupsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,6 +50,7 @@ class CounterViewModelsTest {
 
     private val repository = FakeCountsRepository()
     private val groups = FakeGroupsRepository(repository)
+    private val settings = FakeSettingsRepository()
     private val clock = FakeClock(LocalDate(2026, 11, 27))
     private val currentDay = CurrentDay(clock) { TimeZone.UTC }
 
@@ -63,10 +65,10 @@ class CounterViewModelsTest {
 
     /** Every page is open for the whole test. */
     private val pages = CoroutineScope(Dispatchers.Unconfined)
-    private val feature = CounterFeature(repository, groups, currentDay)
+    private val feature = CounterFeature(repository, groups, settings, currentDay)
 
-    private fun listVm(settings: CountsRepository = repository) =
-        feature.list(settings = settings).also { it.state.launchIn(pages) }
+    private fun listVm(saveTo: SettingsRepository = settings) =
+        feature.list(saveTo = saveTo).also { it.state.launchIn(pages) }
 
     private fun counterVm(id: Long) = feature.counter(id).also { it.state.launchIn(pages) }
 
@@ -332,10 +334,10 @@ class CounterViewModelsTest {
     @Test
     fun sortAndSettings_changeOnlyTheirOwnFieldsOfWhatIsStored() = runTest {
         val gate = Channel<Unit>()
-        val slow = object : CountsRepository by repository {
-            override suspend fun updateSettings(change: (CounterSettings) -> CounterSettings): Outcome<Unit> {
+        val slow = object : SettingsRepository by settings {
+            override suspend fun update(change: (CounterSettings) -> CounterSettings): Outcome<Unit> {
                 gate.receive()
-                return repository.updateSettings(change)
+                return settings.update(change)
             }
         }
         val list = listVm(slow)

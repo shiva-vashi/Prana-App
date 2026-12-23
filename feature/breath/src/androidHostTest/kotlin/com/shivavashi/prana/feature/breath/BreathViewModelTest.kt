@@ -1,12 +1,12 @@
 package com.shivavashi.prana.feature.breath
 
-import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.GetBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.testing.FakeBreathRepository
-import com.shivavashi.prana.testing.FakeCountsRepository
+import com.shivavashi.prana.testing.FakeSettingsRepository
 import com.shivavashi.prana.testing.Readers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,7 +39,7 @@ class BreathViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val readers = Readers()
-    private val counts = FakeCountsRepository()
+    private val settings = FakeSettingsRepository()
     private val breath = FakeBreathRepository()
 
     @BeforeTest
@@ -50,8 +50,8 @@ class BreathViewModelTest {
 
     private fun TestScope.closedPage(clock: TimeSource = testTimeSource) = BreathViewModel(
         ObserveCounterSettingsUseCase(
-            object : CountsRepository by counts {
-                override fun observeSettings() = readers.count(counts.observeSettings())
+            object : SettingsRepository by settings {
+                override fun observe() = readers.count(settings.observe())
             },
         ),
         GetBreathChoicesUseCase(breath),
@@ -304,7 +304,7 @@ class BreathViewModelTest {
     fun haptics_followTheAppSetting() = runTest(dispatcher) {
         val vm = viewModel()
         assertTrue(vm.state.value.haptics)
-        counts.updateSettings { it.copy(haptics = false) }
+        settings.update { it.copy(haptics = false) }
         runCurrent()
         assertFalse(vm.state.value.haptics)
     }
@@ -321,7 +321,7 @@ class BreathViewModelTest {
         vm.onIntent(BreathIntent.Pause)
         pass(1.hours)
         assertEquals(0, readers.now)
-        counts.updateSettings { it.copy(haptics = false) }
+        settings.update { it.copy(haptics = false) }
 
         vm.state.launchIn(backgroundScope)
         assertEquals(1, readers.now)

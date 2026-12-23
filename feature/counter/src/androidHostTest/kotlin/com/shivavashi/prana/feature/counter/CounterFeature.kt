@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.counter
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
+import com.shivavashi.prana.domain.repository.SettingsRepository
 import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
 import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
 import com.shivavashi.prana.domain.usecase.CreateCountUseCase
@@ -38,6 +39,7 @@ import kotlin.time.Instant
 internal class CounterFeature(
     private val repository: CountsRepository,
     private val groups: GroupsRepository,
+    private val settings: SettingsRepository,
     private val currentDay: CurrentDay,
 ) {
     private val nearMidnight = object : Clock {
@@ -62,22 +64,21 @@ internal class CounterFeature(
         ReadGroupLinkUseCase(groups),
     )
 
-    fun list(saved: SavedStateHandle = SavedStateHandle(), settings: CountsRepository = repository) =
-        CountListViewModel(
-            ObserveCountListUseCase(repository, groups, currentDay),
-            ObserveCounterSettingsUseCase(repository),
-            UpdateCounterSettingsUseCase(settings),
-            countActions,
-            groupActions,
-            nearMidnight,
-            india,
-            saved,
-        )
+    fun list(saved: SavedStateHandle = SavedStateHandle(), saveTo: SettingsRepository = settings) = CountListViewModel(
+        ObserveCountListUseCase(repository, groups, settings, currentDay),
+        ObserveCounterSettingsUseCase(settings),
+        UpdateCounterSettingsUseCase(saveTo),
+        countActions,
+        groupActions,
+        nearMidnight,
+        india,
+        saved,
+    )
 
     fun group(id: Long, saved: SavedStateHandle = SavedStateHandle()) = GroupViewModel(
         id,
-        ObserveCountListUseCase(repository, groups, currentDay),
-        ObserveCounterSettingsUseCase(repository),
+        ObserveCountListUseCase(repository, groups, settings, currentDay),
+        ObserveCounterSettingsUseCase(settings),
         countActions,
         groupActions,
         nearMidnight,
@@ -88,7 +89,7 @@ internal class CounterFeature(
     fun counter(id: Long, saved: SavedStateHandle = SavedStateHandle()) = CounterViewModel(
         id,
         ObserveCountUseCase(repository),
-        ObserveCounterSettingsUseCase(repository),
+        ObserveCounterSettingsUseCase(settings),
         AdjustCountUseCase(repository),
         SetDoneUseCase(repository),
         ResetCountUseCase(repository),
