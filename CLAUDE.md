@@ -25,7 +25,7 @@
 ## Smoke tests
 
 - **Every UX change comes with smoke test steps.** When you change what the user sees or does,
-  add or update the steps for it in `deployments/emulator/smoke-test.ps1`, in the same piece of
+  add or update the steps for it in `deployments/emulator/smoke/steps/`, in the same piece of
   work, and update `docs/guides/testing.md` to match.
 - Run only the parts your change touches, on the emulator:
   `.\deployments\emulator\smoke-test.ps1 -Part Shortcuts, Widget`.

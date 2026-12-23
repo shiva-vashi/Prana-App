@@ -46,6 +46,14 @@ the Settings page, Breathe, Silence, Sankalpa, Lotus, the reminders' choices, Ho
 and the home screen widget. After each step it
 reads the screen and checks the expected texts.
 
+| Where | What |
+| --- | --- |
+| `smoke-test.ps1` | The only one to run: finds the emulator, builds, installs, runs the steps and puts everything back |
+| `smoke/*.ps1` | What the steps are made of: `device` (the emulator and adb), `reader`, `screen`, `app` (with its data), `actions`, `backup`, `counts`, `reminders`, `shortcuts`, `widget` |
+| `smoke/steps/*.ps1` | The steps, one file for each part, and `shared.ps1` for what several parts use |
+
+The files in `smoke/` do nothing by themselves; the script loads them before it touches the emulator.
+
 ```powershell
 .\deployments\emulator\smoke-test.ps1
 ```
@@ -65,6 +73,10 @@ reads the screen and checks the expected texts.
   `deployments/emulator/out/reader/`, and runs it on the emulator. Nothing is installed.
 - It turns the emulator's animations off, except while Breathe runs, and sets them back at the
   end, also after Ctrl+C. A run that was killed leaves them off: check them in Developer options.
+- Most steps take about half a second. When they take several, the emulator is the slow part: close its window and start
+  it again with `emulator -avd prana_pixel -no-snapshot-load`, because its graphics get slower after hours of use. Run
+  nothing heavy beside the test, such as Gradle. On a slow emulator a Back pressed right after a dialog closed can have
+  no effect, and the step fails with the old page still open.
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is
@@ -145,7 +157,7 @@ reads the screen and checks the expected texts.
   − and + buttons and a note, closes the app the way the system does, and checks that the form comes back. It saves the
   form, checks that the next sitting starts with an empty one and discards that, and deletes the saved sitting in the
   insights. The bell is only in the unit tests.
-- To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
+- To add a check, add a row to its part's file in `deployments/emulator/smoke/steps/`: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`
   take labels too, and `Timeout` gives a slow step more seconds.
