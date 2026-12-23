@@ -248,15 +248,15 @@ flowchart TD
     B -- Yes --> F[Save it]
     D -- Yes --> F
     F --> R
-    G[Its own inexact alarm at nextReminder] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    G[Its own alarm at nextReminder, exact if allowed] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
     P -- Can't be read --> Q([The spare alarm tries again])
     P --> H{Still on, and its sankalpa not over?}
     H -- No --> L([No alarm, until it is active again])
     H -- Yes --> M[Set its next alarm]
-    M --> N{Today's actions of its sankalpa all ticked, past its hours, or not allowed?}
+    M --> N{Today's actions of its sankalpa all ticked, past its hours, app on screen, or not allowed?}
     N -- No --> I([Show the notification])
     N -- Yes --> O([Leave this one out])
-    J([Restart, app update, clock or zone change, app process started]) --> K[For each reminder that is on and not over]
+    J([Restart, app update, clock or zone change, exact alarms allowed, app process started]) --> K[For each reminder that is on and not over]
     K --> G
     R([Reminders or sankalpas change while the app runs]) --> S[keepInStep: set what is new or changed, remove what is over or gone]
     S --> G
@@ -270,12 +270,21 @@ already right alone: Android may be holding it back, and setting it again would 
 
 A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the
 `reminder_alarms` preferences. If that was within the last hour, or is the second try after a failed read, the alarm
-is set for that same time again, and the reminder comes late instead of not at all.
+is set for that same time again, and the reminder comes late instead of not at all. An app update, a clock change and
+allowing exact alarms do the same. A restart and a new time zone start afresh.
 
 `nextReminder(now, reminder, zone)` is a pure function: the first moment after `now`
 at one of its local times on one of its days. A time skipped when clocks go forward moves
-later by the gap; a time that comes twice when they go back counts only once. Android may delay
-an alarm by up to an hour to save battery, and a reminder missed while the phone is off isn't made up.
+later by the gap; a time that comes twice when they go back counts only once. A reminder missed
+while the phone is off isn't made up.
+
+The alarm is exact if the user allowed "Alarms & reminders"; the page has a button for it. Otherwise Android may delay
+it by up to an hour to save battery. Allowing it sets every alarm again, and one that was being held back comes at once.
+When the user takes it back, Android stops the app and drops its exact alarms, so no reminder comes until the app is
+opened again.
+
+`AppOnScreen` counts the app's visible activities. While there is one, a reminder that is due is left out, not shown
+later. iOS does the same by itself.
 
 A repeating reminder never passes midnight. `isPastItsHours` leaves it out when Android delivers
 its last alarm more than 10 minutes after the end of its hours.

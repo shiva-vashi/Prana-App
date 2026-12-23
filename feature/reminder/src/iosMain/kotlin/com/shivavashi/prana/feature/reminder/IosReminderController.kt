@@ -77,6 +77,10 @@ class IosReminderController(
 
     override suspend fun isAllowed(): Boolean = areNotificationsAllowed()
 
+    override fun isExact(): Boolean = true
+
+    override fun openExactSettings() = Unit
+
     private fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
 
     /** All of them, because they share the limit: a change to one can change what is left for the others. */

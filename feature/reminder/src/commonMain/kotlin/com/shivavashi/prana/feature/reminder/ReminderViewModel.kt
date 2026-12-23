@@ -40,6 +40,8 @@ data class ReminderState(
     /** See [ReminderController.limitsRepeats]. */
     val limitsRepeats: Boolean = false,
     val isAllowed: Boolean = true,
+    /** See [ReminderController.isExact]. */
+    val isExact: Boolean = true,
     /** The user wants a reminder on: the page must ask for the notification permission. */
     val asksPermission: Boolean = false,
     /** The user refused the permission when turning a reminder on. */
@@ -65,8 +67,9 @@ sealed interface ReminderIntent {
     /** The page has started asking for the permission. */
     data object PermissionAsked : ReminderIntent
     data object PermissionAnswered : ReminderIntent
+    data object OpenExactSettings : ReminderIntent
 
-    /** The page is on screen again; the permission may have changed in settings. */
+    /** The page is on screen again; the permissions may have changed in settings. */
     data object Resumed : ReminderIntent
     data object MessageShown : ReminderIntent
 }
@@ -110,6 +113,7 @@ class ReminderViewModel(
             is ReminderIntent.Delete -> remove(intent.id)
             ReminderIntent.PermissionAsked -> local.update { it.copy(asksPermission = false) }
             ReminderIntent.PermissionAnswered -> onAnswered()
+            ReminderIntent.OpenExactSettings -> controller.openExactSettings()
             ReminderIntent.Resumed -> viewModelScope.launch { checkAllowed() }
             ReminderIntent.MessageShown -> local.update { it.copy(saveFailed = false) }
         }
@@ -142,7 +146,13 @@ class ReminderViewModel(
 
     private suspend fun checkAllowed(): Boolean {
         val allowed = controller.isAllowed()
-        local.update { it.copy(isAllowed = allowed, wasRefused = it.wasRefused && !allowed) }
+        local.update {
+            it.copy(
+                isAllowed = allowed,
+                isExact = controller.isExact(),
+                wasRefused = it.wasRefused && !allowed,
+            )
+        }
         return allowed
     }
 

@@ -2,18 +2,15 @@ package com.shivavashi.prana.silence
 
 import android.app.AlarmManager
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.Settings
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -23,6 +20,8 @@ import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.openAppIntent
+import com.shivavashi.prana.openExactAlarmSettings
+import com.shivavashi.prana.setWakingAlarm
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -62,26 +61,9 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
 
     override fun isExact(): Boolean = alarms.canScheduleExactAlarms()
 
-    override fun openExactSettings() = try {
-        val intent =
-            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        // Nothing to open; the page already says what to change.
-    }
+    override fun openExactSettings() = context.openExactAlarmSettings()
 
-    override suspend fun schedule(at: Instant) {
-        val time = at.toEpochMilliseconds()
-        try {
-            if (isExact()) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, alarmIntent())
-                return
-            }
-        } catch (_: SecurityException) {
-            // The user took the permission back just now.
-        }
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, alarmIntent())
-    }
+    override suspend fun schedule(at: Instant) = alarms.setWakingAlarm(at, alarmIntent())
 
     override suspend fun ring() {
         if (isRinging) return

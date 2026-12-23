@@ -28,6 +28,7 @@ class PranaApplication : Application() {
             modules(appModules + androidReminderModule + androidSilenceModule)
         }.koin
         koin.get<CrashReports>().recordCrashes()
+        registerActivityLifecycleCallbacks(koin.get<AppOnScreen>())
         keepRemindersInStep(koin)
     }
 

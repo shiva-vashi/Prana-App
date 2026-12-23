@@ -1,5 +1,6 @@
 package com.shivavashi.prana.reminder
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,7 +21,7 @@ class ReminderReceiver :
 
 /**
  * Sets the alarms again after what drops them (a restart, an app update) or makes their time wrong (a new
- * clock time or time zone).
+ * clock time or time zone), and to set exact ones once the user allows them.
  */
 class ReminderRescheduleReceiver :
     BroadcastReceiver(),
@@ -28,15 +29,21 @@ class ReminderRescheduleReceiver :
     private val reminder: AndroidReminderController by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in actions) runAsync { reminder.reschedule() }
+        when (intent.action) {
+            in keepingLate -> runAsync { reminder.reschedule(keepsLate = true) }
+            in startingAfresh -> runAsync { reminder.reschedule() }
+        }
     }
 
     private companion object {
-        val actions = setOf(
-            Intent.ACTION_BOOT_COMPLETED,
+        /** A reminder that Android is holding back still comes. */
+        val keepingLate = setOf(
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
         )
+
+        /** One missed while the phone was off isn't made up, and a new zone has its own local times. */
+        val startingAfresh = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED)
     }
 }

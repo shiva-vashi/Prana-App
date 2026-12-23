@@ -5,7 +5,7 @@
     <!-- Reminders: show them (asked for only when the user turns one on), and set them again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- The bell of a silence: on time while the phone is locked (the user allows it in settings). -->
+    <!-- The bell of a silence and the reminders: on time while the phone is locked (the user allows it in settings). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
@@ -39,7 +39,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Reminders: their own alarms, and what drops the alarms or makes their time wrong. -->
+        <!-- Reminders: their own alarms, and what drops the alarms, makes their time wrong or lets them be exact. -->
         <receiver
             android:name=".reminder.ReminderReceiver"
             android:exported="false" />
@@ -51,6 +51,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

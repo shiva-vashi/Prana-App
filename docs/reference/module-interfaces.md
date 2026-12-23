@@ -186,6 +186,8 @@ Route: `ReminderRoute`. The page needs a platform `ReminderController`:
 ```kotlin
 interface ReminderController {
     suspend fun isAllowed(): Boolean
+    fun isExact(): Boolean
+    fun openExactSettings()
     val skipsKeptDays: Boolean
     val limitsRepeats: Boolean
 }
@@ -195,7 +197,7 @@ Android binds `AndroidReminderController` in `PranaApplication` (`androidReminde
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
 Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app
 runs, and nothing else sets them when they change.
-`isAllowed()` can change at any time in the phone's settings, so the page checks it
+`isAllowed()` and `isExact()` can change at any time in the phone's settings, so the page checks them
 whenever it is shown.
 
 ## Feature entry point (`:feature:settings`)

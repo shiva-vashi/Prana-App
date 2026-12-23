@@ -119,7 +119,8 @@ private fun EveryField(id: Long, everyMinutes: Int, onChange: (Int) -> Unit) {
 @Composable
 private fun UntilRow(reminder: Reminder, until: LocalTime, onChange: (LocalTime) -> Unit) {
     var isPickingTime by rememberSaveable { mutableStateOf(false) }
-    var isTooEarly by rememberSaveable { mutableStateOf(false) }
+    // Another first time can make the refused one fine, so the message goes.
+    var isTooEarly by rememberSaveable(reminder.time) { mutableStateOf(false) }
     val is24Hour = rememberTimePickerState().is24hour
     Row(
         verticalAlignment = Alignment.CenterVertically,

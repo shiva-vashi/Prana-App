@@ -26,6 +26,8 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
+  exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
 - **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
   the water is turquoise. Touch
@@ -76,7 +78,7 @@ workflow.
     streaks, the last 30 days against the 30 before, and every session, to edit or delete.
   - New Android permission `SCHEDULE_EXACT_ALARM`, so the bell can be on time while the phone is
     locked. On Android 14 and newer you allow it in the phone's settings; the page has a button
-    for it. Without it the bell can be late then. Reminders don't use it.
+    for it. Without it the bell can be late then.
   - Stored in `silenceEntity` (migration `15.sqm`, schema version 16) and in backup files, now
     version 5. Older backups still restore; an older app refuses the new files.
 - **Lotus pond** (a new Home tile, new `:feature:lotus` module): a pond with
@@ -182,7 +184,7 @@ workflow.
   - iOS holds at most 64 notifications, so repeating ones there need the app to be
     opened now and then. The page says so.
   - Adding the first one asks for the notification permission; if that is refused, or removed later, the page says how
-  to allow it. Android uses inexact alarms, so a reminder can arrive a little
+  to allow it. Unless you allow exact alarms, a reminder on Android can arrive a little
   late (at times by up to an hour); they are set again after a restart, an app update, or a clock or time
   zone change. New permissions: `POST_NOTIFICATIONS` and
   `RECEIVE_BOOT_COMPLETED`.
@@ -329,6 +331,9 @@ workflow.
 - CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ### Fixed
+- Android no longer shows a reminder's notification while Prana is on screen. The next one comes as usual.
+- A reminder that Android holds back is no longer skipped when the app updates or the clock changes meanwhile.
+- "Choose a time after…" on a repeating reminder goes away when you change its first time.
 - `bundleRelease` stops with an explanation when `keystore.properties` is missing. Before, it signed the bundle with
   the debug key, which Google Play refuses. `assembleRelease` still falls back to that key for local testing.
 - The privacy policy online says, like the one in the app, that reminders never name your sankalpas either.

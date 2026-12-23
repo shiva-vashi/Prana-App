@@ -116,7 +116,7 @@ so a vendor could be added in `analyticsModule` alone. That would need a privacy
 - No internet permission; no accounts; data lives only in `prana.db`.
 - Android permissions: `VIBRATE`; `POST_NOTIFICATIONS`, asked for only when a
   reminder is turned on or a silence started; `RECEIVE_BOOT_COMPLETED`, to set the reminders
-  and the bell of a silence again after a restart; and `SCHEDULE_EXACT_ALARM`, only for the bell of a silence, which the
+  and the bell of a silence again after a restart; and `SCHEDULE_EXACT_ALARM`, for the bell of a silence and the reminders, which the
   user can allow in settings. The receivers are not exported and their pending intents are
   immutable.
 - Group links and backup files are untrusted input. A link's group is added only after the user agrees.

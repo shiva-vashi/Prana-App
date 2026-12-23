@@ -49,7 +49,7 @@
     <string name="reminder_vow_repeats">A reminder for a sankalpa stops when the sankalpa ends. It also comes on days when you have ticked everything.</string>
     <string name="reminder_over">This reminder doesn’t come any more. Choose something else to be reminded of, or remove it.</string>
     <string name="reminder_time_title">Reminder time</string>
-    <string name="reminder_late">Reminders may arrive a little late, at times by up to an hour: the phone picks the moment, to save battery.</string>
+    <string name="reminder_late">Reminders may arrive a little late, at times by up to an hour, because the phone saves battery. Allow “Alarms &amp; reminders” so they come on time.</string>
     <string name="reminder_refused">The reminder is off, because Prana isn’t allowed to show notifications. To use reminders, allow notifications in the phone’s settings, then turn them on here.</string>
     <string name="reminder_blocked">Your reminders are on, but they can’t be shown, because Prana isn’t allowed to show notifications. Allow them in the phone’s settings.</string>
     <string name="reminder_open_settings">Open settings</string>

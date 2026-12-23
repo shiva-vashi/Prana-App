@@ -436,6 +436,8 @@ class AppNavigationTest {
 /** Reminders are allowed, and none is shown. */
 private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
+    override fun isExact() = true
+    override fun openExactSettings() = Unit
     override val skipsKeptDays = true
     override val limitsRepeats = false
 }
