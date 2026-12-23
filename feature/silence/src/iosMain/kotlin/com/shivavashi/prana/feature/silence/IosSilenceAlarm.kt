@@ -21,6 +21,7 @@ import org.koin.dsl.module
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategorySoloAmbient
+import platform.AVFAudio.AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
 import platform.AVFAudio.setActive
 import platform.AudioToolbox.AudioServicesPlaySystemSound
 import platform.AudioToolbox.kSystemSoundID_Vibrate
@@ -104,7 +105,15 @@ class IosSilenceAlarm(private val clock: Clock) : SilenceAlarm {
         clearNotification()
         vibration?.cancel()
         vibration = null
-        player?.stop()
+        player?.let {
+            it.stop()
+            // Lets the music that the bell interrupted go on.
+            AVAudioSession.sharedInstance().setActive(
+                false,
+                withOptions = AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation,
+                error = null,
+            )
+        }
         player = null
     }
 

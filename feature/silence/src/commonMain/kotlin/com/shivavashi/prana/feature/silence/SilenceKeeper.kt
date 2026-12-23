@@ -1,11 +1,12 @@
 package com.shivavashi.prana.feature.silence
 
+import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
 import com.shivavashi.prana.model.SilenceSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -24,7 +25,8 @@ class SilenceKeeper(
     private val clock: Clock,
 ) {
     suspend fun run() = observe().map { all -> all.firstOrNull { it.isRunning } }
-        .distinctUntilChanged()
+        // A tapped thought changes the session too, but not when its bell rings.
+        .distinctUntilChangedBy { session -> session?.let { it.id to it.endsAt } }
         .collectLatest { if (it == null) alarm.stop() else accompany(it) }
 
     private suspend fun accompany(session: SilenceSession) {
@@ -47,7 +49,7 @@ class SilenceKeeper(
             }
         }
         // Nobody closed it. The form waits.
-        end(session)
+        if (end(session) is Outcome.Failure) alarm.stop()
     }
 
     companion object {
