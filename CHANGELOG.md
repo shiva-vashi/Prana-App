@@ -57,6 +57,11 @@ workflow.
   system closed the app.
 - Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
   comes back at the end, also after a failed step or Ctrl+C.
+- Build: the startup profile covers Home, on which the app opens, instead of only the counter. On the emulator the app starts
+  no clearly faster for it.
+- Testing: the emulator smoke test is split into files by what they do, with one file of steps for each part, in
+  `deployments/emulator/smoke/`. It runs as before, with the same steps.
+- Docs: the first design documents are marked as history, and the pending items, risks and module list match the code.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has

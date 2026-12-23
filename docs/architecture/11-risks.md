@@ -15,13 +15,15 @@ last_updated: 2026-12-23
 | Schema change without migration | App update crashes or wipes data | Every change gets the next numbered `.sqm` migration; `PranaDatabaseSchemaTest` checks the schema |
 | Lost upload keystore | Cannot ship updates that install over the old app | Keep an offline backup of the keystore and passwords |
 | iOS free provisioning | App stops opening after 7 days | Re-run from Xcode weekly; paid account if wider iOS use is needed |
-| Alpha navigation library | Breaking changes on upgrade | Pin the version in the catalog; upgrade deliberately |
+| Detekt is an alpha version, because its stable one doesn't fit the next Gradle versions | An upgrade can change or break its checks, not the app | Pin the version in the catalog; upgrade deliberately |
 
 ## Technical debt
 
 - There is no crash reporting vendor. We hear of a crash only if the user sends its report, and never of native crashes or freezes.
 - iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so
   how it behaves is checked by hand on a Mac or iPhone.
+- The startup profile, `androidApp/src/main/baseline-prof.txt`, is written by hand, so a renamed class drops out of it
+  without a warning. Generating it needs two new packages ([pending items](../plan/pending-items.md)).
 
 ## Known issues
 

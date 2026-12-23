@@ -45,7 +45,10 @@ flowchart TD
     app --> sankalpa[":feature:sankalpa"]
     app --> lotus[":feature:lotus"]
     app --> silence[":feature:silence"]
+    app --> domain
+    app --> designsystem
     android --> counter
+    android --> crash
     android --> reminder
     android --> silence
     android --> widget
@@ -72,17 +75,19 @@ flowchart TD
     counter --> designsystem[":core:designsystem"]
     data --> domain
     data --> database
+    database --> common
     domain --> model[":core:model"]
     domain --> common[":core:common"]
     crash --> common
     crash --> designsystem
-    widget --> common
     widget --> domain
     widget --> designsystem
     shortcuts --> domain
     shortcuts --> designsystem
     testing[":core:testing"] -. fakes .-> domain
 ```
+
+`:core:domain` brings `:core:model` and `:core:common` with it, so arrows to those from its users are left out.
 
 Features depend on `:core:domain` interfaces, never on `:core:data`. Only the app
 module sees the implementations and wires them through Koin.
@@ -95,7 +100,7 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 
 | Module | Plugin | Responsibility |
 | --- | --- | --- |
-| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the reminders' alarms, receivers and notifications (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `androidReminderModule`) |
+| `:androidApp` | `prana.android.application` | Android app shell: `MainActivity`, `PranaApplication`, manifest, resources, signing, build types; the reminders' alarms, receivers and notifications (`reminder/`: `AndroidReminderController`, `ReminderReceivers`, `androidReminderModule`), and the alarm of a silence's bell (`silence/`: `AndroidSilenceAlarm`, `SilenceAlarmReceiver`, `androidSilenceModule`) |
 | `:composeApp` | `prana.kmp.app` | Shared app library: iOS entry point and framework, `AppNavHost`, Koin graph (`appModules`), and the Home page (`home/HomeScreen`, one `HomeTile` per section, with today's practice from `HomeViewModel`) |
 | `:feature:counter` | `prana.kmp.feature` | Count list, counter, groups, group and count insights; ViewModels, dialogs, share, and the fields of the app-wide settings (`GlobalSettingsFields`) |
 | `:feature:reminder` | `prana.kmp.feature` | Reminders page: `ReminderScreen`, `ReminderCard`, `PurposeChoice`, `RepeatChoice`, `ReminderViewModel`, the `ReminderController` interface with its iOS implementation, `reminderSection` and `reminderModule` |
@@ -106,9 +111,9 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:feature:silence` | `prana.kmp.feature` | Timed silence: `SilenceScreen` (length, countdown, bell, form), `SilenceInsightsScreen` with `SilenceChart`, `SilenceViewModel` (from the length to the bell), `SilenceFormViewModel` (the form that closes a sitting), `SilenceInsightsViewModel`, `SilenceKeeper` (rings the bell while the app is open), and the `SilenceAlarm` interface with its iOS implementation |
 | `:feature:lotus` | `prana.kmp.feature` | The lotus pond: `PondScreen` with `PondPanel` below it (beside it when wide), and `SummaryScreen`, the Canvas drawing in `PondDrawing`, `LotusDrawing`, `KoiDrawing`, `PondBottom` and `DiyaDrawing`, `PondPictures` (the photos in `composeResources/drawable`, in several sizes), `PondMotion`, `Koi` and `Ripples` (what moves while nothing grows), `PondFrame` (what is where during the animation), `PondPlaces` (where every flower floats), `Litter` (lotus leaves, fallen leaves and twigs between them; `tools/pond_litter.py` made the pictures, and those of the light on the bottom), `Weed` (the water grass and bushes that koi hide under), `PondMap` (the pond's size and zoom), `LotusViewModel`, `lotusSection` and `lotusModule` |
 | `:feature:shortcuts` | `prana.kmp.feature` | The shortcuts on Home (`HomeShortcuts`) and the page to choose them (`EditShortcutsScreen`), `ChosenShortcuts` (the same ones for the widget), `ShortcutsViewModel`, `shortcutsSection` and `shortcutsModule`. It knows no other feature: each binds a `ShortcutSource` (`:core:designsystem`) |
-| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountChange`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection` |
+| `:core:model` | `prana.kmp.library` | Pure data: `Count`, `CountChange`, `CountSettings`, `CountGroup`, `GroupInput`, `GroupProgress`, `CounterSettings`, `GroupShare`, `Vow` and `vowProgress`, `LotusGrowth` and `PondSection`, `Reminder`, `SilenceSession`, `BreathChoices`, `ShortcutTarget`, `BackupData` |
 | `:core:domain` | `prana.kmp.library` | Repository interfaces and use cases |
-| `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, backup and reminders |
+| `:core:data` | `prana.kmp.library` | `CountsRepositoryImpl`, `SettingsRepositoryImpl`, `GroupsRepositoryImpl`, `VowsRepositoryImpl`, `LotusRepositoryImpl`, `BreathRepositoryImpl`, `SilenceRepositoryImpl`, `ShortcutsRepositoryImpl`, `ReminderRepositoryImpl`, `BackupRepositoryImpl` with the file format (`backup/`) |
 | `:core:database` | `prana.kmp.library` | SQLDelight schema (`*.sq`), platform drivers |
 | `:core:common` | `prana.kmp.library` | `Outcome`/`AppError`, `DispatcherProvider`, `AppLogger`, `WhilePageIsOpen` and `whilePageIsOpen` (how ViewModels share their state), `retryLater` (starts a failed flow again) |
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock`), `PranaIcons` (the icons on controls, drawn as vectors), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `StatRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `navigateOnce` and `popBackStackSafely` (`navigation/`) |

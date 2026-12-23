@@ -1,5 +1,8 @@
 # Counter Redesign — Multiple Japa Counts
 
+> **History.** The design as it was written, kept because other pages link to it. The code has moved on:
+> [Building blocks](../architecture/05-building-blocks.md) says how it is now.
+
 Status: **Implemented** (see feature/counter, core/model JapaCount, DB migration 2.sqm)
 
 ## Summary

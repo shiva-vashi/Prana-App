@@ -1,5 +1,8 @@
 # KMP + Compose Multiplatform — Barebones Enterprise App: Implementation Plan
 
+> **History.** The design as it was written, kept because other pages link to it. The code has moved on:
+> [Building blocks](../architecture/05-building-blocks.md) says how it is now.
+
 Nov 27, 2026 · Owner: @veerendra hari Masina
 
 > Target: an Android-first app (devotional reader / japa counter / regional calendar) built on Kotlin Multiplatform + Compose Multiplatform, structured so iOS and desktop are added later with no rewrite. Minimal feature surface, complete enterprise foundation.
