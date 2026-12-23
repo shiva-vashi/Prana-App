@@ -1,6 +1,5 @@
 package com.shivavashi.prana.di
 
-import com.shivavashi.prana.IncomingShortcuts
 import com.shivavashi.prana.analytics.di.analyticsModule
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.data.di.dataModule
@@ -9,21 +8,20 @@ import com.shivavashi.prana.database.di.driverModule
 import com.shivavashi.prana.domain.di.domainModule
 import com.shivavashi.prana.feature.breath.di.breathModule
 import com.shivavashi.prana.feature.counter.di.counterModule
+import com.shivavashi.prana.feature.crash.di.crashModule
 import com.shivavashi.prana.feature.lotus.di.lotusModule
 import com.shivavashi.prana.feature.reminder.di.reminderModule
 import com.shivavashi.prana.feature.sankalpa.di.sankalpaModule
 import com.shivavashi.prana.feature.settings.di.settingsModule
 import com.shivavashi.prana.feature.silence.di.silenceModule
+import com.shivavashi.prana.feature.widget.di.widgetModule
 import com.shivavashi.prana.home.HomeViewModel
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** What the app itself has besides its features. */
-private val shellModule = module {
+private val homeModule = module {
     viewModelOf(::HomeViewModel)
-    singleOf(::IncomingShortcuts)
 }
 
 /**
@@ -33,7 +31,7 @@ private val shellModule = module {
  */
 val appModules: List<Module> = listOf(
     commonModule,
-    shellModule,
+    homeModule,
     analyticsModule,
     driverModule,
     databaseModule,
@@ -46,4 +44,6 @@ val appModules: List<Module> = listOf(
     sankalpaModule,
     lotusModule,
     silenceModule,
+    crashModule,
+    widgetModule,
 )

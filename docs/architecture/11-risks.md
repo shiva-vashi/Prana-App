@@ -1,6 +1,6 @@
 ---
 title: 11. Risks and technical debt
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 11. Risks and technical debt
@@ -20,7 +20,7 @@ last_updated: 2026-12-22
 ## Technical debt
 
 - `groupMemberEntity.baseline` is unused (always 0), kept from an earlier design.
-- `CrashReporter` has no real vendor, so nobody hears of a crash unless the user reports it.
+- `CrashReporter` has no real vendor. We hear of a crash only if the user sends its report, and never of native crashes or freezes.
 - `japaGroupEntity.collapsed` is only stored and backed up; nothing sets it any more. Removing it needs a migration,
   and backup files contain it.
 - iOS has no automated tests. CI only builds it (the `ios` job in `pr.yml`), so

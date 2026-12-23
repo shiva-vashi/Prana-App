@@ -12,8 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.shivavashi.prana.feature.counter.common.LocalVolumeKeys
 import com.shivavashi.prana.feature.counter.common.VolumeKeys
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
-import com.shivavashi.prana.widget.ShortcutsWidget
-import com.shivavashi.prana.widget.shortcut
+import com.shivavashi.prana.feature.widget.IncomingShortcuts
+import com.shivavashi.prana.feature.widget.ShortcutsWidget
+import com.shivavashi.prana.feature.widget.shortcut
 import org.koin.android.ext.android.inject
 
 /**

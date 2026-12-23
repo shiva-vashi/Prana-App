@@ -35,6 +35,8 @@ import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.settings.backup.BackupTags
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceTags
+import com.shivavashi.prana.feature.widget.IncomingShortcuts
+import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.home.HomeTags
 import com.shivavashi.prana.model.Vow
 import kotlinx.coroutines.runBlocking

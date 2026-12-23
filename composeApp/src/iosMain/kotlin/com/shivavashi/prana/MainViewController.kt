@@ -4,6 +4,8 @@ import androidx.compose.ui.window.ComposeUIViewController
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.di.appModules
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.crash.CrashReports
+import com.shivavashi.prana.feature.crash.recordCrashes
 import com.shivavashi.prana.feature.reminder.IosReminderController
 import com.shivavashi.prana.feature.reminder.iosReminderModule
 import com.shivavashi.prana.feature.silence.iosSilenceModule
@@ -23,6 +25,7 @@ private var startedKoin: Koin? = null
 private fun koin(): Koin = startedKoin
     ?: startKoin { modules(appModules + iosReminderModule + iosSilenceModule) }.koin.also { koin ->
         startedKoin = koin
+        koin.get<CrashReports>().recordCrashes()
         val logger = koin.get<AppLogger>()
         // An exception that nothing handles closes the app.
         val logFailure = CoroutineExceptionHandler { _, error ->

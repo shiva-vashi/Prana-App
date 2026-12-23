@@ -5,7 +5,7 @@ permalink: /
 
 # Prana — Privacy Policy
 
-*Last updated 22 December 2026*
+*Last updated 23 December 2026*
 
 Prana is a japa (mantra) counter for Android, made by Shiva Vashi. This policy explains what happens to your information when you use the app. It matches the policy shown inside the app under **More → Privacy policy**.
 
@@ -36,6 +36,10 @@ If you tap **Share** on a completed sankalpa, the message holds its name, its le
 ## Feedback emails
 
 If you tap **Send feedback**, your own email app opens with a pre-filled message that includes the app version, Android version and phone model. Nothing is sent unless you send it, and you can edit or remove any of it first. We use emails only to reply and improve the app.
+
+## Crash reports
+
+If the app closes because of an error, it saves a report on your phone with the app version, Android version, phone model, time, and which part of the app's code failed. It never holds your counts, names or notes. The app asks once whether you want to send it, and under **More → Send crash report** you can read, send or delete it. Sending opens your own email app with the report attached, or your phone's share menu if there is no email app. Nothing is sent unless you send it. Only the latest report is kept, and it is in no backup.
 
 ## How long data is kept
 

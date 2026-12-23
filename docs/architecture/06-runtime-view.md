@@ -320,6 +320,17 @@ Breathe button then goes back to it. A silence goes on without its page.
 The widget has no regular updates. It is drawn again when the language changes and when the app opens, because the
 launcher doesn't know a language chosen for Prana alone.
 
+## Reporting a crash
+
+`PranaApplication` and `MainViewController` call `CrashReports.recordCrashes()` once Koin has started. On an uncaught
+exception it writes the report to the cache folder, then lets the system close the app as always. The report holds class
+names and places in the code; exception messages are left out, because they can hold the user's words. A newer report
+replaces an older one.
+
+At the next start `CrashReportQuestion` in `AppNavHost` asks once whether to send it. Send opens a draft in the email app
+with that same file attached through a `FileProvider`, or the share menu. The report stays under **More → Send crash
+report** until the user deletes it. Not caught: crashes in native code, freezes, and a crash before Koin has started.
+
 ## Creating a count inside a group
 
 `CountsRepository.create` writes the count and its membership in one transaction. If either fails, neither is

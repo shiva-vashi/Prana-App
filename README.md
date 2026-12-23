@@ -56,6 +56,7 @@
 - **Silence:** sit until the bell, tap when a thought comes, then see when they
   came on a ring of beads, and your calm over 30, 90 or 360 days
 - **Reminders** at the times and on the days you choose, once or every so many minutes, for japa or a sankalpa
+- **Crash reports** that stay on the phone unless you send them
 - **Android widget** that opens Japa, Silence or Breathe with one tap
 - **In English, Hindi and Telugu**
 - **Light and dark themes**, and every setting on one page under More
@@ -130,6 +131,8 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/silence/` | Timed silence with its form and insights |
 | `feature/sankalpa/` | Sankalpas: vows of daily actions |
 | `feature/lotus/` | The lotus pond that grows with japa |
+| `feature/crash/` | Crash reports that the user can read, send or delete |
+| `feature/widget/` | Android home screen widget with shortcuts |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
 | `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, crash reporting (no-op), test fakes |

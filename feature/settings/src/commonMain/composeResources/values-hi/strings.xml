@@ -27,6 +27,8 @@
     <string name="more_version">वर्शन %1$s</string>
     <string name="more_licences">ओपन-सोर्स लाइसेंस</string>
     <string name="feedback_details">ऐप: %1$s %2$s\nफ़ोन: %3$s\n(भेजने से पहले आप यह जानकारी हटा सकते हैं।)</string>
+    <string name="more_crash">क्रैश रिपोर्ट भेजें</string>
+    <string name="more_crash_sub">इसे पढ़ें, भेजें या हटाएँ</string>
     <string name="backup_title">बैकअप और वापसी</string>
     <string name="backup_intro">बैकअप एक फ़ाइल है, जिसमें आपकी गिनतियाँ, समूह, हर दिन का कुल जप, संकल्प, मौन और सेटिंग होती हैं। इसे किसी सुरक्षित जगह रखें, और ऐप दोबारा इंस्टॉल करने पर या नए फ़ोन में वापस लाएँ। फ़ाइल एन्क्रिप्ट नहीं होती। रिमाइंडर इसमें शामिल नहीं हैं।</string>
     <string name="backup_save">फ़ाइल में बैकअप लें</string>

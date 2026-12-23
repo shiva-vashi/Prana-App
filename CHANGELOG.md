@@ -15,6 +15,10 @@ workflow.
   backup files.
 - **Home screen widget (Android):** three buttons that open Japa, Silence and Breathe. It can be resized, follows the
   phone's light or dark mode and is in the app's language. A tap never ends a silence or a breathing session.
+- **Crash reports, sent only by you:** after a crash the app asks once whether to send a report. Sending opens the email
+  app with the report attached (the share menu without an email app, and on iPhone). More → Send crash report shows it,
+  sends it or deletes it. It holds the version, phone, time and place in the code, never error messages or anything
+  entered. Crashes in native code and freezes are not caught. The privacy policy has a section about it.
 - **Hindi and Telugu:** the whole app, with its dates and notifications, follows the phone's language. On Android 13
   or newer, Settings → Language chooses one for Prana alone. The privacy policy stays in English.
 - Google Play: the store listing in Hindi and Telugu.

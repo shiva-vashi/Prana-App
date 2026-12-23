@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The names are those on Home, in composeApp's strings.xml. -->
+<resources>
+    <string name="widget_description">Open Japa, Silence or Breathe with one tap.</string>
+    <string name="widget_japa">Japa</string>
+    <string name="widget_silence">Silence</string>
+    <string name="widget_breathe">Breathe</string>
+</resources>

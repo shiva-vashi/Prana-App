@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="app_name">प्राण</string>
+    <string name="crash_title">क्रैश रिपोर्ट</string>
+    <string name="crash_ask_title">%1$s अचानक बंद हो गया</string>
+    <string name="crash_ask_body">इसे ठीक करने में मदद के लिए रिपोर्ट भेजें? आप पहले इसे पढ़ सकते हैं। जब तक आप ख़ुद न भेजें, कुछ नहीं भेजा जाता।</string>
+    <string name="crash_send">भेजें</string>
+    <string name="crash_view">देखें</string>
+    <string name="crash_not_now">अभी नहीं</string>
+    <string name="crash_delete">हटाएँ</string>
+    <string name="crash_intro">यह रिपोर्ट आपके फ़ोन पर ही रहती है, जब तक आप इसे भेजें या हटाएँ नहीं। इसमें ऐप का वर्शन, फ़ोन का मॉडल, समय और ऐप के कोड की जगह होती है, आपका लिखा कुछ भी नहीं।</string>
+    <string name="crash_email_subject">%1$s क्रैश रिपोर्ट</string>
+    <string name="crash_email_body">क्रैश रिपोर्ट साथ में है। चाहें तो यहाँ लिखें कि ऐप बंद होते समय आप क्या कर रहे थे:</string>
+</resources>

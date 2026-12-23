@@ -5,10 +5,12 @@ import android.content.res.Configuration
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.di.appModules
+import com.shivavashi.prana.feature.crash.CrashReports
+import com.shivavashi.prana.feature.crash.recordCrashes
+import com.shivavashi.prana.feature.widget.ShortcutsWidget
 import com.shivavashi.prana.reminder.AndroidReminderController
 import com.shivavashi.prana.reminder.androidReminderModule
 import com.shivavashi.prana.silence.androidSilenceModule
-import com.shivavashi.prana.widget.ShortcutsWidget
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ class PranaApplication : Application() {
             // The alarms of reminders and silences are Android code, so they are bound here.
             modules(appModules + androidReminderModule + androidSilenceModule)
         }.koin
+        koin.get<CrashReports>().recordCrashes()
         keepRemindersInStep(koin)
     }
 

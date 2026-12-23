@@ -42,6 +42,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.licences_intro
 import com.shivavashi.prana.feature.settings.generated.resources.more_about
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_crash
+import com.shivavashi.prana.feature.settings.generated.resources.more_crash_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback_subject
@@ -67,11 +69,14 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { Settings, Reminder, Backup, Privacy, About, Licenses }
+enum class MoreDestination { CrashReport, Settings, Reminder, Backup, Privacy, About, Licenses }
 
-/** The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. */
+/**
+ * The "More" page: feedback, updates, share, settings, reminders, backup, privacy, about, licences. The crash report's
+ * row is there only while there is one.
+ */
 @Composable
-fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
+fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashReport: Boolean = false) {
     val actions = rememberPlatformActions()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -104,6 +109,18 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit) {
                         scope.launch {
                             snackbar.showSnackbar(getString(Res.string.more_no_email, AppInfo.SUPPORT_EMAIL))
                         }
+                    }
+                }
+            }
+            if (hasCrashReport) {
+                item {
+                    MoreRow(
+                        "⚠",
+                        stringResource(Res.string.more_crash),
+                        stringResource(Res.string.more_crash_sub),
+                        MoreTags.CRASH_REPORT,
+                    ) {
+                        onOpen(MoreDestination.CrashReport)
                     }
                 }
             }
@@ -319,6 +336,7 @@ private fun Section(title: String, body: String) {
 object MoreTags {
     const val LIST = "more_list"
     const val FEEDBACK = "more_feedback"
+    const val CRASH_REPORT = "more_crash_report"
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
     const val SETTINGS = "more_settings"

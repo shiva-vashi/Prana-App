@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.settings.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -34,16 +35,19 @@ data object LicensesRoute
 
 /**
  * The feature's navigation entry point. [settingsFields] are shown on the Settings page.
- * [onOpenReminders] leaves for another feature.
+ * [onOpenReminders] and [onOpenCrashReport] leave for other features.
  */
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
     onOpenReminders: () -> Unit,
+    hasCrashReport: @Composable () -> Boolean,
+    onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 ) {
     val open: (MoreDestination) -> Unit = { destination ->
         when (destination) {
+            MoreDestination.CrashReport -> onOpenCrashReport()
             MoreDestination.Settings -> navController.navigate(SettingsRoute)
             MoreDestination.Reminder -> onOpenReminders()
             MoreDestination.Backup -> navController.navigate(BackupRoute)
@@ -52,7 +56,7 @@ fun NavGraphBuilder.settingsSection(
             MoreDestination.Licenses -> navController.navigate(LicensesRoute)
         }
     }
-    composable<MoreRoute> { MoreScreen(onBack = onBack, onOpen = open) }
+    composable<MoreRoute> { MoreScreen(onBack = onBack, onOpen = open, hasCrashReport = hasCrashReport()) }
     composable<SettingsRoute> {
         SettingsScreen(onBack = onBack, onOpen = open, fields = settingsFields)
     }

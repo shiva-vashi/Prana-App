@@ -1,20 +1,20 @@
-package com.shivavashi.prana.widget
+package com.shivavashi.prana.feature.widget
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.shivavashi.prana.MainActivity
-import com.shivavashi.prana.R
-import com.shivavashi.prana.Shortcut
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -25,6 +25,17 @@ import kotlin.test.assertNull
 class ShortcutsWidgetTest {
 
     private val context: Context get() = RuntimeEnvironment.getApplication()
+
+    private val launcher get() = ComponentName(context, "Launcher")
+
+    @BeforeTest
+    fun addTheAppsActivity() {
+        val filter = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
+        shadowOf(context.packageManager).apply {
+            addActivityIfNotPresent(launcher)
+            addIntentFilterForActivity(launcher, filter)
+        }
+    }
 
     private fun drawn(): View = ShortcutsWidget.views(context).apply(context, FrameLayout(context))
 
@@ -41,7 +52,7 @@ class ShortcutsWidgetTest {
         buttons.forEach { (id, shortcut) ->
             view.findViewById<View>(id).performClick()
             val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
-            assertEquals(MainActivity::class.java.name, intent.component?.className)
+            assertEquals(launcher, intent.component)
             assertEquals(shortcut, intent.shortcut())
         }
     }

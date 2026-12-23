@@ -205,12 +205,30 @@ fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
     onOpenReminders: () -> Unit,
+    hasCrashReport: @Composable () -> Boolean,
+    onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 )
 ```
 
 Routes: `MoreRoute`, `SettingsRoute`, `BackupRoute`, `PrivacyRoute`, `AboutRoute` and `LicensesRoute`.
 `settingsFields` are the fields on the Settings page, which saves each change at once.
+
+## Feature entry point (`:feature:crash`)
+
+```kotlin
+fun CrashReports.recordCrashes()
+@Composable fun CrashReportQuestion(supportEmail: String, onView: () -> Unit)
+@Composable fun hasCrashReport(): Boolean
+fun NavGraphBuilder.crashSection(supportEmail: String, onBack: () -> Unit)
+```
+
+Route: `CrashReportRoute`. Each platform's start calls `recordCrashes()`; `AppNavHost` shows the question.
+
+## Entry points of the widget (`:feature:widget`)
+
+`Intent.shortcut()` reads which section a widget button asks for, `IncomingShortcuts` hands it to `AppNavHost`, and
+`ShortcutsWidget.refresh(context)` draws the widget again. It opens the app's launcher activity.
 
 ## App start page (`:composeApp`)
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="widget_description">एक टैप में जप, मौन या श्वास खोलें।</string>
+    <string name="widget_japa">जप</string>
+    <string name="widget_silence">मौन</string>
+    <string name="widget_breathe">श्वास</string>
+</resources>

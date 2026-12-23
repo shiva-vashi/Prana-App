@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same names as in values/strings.xml, where the comments are. -->
+<resources>
+    <string name="widget_description">ఒక్క ట్యాప్‌తో జపం, మౌనం లేదా శ్వాస తెరవండి.</string>
+    <string name="widget_japa">జపం</string>
+    <string name="widget_silence">మౌనం</string>
+    <string name="widget_breathe">శ్వాస</string>
+</resources>

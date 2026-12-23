@@ -18,6 +18,10 @@ import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.feature.counter.navigation.counterSection
+import com.shivavashi.prana.feature.crash.CrashReportQuestion
+import com.shivavashi.prana.feature.crash.hasCrashReport
+import com.shivavashi.prana.feature.crash.navigation.CrashReportRoute
+import com.shivavashi.prana.feature.crash.navigation.crashSection
 import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
 import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.reminder.navigation.ReminderRoute
@@ -25,10 +29,13 @@ import com.shivavashi.prana.feature.reminder.navigation.reminderSection
 import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
+import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.navigation.MoreRoute
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
 import com.shivavashi.prana.feature.silence.navigation.SilenceRoute
 import com.shivavashi.prana.feature.silence.navigation.silenceSection
+import com.shivavashi.prana.feature.widget.IncomingShortcuts
+import com.shivavashi.prana.feature.widget.Shortcut
 import com.shivavashi.prana.generated.resources.Res
 import com.shivavashi.prana.generated.resources.home_breath
 import com.shivavashi.prana.generated.resources.home_breath_sub
@@ -84,6 +91,9 @@ fun AppNavHost() {
         shortcuts.consume()
     }
 
+    val openCrashReport = { navController.navigate(CrashReportRoute) { launchSingleTop = true } }
+    CrashReportQuestion(AppInfo.SUPPORT_EMAIL, onView = openCrashReport)
+
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -106,8 +116,11 @@ fun AppNavHost() {
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
             onOpenReminders = { navController.navigate(ReminderRoute) },
+            hasCrashReport = { hasCrashReport() },
+            onOpenCrashReport = openCrashReport,
             onBack = back,
         )
+        crashSection(AppInfo.SUPPORT_EMAIL, onBack = back)
     }
 }
 

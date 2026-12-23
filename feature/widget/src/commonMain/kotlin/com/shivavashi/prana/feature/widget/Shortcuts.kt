@@ -1,4 +1,4 @@
-package com.shivavashi.prana
+package com.shivavashi.prana.feature.widget
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class Shortcut { JAPA, SILENCE, BREATHE }
 
 /**
- * The shortcut the app was opened with, waiting for `AppNavHost` to go there.
+ * The shortcut the app was opened with, waiting for the app to go there.
  * One instance for the app: the platform's entry point offers, the navigation reads.
  */
 class IncomingShortcuts {

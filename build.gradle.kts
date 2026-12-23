@@ -36,6 +36,8 @@ dependencies {
         ":feature:sankalpa",
         ":feature:lotus",
         ":feature:silence",
+        ":feature:crash",
+        ":feature:widget",
     ).forEach { kover(project(it)) }
 }
 
