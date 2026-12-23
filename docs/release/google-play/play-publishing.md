@@ -49,8 +49,7 @@ asset:
 - **Data collected:** none, by default. The japa count and history stay **on the
   device** (SQLDelight) and are never transmitted.
 - **Crash reports:** kept on the phone. The user may email one; the app itself sends nothing.
-- **Analytics:** the app has none, only a crash reporting interface with a no-op
-  default. If a real analytics/crash vendor is wired later, it must be **opt-in
+- **Analytics:** the app has none, and no crash reporting vendor. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
 - **Permissions:** `VIBRATE` (haptics while counting and breathing), `POST_NOTIFICATIONS` (the optional

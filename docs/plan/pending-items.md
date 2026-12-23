@@ -22,9 +22,6 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** every rule matches a class in the release build, and startup
     is measured before and after.
 - [ ] **Clean up unused code and old docs.**
-  - `:core:analytics` holds only `CrashReporter`, with no real vendor behind it (crash reports are in `:feature:crash`).
-    Removing the module also means moving the `AppLogger` binding back to `commonModule` and updating
-    `settings.gradle.kts`, `build.gradle.kts`, `composeApp/build.gradle.kts` and the architecture pages.
   - `groupMemberEntity.baseline` is always 0. Removing it needs a migration, and
     backup files contain it, so files made before the change must still restore.
   - `docs/plan/implementation-plan.md` describes the first design. Mark it as

@@ -1,6 +1,5 @@
 package com.shivavashi.prana.di
 
-import com.shivavashi.prana.analytics.di.analyticsModule
 import com.shivavashi.prana.common.di.commonModule
 import com.shivavashi.prana.data.di.dataModule
 import com.shivavashi.prana.database.di.databaseModule
@@ -34,7 +33,6 @@ private val homeModule = module {
 val appModules: List<Module> = listOf(
     commonModule,
     homeModule,
-    analyticsModule,
     driverModule,
     databaseModule,
     dataModule,

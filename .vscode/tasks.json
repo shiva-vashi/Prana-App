@@ -66,8 +66,7 @@
         ":core:data",
         ":core:database",
         ":core:model",
-        ":core:common",
-        ":core:analytics"
+        ":core:common"
       ],
       "default": ":feature:counter"
     },

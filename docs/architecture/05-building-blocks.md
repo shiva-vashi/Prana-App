@@ -68,14 +68,12 @@ flowchart TD
     breath --> designsystem
     app --> data[":core:data"]
     app --> database[":core:database"]
-    app --> analytics[":core:analytics"]
     counter --> domain[":core:domain"]
     counter --> designsystem[":core:designsystem"]
     data --> domain
     data --> database
     domain --> model[":core:model"]
     domain --> common[":core:common"]
-    analytics --> common
     crash --> common
     crash --> designsystem
     widget --> common
@@ -116,7 +114,6 @@ module passes it in: `AppNavHost` gives `settingsSection` the way to the Reminde
 | `:core:designsystem` | `prana.kmp.feature` | `PranaTheme`, colors, formatting (`formatCount`, `formatDay`, `formatTime`, `formatClock`), `BackButton`, `ConfirmDialog`, `PageScaffold`, `SwitchRow`, `NumberField`, `OrderList` (a short list to put in order by dragging or with arrows), `SectionHeader`, `Hint` and `SmallHint`, `MessageEffect` (a message in the snackbar), and the phone's controls that features share (`device/`: `Haptics`, `AppTapFeedback`, `KeepScreenOn`, `rememberShareText`, `rememberReduceMotion`), and `navigateOnce` and `popBackStackSafely` (`navigation/`) |
 | `:feature:crash` | `prana.kmp.feature` | Crash reports: `CrashReports` records the last crash on the phone, `CrashReportQuestion` asks once whether to send it, `CrashReportScreen` shows it, `SendReport` (`expect`/`actual`) opens the email app or the share menu; `crashSection` and `crashModule`. Its Android manifest has the `FileProvider` |
 | `:feature:widget` | `prana.kmp.feature` | The Android home screen widget: `ShortcutsWidget` with its layouts, texts and manifest entries; `widgetGrid`, which divides its buttons over rows for its size; `WidgetSettingsActivity`, where its buttons are chosen and put in order, and `WidgetChoices`, which keeps them; `AndroidWidgetButtonsRepository`, which puts them in backups; `WidgetHomeShortcuts`, the widget's copy of Home's shortcuts; `HomeShortcutsSource`, which `:androidApp` binds to give that page Home's shortcuts; `IncomingShortcuts` (what a button asks for) and `widgetModule` |
-| `:core:analytics` | `prana.kmp.library` | `CrashReporter` (no-op today), `CrashReportingLogger` |
 | `:core:testing` | `prana.kmp.library` | `FakeCountsRepository`, `FakeSettingsRepository`, `FakeGroupsRepository`, `FakeVowsRepository` and others |
 | `build-logic` | — | Convention plugins: `prana.kmp.library`, `prana.kmp.feature`, `prana.kmp.app`, `prana.android.application`, `prana.quality` |
 
@@ -130,7 +127,7 @@ For readers coming from a layered backend (ui / bl / sa / core / common / config
 | bl (business logic) | `:core:domain` (use cases, repository interfaces) |
 | sa (data access) | `:core:data` (repository implementations) and `:core:database` (SQLDelight) |
 | core (entities) | `:core:model` |
-| common | `:core:common`, `:core:designsystem`, `:core:analytics` |
+| common | `:core:common`, `:core:designsystem` |
 | config | `di/` packages (Koin), `:composeApp`, `:androidApp`, `build-logic`, `config/detekt` |
 | tests | `src/androidHostTest` next to the code in each module; shared fakes in `:core:testing` |
 

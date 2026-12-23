@@ -12,7 +12,6 @@ kotlin {
             implementation(projects.core.domain)
             implementation(projects.core.data)
             implementation(projects.core.database)
-            implementation(projects.core.analytics)
             implementation(projects.feature.counter)
             implementation(projects.feature.reminder)
             implementation(projects.feature.settings)

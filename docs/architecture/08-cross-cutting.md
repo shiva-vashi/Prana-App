@@ -33,7 +33,7 @@ last_updated: 2026-12-23
 ## Dependency injection
 
 Each module exposes a Koin module. `composeApp/.../di/AppModules.kt` lists them
-(`commonModule`, `analyticsModule`, `driverModule`, `databaseModule`, `dataModule`,
+(`commonModule`, `driverModule`, `databaseModule`, `dataModule`,
 `domainModule`, and one for each feature, such as `counterModule`, `reminderModule` and `settingsModule`). Android starts Koin in `PranaApplication`; iOS
 starts it in `MainViewController`. `AppModulesTest` verifies the graph resolves.
 
@@ -108,10 +108,8 @@ test dispatcher. SQLDelight flows map on `io`.
 ## Logging and crash reporting
 
 `AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `keepInStep` log failures with it: the exception
-only, never titles, notes or other user content. `CrashReporter` is
-vendor-neutral and wired to an implementation that does nothing, which keeps the app fully
-offline. There is no analytics. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
-so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
+only, never titles, notes or other user content. `commonModule` binds it to
+`DefaultLogger`, which only prints. There is no analytics and no crash reporting vendor, which keeps the app fully offline.
 
 `CrashReports` keeps the last crash's report on the phone, and only the user can send it: see
 [the runtime view](06-runtime-view.md#reporting-a-crash).

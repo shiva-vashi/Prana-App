@@ -70,6 +70,10 @@ workflow.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
+### Removed
+- Code only: the `:core:analytics` module, whose crash reporter did nothing. Crash reports, sent only by you, stay as
+  they are.
+
 ### Fixed
 - Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
   corrections of a count could end with the older one.

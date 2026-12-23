@@ -28,7 +28,6 @@ dependencies {
         ":core:domain",
         ":core:database",
         ":core:data",
-        ":core:analytics",
         ":feature:counter",
         ":feature:reminder",
         ":feature:settings",
