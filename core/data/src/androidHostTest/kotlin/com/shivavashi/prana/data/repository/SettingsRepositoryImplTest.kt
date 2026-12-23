@@ -2,7 +2,9 @@ package com.shivavashi.prana.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
+import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
@@ -22,6 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
 
 /** The app's settings in the real queries, against an in-memory database. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,13 +76,14 @@ class SettingsRepositoryImplTest {
         }
     }
 
-    private fun repositoryOn(io: CoroutineDispatcher): SettingsRepositoryImpl {
+    private fun storageOn(io: CoroutineDispatcher): StorageAccess {
         val dispatchers = object : DispatcherProvider by testDispatchers {
             override val io = io
         }
-        val storage = StorageAccess(dispatchers, RecordingLogger())
-        return SettingsRepositoryImpl(PranaDatabase(driver), storage)
+        return StorageAccess(dispatchers, RecordingLogger())
     }
+
+    private fun repositoryOn(io: CoroutineDispatcher) = SettingsRepositoryImpl(PranaDatabase(driver), storageOn(io))
 
     @Test
     fun quickSettingsChanges_allTakeEffectInOrder() = runTest {
@@ -94,6 +98,23 @@ class SettingsRepositoryImplTest {
             CounterSettings(sound = false, theme = ThemeMode.LIGHT),
             repository.observe().first(),
         )
+    }
+
+    /** The order holds for every repository, since all of them write through [StorageAccess]. */
+    @Test
+    fun quickCorrectionsOfACount_endWithTheLastOne() = runTest {
+        val database = PranaDatabase(driver)
+        fun countsOn(storage: StorageAccess) =
+            CountsRepositoryImpl(database, storage, Clock.System, TimeZoneProvider.System)
+        val fast = countsOn(testStorage())
+        val id = (fast.create("Gayatri", null) as Outcome.Success).value
+        val io = NewestFirst()
+        val slow = countsOn(storageOn(io))
+        val page = launch { listOf(5, 50, 7).forEach { launch { slow.setDone(id, it) } } }
+        runCurrent()
+        page.cancel()
+        io.runAll(this)
+        assertEquals(7, fast.observeCount(id).first()?.done)
     }
 
     @Test

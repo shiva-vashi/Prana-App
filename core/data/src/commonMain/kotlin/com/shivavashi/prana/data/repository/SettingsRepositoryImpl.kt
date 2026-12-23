@@ -10,33 +10,18 @@ import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /** [SettingsRepository] over a table with at most one row. */
 class SettingsRepositoryImpl(database: PranaDatabase, private val storage: StorageAccess) : SettingsRepository {
 
     private val settings = database.counterSettingsQueries
 
-    /** Gives waiting changes their turn in the order they were made, which IO threads alone wouldn't. */
-    private val changes = Mutex()
-
     override fun observe(): Flow<CounterSettings> = storage.observeOne(settings.selectSettings()) { it.orDefaults() }
 
-    // Not cancellable: leaving the page must not drop a change that is waiting for the one before it.
-    override suspend fun update(change: (CounterSettings) -> CounterSettings): Outcome<Unit> =
-        withContext(NonCancellable) {
-            changes.withLock {
-                storage.catching {
-                    settings.transaction {
-                        settings.save(change(settings.selectSettings().executeAsOneOrNull().orDefaults()))
-                    }
-                }
-            }
-        }
+    override suspend fun update(change: (CounterSettings) -> CounterSettings): Outcome<Unit> = storage.catching {
+        settings.transaction { settings.save(change(settings.selectSettings().executeAsOneOrNull().orDefaults())) }
+    }
 }
 
 /** There is no row until a setting is changed. */

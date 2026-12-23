@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
 import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
@@ -21,6 +22,7 @@ import com.shivavashi.prana.testing.FakeBackupRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -114,6 +116,27 @@ class BackupTest {
         repository.failWrites = true
         vm.onIntent(BackupIntent.Save(document))
         assertEquals(BackupMessage.SAVE_FAILED, vm.state.value.message)
+    }
+
+    @Test
+    fun leavingThePage_letsTheFileFinish() = runTest {
+        val vm = viewModel()
+        val disk = CompletableDeferred<Unit>()
+        val document = object : BackupDocument {
+            var isWritten = false
+
+            override suspend fun read(maxBytes: Int) = ByteArray(0)
+
+            override suspend fun write(bytes: ByteArray): Boolean {
+                disk.await()
+                isWritten = true
+                return true
+            }
+        }
+        vm.onIntent(BackupIntent.Save(document))
+        vm.viewModelScope.cancel()
+        disk.complete(Unit)
+        assertTrue(document.isWritten)
     }
 
     @Test
