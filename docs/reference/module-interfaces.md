@@ -43,7 +43,7 @@ if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.to
 | `observeTotalOf(day)` | `Flow<Long>` | Net japa of one day, all counts, deleted ones included |
 | `create(title, goal, groupId = null)` | `Outcome<Long>` | New id; starts at 0. With `groupId` it joins that group in the same transaction, so a failure leaves neither |
 | `rename(id, title)` | `Outcome<Unit>` | |
-| `adjust(id, delta)` | `Outcome<Unit>` | Clamped at 0; records daily total |
+| `adjust(id, delta)` | `Outcome<CountChange?>` | Clamped at 0; records daily total. Returns done before and after and the goal at that moment, the same done twice for a locked count, null without the count |
 | `setDone(id, done)` | `Outcome<Unit>` | A correction. Clamped at 0; records the difference in the daily total |
 | `reset(id)` | `Outcome<Unit>` | Sets 0; the daily total keeps the japa |
 | `undoReset(id, done)` | `Outcome<Unit>` | Adds back what `reset` took; the daily total doesn't change |
@@ -142,6 +142,9 @@ Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
 Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
 zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`
 (the date as a flow that moves on, for pages that stay open).
+
+Counting: `AdjustCountUseCase` returns the `CountChange`. Its pure functions `completesMala(id, groups)` and
+`completesQuarter(id, groups)`, in `:core:model`, say which milestone the tap reached.
 
 Count insights: `ObserveCountInsightsUseCase` (the count and its days).
 `countStats(days, today)` is the pure function behind the figures: `CountStats`

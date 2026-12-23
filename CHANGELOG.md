@@ -78,6 +78,8 @@ workflow.
   they are.
 
 ### Fixed
+- A tap that completes a mala always vibrates for it, also when you correct or reset the count right after it. Before, the
+  vibration could be lost.
 - Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
   corrections of a count could end with the older one.
 - A backup finishes saving when you leave the page meanwhile. Before, half a file could be left.

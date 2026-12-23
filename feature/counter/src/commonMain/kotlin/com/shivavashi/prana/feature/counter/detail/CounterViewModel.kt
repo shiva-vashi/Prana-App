@@ -18,7 +18,7 @@ import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.toUiError
 import com.shivavashi.prana.model.Count
-import com.shivavashi.prana.model.MALA_BEADS
+import com.shivavashi.prana.model.CountChange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -50,16 +50,12 @@ class CounterViewModel(
         CounterState(dialog = CounterDialog.entries.find { it.name == saved.get<String>(DIALOG) }),
     )
 
-    /** True while changes to the count come from counting, not from an edit or a reset. */
-    private var isCounting = false
-
     private val stored = combine(observeCount(countId), observeSettings(), observeGroups(), ::Triple)
 
     val state: StateFlow<CounterState> = _state.whilePageIsOpen(viewModelScope, flow<Nothing> { showStored() })
 
-    /** Keeps [_state] at what is stored. What changed since the last time this ran didn't come from counting here. */
+    /** Keeps [_state] at what is stored. */
     private suspend fun showStored() {
-        isCounting = false
         var isFirst = true
         stored.collect { (count, settings, groups) ->
             _state.update {
@@ -70,8 +66,6 @@ class CounterViewModel(
                     isLoading = false,
                     isMissing = count == null,
                     visits = it.visits + if (isFirst) 1 else 0,
-                    malaPulses = it.malaPulses + if (isCounting && it.completesMala(count)) 1 else 0,
-                    quarterPulses = it.quarterPulses + if (isCounting && it.completesQuarter(count)) 1 else 0,
                 )
                 // Back to the normal counter, which says why, once this count can't be counted.
                 next.copy(isEyesClosed = next.isEyesClosed && next.canCountEyesClosed)
@@ -82,10 +76,7 @@ class CounterViewModel(
 
     fun onIntent(intent: CounterIntent) {
         when (intent) {
-            CounterIntent.Increment -> {
-                isCounting = true
-                runWrite { adjust(countId, 1) }
-            }
+            CounterIntent.Increment -> runWrite { countUp() }
             CounterIntent.Decrement -> runWrite { adjust(countId, -1) }
             CounterIntent.OpenEyesClosed -> _state.update { it.copy(isEyesClosed = it.canCountEyesClosed) }
             CounterIntent.CloseEyesClosed -> _state.update { it.copy(isEyesClosed = false) }
@@ -102,24 +93,31 @@ class CounterViewModel(
     }
 
     private fun save(change: CounterChange) = when (change) {
-        is CounterIntent.SaveDone -> {
-            isCounting = false
-            runWrite { setDone(countId, change.done) }
-        }
-        CounterIntent.ConfirmReset -> {
-            isCounting = false
-            runWrite { resetOffering(_state.value.count) }
-        }
+        is CounterIntent.SaveDone -> runWrite { setDone(countId, change.done) }
+        CounterIntent.ConfirmReset -> runWrite { resetOffering(_state.value.count) }
         is CounterIntent.SaveSettings -> runWrite { updateCountSettings(countId, change.settings) }
         is CounterIntent.SaveGroups -> runWrite { setGroups(countId, change.groupIds) }
         is CounterIntent.CreateGroup ->
             runWrite { saveGroup(null, change.input.copy(countIds = change.input.countIds + countId)) }
     }
 
+    /** Counts one more. Only this can pulse, by what the tap itself changed: not an edit, an undo or a reset. */
+    private suspend fun countUp(): Outcome<CountChange?> {
+        val outcome = adjust(countId, 1)
+        if (outcome is Outcome.Success) outcome.value?.let(::pulseFor)
+        return outcome
+    }
+
+    private fun pulseFor(tap: CountChange) = _state.update {
+        it.copy(
+            malaPulses = it.malaPulses + if (tap.completesMala(countId, it.groups)) 1 else 0,
+            quarterPulses = it.quarterPulses + if (tap.completesQuarter(countId, it.groups)) 1 else 0,
+        )
+    }
+
     private fun undoLastReset() {
         val count = _state.value.undoable?.count ?: return
         _state.update { it.copy(undoable = null) }
-        isCounting = false
         runWrite { undoReset(countId, count.done) }
     }
 
@@ -146,34 +144,5 @@ class CounterViewModel(
         }
     }
 }
-
-/**
- * Whether going from this state's count to [next] completes a mala, unless it
- * also reaches the goal or completes a group: those have their own vibration.
- */
-internal fun CounterState.completesMala(next: Count?): Boolean {
-    val before = count
-    return before != null && next != null && next.malas > before.malas && !reachesTarget(before, next)
-}
-
-/** Like [completesMala], for a quarter of a mala: 27, 54 or 81 beads. The fourth quarter is the mala's own. */
-internal fun CounterState.completesQuarter(next: Count?): Boolean {
-    val before = count
-    if (before == null || next == null || next.malas != before.malas) return false
-    return next.beads / QUARTER_BEADS > before.beads / QUARTER_BEADS && !reachesTarget(before, next)
-}
-
-/** Whether going from [before] to [next] reaches the count's goal or completes one of its groups. */
-private fun CounterState.reachesTarget(before: Count, next: Count): Boolean {
-    val reachesGoal = !before.isGoalReached && next.isGoalReached
-    // The groups update separately and may hold either total, so work both out here.
-    val completesGroup = memberGroups.any { group ->
-        val others = group.done - (group.counts.firstOrNull { it.id == next.id }?.done ?: 0)
-        others + before.done < group.group.target && others + next.done >= group.group.target
-    }
-    return reachesGoal || completesGroup
-}
-
-private const val QUARTER_BEADS = MALA_BEADS / 4
 
 private const val DIALOG = "dialog"

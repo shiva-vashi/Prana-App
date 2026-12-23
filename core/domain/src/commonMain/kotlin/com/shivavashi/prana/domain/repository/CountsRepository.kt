@@ -2,6 +2,7 @@ package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.coroutines.flow.Flow
@@ -32,8 +33,8 @@ interface CountsRepository {
 
     suspend fun rename(id: Long, title: String): Outcome<Unit>
 
-    /** Adds [delta] to done, never going below zero. */
-    suspend fun adjust(id: Long, delta: Int): Outcome<Unit>
+    /** Adds [delta] to done, never going below zero. Returns what that changed, or null without such a count. */
+    suspend fun adjust(id: Long, delta: Int): Outcome<CountChange?>
 
     /** Corrects done (clamped at zero). The difference counts as today's japa, so it can lower that too. */
     suspend fun setDone(id: Long, done: Int): Outcome<Unit>

@@ -7,6 +7,7 @@ import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.model.Count
+import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
@@ -53,7 +54,7 @@ class CountsRepositoryImpl(
 
     override suspend fun rename(id: Long, title: String): Outcome<Unit> = storage.catching { counts.rename(title, id) }
 
-    override suspend fun adjust(id: Long, delta: Int) = storage.catching {
+    override suspend fun adjust(id: Long, delta: Int): Outcome<CountChange?> = storage.catching {
         recordingDaily(id) {
             counts.adjust(delta.toLong(), id)
             // Undoing isn't counting on.
@@ -61,7 +62,7 @@ class CountsRepositoryImpl(
         }
     }
 
-    override suspend fun setDone(id: Long, done: Int) = storage.catching {
+    override suspend fun setDone(id: Long, done: Int): Outcome<Unit> = storage.catching {
         recordingDaily(id) { counts.setDone(done.toLong(), id) }
     }
 
@@ -70,16 +71,18 @@ class CountsRepositoryImpl(
     override suspend fun undoReset(id: Long, done: Int): Outcome<Unit> =
         storage.catching { counts.adjust(done.toLong(), id) }
 
-    /** Runs [write] and adds the change in done to today's total for the count. */
-    private fun recordingDaily(id: Long, write: () -> Unit) = counts.transaction {
-        val before = counts.doneOf(id).executeAsOneOrNull()
+    /** Runs [write], adds the change in done to today's total for the count and returns it; null without the count. */
+    private fun recordingDaily(id: Long, write: () -> Unit): CountChange? = counts.transactionWithResult {
+        val before = counts.selectById(id).executeAsOneOrNull()
         write()
-        val change = (counts.doneOf(id).executeAsOneOrNull() ?: before)?.minus(before ?: 0L) ?: 0L
-        if (change != 0L) {
+        if (before == null) return@transactionWithResult null
+        val after = counts.doneOf(id).executeAsOne()
+        if (after != before.done) {
             val day = clock.now().toLocalDateTime(timeZone.current()).date.toString()
             counts.ensureDaily(id, day)
-            counts.addDaily(change, id, day)
+            counts.addDaily(after - before.done, id, day)
         }
+        CountChange(before.done.toInt(), after.toInt(), before.goal?.toInt())
     }
 
     override suspend fun updateCountSettings(id: Long, settings: CountSettings): Outcome<Unit> = storage.catching {

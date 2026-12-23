@@ -216,7 +216,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 
 | Layer | Approach |
 | --- | --- |
-| Model (`GroupProgress`, `GroupShare`, `vowProgress`) | Plain unit tests on pure functions |
+| Model (`GroupProgress`, `GroupShare`, `vowProgress`, `CountChange`) | Plain unit tests on pure functions |
 | Use cases | Use `FakeCountsRepository`, `FakeGroupsRepository` and the other fakes from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |

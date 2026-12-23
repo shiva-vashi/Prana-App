@@ -207,6 +207,13 @@ classDiagram
         malas() Int
         beads() Int
     }
+    class CountChange {
+        Int before
+        Int after
+        Int? goal
+        completesMala(id, groups) Boolean
+        completesQuarter(id, groups) Boolean
+    }
     class CountGroup {
         Long id
         String name

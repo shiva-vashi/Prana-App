@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
@@ -60,6 +61,26 @@ class CountsRepositoryImplTest {
         repository.setDone(id, 0)
         repository.adjust(id, -1)
         assertEquals(0, repository.observeCount(id).first()!!.done)
+    }
+
+    @Test
+    fun adjusting_returnsWhatItChanged_withTheGoalAtThatMoment() = runTest {
+        val id = newCount(goal = 3)
+        suspend fun adjust(delta: Int, of: Long = id) = (repository.adjust(of, delta) as Outcome.Success).value
+        assertEquals(CountChange(0, 0, 3), adjust(-1))
+        assertEquals(CountChange(0, 2, 3), adjust(2))
+        repository.updateCountSettings(id, CountSettings(goal = null, view = null, sound = null, haptics = null))
+        assertEquals(CountChange(2, 0, null), adjust(-5))
+        assertNull(adjust(1, of = id + 1))
+    }
+
+    @Test
+    fun adjustingALockedCount_changesNothing() = runTest {
+        val id = newCount(goal = 3)
+        repository.setDone(id, 3)
+        repository.completeReached()
+        assertEquals(Outcome.Success(CountChange(3, 3, 3)), repository.adjust(id, 1))
+        assertEquals(3, recorded(id))
     }
 
     @Test

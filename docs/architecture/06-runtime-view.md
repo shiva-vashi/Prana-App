@@ -24,9 +24,10 @@ sequenceDiagram
     UI->>VM: onIntent(Increment)
     VM->>UC: invoke(id, +1)
     UC->>Repo: adjust(id, 1)
-    Repo->>DB: BEGIN; adjust (only if not completed); add delta to today's daily row; COMMIT
+    Repo->>DB: BEGIN; adjust (only if not completed); add the change to today's daily row; COMMIT
     DB-->>Repo: Query change notifies Flow
-    Repo-->>VM: Outcome.Success
+    Repo-->>VM: Outcome.Success(CountChange: before, after, goal)
+    VM->>VM: completesMala / completesQuarter → malaPulses / quarterPulses
     DB-->>VM: observeCount emits new Count
     VM-->>UI: new CounterState
     Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
@@ -41,10 +42,12 @@ first that applies:
 | Milestone | Decided by | Vibration |
 | --- | --- | --- |
 | Goal reached, or a group completed | The screen, from `CounterState` | Pattern |
-| Mala completed (108) | `completesMala` → `malaPulses` | Long pulse |
-| Quarter of a mala (27, 54, 81), only with eyes closed | `completesQuarter` → `quarterPulses` | Short, strong pulse |
+| Mala completed (108) | `CountChange.completesMala` → `malaPulses` | Long pulse |
+| Quarter of a mala (27, 54, 81), only with eyes closed | `CountChange.completesQuarter` → `quarterPulses` | Short, strong pulse |
 
-Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them.
+Mala and quarter pulses need counting up: an edit, an undo or a reset never plays them. They are decided from what the
+tap itself changed, read in the transaction that saved it, so an edit or a reset made right after the tap doesn't take
+its vibration away.
 
 ### Correcting, resetting and undoing
 

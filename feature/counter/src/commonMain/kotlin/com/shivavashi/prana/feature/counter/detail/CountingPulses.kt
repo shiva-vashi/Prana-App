@@ -15,7 +15,7 @@ import com.shivavashi.prana.model.GroupProgress
 /**
  * The vibrations for milestones, on top of the click of each tap. One tap gets
  * at most one of them: the goal or a completed group first (see
- * [completesMala]), then the mala, then a quarter of one. Quarters are felt
+ * `CountChange.completesMala`), then the mala, then a quarter of one. Quarters are felt
  * only in eyes-closed counting.
  */
 @Composable
