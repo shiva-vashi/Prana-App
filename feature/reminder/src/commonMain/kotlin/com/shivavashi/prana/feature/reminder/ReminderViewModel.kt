@@ -71,7 +71,10 @@ sealed interface ReminderIntent {
     data object MessageShown : ReminderIntent
 }
 
-/** The Reminders page: add reminders (once notifications are allowed) and change each one. */
+/**
+ * The Reminders page: add reminders (once notifications are allowed) and change each one. It only saves them; the
+ * platform's [ReminderController] follows what is saved and shows them.
+ */
 class ReminderViewModel(
     private val observe: ObserveRemindersUseCase,
     observeVows: ObserveVowsUseCase,
@@ -85,7 +88,7 @@ class ReminderViewModel(
     )
     val state: StateFlow<ReminderState> = _state.asStateFlow()
 
-    /** One change at a time, so the saved reminders and the scheduled ones always match. */
+    /** One change at a time, so each starts from what the one before it saved. */
     private val changes = Mutex()
 
     /** What to turn on once the user has answered the permission question. */
@@ -155,15 +158,12 @@ class ReminderViewModel(
     }
 
     private fun remove(id: Long) = oneAtATime {
-        when (delete(id)) {
-            is Outcome.Success -> controller.cancel(id)
-            is Outcome.Failure -> _state.update { it.copy(saveFailed = true) }
-        }
+        if (delete(id) is Outcome.Failure) _state.update { it.copy(saveFailed = true) }
     }
 
     private fun oneAtATime(block: suspend () -> Unit) {
         viewModelScope.launch {
-            // Leaving the page must not stop between saving a reminder and scheduling it.
+            // Leaving the page must not drop a change that is waiting for the one before it.
             withContext(NonCancellable) {
                 changes.withLock {
                     // While the reminders can't be read, a change would wait for ever and hold up all later ones.
@@ -174,12 +174,7 @@ class ReminderViewModel(
     }
 
     private suspend fun apply(reminder: Reminder) {
-        when (val saved = save(reminder)) {
-            is Outcome.Success -> with(reminder.copy(id = saved.value)) {
-                if (isOn) controller.schedule(this) else controller.cancel(id)
-            }
-            is Outcome.Failure -> _state.update { it.copy(saveFailed = true) }
-        }
+        if (save(reminder) is Outcome.Failure) _state.update { it.copy(saveFailed = true) }
     }
 }
 

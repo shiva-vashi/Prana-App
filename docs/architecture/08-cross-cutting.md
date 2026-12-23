@@ -21,7 +21,11 @@ last_updated: 2026-12-22
   `CountsRepository` and `GitaWidgetController`.
 - A saved name of a setting or status that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
 - `runAsync` runs the work of a broadcast. It logs a failure and always finishes the broadcast, after 8 seconds at most.
-- `PranaApplication` keeps the reminders' alarms in step while the process lives, and logs a failure of that.
+  Its work starts on the main thread, so the Gita widget, which reads a file of 1 MB, moves to the IO dispatcher itself.
+- The app follows the saved reminders while the process lives (`keepInStep` on both platforms, built on `follow` in
+  `:feature:reminder`). A failure is logged, and the next change is still followed.
+- `AndroidGitaWidgetController` does one save, new verse or redraw of the Gita widget at a time, whether the app or the
+  widget asked for it.
 - A flow that emits nothing while reads fail makes `first()` wait. Where that would hold up a save, the wait has a limit:
   the Reminders page gives up a change after 5 seconds and says that it couldn't save.
 - ViewModels map `AppError` to `UiError` and show a message: "Couldn't save — please try again."
@@ -85,7 +89,7 @@ test dispatcher. SQLDelight flows map on `io`.
 
 ## Logging, analytics and crash reporting
 
-`AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `PranaApplication` log failures with it: the exception
+`AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `keepInStep` log failures with it: the exception
 only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
 vendor-neutral and wired to no-op implementations, which keeps the app fully
 offline. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,

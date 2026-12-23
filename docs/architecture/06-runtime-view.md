@@ -240,10 +240,10 @@ flowchart TD
     B -- No --> C[Ask for the permission]
     C --> D{Allowed now?}
     D -- No --> E([Saved as off; the page says how to allow it])
-    B -- Yes --> F[Save it, then schedule]
+    B -- Yes --> F[Save it]
     D -- Yes --> F
-    F --> G[Its own inexact alarm at nextReminder]
-    G --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    F --> R
+    G[Its own inexact alarm at nextReminder] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
     P -- Can't be read --> Q([The spare alarm tries again])
     P --> H{Still on, and its sankalpa not over?}
     H -- No --> L([No alarm, until it is active again])
@@ -258,7 +258,9 @@ flowchart TD
 ```
 
 `PranaApplication` starts `AndroidReminderController.keepInStep()` with the process. It follows the saved
-reminders and sankalpas, so a restored backup or an unticked action brings an alarm back. It leaves an alarm that is
+reminders and sankalpas, so the Reminders page only saves, and a restored backup or an unticked action brings an alarm
+back too. An alarm that can't be set is logged; the others are still set, and it is tried again with the next change.
+`keepInStep` leaves an alarm that is
 already right alone: Android may be holding it back, and setting it again would skip it.
 
 A new process doesn't know its alarms, and Android can't be asked, so the time each was set for is kept in the

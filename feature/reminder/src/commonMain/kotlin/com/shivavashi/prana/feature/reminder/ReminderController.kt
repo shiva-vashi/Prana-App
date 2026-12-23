@@ -1,8 +1,9 @@
 package com.shivavashi.prana.feature.reminder
 
-import com.shivavashi.prana.model.Reminder
-
-/** Shows the reminders. Each platform binds its own: Android's lives in the app shell, iOS's here. */
+/**
+ * Shows the reminders. Each platform binds its own: Android's lives in the app shell, iOS's here. Both follow the
+ * saved reminders by themselves, so nothing has to tell them about a change.
+ */
 interface ReminderController {
     /** Whether the phone lets the app show reminders now; the user can change it at any time in settings. */
     suspend fun isAllowed(): Boolean
@@ -12,9 +13,4 @@ interface ReminderController {
 
     /** Whether repeating reminders run out, a day or more ahead, unless the app is opened now and then. */
     val limitsRepeats: Boolean
-
-    /** Shows [reminder] at its time on its days, in place of what was set for the same id before. */
-    suspend fun schedule(reminder: Reminder)
-
-    suspend fun cancel(id: Long)
 }

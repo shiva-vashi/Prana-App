@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.reminder
 
+import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -42,7 +43,7 @@ import kotlin.time.Instant
 
 /** Binds the iOS reminders; the iOS entry point adds it to the graph. */
 val iosReminderModule = module {
-    single { IosReminderController(get(), get(), get()) } bind ReminderController::class
+    single { IosReminderController(get(), get(), get(), get()) } bind ReminderController::class
 }
 
 /**
@@ -55,6 +56,7 @@ class IosReminderController(
     private val observe: ObserveRemindersUseCase,
     private val clock: Clock,
     private val timeZone: TimeZoneProvider,
+    private val logger: AppLogger,
 ) : ReminderController {
 
     private val center = UNUserNotificationCenter.currentNotificationCenter()
@@ -63,14 +65,17 @@ class IosReminderController(
     override val skipsKeptDays: Boolean = false
     override val limitsRepeats: Boolean = true
 
-    /** While the app runs, keeps iOS in step with the reminders and stops those whose sankalpa is over. */
+    /**
+     * While the app runs, keeps iOS in step with the reminders and stops those whose sankalpa is over.
+     * A failure is logged.
+     */
     suspend fun keepInStep() = coroutineScope {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidBecomeActiveNotification,
             `object` = null,
             queue = NSOperationQueue.mainQueue,
-        ) { launch { sync() } }
-        observe().map { it.active() }.distinctUntilChanged().collect { sync() }
+        ) { launch { logger.logFailure { sync() } } }
+        observe().map { it.active() }.distinctUntilChanged().follow(logger) { sync() }
     }
 
     override suspend fun isAllowed(): Boolean = suspendCancellableCoroutine { continuation ->
@@ -82,13 +87,9 @@ class IosReminderController(
         }
     }
 
-    // They share the limit, so a change to one can change what is left for the others.
-    override suspend fun schedule(reminder: Reminder) = sync()
-
-    override suspend fun cancel(id: Long) = sync()
-
     private fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
 
+    /** All of them, because they share the limit: a change to one can change what is left for the others. */
     private suspend fun sync() = syncs.withLock {
         val (repeating, daily) = observe().first().active().partition { it.repeat != null }
         val fixed = daily.flatMap { reminder -> reminder.triggers().map { reminder to it } }

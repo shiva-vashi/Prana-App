@@ -64,17 +64,9 @@ import kotlin.time.Duration.Companion.seconds
 class ReminderTest {
 
     private class FakeController(var allowed: Boolean) : ReminderController {
-        val scheduled = mutableMapOf<Long, Reminder>()
         override val skipsKeptDays = true
         override val limitsRepeats = false
         override suspend fun isAllowed() = allowed
-        override suspend fun schedule(reminder: Reminder) {
-            scheduled[reminder.id] = reminder
-        }
-
-        override suspend fun cancel(id: Long) {
-            scheduled -= id
-        }
     }
 
     private val start = LocalDate(2026, 12, 1)
@@ -107,7 +99,7 @@ class ReminderTest {
     // --- ViewModel ---
 
     @Test
-    fun addingWhenAllowed_savesAndSchedulesWithoutAsking() {
+    fun addingWhenAllowed_savesWithoutAsking() {
         val vm = viewModel()
         assertEquals(emptyList(), vm.state.value.reminders)
 
@@ -115,7 +107,6 @@ class ReminderTest {
         vm.onIntent(ReminderIntent.Add(LocalTime(19, 30)))
 
         assertEquals(listOf(six, Reminder(id = 2, time = LocalTime(19, 30))), repository.saved.value)
-        assertEquals(repository.saved.value.associateBy { it.id }, controller.scheduled)
         assertFalse(vm.state.value.asksPermission)
     }
 
@@ -135,7 +126,6 @@ class ReminderTest {
         vm.onIntent(ReminderIntent.PermissionAnswered)
 
         assertEquals(listOf(six), repository.saved.value)
-        assertEquals(mapOf(1L to six), controller.scheduled)
     }
 
     @Test
@@ -148,13 +138,12 @@ class ReminderTest {
 
         assertTrue(vm.state.value.wasRefused)
         assertEquals(listOf(six.copy(isOn = false)), repository.saved.value)
-        assertTrue(controller.scheduled.isEmpty())
 
         controller.allowed = true
         vm.onIntent(ReminderIntent.Resumed)
         assertFalse(vm.state.value.wasRefused)
         vm.onIntent(ReminderIntent.SetOn(six, true))
-        assertEquals(mapOf(1L to six), controller.scheduled)
+        assertEquals(listOf(six), repository.saved.value)
     }
 
     @Test
@@ -168,21 +157,21 @@ class ReminderTest {
     }
 
     @Test
-    fun changes_rescheduleOnlyWhenOn() {
+    fun changes_areSavedAndOnlyTheSwitchTurnsItOnOrOff() {
         repository.saved.value = listOf(six.copy(isOn = false))
         val vm = viewModel()
         vm.onIntent(ReminderIntent.SetTime(1, LocalTime(19, 30)))
         assertEquals(LocalTime(19, 30), repository.saved.value.single().time)
-        assertTrue(controller.scheduled.isEmpty())
+        assertFalse(repository.saved.value.single().isOn)
 
         vm.onIntent(ReminderIntent.SetOn(repository.saved.value.single(), true))
         vm.onIntent(ReminderIntent.ToggleDay(1, DayOfWeek.MONDAY))
-        assertEquals(DayOfWeek.entries.toSet() - DayOfWeek.MONDAY, controller.scheduled.getValue(1).days)
+        assertEquals(DayOfWeek.entries.toSet() - DayOfWeek.MONDAY, repository.saved.value.single().days)
         vm.onIntent(ReminderIntent.ToggleDay(1, DayOfWeek.MONDAY))
-        assertEquals(DayOfWeek.entries.toSet(), controller.scheduled.getValue(1).days)
+        assertEquals(DayOfWeek.entries.toSet(), repository.saved.value.single().days)
+        assertTrue(repository.saved.value.single().isOn)
 
         vm.onIntent(ReminderIntent.SetOn(six, false))
-        assertTrue(controller.scheduled.isEmpty())
         assertFalse(repository.saved.value.single().isOn)
     }
 
@@ -200,7 +189,7 @@ class ReminderTest {
         val vm = viewModel()
         assertEquals("Morning", vm.state.value.vows.single().name)
         vm.onIntent(ReminderIntent.SetVow(1, 1))
-        assertEquals(1L, controller.scheduled.getValue(1).vowId)
+        assertEquals(1L, repository.saved.value.single().vowId)
         assertFalse(vm.state.value.reminders.orEmpty().single().isOver)
 
         vows.close(vow.copy(id = 1, status = VowStatus.ENDED))
@@ -210,12 +199,11 @@ class ReminderTest {
     }
 
     @Test
-    fun deleting_alsoStopsIt() {
+    fun deleting_removesIt() {
         val vm = viewModel()
         vm.onIntent(ReminderIntent.Add(sixAm))
         vm.onIntent(ReminderIntent.Delete(1))
         assertTrue(repository.saved.value.isEmpty())
-        assertTrue(controller.scheduled.isEmpty())
     }
 
     @Test
@@ -234,7 +222,7 @@ class ReminderTest {
         listOf(ReminderIntent.Add(sixAm), ReminderIntent.Delete(1)).forEach {
             vm.onIntent(it)
             assertTrue(vm.state.value.saveFailed)
-            assertEquals(mapOf(1L to six), controller.scheduled)
+            assertEquals(listOf(six), repository.saved.value)
             vm.onIntent(ReminderIntent.MessageShown)
             assertFalse(vm.state.value.saveFailed)
         }
@@ -300,7 +288,7 @@ class ReminderTest {
         onNodeWithTag(ReminderTags.PURPOSE_PREFIX + 1).assertDoesNotExist()
         assertEquals(
             Reminder(1, isOn = true, LocalTime(18, 0), DayOfWeek.entries.toSet() - DayOfWeek.SUNDAY),
-            controller.scheduled[1],
+            repository.saved.value.single(),
         )
 
         onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).performClick()
@@ -333,7 +321,6 @@ class ReminderTest {
         onNodeWithText("AM").performClick()
         onNodeWithTag(ReminderTags.TIME_OK).performClick()
         assertEquals(LocalTime(9, 0), savedRepeat()?.until)
-        assertEquals(repository.saved.value.single(), controller.scheduled[1])
 
         onNodeWithTag(ReminderTags.REPEAT_PREFIX + 1).performScrollTo().performClick()
         assertNull(savedRepeat())
@@ -377,7 +364,7 @@ class ReminderTest {
         onNodeWithText("is left out once that day", substring = true).assertExists()
         onNodeWithText("Morning").performClick()
         onNodeWithText("For: Morning").assertExists()
-        assertEquals(1L, controller.scheduled.getValue(1).vowId)
+        assertEquals(1L, repository.saved.value.single().vowId)
     }
 
     @Test

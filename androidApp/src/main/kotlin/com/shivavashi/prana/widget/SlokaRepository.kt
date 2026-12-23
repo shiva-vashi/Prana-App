@@ -5,6 +5,7 @@ import android.util.JsonReader
 import androidx.core.content.edit
 import com.shivavashi.prana.R
 import java.io.InputStreamReader
+import kotlin.time.Clock
 
 /**
  * Reads verses from the bundled `res/raw/gita_en.json` (an object keyed
@@ -16,18 +17,18 @@ import java.io.InputStreamReader
  * loaded whole: one pass collects the keys, a second reads only the chosen verse.
  * Call it off the main thread.
  */
-class SlokaRepository(private val context: Context) {
+class SlokaRepository(private val context: Context, private val clock: Clock) {
 
     private val prefs = context.getSharedPreferences(GitaWidgetPrefs.NAME, Context.MODE_PRIVATE)
 
     /** Picks a random verse other than the last one shown, and records it as showing now. */
-    fun nextSloka(nowMillis: Long = System.currentTimeMillis()): Sloka? {
+    fun nextSloka(): Sloka? {
         val key = SlokaPicker.pick(readKeys(), prefs.getString(KEY_LAST, null))
         val sloka = key?.let(::readSloka)
         if (sloka != null) {
             prefs.edit {
                 putString(KEY_LAST, key)
-                putLong(KEY_CHANGED_AT, nowMillis)
+                putLong(KEY_CHANGED_AT, clock.now().toEpochMilliseconds())
             }
         }
         return sloka

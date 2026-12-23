@@ -78,7 +78,7 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `observe()` | `Flow<List<Reminder>>` | Earliest time first |
-| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` schedules it |
+| `save(reminder)` | `Outcome<Long>` | Its id; id 0 adds one. Only stores it; the `ReminderController` follows what is saved |
 | `delete(id)` | `Outcome<Unit>` | |
 
 ## `VowsRepository` (`:core:domain`)
@@ -177,14 +177,13 @@ interface ReminderController {
     suspend fun isAllowed(): Boolean
     val skipsKeptDays: Boolean
     val limitsRepeats: Boolean
-    suspend fun schedule(reminder: Reminder)
-    suspend fun cancel(id: Long)
 }
 ```
 
 Android binds `AndroidReminderController` in `PranaApplication` (`androidReminderModule`);
 iOS binds `IosReminderController` in `MainViewController` (`iosReminderModule`).
-Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app runs.
+Both have `keepInStep()`, which the same place starts: it follows the saved reminders while the app
+runs, and nothing else sets them when they change.
 `isAllowed()` can change at any time in the phone's settings, so the page checks it
 whenever it is shown.
 

@@ -9,11 +9,14 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import com.shivavashi.prana.R
+import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.isPastItsHours
 import com.shivavashi.prana.domain.usecase.nextReminder
 import com.shivavashi.prana.feature.reminder.ReminderController
+import com.shivavashi.prana.feature.reminder.follow
+import com.shivavashi.prana.feature.reminder.logFailure
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.openAppIntent
 import kotlinx.coroutines.flow.first
@@ -27,20 +30,21 @@ import kotlin.time.Instant
 
 /** Binds the Android reminders; [com.shivavashi.prana.PranaApplication] adds it to the graph. */
 val androidReminderModule = module {
-    single { AndroidReminderController(androidContext(), get(), get(), get()) } bind ReminderController::class
+    single { AndroidReminderController(androidContext(), get(), get(), get(), get()) } bind ReminderController::class
 }
 
 /**
  * The reminders on Android: one inexact alarm for each, which needs no exact-alarm permission.
  * [ReminderReceiver] shows the notification and sets that reminder's next alarm;
  * [ReminderRescheduleReceiver] sets them all again whenever Android drops them or the clock moves;
- * [keepInStep] follows every other change, such as a restored backup or a sankalpa that is no longer over.
+ * [keepInStep] follows every change, such as an edit, a restored backup or a sankalpa that is no longer over.
  */
 class AndroidReminderController(
     context: Context,
     private val observe: ObserveRemindersUseCase,
     private val clock: Clock,
     private val timeZone: TimeZoneProvider,
+    private val logger: AppLogger,
 ) : ReminderController {
 
     private val context = context.applicationContext
@@ -60,12 +64,13 @@ class AndroidReminderController(
     override suspend fun isAllowed(): Boolean = notifications.areNotificationsEnabled() &&
         notifications.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
-    override suspend fun schedule(reminder: Reminder) {
-        setAlarm(reminder.id, next(reminder))
+    /** Sets the alarm of [reminder], in place of the one set for the same id before. */
+    internal fun schedule(reminder: Reminder, at: Instant = next(reminder)) {
+        setAlarm(reminder.id, at)
         scheduled[reminder.id] = reminder
     }
 
-    override suspend fun cancel(id: Long) {
+    internal fun cancel(id: Long) {
         alarms.cancel(alarmIntent(id))
         alarmTimes.edit { remove(id.toString()) }
         scheduled -= id
@@ -83,16 +88,24 @@ class AndroidReminderController(
      * Sets every alarm once, then goes on setting and removing them as the reminders and sankalpas change.
      * An alarm that is already right is left alone: it may be due but held back by Android, and setting it
      * for the next time would skip it. The first time, that is known only from [alarmTimes].
+     *
+     * An alarm that can't be set is logged. It holds up no other, and is tried again with the next change.
      */
-    suspend fun keepInStep() = observe().collect { items ->
-        val active = items.filter { it.isActive }.map { it.reminder }
-        val ids = active.map { it.id }.toSet()
-        // The scheduled ones too: a deleted reminder is no longer in the list.
-        (scheduled.keys + items.map { it.reminder.id } - ids).forEach { cancel(it) }
-        active.filter { scheduled[it.id] != it }.forEach { reminder ->
-            val waiting = if (reminder.id in scheduled) null else waitingAlarm(reminder)
-            schedule(reminder)
-            if (waiting != null) setAlarm(reminder.id, waiting)
+    suspend fun keepInStep() {
+        // Only then: later on, alarmTimes may still have the time from before an edit that failed.
+        var isFirstTime = true
+        observe().follow(logger) { items ->
+            val active = items.filter { it.isActive }.map { it.reminder }
+            val ids = active.map { it.id }.toSet()
+            // The scheduled ones too: a deleted reminder is no longer in the list.
+            (scheduled.keys + items.map { it.reminder.id } - ids).forEach { logger.logFailure { cancel(it) } }
+            active.filter { scheduled[it.id] != it }.forEach { reminder ->
+                logger.logFailure {
+                    val waiting = if (isFirstTime && reminder.id !in scheduled) waitingAlarm(reminder) else null
+                    schedule(reminder, waiting ?: next(reminder))
+                }
+            }
+            isFirstTime = false
         }
     }
 
@@ -103,7 +116,7 @@ class AndroidReminderController(
 
     /** Sets every alarm again from what is saved, and removes those of reminders that are off or over. */
     suspend fun reschedule() = observe().first().forEach {
-        if (it.isActive) schedule(it.reminder) else cancel(it.reminder.id)
+        logger.logFailure { if (it.isActive) schedule(it.reminder) else cancel(it.reminder.id) }
     }
 
     /** The alarm of the reminder [id] went off: set its next one, then show it if it still makes sense. */

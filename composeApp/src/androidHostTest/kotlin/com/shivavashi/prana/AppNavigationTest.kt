@@ -35,7 +35,6 @@ import com.shivavashi.prana.feature.widget.GitaWidgetController
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import com.shivavashi.prana.feature.widget.WidgetTags
 import com.shivavashi.prana.home.HomeTags
-import com.shivavashi.prana.model.Reminder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
@@ -382,13 +381,11 @@ class AppNavigationTest {
     }
 }
 
-/** A reminder that is allowed and schedules nothing. */
+/** Reminders are allowed, and none is shown. */
 private class StubReminderController : ReminderController {
     override suspend fun isAllowed() = true
     override val skipsKeptDays = true
     override val limitsRepeats = false
-    override suspend fun schedule(reminder: Reminder) = Unit
-    override suspend fun cancel(id: Long) = Unit
 }
 
 /** A widget controller with one verse, standing in for the Android one. */

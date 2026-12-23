@@ -2,26 +2,42 @@ package com.shivavashi.prana.widget
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.res.Resources
+import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
-import com.shivavashi.prana.common.dispatcher.DefaultDispatcherProvider
+import com.shivavashi.prana.common.dispatcher.DispatcherProvider
+import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
 import com.shivavashi.prana.feature.widget.RefreshInterval
 import com.shivavashi.prana.feature.widget.WidgetTheme
+import com.shivavashi.prana.testing.FakeClock
+import com.shivavashi.prana.testing.RecordingLogger
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,6 +45,8 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** The Gita widget's Android side: verse storage, settings, rendering and the app's controller. */
 @RunWith(RobolectricTestRunner::class)
@@ -38,6 +56,21 @@ class GitaWidgetTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
     private val sloka = Sloka(2, 47, "You have a right to your actions.", "On duty.", "karmaṇi — in action")
+
+    private val clock = FakeClock(Instant.parse("2026-12-22T06:00:00Z"))
+    private val recorder = RecordingLogger()
+
+    /** The main thread stays the test's own, so it waits for the work of a broadcast. */
+    private val dispatchers = object : DispatcherProvider {
+        override val main: CoroutineDispatcher = Dispatchers.Unconfined
+        override val default: CoroutineDispatcher = Dispatchers.Default
+        override val io: CoroutineDispatcher = Dispatchers.IO
+    }
+
+    private fun controller(context: Context = this.context) = AndroidGitaWidgetController(context, dispatchers, clock)
+
+    @After
+    fun tearDown() = stopKoin()
 
     @Before
     fun clearPrefs() {
@@ -50,7 +83,7 @@ class GitaWidgetTest {
     private fun showing(key: String): Sloka {
         context.getSharedPreferences(GitaWidgetPrefs.NAME, Context.MODE_PRIVATE).edit()
             .putString("last_key", key).commit()
-        return assertNotNull(SlokaRepository(context).currentSloka())
+        return assertNotNull(SlokaRepository(context, clock).currentSloka())
     }
 
     @Test
@@ -77,7 +110,7 @@ class GitaWidgetTest {
 
     @Test
     fun repository_firstCurrentPicksAVerseAndKeepsIt() {
-        val repository = SlokaRepository(context)
+        val repository = SlokaRepository(context, clock)
         assertNull(repository.lastChangedMillis())
         val first = assertNotNull(repository.currentSloka())
         // Every bundled verse has a translation, but not every one has notes.
@@ -89,11 +122,12 @@ class GitaWidgetTest {
 
     @Test
     fun repository_nextNeverRepeatsAndRecordsTime() {
-        val repository = SlokaRepository(context)
-        val first = assertNotNull(repository.nextSloka(nowMillis = 1_000L))
-        val second = assertNotNull(repository.nextSloka(nowMillis = 2_000L))
+        val repository = SlokaRepository(context, clock)
+        val first = assertNotNull(repository.nextSloka())
+        clock.time += 1.minutes
+        val second = assertNotNull(repository.nextSloka())
         assertNotEquals(first.reference, second.reference)
-        assertEquals(2_000L, repository.lastChangedMillis())
+        assertEquals(clock.time.toEpochMilliseconds(), repository.lastChangedMillis())
         assertEquals(second, repository.currentSloka())
     }
 
@@ -194,51 +228,158 @@ class GitaWidgetTest {
         )
     }
 
-    // --- GitaWidgetProvider.renderAll ---
+    // --- GitaWidgetProvider ---
 
     private fun placeWidget() {
         shadowOf(AppWidgetManager.getInstance(context))
             .bindAppWidgetId(1, ComponentName(context, GitaWidgetProvider::class.java))
     }
 
+    private fun startApp(widget: AndroidGitaWidgetController = controller()) {
+        startKoin {
+            modules(
+                module {
+                    single<DispatcherProvider> { dispatchers }
+                    single<AppLogger> { recorder }
+                    single { widget }
+                },
+            )
+        }
+    }
+
+    /** Sends [action] to the widget as Android does, and waits until the broadcast has finished. */
+    private fun broadcast(action: String) {
+        var isFinished = false
+        // Android calls the last receiver of an ordered broadcast once the ones before it have finished.
+        val last = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                isFinished = true
+            }
+        }
+        val intent = Intent(context, GitaWidgetProvider::class.java).setAction(action)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(1))
+        context.sendOrderedBroadcast(intent, null, last, null, 0, null, null)
+        val end = System.nanoTime() + 5_000_000_000
+        while (!isFinished && System.nanoTime() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        assertTrue(isFinished, "The broadcast never finished")
+    }
+
+    private fun shownReference(): String = shadowOf(AppWidgetManager.getInstance(context))
+        .getViewFor(1).text(R.id.gita_reference).text.toString()
+
     @Test
-    fun renderAll_noWidgetPlaced_doesNothing() {
-        GitaWidgetProvider.renderAll(context, GitaWidgetProvider.Advance.ALWAYS)
-        assertNull(SlokaRepository(context).lastChangedMillis())
+    fun wakeUp_beforeTheIntervalHasPassed_keepsTheVerse() {
+        placeWidget()
+        startApp()
+        val shown = assertNotNull(SlokaRepository(context, clock).nextSloka())
+        clock.time += 10.minutes
+
+        broadcast(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+
+        assertEquals("Bhagavad Gita ${shown.reference}", shownReference())
     }
 
     @Test
-    fun renderAll_justChanged_keepsVerseForNeverAndIfDue() {
+    fun wakeUp_onceTheIntervalHasPassed_movesOn() {
         placeWidget()
-        val repository = SlokaRepository(context)
-        val shown = repository.nextSloka(nowMillis = System.currentTimeMillis())
+        startApp()
+        val repository = SlokaRepository(context, clock)
+        val shown = assertNotNull(repository.nextSloka())
+        clock.time += 30.minutes
 
-        GitaWidgetProvider.renderAll(context, GitaWidgetProvider.Advance.NEVER)
-        GitaWidgetProvider.renderAll(context, GitaWidgetProvider.Advance.IF_DUE)
+        broadcast(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
 
-        assertEquals(shown, repository.currentSloka())
+        val next = assertNotNull(repository.currentSloka())
+        assertNotEquals(shown, next)
+        assertEquals("Bhagavad Gita ${next.reference}", shownReference())
     }
 
     @Test
-    fun renderAll_always_movesOn() {
+    fun nextButton_movesOnAtOnce() {
         placeWidget()
-        val repository = SlokaRepository(context)
-        val shown = repository.nextSloka(nowMillis = System.currentTimeMillis())
+        startApp()
+        val repository = SlokaRepository(context, clock)
+        val shown = repository.nextSloka()
 
-        GitaWidgetProvider.renderAll(context, GitaWidgetProvider.Advance.ALWAYS)
+        broadcast(ACTION_NEXT)
 
         assertNotEquals(shown, repository.currentSloka())
+        assertEquals(emptyList(), recorder.errors)
     }
 
     @Test
-    fun renderAll_ifDueLongAgo_movesOn() {
+    fun nextButton_withoutAWidget_picksNoVerse() {
+        startApp()
+        broadcast(ACTION_NEXT)
+        assertNull(SlokaRepository(context, clock).lastChangedMillis())
+    }
+
+    @Test
+    fun aDrawThatFails_isLoggedAndFinishesTheBroadcast() {
         placeWidget()
-        val repository = SlokaRepository(context)
-        val shown = repository.nextSloka(nowMillis = 0L)
+        val broken = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = this
+            override fun getResources(): Resources = error("no verses")
+        }
+        startApp(controller(broken))
 
-        GitaWidgetProvider.renderAll(context, GitaWidgetProvider.Advance.IF_DUE)
+        broadcast(ACTION_NEXT)
 
-        assertNotEquals(shown, repository.currentSloka())
+        assertEquals(listOf("no verses"), recorder.errors.map { it?.message })
+    }
+
+    @Test
+    fun onUpdate_outsideABroadcast_stillDraws() {
+        placeWidget()
+        startApp()
+
+        GitaWidgetProvider().onUpdate(context, AppWidgetManager.getInstance(context), intArrayOf(1))
+
+        val end = System.nanoTime() + 5_000_000_000
+        while (SlokaRepository(context, clock).lastChangedMillis() == null && System.nanoTime() < end) Thread.sleep(5)
+        assertNotNull(SlokaRepository(context, clock).lastChangedMillis())
+    }
+
+    @Test
+    fun tappingTheWidget_opensTheAppAsTheLauncherDoes() {
+        render(GitaWidgetSettings()).performClick()
+
+        val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, opened.component?.className)
+        // So an open app comes back on the page it was on.
+        assertEquals(Intent.ACTION_MAIN, opened.action)
+        assertEquals(setOf(Intent.CATEGORY_LAUNCHER), opened.categories)
+    }
+
+    /** Lets a second redraw start while the first reads the verses, unless something keeps them apart. */
+    @Test
+    fun redraws_fromTheWidgetAndTheApp_neverOverlap() = runBlocking {
+        placeWidget()
+        val readers = AtomicInteger()
+        val most = AtomicInteger()
+        val slow = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = this
+            override fun getResources(): Resources {
+                most.accumulateAndGet(readers.incrementAndGet(), ::maxOf)
+                Thread.sleep(20)
+                readers.decrementAndGet()
+                return super.getResources()
+            }
+        }
+        val widget = controller(slow)
+
+        coroutineScope {
+            repeat(3) {
+                launch { widget.redraw(GitaWidgetProvider.Advance.ALWAYS, intArrayOf(1)) }
+                launch { widget.nextVerse() }
+                launch { widget.updateSettings { it.copy(showExplanation = !it.showExplanation) } }
+            }
+        }
+
+        assertEquals(1, most.get())
     }
 
     // --- AndroidGitaWidgetController ---
@@ -246,7 +387,7 @@ class GitaWidgetTest {
     @Test
     fun controller_updateSettings_publishesAndSaves() = runBlocking {
         placeWidget()
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
         val dark = GitaWidgetSettings(theme = WidgetTheme.DARK, interval = RefreshInterval.DAILY)
 
         controller.updateSettings { dark }
@@ -257,7 +398,7 @@ class GitaWidgetTest {
 
     @Test
     fun controller_quickChanges_areAllSavedInOrder() = runBlocking {
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
         // Often enough that saves on several threads would overtake each other.
         repeat(100) { round ->
             val isOn = round % 2 == 0
@@ -280,7 +421,7 @@ class GitaWidgetTest {
     @Test
     fun controller_nextVerse_becomesTheCurrentVerse() = runBlocking {
         placeWidget()
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
         val current = assertNotNull(controller.currentVerse())
 
         val next = assertNotNull(controller.nextVerse())
@@ -292,7 +433,7 @@ class GitaWidgetTest {
     @Test
     fun controller_launcherWithoutPinning_cannotAdd() {
         shadowOf(AppWidgetManager.getInstance(context)).setRequestPinAppWidgetSupported(false)
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
 
         val added = controller.requestAddToHomeScreen()
 
@@ -303,7 +444,7 @@ class GitaWidgetTest {
     @Test
     fun controller_launcherWithPinning_asksToAdd() {
         shadowOf(AppWidgetManager.getInstance(context)).setRequestPinAppWidgetSupported(true)
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
 
         val added = controller.requestAddToHomeScreen()
 
@@ -315,7 +456,7 @@ class GitaWidgetTest {
     fun controller_widgetAlreadyPlaced_doesNotPinAnother() {
         val shadow = shadowOf(AppWidgetManager.getInstance(context))
         shadow.setRequestPinAppWidgetSupported(true)
-        val controller = AndroidGitaWidgetController(context, DefaultDispatcherProvider())
+        val controller = controller()
         assertFalse(controller.isOnHomeScreen())
 
         placeWidget()
@@ -323,5 +464,10 @@ class GitaWidgetTest {
         assertTrue(controller.isOnHomeScreen())
         assertTrue(controller.requestAddToHomeScreen())
         assertEquals(1, GitaWidgetProvider.widgetIds(context).size)
+    }
+
+    private companion object {
+        /** What the ↻ button sends. */
+        const val ACTION_NEXT = "com.shivavashi.prana.widget.GITA_NEXT"
     }
 }

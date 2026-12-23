@@ -29,7 +29,8 @@ class PranaApplication : Application() {
 
     /**
      * At every process start, because Android drops the alarms without telling the app when the user
-     * force-stops it. A failure is logged: it must not close the app each time it opens.
+     * force-stops it. `keepInStep` logs its own failures and goes on; anything beyond that is logged here, because
+     * it must not close the app each time it opens.
      */
     private fun keepRemindersInStep(koin: Koin) {
         val logger = koin.get<AppLogger>()

@@ -9,12 +9,13 @@ import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
-import com.shivavashi.prana.MainActivity
 import com.shivavashi.prana.R
 import com.shivavashi.prana.feature.widget.GitaWidgetSettings
-import com.shivavashi.prana.feature.widget.RefreshPolicy
 import com.shivavashi.prana.feature.widget.WidgetTheme
-import java.util.concurrent.Executors
+import com.shivavashi.prana.openAppIntent
+import com.shivavashi.prana.runAsync
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * Home-screen widget that shows a Bhagavad Gita verse.
@@ -24,65 +25,36 @@ import java.util.concurrent.Executors
  * may delay it). Each wake-up moves to a new verse only once the interval chosen
  * on the app's Gita widget page has passed. The ↻ button shows a new verse at
  * once, and tapping the verse opens the app. Theme and which parts of the verse
- * show come from [GitaWidgetPrefs].
+ * show come from [GitaWidgetPrefs]. [AndroidGitaWidgetController] does the drawing.
  */
-class GitaWidgetProvider : AppWidgetProvider() {
+class GitaWidgetProvider :
+    AppWidgetProvider(),
+    KoinComponent {
+    private val widget: AndroidGitaWidgetController by inject()
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-        refreshAsync(context, appWidgetIds, Advance.IF_DUE)
+        refresh(appWidgetIds, Advance.IF_DUE)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_NEXT) refreshAsync(context, widgetIds(context), Advance.ALWAYS)
+        if (intent.action == ACTION_NEXT) refresh(widgetIds(context), Advance.ALWAYS)
     }
 
-    /** Reads the verse off the main thread (the JSON file is about 1 MB), then updates every widget. */
-    private fun refreshAsync(context: Context, appWidgetIds: IntArray, advance: Advance) {
-        if (appWidgetIds.isEmpty()) return
-        // Null when called outside a broadcast (e.g. a test host calling onUpdate directly).
-        val pending: PendingResult? = goAsync()
-        val appContext = context.applicationContext
-        executor.execute {
-            try {
-                render(appContext, appWidgetIds, advance)
-            } finally {
-                pending?.finish()
-            }
-        }
+    private fun refresh(appWidgetIds: IntArray, advance: Advance) {
+        if (appWidgetIds.isNotEmpty()) runAsync { widget.redraw(advance, appWidgetIds) }
     }
 
     /** Whether a redraw moves on to a new verse. */
-    enum class Advance { NEVER, IF_DUE, ALWAYS }
+    enum class Advance { IF_DUE, ALWAYS }
 
     companion object {
         private const val ACTION_NEXT = "com.shivavashi.prana.widget.GITA_NEXT"
-        private val executor = Executors.newSingleThreadExecutor()
 
         fun widgetIds(context: Context): IntArray = AppWidgetManager.getInstance(context)
             .getAppWidgetIds(ComponentName(context, GitaWidgetProvider::class.java))
 
-        /** Redraws every placed widget with the saved settings. Blocking: call it off the main thread. */
-        fun renderAll(context: Context, advance: Advance = Advance.NEVER) {
-            val ids = widgetIds(context)
-            if (ids.isNotEmpty()) render(context, ids, advance)
-        }
-
-        private fun render(context: Context, appWidgetIds: IntArray, advance: Advance) {
-            val settings = GitaWidgetPrefs(context).load()
-            val repository = SlokaRepository(context)
-            val moveOn = when (advance) {
-                Advance.NEVER -> false
-                Advance.ALWAYS -> true
-                Advance.IF_DUE ->
-                    RefreshPolicy.isDue(repository.lastChangedMillis(), System.currentTimeMillis(), settings.interval)
-            }
-            val sloka = if (moveOn) repository.nextSloka() else repository.currentSloka()
-            val manager = AppWidgetManager.getInstance(context)
-            appWidgetIds.forEach { id -> manager.updateAppWidget(id, views(context, sloka, settings)) }
-        }
-
-        /** The widget's views for [sloka] with [settings]; internal for tests. */
+        /** The widget's views for [sloka] with [settings]. */
         internal fun views(context: Context, sloka: Sloka?, settings: GitaWidgetSettings): RemoteViews =
             RemoteViews(context.packageName, R.layout.widget_gita).apply {
                 if (sloka != null) {
@@ -134,13 +106,6 @@ class GitaWidgetProvider : AppWidgetProvider() {
         }
 
         private class Palette(val background: Int, val text: Int, val accent: Int)
-
-        private fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
 
         private fun nextIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
             context,

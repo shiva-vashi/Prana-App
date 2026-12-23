@@ -301,6 +301,13 @@ workflow.
 - "Days left", the pace per day and "Ended" of a group move on at midnight and when you return to the app. Before,
   a page left open kept showing the day before until something was counted or changed.
 - **New group** opened from a count's page refuses the name of a group you already have, as on the Japa page.
+- Reminders keep following your changes after an error. Before, one alarm that couldn't be set stopped it until the app
+  was started again, and on iOS an error could close the app. An error is now logged, holds up no other reminder and is
+  tried again with the next change.
+- Only one part of the app sets reminders now: it follows what is saved. Before, the Reminders page set them too, even
+  for a sankalpa that is over.
+- An error while the Gita widget is drawn is logged and no longer closes the app. A change on the Gita widget page and
+  the widget's own update can't overlap any more, and tapping the widget brings an open app back on the page it was on.
 - A database error no longer closes the app. A failed read is tried again until it works, a failed read of
   the last Breathe choices falls back to the usual ones, and an alarm of a reminder or silence that fails is
   dropped. Every one of them, and every failed save, is now logged, without any titles or notes.
