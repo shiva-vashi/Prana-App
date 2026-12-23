@@ -2,6 +2,8 @@
 <resources>
     <!-- The row of icons on Home, and the page to choose them. -->
     <string name="shortcuts_title">Shortcuts</string>
+    <!-- Screen readers say it for touching and holding a shortcut on Home. -->
+    <string name="shortcuts_edit">Edit shortcuts</string>
     <string name="shortcuts_hint">Choose up to %1$s for Home.</string>
     <string name="shortcuts_order">On Home, in this order</string>
     <string name="shortcuts_none">None chosen yet.</string>

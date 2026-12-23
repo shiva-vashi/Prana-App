@@ -5,10 +5,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
@@ -149,10 +151,17 @@ class ShortcutsScreensTest {
 
     @Test
     fun theRow_opensAShortcut() = runComposeUiTest {
-        setContent { ShortcutRow(all.take(2), onOpen = { sent += it.id }) }
+        setContent { ShortcutRow(all.take(2), onOpen = { sent += it.id }, onEdit = { sent += "edit" }) }
         onNodeWithText("Name b", substring = true).assertExists()
         onNodeWithTag(ShortcutsTags.HOME_PREFIX + "b").performClick()
         assertEquals<List<Any>>(listOf("b"), sent)
+    }
+
+    @Test
+    fun touchingAndHoldingAShortcut_opensTheEditPageOnly() = runComposeUiTest {
+        setContent { ShortcutRow(all.take(2), onOpen = { sent += it.id }, onEdit = { sent += "edit" }) }
+        onNodeWithTag(ShortcutsTags.HOME_PREFIX + "b").performTouchInput { longClick() }
+        assertEquals<List<Any>>(listOf("edit"), sent)
     }
 
     @Test

@@ -2,6 +2,7 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="shortcuts_title">షార్ట్‌కట్‌లు</string>
+    <string name="shortcuts_edit">షార్ట్‌కట్‌లు మార్చండి</string>
     <string name="shortcuts_hint">హోమ్ కోసం %1$s వరకు ఎంచుకోండి.</string>
     <string name="shortcuts_order">హోమ్‌లో, ఈ క్రమంలో</string>
     <string name="shortcuts_none">ఇంకా ఏదీ ఎంచుకోలేదు.</string>

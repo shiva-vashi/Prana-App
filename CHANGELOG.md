@@ -12,8 +12,8 @@ workflow.
 - **Home shows today:** the Japa tile shows today's japa and malas over all counts, and the Sankalpa tile the actions left
   today.
 - **Shortcuts on Home** (new `:feature:shortcuts` module): a row of up to 5 small icons above the tiles. **More →
-  Edit shortcuts** chooses them and their order from every page of the app, each of your counts, groups and active
-  sankalpas, and each breathing rhythm, such as Om or Box breath, which opens ready to start. At first they are the
+  Edit shortcuts**, or touching and holding a shortcut, chooses them and their order from every page of the app, each
+  of your counts, groups and active sankalpas, and each breathing rhythm, such as Om or Box breath, which opens ready to start. At first they are the
   last count, the silence insights and the reminders. A shortcut goes away with its count, group or sankalpa. The last count is in `lastCountedEntity`
   (migration `18.sqm`, schema version 19), the choice in `shortcutsEntity` (migration `19.sqm`, schema version 20), and
   both are in backup files. **Settings → Shortcuts on Home** hides the row and keeps the choice (`showShortcuts`,

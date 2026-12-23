@@ -104,7 +104,12 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             val today by koinViewModel<HomeViewModel>().today.collectAsStateWithLifecycle()
             HomeScreen(
                 tiles = homeTiles(navController, japaStatus(today.japa), sankalpaStatus(today.actionsLeft)),
-                shortcuts = { HomeShortcuts(onOpen = { navController.navigate(it.route) }) },
+                shortcuts = {
+                    HomeShortcuts(
+                        onOpen = { navController.navigate(it.route) },
+                        onEdit = { navController.navigate(EditShortcutsRoute) { launchSingleTop = true } },
+                    )
+                },
             )
         }
         counterSection(navController, onOpenMore = { navController.navigate(MoreRoute) }, onBackFromList = back)

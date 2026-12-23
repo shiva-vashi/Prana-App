@@ -253,11 +253,11 @@ one `HomeTile`. A tile's `status`, such as today's japa, replaces its subtitle. 
 ## Entry points of the shortcuts (`:feature:shortcuts`)
 
 ```kotlin
-@Composable fun HomeShortcuts(onOpen: (AppShortcut) -> Unit)
+@Composable fun HomeShortcuts(onOpen: (AppShortcut) -> Unit, onEdit: () -> Unit)
 fun NavGraphBuilder.shortcutsSection(onBack: () -> Unit)
 ```
 
-Route: `EditShortcutsRoute`, which opens from More. What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
+Route: `EditShortcutsRoute`, which opens from More, or by touching and holding a shortcut on Home (`onEdit`). What can be chosen comes from every `ShortcutSource` (`:core:designsystem`) in Koin:
 
 ```kotlin
 interface ShortcutSource {

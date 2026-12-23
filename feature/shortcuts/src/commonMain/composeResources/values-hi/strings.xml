@@ -2,6 +2,7 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="shortcuts_title">शॉर्टकट</string>
+    <string name="shortcuts_edit">शॉर्टकट बदलें</string>
     <string name="shortcuts_hint">होम के लिए %1$s तक चुनें।</string>
     <string name="shortcuts_order">होम पर, इसी क्रम में</string>
     <string name="shortcuts_none">अभी कोई नहीं चुना गया।</string>
