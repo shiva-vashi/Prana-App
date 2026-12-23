@@ -885,6 +885,12 @@ $core = @(
     @{ Name = 'Open the group again'; Do = 'tap'; Arg = $group; Expect = 'Completed (1)' }
     @{ Name = 'Show completed counts'; Do = 'tap'; Arg = '^▸ Completed'; Expect = "=$count", '✓ Completed' }
     @{ Name = 'Finished count is locked'; Do = 'tap'; Arg = $count; Expect = 'this count is locked' }
+    @{ Name = 'Its settings'; Do = 'tap'; Arg = 'Settings'; Expect = '=Goal (empty = none)' }
+    @{ Name = 'Type a higher goal'; Do = 'type'; Arg = 'Goal (empty = none)', '200'; Expect = '=200' }
+    @{ Name = 'A higher goal unlocks it'; Do = 'tap'; Arg = 'Save'; Expect = '=109', '=Add one'; Absent = 'this count is locked' }
+    @{ Name = 'Its settings again'; Do = 'tap'; Arg = 'Settings'; Expect = '=Goal (empty = none)' }
+    @{ Name = 'Type the goal from before'; Do = 'type'; Arg = 'Goal (empty = none)', '109'; Expect = '=109' }
+    @{ Name = 'The goal is reached again'; Do = 'tap'; Arg = 'Save'; Expect = '=109', 'Goal reached' }
     @{ Name = 'Back to the group'; Do = 'back'; Expect = 'Completed (1)' }
     @{ Name = 'Back to list'; Do = 'back'; Expect = '=109 / 1,000 japa' }
     @{ Name = 'Group options for reset'; Do = 'menuFor'; Arg = $group, 'Group options'; Expect = '=Reset all to 0' }

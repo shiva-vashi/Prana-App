@@ -83,7 +83,13 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     }
 
     override suspend fun updateCountSettings(id: Long, settings: CountSettings) = update(id) {
-        it.copy(goal = settings.goal, view = settings.view, sound = settings.sound, haptics = settings.haptics)
+        it.copy(
+            goal = settings.goal,
+            view = settings.view,
+            sound = settings.sound,
+            haptics = settings.haptics,
+            completedAt = it.completedAt.takeIf { _ -> settings.goal?.let { goal -> goal <= it.done } == true },
+        )
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = write {

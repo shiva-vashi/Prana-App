@@ -27,8 +27,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * MVI holder for one count's counter screen. An open dialog comes back after the system closed the app, so that what
- * was typed in it can too.
+ * MVI holder for one count's counter screen. An open dialog comes back after the system closed the app; of what was
+ * typed, only the group form keeps it.
  */
 @Suppress("LongParameterList")
 class CounterViewModel(

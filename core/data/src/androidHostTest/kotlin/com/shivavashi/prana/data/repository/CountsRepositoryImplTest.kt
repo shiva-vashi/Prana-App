@@ -18,7 +18,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -126,6 +128,21 @@ class CountsRepositoryImplTest {
         repository.undoReset(id, 5000)
         assertEquals(5002, repository.observeCount(id).first()!!.done)
         assertEquals(5002, recorded(id))
+    }
+
+    @Test
+    fun aHigherGoalOrNone_opensALockedCountAgain() = runTest {
+        suspend fun isLockedAfter(goal: Int?): Boolean {
+            val id = newCount(goal = 3)
+            repository.setDone(id, 3)
+            repository.completeReached()
+            repository.updateCountSettings(id, CountSettings(goal, null, null, null))
+            return repository.observeCount(id).first()!!.isCompleted
+        }
+        assertTrue(isLockedAfter(goal = 3))
+        assertTrue(isLockedAfter(goal = 2))
+        assertFalse(isLockedAfter(goal = 4))
+        assertFalse(isLockedAfter(goal = null))
     }
 
     @Test

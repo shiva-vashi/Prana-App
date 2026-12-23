@@ -27,7 +27,7 @@ data class Count(
     /** When the count was locked: its goal was reached and the user went back to the list. */
     val completedAt: Instant? = null,
 ) {
-    /** Locked: no more counting, editing or resetting. */
+    /** Locked: no more counting, correcting or resetting, until its goal is raised or its group is reset. */
     val isCompleted: Boolean get() = completedAt != null
 
     val isGoalReached: Boolean get() = goal != null && done >= goal
