@@ -70,7 +70,7 @@ build.
   `"42%"`). Don't use `%%` or `%d`.
 - **Apostrophes and quotes:** write them plainly (`doesn't`). Compose resources don't
   unescape `\'` the way Android's own resources do, so a backslash shows on screen.
-- **Not translated:** test tags, log messages, analytics event names, URLs, the app
+- **Not translated:** test tags, log messages, URLs, the app
   name and library names stay in Kotlin (`AppInfo`, `TestTags`).
 - **Privacy policy:** its text is in the `strings.xml` of `:feature:settings` (`privacy_*`). Keep it in sync with
   [privacy-policy.md](../privacy-policy.md).

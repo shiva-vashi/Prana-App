@@ -4,7 +4,7 @@ import com.shivavashi.prana.common.logging.AppLogger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class AnalyticsTest {
+class CrashReportingLoggerTest {
 
     private class RecordingLogger : AppLogger {
         val lines = mutableListOf<String>()
@@ -63,16 +63,9 @@ class AnalyticsTest {
     }
 
     @Test
-    fun debugTracker_logsEventNames_noOpDropsThem() {
-        val logger = RecordingLogger()
-        DebugAnalyticsTracker(logger).track(AnalyticsEvent.CounterOpened)
-        NoOpAnalyticsTracker().track(AnalyticsEvent.SessionCompleted)
-        NoOpCrashReporter().apply {
-            recordException(IllegalStateException())
-            log("ignored")
-            setKey("k", "v")
-        }
-        assertEquals(listOf("D Analytics counter_opened"), logger.lines)
-        assertEquals("session_completed", AnalyticsEvent.SessionCompleted.name)
+    fun noOpReporter_dropsEverything() = NoOpCrashReporter().run {
+        recordException(IllegalStateException())
+        log("ignored")
+        setKey("k", "v")
     }
 }

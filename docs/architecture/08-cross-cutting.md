@@ -107,12 +107,12 @@ test dispatcher. SQLDelight flows map on `io`.
 | Email, rate, open link | `PlatformActions.android.kt` in `:feature:settings` | `PlatformActions.ios.kt` |
 | Choosing a backup file | `BackupFilePicker.android.kt` in `:feature:settings` | `BackupFilePicker.ios.kt` |
 
-## Logging, analytics and crash reporting
+## Logging and crash reporting
 
 `AppLogger` is the logging interface. `StorageAccess`, `runAsync` and `keepInStep` log failures with it: the exception
-only, never titles, notes or other user content. `AnalyticsTracker` and `CrashReporter` are
-vendor-neutral and wired to no-op implementations, which keeps the app fully
-offline. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
+only, never titles, notes or other user content. `CrashReporter` is
+vendor-neutral and wired to an implementation that does nothing, which keeps the app fully
+offline. There is no analytics. `CrashReportingLogger` is the app's `AppLogger`: it also hands every logged error to `CrashReporter`,
 so a vendor could be added in `analyticsModule` alone. That would need a privacy policy change first.
 
 ## Security and privacy

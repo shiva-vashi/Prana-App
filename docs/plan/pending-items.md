@@ -22,7 +22,7 @@ in the commit that finishes it, and delete this file when nothing is left.
   - **Done when:** every rule matches a class in the release build, and startup
     is measured before and after.
 - [ ] **Clean up unused code and old docs.**
-  - `:core:analytics` has no real vendor behind it. Removing the module also means moving the
+  - `:core:analytics` holds only the crash reporter, with no real vendor behind it. Removing the module also means moving the
     `AppLogger` binding back to `commonModule` and updating `settings.gradle.kts`, `build.gradle.kts`,
     `composeApp/build.gradle.kts` and the architecture pages.
   - `groupMemberEntity.baseline` is always 0. Removing it needs a migration, and

@@ -286,6 +286,7 @@ workflow.
   instead of each having a copy.
 
 ### Removed
+- Code only: the analytics tracker and its events, which nothing used. Prana still has no analytics.
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and
   `counter_settings_dialog.png`: no test records them anymore and nothing
   links to them.

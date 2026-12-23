@@ -135,7 +135,7 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `feature/lotus/` | The lotus pond that grows with japa |
 | `core/model`, `core/domain` | Data classes, repository interfaces, use cases |
 | `core/data`, `core/database` | SQLDelight schema and repository implementations |
-| `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, no-op analytics, test fakes |
+| `core/common`, `core/designsystem`, `core/analytics`, `core/testing` | Errors and dispatchers, theme, crash reporting (no-op), test fakes |
 | `build-logic/` | Gradle convention plugins (`prana.*`) |
 | `iosApp/` | Xcode project that hosts the shared app on iPhone |
 | `deployments/` | Setup scripts, phone-install script and the emulator smoke test |

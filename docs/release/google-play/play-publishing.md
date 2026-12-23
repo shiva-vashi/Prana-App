@@ -48,7 +48,7 @@ asset:
 
 - **Data collected:** none, by default. The japa count and history stay **on the
   device** (SQLDelight) and are never transmitted.
-- **Analytics:** the app ships vendor-neutral analytics interfaces with a no-op
+- **Analytics:** the app has none, only a crash reporting interface with a no-op
   default. If a real analytics/crash vendor is wired later, it must be **opt-in
   or anonymous**, declared here, and gated behind consent. Treat devotional
   usage data as sensitive-by-association.
