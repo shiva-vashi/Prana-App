@@ -7,9 +7,8 @@ last_updated: 2026-12-23
 
 [Docs](../README.md) › Plan › Pending items
 
-What is left from the December 2026 improvements. Most of the work is in `main`, up to `1534692`
-([pull request 26](https://github.com/shiva-vashi/Prana-App/pull/26)). The cleanup after it, from `c5a4f85` on, is only on the
-`improvements` branch, and none of it is in a release yet. Tick an item off
+What is left from the December 2026 improvements. The work is in `main`, up to `24ea316`
+([pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27)), and none of it is in a release yet. Tick an item off
 in the commit that finishes it, and delete this file when nothing is left.
 
 ## 1. To build
@@ -63,8 +62,8 @@ in the commit that finishes it, and delete this file when nothing is left.
   ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
   [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
 - [x] **Pull request** from `improvements` to `main`: merged, up to `1534692`.
-- [ ] **Pull request for the cleanup after it:**
-  [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27). It needs no approval, but a passing `verify`.
+- [x] **Pull request for the cleanup after it:**
+  [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27), merged, up to `24ea316`.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
   required yet.
 - [x] **Raise the version.** `appVersionName` is now `1.1.0`.
