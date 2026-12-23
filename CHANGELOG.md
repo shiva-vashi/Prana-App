@@ -8,6 +8,13 @@ workflow.
 
 ## [Unreleased]
 
+### Changed
+- The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
+  each picture. The publishing guide no longer recommends a new signing key against its own advice.
+
+### Fixed
+- The privacy policy's website no longer shows the internal guides, architecture and reference pages.
+
 ### Security
 - App Release and Code Release now release the branch you choose under GitHub's **Use workflow
   from**, instead of a separate branch field. A run on `stage` can no longer write to the build

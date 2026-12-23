@@ -19,7 +19,7 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App version 1.1.0 | `gradle/libs.versions.toml` | ✅ |
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
-| Privacy policy text | `docs/privacy-policy.md` | ✅ online; the newest text goes live once it is on `main` |
+| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but without the newest sections until `improvements` is merged into `main`. Merge before you submit |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Screenshots + feature graphic | `docs/release/google-play/` | ✅ |
 | Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
@@ -115,8 +115,7 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 
 **Data safety answers:**
 - *Does your app collect or share any of the required user data types?* → **No**
-- *Is all user data encrypted in transit?* → not applicable (nothing is sent)
-- *Do you provide a way to request data deletion?* → users delete data in the app or by uninstalling
+- That is all. The questions about encryption and deletion only come after a Yes.
 
 **Package name:** 1.0.0 was given out on GitHub as `com.shivavashi.prana`, so Play Console may ask you to prove that you own its signing key. You then sign an APK with the 1.0.0 key and upload it, so keep that key even if Google makes a new one for Play. See [Google's guide](https://developer.android.com/developer-verification/guides/google-play-console).
 
@@ -125,9 +124,9 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 Google requires new personal developer accounts to run a **closed test with at least 12 testers for 14 days in a row** before going public.
 
 1. **Testing → Closed testing → Create track.** Name it `Friends`.
-2. **Testers:** create an email list of **12 or more** friends/family. They need Gmail or Google accounts, on Android phones.
+2. **Testers:** create an email list of **15 or more** friends/family. Google counts only those who stay opted in for 14 days in a row, and needs 12 of them. They need Gmail or Google accounts, on Android phones.
 3. **Create new release → upload** `androidApp-release.aab`.
-   - When asked about **Play App Signing**, choose **Use Google-generated key** (recommended).
+   - When asked about **Play App Signing**, choose what you decided at the top of this page: the existing key keeps updates working for people who have the GitHub app, and **Use Google-generated key** doesn't.
    - Release name: `1.1.0`
    - Release notes: copy them from [store-listing.md](store-listing.md#release-notes-max-500).
 4. **Review → Start rollout.** Google reviews it, usually within 1–3 days.
