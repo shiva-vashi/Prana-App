@@ -82,7 +82,7 @@ in English; a text without a translation falls back to English.
 To add a language:
 
 1. Create `values-<code>/strings.xml` in every module that has `values/strings.xml`, with the same names. That includes
-   the month names of `:core:designsystem` and the short day names of `:feature:reminder`.
+   the month names of `:core:designsystem` and the two sets of short day names of `:feature:reminder`.
 2. Add its code to `localeFilters` in `androidApp/build.gradle.kts`, to `res/xml/locales_config.xml`, to
    `CFBundleLocalizations` in `iosApp/Info.plist` and to `TranslationsTest`.
 3. Add its own name to `more_language_sub` in every language.

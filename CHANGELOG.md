@@ -11,8 +11,12 @@ workflow copies a version's section into its release notes.
 - **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
   Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
   version 10. Older files still restore.
+- **Undo** after a reminder is removed.
 
 ### Changed
+- **Reminders page:** each reminder is one short row with its time, its days and a switch. Tapping it opens the choices,
+  and **Save** or **Cancel** ends them; until now every tap was saved at once. A + at the top adds one, as on the Japa
+  page. The note that reminders can be late shows only when one is on.
 - The button to count with eyes closed is now a closed eye at the top of the counter, next to the − (in Classic, in the
   corner). Under the big + it was easy to tap by mistake.
 - A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank

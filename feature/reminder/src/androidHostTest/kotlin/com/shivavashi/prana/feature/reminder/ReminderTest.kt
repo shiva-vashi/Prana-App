@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -129,7 +130,10 @@ class ReminderTest {
         vm.onIntent(ReminderIntent.Add(sixAm))
         vm.onIntent(ReminderIntent.Add(LocalTime(19, 30)))
 
-        assertEquals(listOf(six, Reminder(id = 2, time = LocalTime(19, 30))), repository.saved.value)
+        val second = Reminder(id = 2, time = LocalTime(19, 30))
+        assertEquals(listOf(six, second), repository.saved.value)
+        // The newest is open.
+        assertEquals(second, vm.state.value.draft)
         assertFalse(vm.state.value.asksPermission)
     }
 
@@ -180,29 +184,76 @@ class ReminderTest {
     }
 
     @Test
-    fun changes_areSavedAndOnlyTheSwitchTurnsItOnOrOff() {
-        repository.saved.value = listOf(six.copy(isOn = false))
+    fun changes_waitForSave_butTheSwitchDoesNot() {
+        repository.saved.value = listOf(six)
         val vm = viewModel()
-        vm.onIntent(ReminderIntent.SetTime(1, LocalTime(19, 30)))
-        assertEquals(LocalTime(19, 30), repository.saved.value.single().time)
-        assertFalse(repository.saved.value.single().isOn)
-
-        vm.onIntent(ReminderIntent.SetOn(repository.saved.value.single(), true))
-        vm.onIntent(ReminderIntent.ToggleDay(1, DayOfWeek.MONDAY))
-        assertEquals(DayOfWeek.entries.toSet() - DayOfWeek.MONDAY, repository.saved.value.single().days)
-        vm.onIntent(ReminderIntent.ToggleDay(1, DayOfWeek.MONDAY))
-        assertEquals(DayOfWeek.entries.toSet(), repository.saved.value.single().days)
-        assertTrue(repository.saved.value.single().isOn)
+        vm.onIntent(ReminderIntent.Toggle(six))
+        assertFalse(vm.state.value.isChanged)
+        vm.onIntent(ReminderIntent.SetTime(LocalTime(19, 30)))
+        vm.onIntent(ReminderIntent.ToggleDay(DayOfWeek.MONDAY))
+        assertTrue(vm.state.value.isChanged)
+        assertEquals(listOf(six), repository.saved.value)
 
         vm.onIntent(ReminderIntent.SetOn(six, false))
-        assertFalse(repository.saved.value.single().isOn)
+        assertEquals(listOf(six.copy(isOn = false)), repository.saved.value)
+
+        vm.onIntent(ReminderIntent.Save)
+        val days = DayOfWeek.entries.toSet() - DayOfWeek.MONDAY
+        assertEquals(listOf(Reminder(1, isOn = false, LocalTime(19, 30), days)), repository.saved.value)
+        assertNull(vm.state.value.draft)
+    }
+
+    @Test
+    fun cancel_dropsTheChanges() {
+        repository.saved.value = listOf(six)
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Toggle(six))
+        vm.onIntent(ReminderIntent.SetTime(LocalTime(19, 30)))
+        vm.onIntent(ReminderIntent.Cancel)
+        vm.onIntent(ReminderIntent.Save)
+        assertNull(vm.state.value.draft)
+        assertEquals(listOf(six), repository.saved.value)
+    }
+
+    @Test
+    fun anotherReminder_opensOnlyWhenNothingIsUnsaved() {
+        val second = six.copy(id = 2)
+        repository.saved.value = listOf(six, second)
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Toggle(six))
+        vm.onIntent(ReminderIntent.Toggle(second))
+        assertEquals(second, vm.state.value.draft)
+        // Turning a day off and on again leaves nothing to save.
+        repeat(2) { vm.onIntent(ReminderIntent.ToggleDay(DayOfWeek.MONDAY)) }
+        vm.onIntent(ReminderIntent.Toggle(second))
+        assertNull(vm.state.value.draft)
+
+        vm.onIntent(ReminderIntent.Toggle(second))
+        vm.onIntent(ReminderIntent.ToggleDay(DayOfWeek.MONDAY))
+        vm.onIntent(ReminderIntent.Toggle(six))
+        assertEquals(2L, vm.state.value.draft?.id)
+        assertEquals(ReminderMessage.UNSAVED, vm.state.value.message)
+    }
+
+    @Test
+    fun aFailedSave_keepsTheChanges() {
+        repository.saved.value = listOf(six)
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Toggle(six))
+        vm.onIntent(ReminderIntent.SetTime(LocalTime(19, 30)))
+        repository.failWrites = true
+        vm.onIntent(ReminderIntent.Save)
+        assertEquals(ReminderMessage.SAVE_FAILED, vm.state.value.message)
+        assertEquals(LocalTime(19, 30), vm.state.value.draft?.time)
     }
 
     @Test
     fun theLastDay_cannotBeRemoved() {
         repository.saved.value = listOf(six.copy(days = setOf(DayOfWeek.FRIDAY)))
-        viewModel().onIntent(ReminderIntent.ToggleDay(1, DayOfWeek.FRIDAY))
-        assertEquals(setOf(DayOfWeek.FRIDAY), repository.saved.value.single().days)
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Toggle(repository.saved.value.single()))
+        vm.onIntent(ReminderIntent.ToggleDay(DayOfWeek.FRIDAY))
+        assertEquals(setOf(DayOfWeek.FRIDAY), vm.state.value.draft?.days)
     }
 
     @Test
@@ -211,7 +262,9 @@ class ReminderTest {
         repository.saved.value = listOf(six)
         val vm = viewModel()
         assertEquals("Morning", vm.state.value.vows.single().name)
-        vm.onIntent(ReminderIntent.SetVow(1, 1))
+        vm.onIntent(ReminderIntent.Toggle(six))
+        vm.onIntent(ReminderIntent.SetVow(1))
+        vm.onIntent(ReminderIntent.Save)
         assertEquals(1L, repository.saved.value.single().vowId)
         assertFalse(vm.state.value.reminders.orEmpty().single().isOver)
 
@@ -222,11 +275,34 @@ class ReminderTest {
     }
 
     @Test
-    fun deleting_removesIt() {
+    fun deleting_removesItAndUndoBringsItBack() {
+        val evening = Reminder(1, isOn = false, LocalTime(19, 30), setOf(DayOfWeek.FRIDAY))
+        repository.saved.value = listOf(evening)
         val vm = viewModel()
-        vm.onIntent(ReminderIntent.Add(sixAm))
+        vm.onIntent(ReminderIntent.Toggle(evening))
         vm.onIntent(ReminderIntent.Delete(1))
         assertTrue(repository.saved.value.isEmpty())
+        assertNull(vm.state.value.draft)
+
+        repeat(2) { vm.onIntent(ReminderIntent.Undo) }
+        assertEquals(listOf(evening), repository.saved.value.map { it.copy(id = 1) })
+        assertNull(vm.state.value.removed)
+    }
+
+    @Test
+    fun undo_endsWithItsMessageOrANewReminder() {
+        repository.saved.value = listOf(six)
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Delete(1))
+        vm.onIntent(ReminderIntent.ClearUndo)
+        vm.onIntent(ReminderIntent.Undo)
+        assertTrue(repository.saved.value.isEmpty())
+
+        vm.onIntent(ReminderIntent.Add(sixAm))
+        vm.onIntent(ReminderIntent.Delete(repository.saved.value.single().id))
+        vm.onIntent(ReminderIntent.Add(LocalTime(19, 30)))
+        vm.onIntent(ReminderIntent.Undo)
+        assertEquals(LocalTime(19, 30), repository.saved.value.single().time)
     }
 
     @Test
@@ -244,10 +320,10 @@ class ReminderTest {
         repository.failWrites = true
         listOf(ReminderIntent.Add(sixAm), ReminderIntent.Delete(1)).forEach {
             vm.onIntent(it)
-            assertTrue(vm.state.value.saveFailed)
+            assertEquals(ReminderMessage.SAVE_FAILED, vm.state.value.message)
             assertEquals(listOf(six), repository.saved.value)
             vm.onIntent(ReminderIntent.MessageShown)
-            assertFalse(vm.state.value.saveFailed)
+            assertNull(vm.state.value.message)
         }
     }
 
@@ -263,7 +339,7 @@ class ReminderTest {
         isReadable = false
         vm.onIntent(ReminderIntent.SetOn(six, false))
         advanceTimeBy(6.seconds)
-        assertTrue(vm.state.value.saveFailed)
+        assertEquals(ReminderMessage.SAVE_FAILED, vm.state.value.message)
 
         isReadable = true
         vm.onIntent(ReminderIntent.SetOn(six, false))
@@ -302,15 +378,22 @@ class ReminderTest {
         if (on) "24" else "12",
     )
 
-    private fun showing(vararg reminders: Reminder) = ReminderState(reminders.map(::item))
+    /** The first one is open. */
+    private fun showing(vararg reminders: Reminder) =
+        ReminderState(reminders.map(::item), draft = reminders.firstOrNull())
+
+    private fun ComposeUiTest.open(id: Long = 1) = onNodeWithTag(ReminderTags.HEADER_PREFIX + id).performClick()
+
+    private fun ComposeUiTest.save() = onNodeWithTag(ReminderTags.SAVE).performScrollTo().performClick()
 
     @Test
     fun page_showsTheTimeInThePhonesStyle() {
         listOf(true to "18:05", false to "6:05 PM").forEach { (is24Hour, text) ->
             use24Hour(is24Hour)
+            val state = showing(six.copy(time = LocalTime(18, 5))).copy(draft = null)
             runComposeUiTest {
-                setContent { ReminderContent(showing(six.copy(time = LocalTime(18, 5))), {}, {}, {}) }
-                onNodeWithText(text).assertExists()
+                setContent { ReminderContent(state, {}, {}, {}) }
+                onNodeWithText(text, substring = true).assertExists()
                 onNodeWithContentDescription("Reminder at $text").assertIsOn()
             }
         }
@@ -320,8 +403,9 @@ class ReminderTest {
     fun page_addsChangesAndRemoves() = runComposeUiTest {
         use24Hour(false)
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
-        onNodeWithTag(ReminderTags.ADD).performClick()
+        onNodeWithTag(ReminderTags.ADD_FIRST).performClick()
         onNodeWithTag(ReminderTags.TIME_OK).performClick()
+        onNodeWithTag(ReminderTags.ADD_FIRST).assertDoesNotExist()
         onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).assertIsOn()
         onNodeWithTag(ReminderTags.WARNING).assertDoesNotExist()
 
@@ -333,6 +417,10 @@ class ReminderTest {
         onNodeWithContentDescription("Sunday").assertIsOff()
         // Without a sankalpa there is nothing to choose from.
         onNodeWithTag(ReminderTags.PURPOSE_PREFIX + 1).assertDoesNotExist()
+        assertEquals(six, repository.saved.value.single())
+        save()
+        onNodeWithTag(ReminderTags.SAVE).assertDoesNotExist()
+        onNodeWithText("Mon, Tue, Wed, Thu, Fri, Sat", substring = true).assertExists()
         assertEquals(
             Reminder(1, isOn = true, LocalTime(18, 0), DayOfWeek.entries.toSet() - DayOfWeek.SUNDAY),
             repository.saved.value.single(),
@@ -340,29 +428,75 @@ class ReminderTest {
 
         onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).performClick()
         onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).assertIsOff()
-        onNodeWithTag(ReminderTags.REMOVE_PREFIX + 1).performClick()
+        open()
+        onNodeWithTag(ReminderTags.REMOVE_PREFIX + 1).performScrollTo().performClick()
         onNodeWithTag(ReminderTags.SWITCH_PREFIX + 1).assertDoesNotExist()
+        onNodeWithText("Undo").performClick()
+        assertEquals(LocalTime(18, 0), repository.saved.value.single().time)
     }
 
-    private fun savedRepeat() = repository.saved.value.single().repeat
+    @Test
+    fun page_foldedRowSaysWhenAndWhatFor() {
+        val weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+        val repeat = ReminderRepeat(60, LocalTime(21, 0))
+        use24Hour(false)
+        listOf(
+            six to "Every day",
+            six.copy(days = weekend) to "Weekends",
+            six.copy(days = DayOfWeek.entries.toSet() - weekend) to "Weekdays",
+            six.copy(days = setOf(DayOfWeek.WEDNESDAY, DayOfWeek.MONDAY)) to "Mon, Wed",
+            six.copy(repeat = repeat) to "16 times a day, from 6:00 AM to 9:00 PM",
+            six.copy(repeat = repeat.copy(everyMinutes = 720, until = LocalTime(9, 0))) to "1 time a day, from",
+            six.copy(vowId = 9) to "For: a sankalpa that has ended",
+        ).forEach { (reminder, text) ->
+            runComposeUiTest {
+                setContent { ReminderContent(showing(reminder).copy(draft = null), {}, {}, {}) }
+                onNodeWithText(text, substring = true).assertExists()
+                onNodeWithTag(ReminderTags.SAVE).assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun page_unsavedChanges_holdBackTheAddButtonUntilCancel() = runComposeUiTest {
+        repository.saved.value = listOf(six)
+        setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
+        open()
+        onNodeWithContentDescription("Sunday").performClick()
+        onNodeWithTag(ReminderTags.ADD).performClick()
+        onNodeWithTag(ReminderTags.TIME_OK).assertDoesNotExist()
+        onNodeWithText("Save or cancel your changes first.").assertExists()
+
+        onNodeWithTag(ReminderTags.CANCEL).performScrollTo().performClick()
+        onNodeWithTag(ReminderTags.ADD).performClick()
+        onNodeWithTag(ReminderTags.TIME_OK).assertExists()
+        assertEquals(listOf(six), repository.saved.value)
+    }
+
+    /** Saves, looks and opens it again. */
+    private fun ComposeUiTest.savedRepeat(): ReminderRepeat? {
+        save()
+        return repository.saved.value.single().repeat.also { open() }
+    }
 
     @Test
     fun page_repeatsEverySoManyMinutesOrHours() = runComposeUiTest {
         use24Hour(false)
         repository.saved.value = listOf(six)
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
+        open()
         onNodeWithTag(ReminderTags.REPEAT_PREFIX + 1).performScrollTo().assertIsOff().performClick()
         assertEquals(ReminderRepeat(60, LocalTime(21, 0)), savedRepeat())
-        onNodeWithText("Times a day: 16, only from 6:00 AM to 9:00 PM").assertExists()
+        onNodeWithText("16 times a day, from 6:00 AM to 9:00 PM").assertExists()
 
         onNodeWithTag(ReminderTags.EVERY_PREFIX + 1).performTextReplacement("४५")
         onNodeWithTag(ReminderTags.EVERY_PREFIX + 1).assertTextContains("45")
         // 45 hours is too long, so nothing changes until the unit does.
         onNodeWithText("Choose from 10 minutes to 12 hours.").assertExists()
-        assertEquals(60, savedRepeat()?.everyMinutes)
+        onNodeWithTag(ReminderTags.SAVE).assertIsNotEnabled()
         onNodeWithText("min").performClick()
         assertEquals(45, savedRepeat()?.everyMinutes)
-        onNodeWithText("Times a day: 21, only from 6:00 AM to 9:00 PM").assertExists()
+        onNodeWithText("21 times a day, from 6:00 AM to 9:00 PM").assertExists()
 
         onNodeWithTag(ReminderTags.UNTIL_PREFIX + 1).performScrollTo().performClick()
         onNodeWithText("AM").performClick()
@@ -378,6 +512,7 @@ class ReminderTest {
         use24Hour(false)
         repository.saved.value = listOf(six.copy(time = LocalTime(22, 30)))
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
+        open()
         onNodeWithTag(ReminderTags.REPEAT_PREFIX + 1).performScrollTo().performClick()
         assertEquals(LocalTime(23, 59), savedRepeat()?.until)
 
@@ -385,6 +520,7 @@ class ReminderTest {
         onNodeWithText("AM").performClick()
         onNodeWithTag(ReminderTags.TIME_OK).performClick()
         onNodeWithText("Choose a time after 10:30 PM.").assertExists()
+        onNodeWithTag(ReminderTags.SAVE).assertIsEnabled()
         assertEquals(LocalTime(23, 59), savedRepeat()?.until)
     }
 
@@ -394,13 +530,14 @@ class ReminderTest {
         repository.saved.value = listOf(six.copy(time = LocalTime(22, 30)))
         val vm = viewModel()
         setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        open()
         onNodeWithTag(ReminderTags.REPEAT_PREFIX + 1).performScrollTo().performClick()
         onNodeWithTag(ReminderTags.UNTIL_PREFIX + 1).performScrollTo().performClick()
         onNodeWithText("AM").performClick()
         onNodeWithTag(ReminderTags.TIME_OK).performClick()
         onNodeWithText("Choose a time after", substring = true).assertExists()
 
-        vm.onIntent(ReminderIntent.SetTime(1, sixAm))
+        vm.onIntent(ReminderIntent.SetTime(sixAm))
         onNodeWithText("Choose a time after", substring = true).assertDoesNotExist()
     }
 
@@ -423,10 +560,12 @@ class ReminderTest {
         runBlocking { vows.create(vow) }
         repository.saved.value = listOf(six)
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
+        open()
         onNodeWithText("For: Any japa").performClick()
         onNodeWithText("is left out once that day", substring = true).assertExists()
         onNodeWithText("Morning").performClick()
         onNodeWithText("For: Morning").assertExists()
+        save()
         assertEquals(1L, repository.saved.value.single().vowId)
     }
 
@@ -442,8 +581,10 @@ class ReminderTest {
     @Test
     fun page_atTheLimitSaysSoInsteadOfAdding() = runComposeUiTest {
         val all = (1L..MAX_REMINDERS).map { six.copy(id = it) }.toTypedArray()
-        setContent { ReminderContent(showing(*all), {}, {}, {}) }
-        onNodeWithTag(ReminderTags.ADD).assertDoesNotExist()
+        repository.saved.value = all.toList()
+        setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
+        onNodeWithTag(ReminderTags.ADD).performClick()
+        onNodeWithTag(ReminderTags.TIME_OK).assertDoesNotExist()
         onNodeWithText("You can have up to 8 reminders.").assertExists()
     }
 
@@ -482,6 +623,9 @@ class ReminderTest {
         controller.exact = false
         val vm = viewModel()
         setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        // Without a reminder there is nothing that could be late.
+        onNodeWithTag(ReminderTags.EXACT_NOTE).assertDoesNotExist()
+        vm.onIntent(ReminderIntent.Add(sixAm))
         onNodeWithTag(ReminderTags.OPEN_EXACT_SETTINGS).performScrollTo().performClick()
         assertEquals(1, controller.settingsOpened)
 

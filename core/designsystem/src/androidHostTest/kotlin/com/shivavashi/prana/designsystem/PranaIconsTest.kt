@@ -50,6 +50,7 @@ class PranaIconsTest {
         PranaIcons.More,
         PranaIcons.Add,
         PranaIcons.Remove,
+        PranaIcons.Delete,
         PranaIcons.Close,
         PranaIcons.Sort,
         PranaIcons.Reset,

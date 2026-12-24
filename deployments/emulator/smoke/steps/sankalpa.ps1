@@ -26,7 +26,7 @@ $sankalpa = @(
     # Its reminder
     @{ Name = 'Reminders, none yet'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Reminders' }; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Add one'; Do = 'run'; Arg = { Invoke-Taps 'Add a reminder', 'OK', 'For: Any japa' }; Expect = '=Remind me of', "=$vow" }
-    @{ Name = 'For the sankalpa'; Do = 'tap'; Arg = $vow; Expect = "=For: $vow"; Absent = '=Remind me of' }
+    @{ Name = 'For the sankalpa'; Do = 'run'; Arg = { Invoke-Taps $vow, 'Save' }; Expect = "=For: $vow"; Absent = '=Remind me of', '=Save' }
     @{ Name = 'Its alarm shows it'; Do = 'run'; Arg = { Invoke-ReminderAlarm; Adb shell cmd statusbar expand-notifications }; Expect = '=Your sankalpa today' }
     @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Your sankalpa today'; Expect = '=Add a reminder' }
     @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
@@ -45,7 +45,7 @@ $sankalpa = @(
     @{ Name = 'End early'; Do = 'run'; Arg = { Confirm-Tap 'End early' 'End this sankalpa?' }; Expect = '=Past', '=Ended', '=Every day for 40 days:', '=Kept: 1 · Missed: 0' }
     @{ Name = 'Its reminder is over'; Do = 'run'; Arg = { Invoke-Path '<', 'More', 'Reminders' }; Expect = '=For: a sankalpa that has ended', 'come any more' }
     @{ Name = 'And shows nothing'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut } }
-    @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Remove the reminder'; Do = 'run'; Arg = { Invoke-Taps '6:00 AM', 'Remove' }; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Pick the backup'; Do = 'run'; Arg = { Invoke-Path '<', 'Back up and restore'; Open-BackupFile }; Expect = '=Replace everything?' }
     @{ Name = 'Restore it'; Do = 'tap'; Arg = 'Replace'; Expect = '=Backup restored.' }
     @{ Name = 'The sankalpa is active again'; Do = 'run'; Arg = { Restart-App; Invoke-Taps 'Sankalpa' }; Expect = "=$intention", '=Day 1 of 40', '=Today: kept ✓'; Checked = 'Light the lamp', 'Read one shloka'; Absent = '=Past' }

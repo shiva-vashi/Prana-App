@@ -36,7 +36,7 @@ $settingsPage = @(
     @{ Name = 'Settings page again'; Do = 'tap'; Arg = 'Settings'; Checked = 'Night'; Unchecked = 'Click sound' }
     @{ Name = 'Click sound on'; Do = 'switch'; Arg = 'Click sound', $true; Checked = 'Click sound' }
     @{ Name = 'Theme of the phone'; Do = 'tap'; Arg = 'Phone setting'; Checked = 'Phone setting'; Unchecked = 'Night' }
-    @{ Name = 'Link to Reminders'; Do = 'tap'; Arg = 'Reminders'; Expect = 'a little late' }
+    @{ Name = 'Link to Reminders'; Do = 'tap'; Arg = 'Reminders'; Expect = 'Get a gentle reminder' }
     @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }
     @{ Name = 'Link to the backup'; Do = 'tap'; Arg = 'Back up and restore'; Expect = '=Back up to a file' }
     @{ Name = 'Back to Settings'; Do = 'back'; Expect = '=Click sound' }

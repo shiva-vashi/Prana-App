@@ -461,7 +461,10 @@ class ReminderAlarmTest {
 
         whileInStep {
             assertAlarmAt("2026-12-21T06:00:00-05:00")
-            page.act(ReminderIntent.SetTime(1, LocalTime(7, 30)))
+            // The new one is open.
+            page.act(ReminderIntent.SetTime(LocalTime(7, 30)))
+            assertAlarmAt("2026-12-21T06:00:00-05:00")
+            page.act(ReminderIntent.Save)
             assertAlarmAt("2026-12-21T07:30:00-05:00")
             page.act(ReminderIntent.SetOn(six, false))
             assertAlarmAt(null)

@@ -179,6 +179,8 @@ flowchart TD
     S --> G
 ```
 
+- One reminder is open at a time. Its choices are a draft in `ReminderState` until Save or Cancel; leaving the page drops
+  it. A new reminder and the switch are saved at once, and Undo adds a removed one again under a new id.
 - The page only saves. `keepInStep()`, started with the process on both platforms, follows the saved reminders and
   sankalpas and sets the alarms. It leaves an alarm that is already right alone: Android may be holding it back, and
   setting it again would skip it.

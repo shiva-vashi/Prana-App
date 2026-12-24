@@ -59,7 +59,7 @@ through it and checks the texts on screen after each step. It talks only to the 
 | `Silence` | Lengths, a tapped thought, ending early, the form (it survives the system closing the app), deleting a sitting |
 | `Sankalpa` | Actions, lengths, a reminder, ticking and unticking, backup, ending, restoring |
 | `Lotus` | A section up close, the summary, growing, correcting to 0, editing the total, a section clearing, a colour from the summary's shortcut |
-| `Reminders` | Days, interval and hours, checked in `dumpsys alarm` |
+| `Reminders` | Days, interval and hours, Save and Cancel, removing with Undo; the alarm is checked in `dumpsys alarm` |
 | `Shortcuts` | Groups that open and close, order by arrows and dragging, the limit of five, opening one, hiding the row |
 | `Widget` | Choosing and ordering buttons, opening pages from the launcher, sections left out for Home's shortcuts, resizing, backup and restore |
 

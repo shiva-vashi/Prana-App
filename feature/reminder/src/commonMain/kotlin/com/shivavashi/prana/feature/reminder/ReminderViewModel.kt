@@ -46,23 +46,51 @@ data class ReminderState(
     val asksPermission: Boolean = false,
     /** The user refused the permission when turning a reminder on. */
     val wasRefused: Boolean = false,
-    val saveFailed: Boolean = false,
+    /** The open reminder, with changes that aren't saved yet. Its switch isn't followed: that is saved at once. */
+    val draft: Reminder? = null,
+    /** The reminder that was just removed and can be brought back. */
+    val removed: Reminder? = null,
+    val message: ReminderMessage? = null,
 ) {
+    /** The open reminder has changes to save or cancel. */
+    val isChanged: Boolean
+        get() {
+            val saved = reminders.orEmpty().find { it.reminder.id == draft?.id }?.reminder ?: return false
+            return draft?.copy(isOn = saved.isOn) != saved
+        }
     val canAdd: Boolean get() = reminders != null && reminders.size < MAX_REMINDERS
     val isAnyOn: Boolean get() = reminders.orEmpty().any { it.isActive }
 }
 
+/** What the page says at its bottom. */
+enum class ReminderMessage { SAVE_FAILED, LIMIT, UNSAVED }
+
 sealed interface ReminderIntent {
-    /** A new one, on every day. */
+    /** A new one, on every day. It opens, to choose more. */
     data class Add(val time: LocalTime) : ReminderIntent
     data class SetOn(val reminder: Reminder, val on: Boolean) : ReminderIntent
-    data class SetTime(val id: Long, val time: LocalTime) : ReminderIntent
+
+    /** What is done with the open reminder. Its changes are saved with [Save]. */
+    sealed interface Edit : ReminderIntent
+
+    /** Opens a reminder, or closes it if it is open. Not while there are changes to save. */
+    data class Toggle(val reminder: Reminder) : Edit
+    data class SetTime(val time: LocalTime) : Edit
 
     /** Adds or removes [day]; the last one can't be removed. */
-    data class ToggleDay(val id: Long, val day: DayOfWeek) : ReminderIntent
-    data class SetRepeat(val id: Long, val repeat: ReminderRepeat?) : ReminderIntent
-    data class SetVow(val id: Long, val vowId: Long?) : ReminderIntent
+    data class ToggleDay(val day: DayOfWeek) : Edit
+    data class SetRepeat(val repeat: ReminderRepeat?) : Edit
+    data class SetVow(val vowId: Long?) : Edit
+    data object Save : Edit
+    data object Cancel : Edit
+
     data class Delete(val id: Long) : ReminderIntent
+
+    /** Brings the removed one back. */
+    data object Undo : ReminderIntent
+
+    /** It can't be brought back any more. */
+    data object ClearUndo : ReminderIntent
 
     /** The page has started asking for the permission. */
     data object PermissionAsked : ReminderIntent
@@ -71,12 +99,13 @@ sealed interface ReminderIntent {
 
     /** The page is on screen again; the permissions may have changed in settings. */
     data object Resumed : ReminderIntent
+    data class Say(val message: ReminderMessage) : ReminderIntent
     data object MessageShown : ReminderIntent
 }
 
 /**
- * The Reminders page: add reminders (once notifications are allowed) and change each one. It only saves them; the
- * platform's [ReminderController] follows what is saved and shows them.
+ * The Reminders page: add reminders (once notifications are allowed) and change each one, which is saved when the
+ * user says so. It only saves them; the platform's [ReminderController] follows what is saved and shows them.
  */
 class ReminderViewModel(
     private val observe: ObserveRemindersUseCase,
@@ -106,18 +135,44 @@ class ReminderViewModel(
             is ReminderIntent.Add -> turnOn(Reminder(time = intent.time))
             is ReminderIntent.SetOn ->
                 if (intent.on) turnOn(intent.reminder) else change(intent.reminder.id) { it.copy(isOn = false) }
-            is ReminderIntent.SetTime -> change(intent.id) { it.startingAt(intent.time) }
-            is ReminderIntent.ToggleDay -> change(intent.id) { it.toggled(intent.day) }
-            is ReminderIntent.SetRepeat -> change(intent.id) { it.copy(repeat = intent.repeat) }
-            is ReminderIntent.SetVow -> change(intent.id) { it.copy(vowId = intent.vowId) }
+            is ReminderIntent.Edit -> onEdit(intent)
             is ReminderIntent.Delete -> remove(intent.id)
+            ReminderIntent.Undo -> bringBack()
+            ReminderIntent.ClearUndo -> local.update { it.copy(removed = null) }
             ReminderIntent.PermissionAsked -> local.update { it.copy(asksPermission = false) }
             ReminderIntent.PermissionAnswered -> onAnswered()
             ReminderIntent.OpenExactSettings -> controller.openExactSettings()
             ReminderIntent.Resumed -> viewModelScope.launch { checkAllowed() }
-            ReminderIntent.MessageShown -> local.update { it.copy(saveFailed = false) }
+            is ReminderIntent.Say -> say(intent.message)
+            ReminderIntent.MessageShown -> local.update { it.copy(message = null) }
         }
     }
+
+    private fun onEdit(intent: ReminderIntent.Edit) {
+        when (intent) {
+            is ReminderIntent.Toggle -> toggle(intent.reminder)
+            is ReminderIntent.SetTime -> edit { it.startingAt(intent.time) }
+            is ReminderIntent.ToggleDay -> edit { it.toggled(intent.day) }
+            is ReminderIntent.SetRepeat -> edit { it.copy(repeat = intent.repeat) }
+            is ReminderIntent.SetVow -> edit { it.copy(vowId = intent.vowId) }
+            ReminderIntent.Save -> saveDraft()
+            ReminderIntent.Cancel -> local.update { it.copy(draft = null) }
+        }
+    }
+
+    private fun toggle(reminder: Reminder) {
+        if (state.value.isChanged) return say(ReminderMessage.UNSAVED)
+        local.update { it.copy(draft = reminder.takeIf { _ -> it.draft?.id != reminder.id }) }
+    }
+
+    private fun edit(change: (Reminder) -> Reminder) = local.update { it.copy(draft = it.draft?.let(change)) }
+
+    private fun saveDraft() {
+        val draft = local.value.draft ?: return
+        change(draft.id, onSaved = { local.update { it.copy(draft = null) } }) { draft.copy(isOn = it.isOn) }
+    }
+
+    private fun say(message: ReminderMessage) = local.update { it.copy(message = message) }
 
     private fun turnOn(reminder: Reminder) {
         viewModelScope.launch {
@@ -157,16 +212,32 @@ class ReminderViewModel(
     }
 
     private fun add(reminder: Reminder) = oneAtATime {
-        if (observe().first().size < MAX_REMINDERS) apply(reminder)
+        if (observe().first().size < MAX_REMINDERS) {
+            // The new one can take the removed one's place, so that one can't come back any more.
+            apply(reminder) { id -> local.update { it.copy(draft = reminder.copy(id = id), removed = null) } }
+        }
     }
 
-    private fun change(id: Long, edit: (Reminder) -> Reminder) = oneAtATime {
-        observe().first().find { it.reminder.id == id }?.let { apply(edit(it.reminder)) }
+    private fun change(id: Long, onSaved: () -> Unit = {}, edit: (Reminder) -> Reminder) = oneAtATime {
+        find(id)?.let { apply(edit(it)) { onSaved() } }
     }
 
     private fun remove(id: Long) = oneAtATime {
-        if (delete(id) is Outcome.Failure) local.update { it.copy(saveFailed = true) }
+        val removed = find(id)
+        if (delete(id) is Outcome.Failure) {
+            say(ReminderMessage.SAVE_FAILED)
+        } else {
+            local.update { it.copy(removed = removed, draft = it.draft?.takeIf { draft -> draft.id != id }) }
+        }
     }
+
+    private fun bringBack() {
+        val removed = local.value.removed ?: return
+        local.update { it.copy(removed = null) }
+        oneAtATime { apply(removed.copy(id = 0)) }
+    }
+
+    private suspend fun find(id: Long): Reminder? = observe().first().find { it.reminder.id == id }?.reminder
 
     private fun oneAtATime(block: suspend () -> Unit) {
         viewModelScope.launch {
@@ -174,15 +245,17 @@ class ReminderViewModel(
             withContext(NonCancellable) {
                 changes.withLock {
                     // While the reminders can't be read, a change would wait for ever and hold up all later ones.
-                    withTimeoutOrNull(TIME_LIMIT) { block() } ?: local.update { it.copy(saveFailed = true) }
+                    withTimeoutOrNull(TIME_LIMIT) { block() } ?: say(ReminderMessage.SAVE_FAILED)
                 }
             }
         }
     }
 
-    private suspend fun apply(reminder: Reminder) {
-        if (save(reminder) is Outcome.Failure) local.update { it.copy(saveFailed = true) }
-    }
+    private suspend fun apply(reminder: Reminder, onSaved: (id: Long) -> Unit = {}) =
+        when (val result = save(reminder)) {
+            is Outcome.Success -> onSaved(result.value)
+            is Outcome.Failure -> say(ReminderMessage.SAVE_FAILED)
+        }
 }
 
 /** For one change; it usually takes milliseconds. */

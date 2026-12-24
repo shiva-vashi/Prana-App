@@ -87,6 +87,19 @@ object PranaIcons {
         icon("Remove") { stroke { line(5f, 12f, 19f, 12f) } }
     }
 
+    /** A bin: takes something away for good. */
+    val Delete: ImageVector by lazy {
+        icon("Delete") {
+            stroke {
+                line(4f, 7f, 20f, 7f)
+                line(9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)
+                line(6f, 7f, 7f, 20f, 17f, 20f, 18f, 7f)
+                line(10f, 11f, 10f, 16f)
+                line(14f, 11f, 14f, 16f)
+            }
+        }
+    }
+
     val Close: ImageVector by lazy {
         icon("Close") {
             stroke {

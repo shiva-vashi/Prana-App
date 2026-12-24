@@ -2,11 +2,13 @@
 <resources>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_undo">Undo</string>
     <string name="error_storage">Couldn't save — please try again.</string>
 
     <!-- Reminders page -->
     <string name="reminder_title">Reminders</string>
-    <string name="reminder_intro">Get a gentle reminder at the times and on the days you choose. Tap it to open the app.</string>
+    <string name="reminder_intro">Get a gentle reminder at the times and on the days you choose.</string>
     <string name="reminder_add">Add a reminder</string>
     <!-- %1$s is a number. -->
     <string name="reminder_max">You can have up to %1$s reminders.</string>
@@ -22,9 +24,20 @@
     <string name="reminder_until">Until</string>
     <string name="reminder_until_error">Choose a time after %1$s.</string>
     <!-- %1$s is a number, %2$s and %3$s are times. -->
-    <string name="reminder_times">Times a day: %1$s, only from %2$s to %3$s</string>
+    <plurals name="reminder_times">
+        <item quantity="one">%1$s time a day, from %2$s to %3$s</item>
+        <item quantity="other">%1$s times a day, from %2$s to %3$s</item>
+    </plurals>
     <string name="reminder_repeat_limited">The phone holds only the next reminders, 64 at most. Open Prana now and then to keep them coming.</string>
     <string name="reminder_remove">Remove</string>
+    <string name="reminder_removed">Reminder removed</string>
+    <!-- Shown when another reminder is tapped, or the + is, while one has changes that are not saved. -->
+    <string name="reminder_unsaved">Save or cancel your changes first.</string>
+    <string name="reminder_time">Time</string>
+    <!-- The days of a reminder in short, under its time. -->
+    <string name="reminder_every_day">Every day</string>
+    <string name="reminder_weekdays">Weekdays</string>
+    <string name="reminder_weekends">Weekends</string>
     <string name="day_1">Monday</string>
     <string name="day_2">Tuesday</string>
     <string name="day_3">Wednesday</string>
@@ -40,6 +53,14 @@
     <string name="day_short_5">F</string>
     <string name="day_short_6">S</string>
     <string name="day_short_7">S</string>
+    <!-- The same days in a list, such as "Mon, Wed". -->
+    <string name="day_medium_1">Mon</string>
+    <string name="day_medium_2">Tue</string>
+    <string name="day_medium_3">Wed</string>
+    <string name="day_medium_4">Thu</string>
+    <string name="day_medium_5">Fri</string>
+    <string name="day_medium_6">Sat</string>
+    <string name="day_medium_7">Sun</string>
     <!-- What a reminder is for: %1$s is "Any japa" or a sankalpa's name. -->
     <string name="reminder_for">For: %1$s</string>
     <string name="reminder_for_title">Remind me of</string>
