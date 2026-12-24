@@ -81,7 +81,9 @@ class SankalpaViewModelsTest {
     }
 
     private fun newVowViewModel(saved: SavedStateHandle = SavedStateHandle()) =
-        NewVowViewModel(CreateVowUseCase(vows), today, saved)
+        NewVowViewModel(CreateVowUseCase(vows), currentDay, saved)
+
+    private fun NewVowViewModel.canBegin() = state.value.canBegin(today.value)
 
     /** The form with everything filled in. */
     private fun filledIn() = newVowViewModel().apply {
@@ -130,7 +132,7 @@ class SankalpaViewModelsTest {
         assertEquals(1, vm.state.value.active.single().progress.number)
         returnAfter(days = 2)
         assertEquals(3, vm.state.value.active.single().progress.number)
-        assertEquals(2, vm.state.value.active.single().progress.missedDays)
+        assertEquals(2, vm.state.value.active.single().progress.missedTurns)
     }
 
     @Test
@@ -169,6 +171,31 @@ class SankalpaViewModelsTest {
 
         vm.onIntent(SankalpaIntent.Undo)
         assertEquals(before, vows.vows.value)
+    }
+
+    @Test
+    fun aVowThatHasNotStarted_canBeRemovedAndBroughtBack() = runTest(dispatcher) {
+        vows.create(vow.copy(startDay = LocalDate(2026, 12, 2)))
+        val before = vows.vows.value
+        val vm = backgroundScope.listViewModel()
+        vm.onIntent(SankalpaIntent.End(1))
+        assertEquals(before, vows.vows.value)
+        assertNull(vm.state.value.undo)
+
+        vm.onIntent(SankalpaIntent.Remove(1))
+        assertTrue(vows.vows.value.isEmpty())
+        assertEquals(true, vm.state.value.undo?.isRemoved)
+        vm.onIntent(SankalpaIntent.Undo)
+        assertEquals(before, vows.vows.value)
+    }
+
+    @Test
+    fun anActiveVow_isNotRemovedWithoutEndingIt() = runTest(dispatcher) {
+        vows.create(vow)
+        val vm = backgroundScope.listViewModel()
+        vm.onIntent(SankalpaIntent.Remove(1))
+        assertEquals(1, vows.vows.value.size)
+        assertNull(vm.state.value.undo)
     }
 
     @Test
@@ -233,16 +260,16 @@ class SankalpaViewModelsTest {
     @Test
     fun form_needsANameAndAnAction() = runTest(dispatcher) {
         val vm = newVowViewModel()
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.onIntent(NewVowIntent.ChangeName("Morning"))
         vm.onIntent(NewVowIntent.ChangeAction(0, "  "))
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.onIntent(NewVowIntent.Begin)
         assertTrue(vows.vows.value.isEmpty())
         vm.onIntent(NewVowIntent.ChangeAction(0, "Lamp"))
-        assertTrue(vm.state.value.canBegin)
+        assertTrue(vm.canBegin())
         vm.onIntent(NewVowIntent.ChangeName(" "))
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
     }
 
     @Test
@@ -284,7 +311,7 @@ class SankalpaViewModelsTest {
         vows.failWrites = true
         vm.onIntent(NewVowIntent.Begin)
         assertTrue(vm.state.value.hasError)
-        assertTrue(vm.state.value.canBegin)
+        assertTrue(vm.canBegin())
     }
 
     @Test
@@ -292,7 +319,7 @@ class SankalpaViewModelsTest {
         val vm = filledIn()
         listOf("", "0", "366").forEach {
             vm.onIntent(NewVowIntent.ChangeLength(it))
-            assertFalse(vm.state.value.canBegin, "\"$it\"")
+            assertFalse(vm.canBegin(), "\"$it\"")
         }
         vm.onIntent(NewVowIntent.ChangeLength("36-5"))
         assertEquals(365, vm.state.value.lengthNumber)
@@ -313,7 +340,7 @@ class SankalpaViewModelsTest {
         assertEquals(setOf(DayOfWeek.TUESDAY), vm.state.value.terms.weekdays)
         assertEquals("8", vm.state.value.length)
         vm.onIntent(NewVowIntent.ChangeLength("53"))
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.onIntent(NewVowIntent.ChangeLength("16"))
         vm.changeTerms { copy(weekdays = setOf(DayOfWeek.MONDAY)) }
         vm.onIntent(NewVowIntent.SetRestartOnMiss(true))
@@ -328,9 +355,9 @@ class SankalpaViewModelsTest {
         vm.changeTerms { copy(choice = RhythmChoice.MONTH) }
         assertEquals(VowRhythm.Monthly(null), vm.state.value.toVow(start)?.rhythm)
         vm.changeTerms { copy(hasMonthDay = true) }
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.changeTerms { copy(monthDay = "32") }
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.changeTerms { copy(monthDay = "1st5", firstDay = LocalDate(2027, 1, 1)) }
         vm.onIntent(NewVowIntent.Begin)
         assertEquals(
@@ -344,9 +371,9 @@ class SankalpaViewModelsTest {
         val vm = filledIn()
         vm.onIntent(NewVowIntent.SetRestartOnMiss(true))
         vm.changeTerms { copy(choice = RhythmChoice.DATE) }
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.changeTerms { copy(lastDay = LocalDate(2026, 12, 10)) }
-        assertTrue(vm.state.value.canBegin)
+        assertTrue(vm.canBegin())
         vm.onIntent(NewVowIntent.Begin)
         assertEquals(listOf(vow.copy(id = 1, length = 10, rhythm = VowRhythm.Once())), vows.vows.value)
     }
@@ -356,19 +383,39 @@ class SankalpaViewModelsTest {
         val vm = newVowViewModel()
         vm.onIntent(NewVowIntent.ChangeName("Morning"))
         vm.changeTerms { copy(choice = RhythmChoice.DATE, hasTarget = true, lastDay = start) }
-        vm.changeTerms { copy(amount = "0", unit = "verses") }
-        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(amount = "0", unit = " verses ") }
+        assertFalse(vm.canBegin())
         vm.changeTerms { copy(amount = "700") }
-        val verses = VowRhythm.Once(VowTarget(700, countsJapa = false))
+        val verses = VowRhythm.Once(VowTarget(700, "verses"))
         assertEquals(
-            vow.copy(actions = listOf("verses"), length = 1, rhythm = verses),
+            vow.copy(actions = emptyList(), length = 1, rhythm = verses),
             vm.state.value.toVow(start),
         )
         vm.changeTerms { copy(unit = " ") }
-        assertFalse(vm.state.value.canBegin)
+        assertFalse(vm.canBegin())
         vm.changeTerms { copy(countsJapa = true) }
-        val japa = VowRhythm.Once(VowTarget(700, countsJapa = true))
-        assertEquals(vow.copy(actions = listOf("japa"), length = 1, rhythm = japa), vm.state.value.toVow(start))
+        val japa = VowRhythm.Once(VowTarget(700, unit = null))
+        assertEquals(vow.copy(actions = emptyList(), length = 1, rhythm = japa), vm.state.value.toVow(start))
+    }
+
+    @Test
+    fun form_cannotBeginOnceItsLastDayHasPassed() = runTest(dispatcher) {
+        val vm = filledIn()
+        vm.changeTerms { copy(choice = RhythmChoice.DATE, lastDay = LocalDate(2026, 12, 3)) }
+        assertTrue(vm.canBegin())
+        returnAfter(days = 3)
+        assertFalse(vm.canBegin())
+        vm.onIntent(NewVowIntent.Begin)
+        assertTrue(vows.vows.value.isEmpty())
+    }
+
+    @Test
+    fun form_dropsALastDayThatDoesNotGoWithTheFirst() {
+        val terms = VowTerms(RhythmChoice.DATE, firstDay = LocalDate(2030, 1, 1), lastDay = LocalDate(2036, 12, 1))
+        assertEquals(terms.copy(firstDay = null, lastDay = null), terms.startingOn(start, start))
+        val later = LocalDate(2026, 12, 6)
+        assertEquals(terms.copy(firstDay = later), terms.startingOn(later, start))
+        assertNull(terms.startingOn(LocalDate(2036, 12, 2), start).lastDay)
     }
 
     @Test
@@ -399,7 +446,7 @@ class SankalpaViewModelsTest {
 
     @Test
     fun anAmount_isSavedForItsDay() = runTest(dispatcher) {
-        vows.create(vow.copy(rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false))))
+        vows.create(vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(VowTarget(700, "verses"))))
         val vm = backgroundScope.listViewModel()
         vm.onIntent(SankalpaIntent.SetAmount(vm.state.value.active.single().vow, start, 12))
         assertEquals(mapOf(start to 12), vm.state.value.active.single().vow.amounts)

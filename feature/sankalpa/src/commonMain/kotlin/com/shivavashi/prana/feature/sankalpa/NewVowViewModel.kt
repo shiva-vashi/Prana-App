@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.CreateVowUseCase
-import com.shivavashi.prana.domain.usecase.TodayProvider
+import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
@@ -38,22 +38,8 @@ data class NewVowState(
     val lengthNumber: Int? get() = length.toIntOrNull()?.takeIf { it in 1..terms.choice.maxLength }
     val canAddAction: Boolean get() = actions.size < MAX_VOW_ACTIONS
 
-    /** What is ticked or counted. */
-    private val chosenActions: List<String>
-        get() = when {
-            !terms.isNumber -> actions
-            terms.countsJapa -> listOf(JAPA)
-            else -> listOf(terms.unit)
-        }
-    private val hasLength: Boolean
-        get() = if (terms.choice == RhythmChoice.DATE) {
-            terms.lastDay != null && (terms.firstDay == null || terms.lastDay >= terms.firstDay)
-        } else {
-            lengthNumber != null
-        }
-    private val isFilledIn: Boolean
-        get() = name.isNotBlank() && chosenActions.any { it.isNotBlank() } && hasLength && terms.toRhythm() != null
-    val canBegin: Boolean get() = isFilledIn && !isSaving && !isSaved
+    /** Everything is filled in and makes sense on this day; a last day can pass while the form is open. */
+    fun canBegin(today: LocalDate): Boolean = !isSaving && !isSaved && toVow(today) != null
 
     /** Null until everything is filled in. */
     fun toVow(today: LocalDate): Vow? {
@@ -61,12 +47,14 @@ data class NewVowState(
         val isByDate = terms.choice == RhythmChoice.DATE
         val vowLength = if (isByDate) terms.daysFrom(startDay) else lengthNumber
         val rhythm = terms.toRhythm()
+        val isFilledIn = name.isNotBlank() && (terms.isNumber || actions.any { it.isNotBlank() })
         if (!isFilledIn || vowLength == null || rhythm == null) return null
         return Vow(
             id = 0,
             name = name,
             intention = intention,
-            actions = chosenActions,
+            // A number has none.
+            actions = if (terms.isNumber) emptyList() else actions,
             length = vowLength,
             startDay = startDay,
             // With a date there is nothing to start again.
@@ -75,9 +63,6 @@ data class NewVowState(
         )
     }
 }
-
-/** The unit of a target that counts japa. Pages show it in the app's language. */
-private const val JAPA = "japa"
 
 sealed interface NewVowIntent {
     data class ChangeName(val text: String) : NewVowIntent
@@ -94,14 +79,15 @@ sealed interface NewVowIntent {
 /** Making a vow. What was typed comes back after the system closed the app. */
 class NewVowViewModel(
     private val create: CreateVowUseCase,
-    private val today: TodayProvider,
+    currentDay: CurrentDay,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(saved.get<String>(FORM)?.let(Json::decodeFromString) ?: NewVowState())
     val state: StateFlow<NewVowState> = _state.asStateFlow()
 
-    fun today(): LocalDate = today.today()
+    /** Moves on at midnight, also while the form is open. */
+    val today: StateFlow<LocalDate> = currentDay.day
 
     fun onIntent(intent: NewVowIntent) {
         if (intent == NewVowIntent.Begin) {
@@ -130,7 +116,7 @@ class NewVowViewModel(
         val isOtherChoice = new.choice != terms.choice
         return copy(
             terms = new.copy(
-                weekdays = if (needsDay) setOf(new.startDay(today.today()).dayOfWeek) else new.weekdays,
+                weekdays = if (needsDay) setOf(new.startDay(today.value).dayOfWeek) else new.weekdays,
                 monthDay = typedDigits(new.monthDay, MAX_MONTH_DAY_DIGITS),
                 amount = typedDigits(new.amount, MAX_AMOUNT_DIGITS),
                 unit = new.unit.take(MAX_NAME),
@@ -142,7 +128,7 @@ class NewVowViewModel(
 
     private fun begin() {
         val now = _state.value
-        val vow = now.takeIf { it.canBegin }?.toVow(today.today()) ?: return
+        val vow = now.takeIf { it.canBegin(today.value) }?.toVow(today.value) ?: return
         _state.update { it.copy(isSaving = true, hasError = false) }
         viewModelScope.launch {
             val isSaved = create(vow) is Outcome.Success

@@ -18,6 +18,13 @@ function Open-SankalpaForm([string]$name, [string]$action, [string[]]$choices) {
     Invoke-Taps $choices
 }
 
+# Picks tomorrow in the open calendar, which shows this month.
+function Select-Tomorrow {
+    $tomorrow = (Get-Date).AddDays(1)
+    if ($tomorrow.Day -eq 1) { Invoke-Taps 'Change to next month' }
+    Invoke-Taps $tomorrow.ToString('dddd, MMMM d, yyyy', [cultureinfo]'en-US'), 'OK'
+}
+
 $sankalpa = @(
     $allow
     $start
@@ -94,6 +101,12 @@ $sankalpa = @(
     @{ Name = 'On any day'; Do = 'tap'; Arg = 'Any day'; Checked = 'Any day'; Absent = 'Enter a number' }
     @{ Name = 'Begin the monthly one'; Do = 'run'; Arg = { Invoke-Taps 'Done', 'Begin today' }; Expect = '=Temple'; Unchecked = 'Visit the temple' }
     @{ Name = 'Its month'; Do = 'tap'; Arg = 'Sankalpas'; Expect = '=Month 1 of 3', '=Week 1 of 16' }
+
+    # One that starts later can be removed, but there is nothing to end
+    @{ Name = 'Starts tomorrow'; Do = 'run'; Arg = { Open-SankalpaForm 'New path' 'Walk' 'Day'; Invoke-Taps 'First day'; Select-Tomorrow; Invoke-Taps 'Done' }; Expect = 'Every day · 21 days · Starts '; Enabled = 'Save'; Absent = '=Begin today' }
+    @{ Name = 'It asks for nothing yet'; Do = 'tap'; Arg = 'Save'; Expect = '=Today'; Absent = '=Walk' }
+    @{ Name = 'Open the later one'; Do = 'run'; Arg = { Invoke-Taps 'Sankalpas', 'New path' }; Expect = 'Starts ', '=• Walk', '=Remove'; Absent = '=End early' }
+    @{ Name = 'Remove it before it starts'; Do = 'tap'; Arg = 'Remove'; Expect = '=Sankalpa removed', '=Undo'; Absent = '=New path' }
 
     # Once, by a date
     @{ Name = 'By a date'; Do = 'run'; Arg = { Open-SankalpaForm 'Donation' 'Give to the temple' 'By a date' }; Expect = '=What is the target?', '=Last day', '=Choose'; Checked = 'To do once'; Absent = '=Length', '=Start again after a miss' }

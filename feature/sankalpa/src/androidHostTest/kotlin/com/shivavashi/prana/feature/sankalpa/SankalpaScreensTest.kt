@@ -69,8 +69,8 @@ class SankalpaScreensTest {
         id = 2,
         status = VowStatus.COMPLETED,
         closedDay = LocalDate(2027, 1, 9),
-        keptDays = 39,
-        missedDays = 1,
+        keptTurns = 39,
+        missedTurns = 1,
     )
 
     private fun active(vow: Vow = this.vow, today: LocalDate = this.today) =
@@ -259,13 +259,13 @@ class SankalpaScreensTest {
 
     @Test
     fun endedOrRemoved_offersUndo() = runComposeUiTest {
-        var state by mutableStateOf(list().copy(undo = VowUndo(vow)))
+        var state by mutableStateOf(list().copy(undo = VowUndo(vow, isRemoved = false)))
         setContent { SankalpaScreen(state, sent::add, {}, {}) }
         onNodeWithText("Sankalpa ended").assertExists()
-        state = list().copy(undo = VowUndo(completed.copy(status = VowStatus.ENDED)))
+        state = list().copy(undo = VowUndo(completed.copy(status = VowStatus.ENDED), isRemoved = true))
         onNodeWithText("Sankalpa removed").assertExists()
         onNodeWithText("Sankalpa ended").assertDoesNotExist()
-        state = list().copy(undo = VowUndo(completed))
+        state = list().copy(undo = VowUndo(completed, isRemoved = true))
         onNodeWithText("Sankalpa and its lamp removed").assertExists()
         assertTrue(sent.isEmpty())
         onNodeWithText("Undo").performClick()
@@ -275,7 +275,7 @@ class SankalpaScreensTest {
 
     @Test
     fun undoMessage_goesAwayByItself() = runComposeUiTest {
-        show(list().copy(undo = VowUndo(vow)))
+        show(list().copy(undo = VowUndo(vow, isRemoved = false)))
         onNodeWithText("Sankalpa ended").assertExists()
         mainClock.advanceTimeBy(15_000)
         waitForIdle()

@@ -53,15 +53,33 @@ data class VowTerms(
     fun daysFrom(start: LocalDate): Int? =
         lastDay?.let { start.daysUntil(it) + 1 }?.takeIf { it in 1..MAX_VOW_DATE_DAYS }
 
+    /** The chosen last day has passed, or is before the first or too long after it. */
+    fun isLastDayWrong(today: LocalDate): Boolean =
+        choice == RhythmChoice.DATE && lastDay != null && daysFrom(startDay(today)) == null
+
+    /** Starts on [day]. A last day that doesn't go with it has to be chosen again. */
+    fun startingOn(day: LocalDate, today: LocalDate): VowTerms =
+        copy(firstDay = day.takeIf { it > today }, lastDay = lastDay?.takeIf { daysFrom(day) != null })
+
     /** Null until everything for it is filled in. */
     fun toRhythm(): VowRhythm? = when (choice) {
         RhythmChoice.DAY -> VowRhythm.Daily
         RhythmChoice.WEEK -> weekdays.takeIf { it.isNotEmpty() }?.let(VowRhythm::Weekly)
         RhythmChoice.MONTH -> if (hasMonthDay) monthDayNumber?.let(VowRhythm::Monthly) else VowRhythm.Monthly(null)
         RhythmChoice.DATE -> if (hasTarget) {
-            amountNumber?.let { VowRhythm.Once(VowTarget(it, countsJapa)) }
+            toTarget()?.let(VowRhythm::Once)
         } else {
             VowRhythm.Once()
+        }
+    }
+
+    private fun toTarget(): VowTarget? {
+        val amount = amountNumber ?: return null
+        val ownUnit = unit.trim()
+        return when {
+            countsJapa -> VowTarget(amount, unit = null)
+            ownUnit.isEmpty() -> null
+            else -> VowTarget(amount, ownUnit)
         }
     }
 }

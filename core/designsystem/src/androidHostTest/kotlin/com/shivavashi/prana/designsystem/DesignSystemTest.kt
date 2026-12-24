@@ -108,6 +108,13 @@ class DesignSystemTest {
     }
 
     @Test
+    fun formatPercent_isRoundedDownButNeverOneTooLow() {
+        (0..100).forEach { assertEquals("$it%", formatPercent(it.toLong(), 100)) }
+        val texts = listOf(formatPercent(999, 1_000), formatPercent(5, 4), formatPercent(3, 0))
+        assertEquals(listOf("99%", "100%", "100%"), texts)
+    }
+
+    @Test
     fun formatTime_followsThePhonesClock() = runComposeUiTest {
         val texts = mutableListOf<String>()
         setContent {

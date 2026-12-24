@@ -59,7 +59,6 @@
     <string name="vow_amount">%2$sలో %1$s %3$s</string>
     <string name="vow_amount_left">%1$s మిగిలాయి · రోజుకు సుమారు %2$s</string>
     <string name="vow_pace">రోజుకు సుమారు %1$s</string>
-    <string name="vow_percent">%1$s%</string>
     <string name="vow_japa">జపం</string>
     <string name="vow_restart_rule_other">ఒకసారి తప్పితే ఇది మళ్లీ మొదటి నుండి ప్రారంభమవుతుంది.</string>
     <string name="vow_done_on">%1$sన పూర్తయింది</string>
@@ -103,6 +102,7 @@
     <string name="new_length_months">నెలలు</string>
     <string name="new_first_day">మొదటి రోజు</string>
     <string name="new_last_day">చివరి రోజు</string>
+    <string name="new_last_day_error">మొదటి రోజున లేదా ఆ తర్వాత, %1$s రోజుల లోపు ఉండే చివరి రోజును ఎంచుకోండి.</string>
     <string name="new_choose_day">ఎంచుకోండి</string>
     <string name="new_restart_other">ఒకసారి తప్పితే మళ్లీ ప్రారంభించండి</string>
     <string name="new_restart_sub_other">సంప్రదాయ పద్ధతి: ఒకసారి తప్పితే మళ్లీ మొదటి నుండి. లేకపోతే అది గుర్తించబడి, సంకల్పం కొనసాగుతుంది.</string>

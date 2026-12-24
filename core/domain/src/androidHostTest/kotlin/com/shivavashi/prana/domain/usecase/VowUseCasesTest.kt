@@ -67,8 +67,16 @@ class VowUseCasesTest {
         assertEquals(emptyMap(), saved().done)
     }
 
+    @Test
+    fun end_leavesAVowThatHasNotStartedAlone() = runTest {
+        vows.create(vow)
+        today = day(0)
+        assertEquals(Outcome.Success(Unit), EndVowUseCase(vows) { today }(saved()))
+        assertEquals(listOf(VowStatus.ACTIVE, null), listOf(saved().status, saved().closedDay))
+    }
+
     private val monthly = vow.copy(rhythm = VowRhythm.Monthly(day = null), length = 2)
-    private val reading = vow.copy(rhythm = VowRhythm.Once(VowTarget(100, countsJapa = false)))
+    private val reading = vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(VowTarget(100, "verses")))
 
     @Test
     fun setDone_unticksAnyDayOfTheMonth() = runTest {
@@ -101,7 +109,7 @@ class VowUseCasesTest {
         today = day(23)
         setAmount(saved(), day(21), 40)
         assertEquals(emptyMap(), saved().amounts)
-        vows.vows.value = listOf(reading.copy(id = 1, rhythm = VowRhythm.Once(VowTarget(100, countsJapa = true))))
+        vows.vows.value = listOf(reading.copy(id = 1, rhythm = VowRhythm.Once(VowTarget(100, unit = null))))
         today = day(1)
         setAmount(saved(), day(1), 40)
         assertEquals(emptyMap(), saved().amounts)
@@ -111,7 +119,7 @@ class VowUseCasesTest {
     fun settle_closesANumberOnTheDayItWasReached_withItsJapa() = runTest {
         vows.create(
             reading.copy(
-                rhythm = VowRhythm.Once(VowTarget(100, countsJapa = true)),
+                rhythm = VowRhythm.Once(VowTarget(100, unit = null)),
                 amounts = mapOf(day(1) to 10),
                 japa = mapOf(day(1) to 50L, day(3) to 45L, day(4) to 9L),
             ),
@@ -149,7 +157,7 @@ class VowUseCasesTest {
         settle()
         val done = saved()
         assertEquals(VowStatus.COMPLETED, done.status)
-        assertEquals(listOf(20, 1), listOf(done.keptDays, done.missedDays))
+        assertEquals(listOf(20, 1), listOf(done.keptTurns, done.missedTurns))
         assertEquals(day(21), done.closedDay)
 
         setDone(done, day(21), position = 0, isDone = false)
@@ -183,7 +191,7 @@ class VowUseCasesTest {
         today = day(23)
         settle()
         assertEquals(VowStatus.ENDED, saved().status)
-        assertEquals(21, saved().missedDays)
+        assertEquals(21, saved().missedTurns)
     }
 
     @Test
@@ -205,7 +213,7 @@ class VowUseCasesTest {
         EndVowUseCase(vows) { today }(saved())
         assertEquals(VowStatus.ENDED, saved().status)
         assertEquals(day(5), saved().closedDay)
-        assertEquals(listOf(3, 1), listOf(saved().keptDays, saved().missedDays))
+        assertEquals(listOf(3, 1), listOf(saved().keptTurns, saved().missedTurns))
     }
 
     @Test

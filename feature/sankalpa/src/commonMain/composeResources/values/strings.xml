@@ -84,7 +84,6 @@
     <string name="vow_amount">%1$s of %2$s %3$s</string>
     <string name="vow_amount_left">%1$s left · about %2$s a day</string>
     <string name="vow_pace">About %1$s a day</string>
-    <string name="vow_percent">%1$s%</string>
     <!-- What is counted towards a target that follows the counters. -->
     <string name="vow_japa">japa</string>
     <string name="vow_restart_rule_other">A miss starts it again from the beginning.</string>
@@ -135,6 +134,7 @@
     <string name="new_length_months">Months</string>
     <string name="new_first_day">First day</string>
     <string name="new_last_day">Last day</string>
+    <string name="new_last_day_error">Choose a last day on or after the first day, within %1$s days.</string>
     <string name="new_choose_day">Choose</string>
     <string name="new_restart_other">Start again after a miss</string>
     <string name="new_restart_sub_other">The traditional way: a miss takes you back to the beginning. Otherwise it is marked, and the sankalpa goes on.</string>

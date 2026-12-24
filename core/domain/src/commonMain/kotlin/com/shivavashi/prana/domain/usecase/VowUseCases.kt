@@ -34,7 +34,7 @@ class SetVowActionDoneUseCase(private val vows: VowsRepository, private val toda
     suspend operator fun invoke(vow: Vow, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> {
         val turn = vow.openTurn(day, today.today())
         val days = when {
-            turn == null || vow.target != null || position !in vow.actions.indices -> emptySet()
+            turn == null || position !in vow.actions.indices -> emptySet()
             isDone -> setOf(day)
             else -> vow.done.filter { (on, positions) -> on in turn && position in positions }.keys
         }
@@ -79,7 +79,11 @@ class SettleVowsUseCase(
 
 /** Ends a vow before its last day. */
 class EndVowUseCase(private val vows: VowsRepository, private val today: TodayProvider) {
-    suspend operator fun invoke(vow: Vow): Outcome<Unit> = vows.close(vow.closedOn(today.today()))
+    /** Changes nothing before its first day; such a vow can only be removed. */
+    suspend operator fun invoke(vow: Vow): Outcome<Unit> {
+        val day = today.today()
+        return if (vow.hasStarted(day)) vows.close(vow.closedOn(day)) else Outcome.Success(Unit)
+    }
 }
 
 class DeleteVowUseCase(private val vows: VowsRepository) {
@@ -99,10 +103,10 @@ class RestoreVowUseCase(private val vows: VowsRepository) {
 private fun Vow.closedOn(today: LocalDate): Vow {
     val progress = vowProgress(this, today)
     return copy(
-        status = if (progress.isFinished && progress.keptDays > 0) VowStatus.COMPLETED else VowStatus.ENDED,
+        status = if (progress.isFinished && progress.keptTurns > 0) VowStatus.COMPLETED else VowStatus.ENDED,
         closedDay = if (progress.isFinished) reachedDayOfOnce() ?: progress.lastDay else today,
-        keptDays = progress.keptDays,
-        missedDays = progress.missedDays,
+        keptTurns = progress.keptTurns,
+        missedTurns = progress.missedTurns,
         amounts = (amounts.keys + japa.keys).associateWith { ((amounts[it] ?: 0) + (japa[it] ?: 0L)).toInt() },
         japa = emptyMap(),
     )

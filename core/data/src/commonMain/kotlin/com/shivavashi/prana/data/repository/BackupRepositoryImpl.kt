@@ -90,13 +90,15 @@ class BackupRepositoryImpl(
         )
     }
 
-    private fun savedVows() = toVows(
-        vows.selectVows().executeAsList(),
-        vows.selectActions().executeAsList(),
-        vows.selectTicks().executeAsList(),
-        vows.selectAmounts().executeAsList(),
-        vows.japaOfDays().executeAsList(),
-    )
+    private fun savedVows(): List<Vow> {
+        val rows = VowRows(
+            vows.selectVows().executeAsList(),
+            vows.selectActions().executeAsList(),
+            vows.selectTicks().executeAsList(),
+            vows.selectAmounts().executeAsList(),
+        )
+        return rows.toVows(rows.firstJapaDay?.let { vows.japaOfDays(it).executeAsList() }.orEmpty())
+    }
 
     /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
     private fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {

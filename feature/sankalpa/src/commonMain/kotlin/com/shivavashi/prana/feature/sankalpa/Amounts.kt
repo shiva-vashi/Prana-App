@@ -110,7 +110,7 @@ private val ActiveVow.left: Long get() = ((vow.target?.amount ?: 0) - vow.total)
 /** How much of it a day, or null when there is nothing left or it isn't running. */
 private fun ActiveVow.pace(): Long? {
     val days = today.daysUntil(progress.lastDay) + 1
-    return if (left > 0 && days > 0 && today >= vow.startDay) perDay(left, days) else null
+    return if (left > 0 && days > 0 && vow.hasStarted(today)) perDay(left, days) else null
 }
 
 /** Today and yesterday, as far as they belong to the vow. */

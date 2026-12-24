@@ -357,8 +357,8 @@ class BackupRepositoryImplTest {
         VowRhythm.Monthly(day = 31),
         VowRhythm.Monthly(day = null),
         VowRhythm.Once(),
-        VowRhythm.Once(VowTarget(700, countsJapa = false)),
-        VowRhythm.Once(VowTarget(100_000, countsJapa = true)),
+        VowRhythm.Once(VowTarget(700, "verses")),
+        VowRhythm.Once(VowTarget(100_000, unit = null)),
     )
 
     @Test
@@ -369,7 +369,7 @@ class BackupRepositoryImplTest {
                 id = rhythms.size - index.toLong(),
                 name = "Vow $index",
                 intention = "",
-                actions = listOf("verses"),
+                actions = if (hasTarget) emptyList() else listOf("Lamp"),
                 length = 12,
                 startDay = LocalDate(2027, 1, 1),
                 restartOnMiss = false,
@@ -379,6 +379,11 @@ class BackupRepositoryImplTest {
         }
         backups.restore(data.copy(vows = vows, shortcuts = emptyList()))
         assertEquals(vows, exported().vows)
+        // A target has its unit where the others have their actions, as in every file of version 12.
+        val file = (backups.export() as Outcome.Success).value.decodeToString()
+        listOf("[\"verses\"]" to 1, "[\"japa\"]" to 1, "[\"Lamp\"]" to 4).forEach { (actions, count) ->
+            assertEquals(count, file.split("\"actions\":$actions").size - 1, actions)
+        }
     }
 
     @Test
@@ -405,8 +410,8 @@ class BackupRepositoryImplTest {
         val day = LocalDate(2026, 12, 21)
         val phone = newDatabase()
         val counts = CountsRepositoryImpl(phone, testStorage(), clock, TimeZoneProvider.System)
-        val rhythm = VowRhythm.Once(VowTarget(1_000, countsJapa = true))
-        val vow = Vow(0, "Japa", "", listOf("japa"), 30, day, restartOnMiss = false, rhythm = rhythm)
+        val rhythm = VowRhythm.Once(VowTarget(1_000, unit = null))
+        val vow = Vow(0, "Japa", "", emptyList(), 30, day, restartOnMiss = false, rhythm = rhythm)
         VowsRepositoryImpl(phone, testStorage()).create(vow)
         listOf(100, 8).forEach { counts.adjust((counts.create("A", null) as Outcome.Success).value, it) }
         counts.delete(1)

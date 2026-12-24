@@ -49,8 +49,8 @@ class SankalpaScreenshotsTest {
         id = 2,
         status = VowStatus.COMPLETED,
         closedDay = LocalDate(2027, 1, 9),
-        keptDays = 39,
-        missedDays = 1,
+        keptTurns = 39,
+        missedTurns = 1,
     )
 
     private val kept = vow.copy(id = 3, name = "Evening silence", done = vow.done + (today to setOf(0, 1, 2)))
@@ -100,17 +100,17 @@ class SankalpaScreenshotsTest {
         id = 7,
         name = "Bhagavad Gita",
         intention = "To understand it",
-        actions = listOf("verses"),
+        actions = emptyList(),
         length = 50,
-        rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false)),
+        rhythm = VowRhythm.Once(VowTarget(700, "verses")),
         amounts = mapOf(LocalDate(2026, 12, 10) to 200, LocalDate(2026, 12, 11) to 20, today to 12),
     )
     private val japa = gita.copy(
         id = 8,
         name = "One lakh japa",
-        actions = listOf("japa"),
+        actions = emptyList(),
         length = 84,
-        rhythm = VowRhythm.Once(VowTarget(100_000, countsJapa = true)),
+        rhythm = VowRhythm.Once(VowTarget(100_000, unit = null)),
         amounts = emptyMap(),
         japa = mapOf(today to 27_000L),
     )

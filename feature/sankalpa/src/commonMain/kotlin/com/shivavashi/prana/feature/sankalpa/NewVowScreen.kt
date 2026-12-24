@@ -108,7 +108,7 @@ private fun MainPage(
             if (state.hasError) SaveError()
             PrimaryButton(
                 onClick = { onIntent(NewVowIntent.Begin) },
-                enabled = state.canBegin,
+                enabled = state.canBegin(today),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.BEGIN),
             ) {
                 val isToday = state.terms.startDay(today) == today

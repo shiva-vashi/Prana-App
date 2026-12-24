@@ -36,6 +36,7 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.new_counts_japa
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_counts_japa_sub
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_first_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_last_day
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_last_day_error
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_month_any
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_month_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_month_header
@@ -177,20 +178,15 @@ internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> 
                 ?: formatDays(days),
         )
     }
+    if (terms.isLastDayWrong(today)) {
+        ErrorText(stringResource(Res.string.new_last_day_error, formatCount(MAX_VOW_DATE_DAYS)))
+    }
     if (isPickingFirst) {
         DayPicker(
             initial = start,
             allowed = today..today.plus(MAX_VOW_DATE_DAYS, DateTimeUnit.DAY),
-            onPick = { day ->
-                // A last day before the first would leave no day.
-                onChange(
-                    terms.copy(
-                        firstDay = day.takeIf {
-                            it > today
-                        },
-                        lastDay = terms.lastDay?.takeIf { it >= day },
-                    ),
-                )
+            onPick = {
+                onChange(terms.startingOn(it, today))
                 isPickingFirst = false
             },
             onDismiss = { isPickingFirst = false },
@@ -198,7 +194,7 @@ internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> 
     }
     if (isPickingLast) {
         DayPicker(
-            initial = terms.lastDay,
+            initial = terms.lastDay.takeIf { !terms.isLastDayWrong(today) },
             allowed = start..start.plus(MAX_VOW_DATE_DAYS - 1, DateTimeUnit.DAY),
             onPick = {
                 onChange(terms.copy(lastDay = it))

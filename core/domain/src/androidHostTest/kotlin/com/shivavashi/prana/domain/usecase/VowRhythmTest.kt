@@ -53,7 +53,7 @@ class VowRhythmTest {
             .copy(restartOnMiss = true)
         val missed = vowProgress(vow, january(1))
         assertEquals(emptyList(), missed.marks)
-        assertEquals(1, missed.missedDays)
+        assertEquals(1, missed.missedTurns)
         assertEquals(1, missed.number)
         assertEquals(january(21), missed.lastDay)
         // It can still be ticked the day after.
@@ -123,7 +123,7 @@ class VowRhythmTest {
 
     @Test
     fun aNumber_isReachedByWhatIsAddedAndCounted() {
-        val vow = vow(VowRhythm.Once(VowTarget(100, countsJapa = true)), length = 10)
+        val vow = vow(VowRhythm.Once(VowTarget(100, unit = null)), length = 10)
             .copy(amounts = mapOf(start to 40), japa = mapOf(start to 30L, december(25) to 29L))
         assertEquals(99, vow.total)
         assertFalse(vowProgress(vow, december(25)).isFinished)

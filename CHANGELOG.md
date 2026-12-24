@@ -17,7 +17,8 @@ workflow copies a version's section into its release notes.
     counts all your japa by itself. It shows how much is left and how much that is a day.
   - The Today tab keeps what is due today on top. What can wait has its own list with the days left, and numbers have
     another. Home counts only what is due today, and a sankalpa's reminder is quiet on days that ask for nothing.
-  - Any sankalpa can start on a later day.
+  - Any sankalpa can start on a later day. Until then its card has **Remove**, with Undo, and not **End early**.
+  - The form says when the last day no longer goes with the first, such as when it passed while the form was open.
   - The form has the name, the intention, **Actions** and **How often?**. The last two have a page
     each, and their rows say what is chosen.
   - Stored in new `sankalpaEntity` columns and `sankalpaAmountEntity` (migration `23.sqm`, schema version 24), and in
@@ -44,6 +45,8 @@ workflow copies a version's section into its release notes.
   every day, and the day the target was reached isn't stored.
 - Counting with eyes closed ends when the phone is locked or the app is left. You come back to the normal counter, with
   the same number, not to a black screen.
+- Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
+  and only from its first day.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
 
 ### Fixed

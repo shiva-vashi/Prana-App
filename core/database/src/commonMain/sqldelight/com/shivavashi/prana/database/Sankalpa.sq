@@ -75,6 +75,7 @@ ORDER BY vowId, day;
 japaOfDays:
 SELECT day, CAST(coalesce(sum(amount), 0) AS INTEGER) AS total
 FROM dailyCountEntity
+WHERE day >= :firstDay
 GROUP BY day
 ORDER BY day;
 
