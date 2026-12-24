@@ -17,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.ProgressBar
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.formatStarted
@@ -147,10 +147,9 @@ private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Un
                 )
                 if (count.goal != null) {
                     Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
+                    ProgressBar(
                         progress = { count.progress },
                         color = goalColor(count.isGoalReached, count.isCompleted),
-                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

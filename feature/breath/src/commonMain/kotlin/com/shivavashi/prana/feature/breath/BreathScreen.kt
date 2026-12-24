@@ -23,17 +23,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,11 +45,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
+import com.shivavashi.prana.designsystem.PageTopBar
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.RowGroup
+import com.shivavashi.prana.designsystem.SecondaryButton
 import com.shivavashi.prana.designsystem.SectionHeader
+import com.shivavashi.prana.designsystem.Tick
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
 import com.shivavashi.prana.designsystem.device.rememberReduceMotion
@@ -97,7 +95,6 @@ import com.shivavashi.prana.feature.breath.generated.resources.breath_time_left
 import com.shivavashi.prana.feature.breath.generated.resources.breath_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.seconds
 
 /** Stable tags for UI tests. */
 object BreathTags {
@@ -161,12 +158,7 @@ fun BreathScreen(state: BreathState, onIntent: (BreathIntent) -> Unit, onBack: (
     KeepScreenOn(state.status == BreathStatus.RUNNING)
     Cues(state)
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.breath_title)) },
-                navigationIcon = { BackButton(onBack) },
-            )
-        },
+        topBar = { PageTopBar(stringResource(Res.string.breath_title), onBack) },
     ) { padding ->
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -207,25 +199,22 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
     ) {
         SectionHeader(stringResource(Res.string.breath_pattern_header))
-        Column(Modifier.selectableGroup()) {
-            BreathPattern.entries.forEach { pattern ->
+        val rows = BreathPattern.entries.map<_, @Composable () -> Unit> { pattern ->
+            {
                 PatternRow(pattern, pattern.explanation(state), selected = pattern == state.pattern) {
                     onIntent(BreathIntent.ChoosePattern(pattern))
                 }
             }
         }
+        RowGroup(rows, Modifier.selectableGroup())
         PatternSeconds(state, onIntent)
         SectionHeader(stringResource(Res.string.breath_length_header))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SESSION_MINUTES.forEachIndexed { index, minutes ->
-                SegmentedButton(
-                    selected = minutes.toDouble() == state.minutes,
-                    onClick = { onIntent(BreathIntent.ChangeMinutes(minutes.toString())) },
-                    shape = SegmentedButtonDefaults.itemShape(index, SESSION_MINUTES.size),
-                    modifier = Modifier.testTag(BreathTags.MINUTES_PREFIX + minutes),
-                ) { Text(stringResource(Res.string.breath_minutes, minutes.toString())) }
-            }
-        }
+        ChoiceBar(
+            SESSION_MINUTES,
+            SESSION_MINUTES.find { it.toDouble() == state.minutes },
+            onSelect = { onIntent(BreathIntent.ChangeMinutes(it.toString())) },
+            tag = { BreathTags.MINUTES_PREFIX + it },
+        ) { stringResource(Res.string.breath_minutes, it.toString()) }
         NumberField(
             value = state.typedMinutes,
             onValueChange = { onIntent(BreathIntent.ChangeMinutes(it)) },
@@ -241,7 +230,7 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
         Spacer(Modifier.height(8.dp))
         DizzyNote()
     }
-    Button(
+    PrimaryButton(
         onClick = { onIntent(BreathIntent.Start) },
         enabled = state.canStart,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(BreathTags.START),
@@ -262,18 +251,12 @@ private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit)
         )
         BreathPattern.OM -> {
             SectionHeader(stringResource(Res.string.breath_om_seconds_label))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                OM_SECONDS.forEachIndexed { index, seconds ->
-                    SegmentedButton(
-                        selected = seconds == state.omSeconds,
-                        onClick = { onIntent(BreathIntent.ChooseOmSeconds(seconds)) },
-                        shape = SegmentedButtonDefaults.itemShape(index, OM_SECONDS.size),
-                        // Five buttons leave no room for the check mark.
-                        icon = {},
-                        modifier = Modifier.testTag(BreathTags.OM_SECONDS_PREFIX + seconds),
-                    ) { Text(stringResource(Res.string.breath_seconds, seconds.toString())) }
-                }
-            }
+            ChoiceBar(
+                OM_SECONDS,
+                state.omSeconds,
+                onSelect = { onIntent(BreathIntent.ChooseOmSeconds(it)) },
+                tag = { BreathTags.OM_SECONDS_PREFIX + it },
+            ) { stringResource(Res.string.breath_seconds, it.toString()) }
         }
     }
 }
@@ -290,12 +273,11 @@ private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Bo
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(vertical = 10.dp)
-            .testTag(BreathTags.PATTERN_PREFIX + pattern.name),
+            .testTag(BreathTags.PATTERN_PREFIX + pattern.name)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        RadioButton(selected = selected, onClick = null)
         PageIcon(pattern.icon, Modifier.size(28.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(stringResource(pattern.label), style = MaterialTheme.typography.bodyLarge)
             Text(
                 explanation,
@@ -303,6 +285,7 @@ private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Bo
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Tick(selected)
     }
 }
 
@@ -353,11 +336,11 @@ private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     ) {
-        OutlinedButton(
+        SecondaryButton(
             onClick = { onIntent(BreathIntent.Stop) },
             modifier = Modifier.weight(1f).testTag(BreathTags.STOP),
         ) { Text(stringResource(Res.string.breath_stop)) }
-        Button(
+        PrimaryButton(
             onClick = { onIntent(if (isPaused) BreathIntent.Start else BreathIntent.Pause) },
             modifier = Modifier.weight(1f).testTag(BreathTags.PAUSE),
         ) { Text(stringResource(if (isPaused) Res.string.breath_resume else Res.string.breath_pause)) }
@@ -404,7 +387,7 @@ private fun ColumnScope.Finished(onDone: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    Button(
+    PrimaryButton(
         onClick = onDone,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(BreathTags.STOP),
     ) { Text(stringResource(Res.string.breath_done)) }

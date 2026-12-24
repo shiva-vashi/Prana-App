@@ -2,7 +2,6 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="lotus_title">कमल सरोवर</string>
-    <string name="action_cancel">रद्द करें</string>
     <string name="action_save">सहेजें</string>
     <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
     <string name="section_red">लाल</string>

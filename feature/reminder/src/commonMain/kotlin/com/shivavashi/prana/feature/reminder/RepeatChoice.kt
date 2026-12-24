@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -26,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ChoiceBar
+import com.shivavashi.prana.designsystem.PranaTextField
 import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.designsystem.formatTime
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
@@ -84,31 +82,26 @@ private fun EveryField(id: Long, everyMinutes: Int, onChange: (Int) -> Unit) {
     }
     val isError = minutes() == null
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
+        PranaTextField(
             value = text,
             onValueChange = { typed ->
                 text = typedDigits(typed, MAX_EVERY_DIGITS)
                 minutes()?.let(onChange)
             },
-            label = { Text(stringResource(Res.string.reminder_every)) },
+            label = stringResource(Res.string.reminder_every),
             isError = isError,
-            singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(1f).testTag(ReminderTags.EVERY_PREFIX + id),
         )
-        SingleChoiceSegmentedButtonRow {
-            listOf(Res.string.reminder_minutes, Res.string.reminder_hours).forEachIndexed { index, unit ->
-                SegmentedButton(
-                    selected = isHours == (index == 1),
-                    onClick = {
-                        isHours = index == 1
-                        minutes()?.let(onChange)
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    icon = {},
-                ) { Text(stringResource(unit)) }
-            }
-        }
+        ChoiceBar(
+            listOf(false, true),
+            isHours,
+            onSelect = {
+                isHours = it
+                minutes()?.let(onChange)
+            },
+            modifier = Modifier.weight(1f),
+        ) { stringResource(if (it) Res.string.reminder_hours else Res.string.reminder_minutes) }
     }
     if (isError) {
         ErrorText(stringResource(Res.string.reminder_every_error))

@@ -19,13 +19,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.LargePageTopBar
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.generated.resources.Res
 import com.shivavashi.prana.generated.resources.home_title
@@ -55,7 +56,11 @@ object HomeTags {
 /** The master page: the [shortcuts] above a grid of the app's sections. */
 @Composable
 fun HomeScreen(tiles: List<HomeTile>, shortcuts: @Composable () -> Unit = {}) {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(Res.string.home_title)) }) }) { padding ->
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = { LargePageTopBar(stringResource(Res.string.home_title), scroll) },
+    ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 160.dp),
             contentPadding = PaddingValues(16.dp),
@@ -77,7 +82,7 @@ private fun Tile(tile: HomeTile) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(16.dp)) {
             PageIcon(tile.icon, Modifier.size(40.dp))
-            Text(stringResource(tile.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(tile.title), style = MaterialTheme.typography.titleMedium)
             Text(
                 tile.status ?: stringResource(tile.subtitle),
                 style = MaterialTheme.typography.bodySmall,

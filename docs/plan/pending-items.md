@@ -28,7 +28,7 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [ ] **The database upgrade on Android 12.** The migration that rebuilds two tables (`21.sqm`) was tried only on an
   Android 17 emulator. Android 12 has an older SQLite: install over an older version there, and check the counts and groups.
 - [ ] **New screenshots.** Those in `docs/screenshots`, which the README shows, and those of the Google Play listing still
-  have the old text characters and emoji as icons, such as "⚙" and "📿", instead of the drawn ones.
+  have the old text characters and emoji as icons, such as "⚙" and "📿", instead of the drawn ones, and the look from before the restyle.
 - [ ] **Automated tests on iOS.** There are none. Put off, because the iOS app isn't urgent.
 
 ## 2. To check by hand

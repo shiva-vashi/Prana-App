@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,9 +68,9 @@ object OrderListTags {
 private val SAVE_WAIT = 500.milliseconds
 
 /**
- * A short list to put in order, by dragging a row's handle or with its arrows, which screen readers use. [onMove] gets
- * an id and its new index; the caller then gives the [items] in their new order. It doesn't scroll, but can be in a
- * page that does.
+ * A short list in a card to put in order, by dragging a row's handle or with its arrows, which screen readers use.
+ * [onMove] gets an id and its new index; the caller then gives the [items] in their new order. It doesn't scroll, but
+ * can be in a page that does.
  */
 @Composable
 fun OrderList(items: List<OrderItem>, onMove: (id: String, to: Int) -> Unit, modifier: Modifier = Modifier) {
@@ -74,35 +78,37 @@ fun OrderList(items: List<OrderItem>, onMove: (id: String, to: Int) -> Unit, mod
     val state = remember(scope) { OrderListState(scope) }
     state.ids = items.map { it.id }
     val move by rememberUpdatedState(onMove)
-    Column(modifier.fillMaxWidth().onSizeChanged { state.height = it.height }) {
-        items.forEachIndexed { index, item ->
-            key(item.id) {
-                val isDragged = state.draggedId == item.id
-                val slot by animateFloatAsState(state.slotOf(index).toFloat())
-                OrderRow(
-                    item,
-                    isFirst = index == 0,
-                    isLast = index == items.lastIndex,
-                    onMove = { by -> onMove(item.id, index + by) },
-                    handle = Modifier.pointerInput(state) {
-                        detectVerticalDragGestures(
-                            onDragStart = { state.start(item.id) },
-                            onDragEnd = { state.drop { id, to -> move(id, to) } },
-                            onDragCancel = state::cancel,
-                        ) { change, amount ->
-                            change.consume()
-                            state.dragBy(amount)
-                        }
-                    },
-                    modifier = Modifier
-                        .zIndex(if (isDragged) 1f else 0f)
-                        .graphicsLayer {
-                            val shown = if (isDragged) state.position else slot
-                            translationY = (shown - index) * state.rowHeight
-                            shadowElevation = if (isDragged) 4.dp.toPx() else 0f
-                        }
-                        .background(MaterialTheme.colorScheme.background),
-                )
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.onSizeChanged { state.height = it.height }) {
+            items.forEachIndexed { index, item ->
+                key(item.id) {
+                    val isDragged = state.draggedId == item.id
+                    val slot by animateFloatAsState(state.slotOf(index).toFloat())
+                    OrderRow(
+                        item,
+                        isFirst = index == 0,
+                        isLast = index == items.lastIndex,
+                        onMove = { by -> onMove(item.id, index + by) },
+                        handle = Modifier.pointerInput(state) {
+                            detectVerticalDragGestures(
+                                onDragStart = { state.start(item.id) },
+                                onDragEnd = { state.drop { id, to -> move(id, to) } },
+                                onDragCancel = state::cancel,
+                            ) { change, amount ->
+                                change.consume()
+                                state.dragBy(amount)
+                            }
+                        },
+                        modifier = Modifier
+                            .zIndex(if (isDragged) 1f else 0f)
+                            .graphicsLayer {
+                                val shown = if (isDragged) state.position else slot
+                                translationY = (shown - index) * state.rowHeight
+                                shadowElevation = if (isDragged) 4.dp.toPx() else 0f
+                            }
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    )
+                }
             }
         }
     }
@@ -178,7 +184,18 @@ private fun OrderRow(
     handle: Modifier,
     modifier: Modifier,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
+    val line = MaterialTheme.colorScheme.outlineVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (isLast) return@drawBehind
+                val y = size.height - 1.dp.toPx() / 2
+                drawLine(line, Offset(16.dp.toPx(), y), Offset(size.width, y), 1.dp.toPx())
+            }
+            .padding(start = 16.dp),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

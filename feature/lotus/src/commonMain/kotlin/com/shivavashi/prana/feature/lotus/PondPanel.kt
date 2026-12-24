@@ -24,7 +24,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
@@ -74,7 +73,7 @@ private fun SectionCard(
     val name = stringResource(section.texts.name)
     val flowers = formatCount(growth.flowers(section))
     val description = stringResource(Res.string.pond_section_description, name, flowers)
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.surfaceContainerHighest
     Surface(
         color = if (isChosen) section.tint.copy(alpha = CHOSEN).compositeOver(surface) else surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -171,7 +170,12 @@ private fun LinkTitle(text: String, style: TextStyle) {
         Text(text, style = style)
         // As large as the text, also with a large phone font size. Its own margin keeps it off the text.
         val size = with(LocalDensity.current) { style.fontSize.toDp() }
-        Icon(PranaIcons.ChevronRight, contentDescription = null, Modifier.size(size), tint = linkColor())
+        Icon(
+            PranaIcons.ChevronRight,
+            contentDescription = null,
+            Modifier.size(size),
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -188,12 +192,6 @@ private fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower -
 @Composable
 @ReadOnlyComposable
 internal fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < HALF
-
-/** Saffron is too faint for text on a light bar, and maroon on a dark one. */
-@Composable
-@ReadOnlyComposable
-internal fun linkColor(): Color =
-    if (isDarkTheme()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
 
 private const val HALF = 0.5f
 private const val CHOSEN = 0.22f

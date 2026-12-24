@@ -12,16 +12,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,8 +29,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.PageTopBar
 import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.PranaSwitch
+import com.shivavashi.prana.designsystem.PranaTextField
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.RowGroup
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
@@ -65,7 +65,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit) {
     Scaffold(
-        topBar = { SankalpaTopBar(stringResource(Res.string.sankalpa_new), onBack) },
+        topBar = { PageTopBar(stringResource(Res.string.sankalpa_new), onBack) },
     ) { padding ->
         Column(
             Modifier
@@ -84,10 +84,10 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
                 ActionFields(state, onIntent)
                 LengthChoice(state, onIntent)
                 IntentionField(state, onIntent)
-                RestartSwitch(state, onIntent)
+                RowGroup({ RestartSwitch(state, onIntent) })
             }
             if (state.hasError) SaveError()
-            Button(
+            PrimaryButton(
                 onClick = { onIntent(NewVowIntent.Begin) },
                 enabled = state.canBegin,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.BEGIN),
@@ -97,12 +97,11 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
 }
 
 @Composable
-private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = OutlinedTextField(
+private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = PranaTextField(
     value = state.name,
     onValueChange = { onIntent(NewVowIntent.ChangeName(it)) },
-    label = { Text(stringResource(Res.string.new_name)) },
-    supportingText = { Text(stringResource(Res.string.new_name_hint)) },
-    singleLine = true,
+    label = stringResource(Res.string.new_name),
+    supportingText = stringResource(Res.string.new_name_hint),
     keyboardOptions = sentences,
     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(SankalpaTags.NAME),
 )
@@ -114,11 +113,10 @@ private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     state.actions.forEachIndexed { index, action ->
         val number = (index + 1).toString()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
+            PranaTextField(
                 value = action,
                 onValueChange = { onIntent(NewVowIntent.ChangeAction(index, it)) },
-                label = { Text(stringResource(Res.string.new_action, number)) },
-                singleLine = true,
+                label = stringResource(Res.string.new_action, number),
                 keyboardOptions = sentences,
                 modifier = Modifier.weight(1f).testTag(SankalpaTags.ACTION_PREFIX + index),
             )
@@ -150,16 +148,12 @@ private val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.
 @Composable
 private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     SectionHeader(stringResource(Res.string.new_length_header))
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        VOW_LENGTHS.forEachIndexed { index, days ->
-            SegmentedButton(
-                selected = days == state.lengthDays,
-                onClick = { onIntent(NewVowIntent.ChangeLength(days.toString())) },
-                shape = SegmentedButtonDefaults.itemShape(index, VOW_LENGTHS.size),
-                modifier = Modifier.testTag(SankalpaTags.LENGTH_PREFIX + days),
-            ) { Text(stringResource(Res.string.new_days, days.toString())) }
-        }
-    }
+    ChoiceBar(
+        VOW_LENGTHS,
+        VOW_LENGTHS.find { it == state.lengthDays },
+        onSelect = { onIntent(NewVowIntent.ChangeLength(it.toString())) },
+        tag = { SankalpaTags.LENGTH_PREFIX + it },
+    ) { stringResource(Res.string.new_days, it.toString()) }
     NumberField(
         value = state.length,
         onValueChange = { onIntent(NewVowIntent.ChangeLength(it)) },
@@ -172,11 +166,12 @@ private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
 
 @Composable
 private fun IntentionField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    OutlinedTextField(
+    PranaTextField(
         value = state.intention,
         onValueChange = { onIntent(NewVowIntent.ChangeIntention(it)) },
-        label = { Text(stringResource(Res.string.new_intention)) },
-        supportingText = { Text(stringResource(Res.string.new_intention_hint)) },
+        label = stringResource(Res.string.new_intention),
+        supportingText = stringResource(Res.string.new_intention_hint),
+        minLines = 1,
         modifier = Modifier.fillMaxWidth().testTag(SankalpaTags.INTENTION),
     )
 }
@@ -189,8 +184,8 @@ private fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) 
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(state.restartOnMiss, role = Role.Switch) { onIntent(NewVowIntent.SetRestartOnMiss(it)) }
-            .padding(vertical = 8.dp)
-            .testTag(SankalpaTags.RESTART),
+            .testTag(SankalpaTags.RESTART)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.new_restart), style = MaterialTheme.typography.bodyLarge)
@@ -200,7 +195,7 @@ private fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = state.restartOnMiss, onCheckedChange = null)
+        PranaSwitch(checked = state.restartOnMiss, onCheckedChange = null)
     }
 }
 

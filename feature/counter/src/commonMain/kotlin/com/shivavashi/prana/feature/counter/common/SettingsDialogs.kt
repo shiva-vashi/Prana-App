@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -25,9 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ChoiceBar
+import com.shivavashi.prana.designsystem.DialogAction
+import com.shivavashi.prana.designsystem.PranaDialog
+import com.shivavashi.prana.designsystem.RowGroup
+import com.shivavashi.prana.designsystem.SectionHeader
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_save
 import com.shivavashi.prana.feature.counter.generated.resources.settings_click_sound
 import com.shivavashi.prana.feature.counter.generated.resources.settings_default_value
@@ -65,21 +70,15 @@ internal fun GlobalSettingsDialog(
     showVolumeKeys: Boolean = volumeKeysSupported,
 ) {
     var edited by remember { mutableStateOf(settings) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.settings_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                GlobalSettingsFields(edited, showVolumeKeys) { change -> edited = change(edited) }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(edited) }, modifier = Modifier.testTag(TestTags.CONFIRM)) {
-                Text(stringResource(Res.string.action_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+    PranaDialog(
+        title = stringResource(Res.string.settings_title),
+        onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(Res.string.action_save), TestTags.CONFIRM) { onSave(edited) },
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            GlobalSettingsFields(edited, showVolumeKeys) { change -> edited = change(edited) }
+        }
+    }
 }
 
 /**
@@ -92,44 +91,62 @@ fun GlobalSettingsFields(
     showVolumeKeys: Boolean = volumeKeysSupported,
     onChange: ((CounterSettings) -> CounterSettings) -> Unit,
 ) {
-    Text(stringResource(Res.string.settings_defaults_hint), style = MaterialTheme.typography.bodySmall)
-    Spacer(Modifier.height(12.dp))
-    ChoiceRow(
-        label = stringResource(Res.string.settings_view),
-        options = CounterViewMode.entries.map { it to it.label },
-        selected = settings.defaultView,
+    SmallHint(stringResource(Res.string.settings_defaults_hint), Modifier.padding(horizontal = 16.dp))
+    SectionHeader(stringResource(Res.string.settings_view))
+    Spacer(Modifier.height(6.dp))
+    ChoiceBar(
+        CounterViewMode.entries,
+        settings.defaultView,
         onSelect = { view -> onChange { it.copy(defaultView = view) } },
+    ) { it.label }
+    Spacer(Modifier.height(20.dp))
+    RowGroup(
+        {
+            SwitchRow(stringResource(Res.string.settings_click_sound), settings.sound, TestTags.SOUND_SWITCH) { on ->
+                onChange { it.copy(sound = on) }
+            }
+        },
+        {
+            SwitchRow(stringResource(Res.string.settings_haptics), settings.haptics, TestTags.HAPTICS_SWITCH) { on ->
+                onChange { it.copy(haptics = on) }
+            }
+        },
+        {
+            SwitchRow(
+                stringResource(Res.string.settings_keep_screen_on),
+                settings.keepScreenOn,
+                TestTags.KEEP_SCREEN_ON_SWITCH,
+            ) { on -> onChange { it.copy(keepScreenOn = on) } }
+        },
+        volumeKeysRow(settings, onChange).takeIf { showVolumeKeys },
     )
-    SwitchRow(stringResource(Res.string.settings_click_sound), settings.sound, TestTags.SOUND_SWITCH) { on ->
-        onChange { it.copy(sound = on) }
-    }
-    SwitchRow(stringResource(Res.string.settings_haptics), settings.haptics, TestTags.HAPTICS_SWITCH) { on ->
-        onChange { it.copy(haptics = on) }
-    }
-    SwitchRow(
-        stringResource(Res.string.settings_keep_screen_on),
-        settings.keepScreenOn,
-        TestTags.KEEP_SCREEN_ON_SWITCH,
-    ) { on -> onChange { it.copy(keepScreenOn = on) } }
-    if (showVolumeKeys) {
-        SwitchRow(
-            stringResource(Res.string.settings_volume_keys),
-            settings.volumeKeys,
-            TestTags.VOLUME_KEYS_SWITCH,
-        ) { on -> onChange { it.copy(volumeKeys = on) } }
-    }
-    Spacer(Modifier.height(8.dp))
-    ChoiceRow(
-        label = stringResource(Res.string.settings_theme),
-        options = listOf(
-            ThemeMode.SYSTEM to stringResource(Res.string.theme_system),
-            ThemeMode.LIGHT to stringResource(Res.string.theme_light),
-            ThemeMode.DARK to stringResource(Res.string.theme_dark),
-        ),
-        selected = settings.theme,
+    Spacer(Modifier.height(12.dp))
+    SectionHeader(stringResource(Res.string.settings_theme))
+    Spacer(Modifier.height(6.dp))
+    ChoiceBar(
+        listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK),
+        settings.theme,
         onSelect = { theme -> onChange { it.copy(theme = theme) } },
-    )
+    ) { themeLabel(it) }
 }
+
+private fun volumeKeysRow(
+    settings: CounterSettings,
+    onChange: ((CounterSettings) -> CounterSettings) -> Unit,
+): @Composable () -> Unit = {
+    SwitchRow(stringResource(Res.string.settings_volume_keys), settings.volumeKeys, TestTags.VOLUME_KEYS_SWITCH) { on ->
+        onChange { it.copy(volumeKeys = on) }
+    }
+}
+
+@Composable
+private fun themeLabel(theme: ThemeMode) = stringResource(
+    when (theme) {
+        ThemeMode.SYSTEM -> Res.string.theme_system
+        ThemeMode.LIGHT -> Res.string.theme_light
+        ThemeMode.DARK -> Res.string.theme_dark
+    },
+)
 
 /**
  * Per-count settings: goal, plus view / sound / haptics where null means
@@ -153,83 +170,79 @@ internal fun CountSettingsDialog(
     val off = stringResource(Res.string.settings_off)
     val onOff = { value: Boolean -> if (value) on else off }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(count.title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (onOpenGroups != null) {
-                    TextButton(onClick = onOpenGroups, modifier = Modifier.testTag(TestTags.OPEN_GROUPS)) {
-                        Text(stringResource(Res.string.settings_open_groups))
-                    }
+    PranaDialog(
+        title = count.title,
+        onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(Res.string.action_save), TestTags.CONFIRM, !missingGoal) {
+            onSave(CountSettings(goalValue, view, sound, haptics))
+        },
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            if (onOpenGroups != null) {
+                TextButton(onClick = onOpenGroups, modifier = Modifier.testTag(TestTags.OPEN_GROUPS)) {
+                    Text(stringResource(Res.string.settings_open_groups))
                 }
-                DigitsField(
-                    value = goal,
-                    onValueChange = { goal = it },
-                    label = stringResource(Res.string.settings_goal_or_none),
-                    tag = TestTags.GOAL_FIELD,
-                )
-                if (missingGoal) {
-                    Text(
-                        stringResource(Res.string.settings_goal_required),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag(TestTags.GOAL_REQUIRED),
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                ChoiceRow(
-                    label = stringResource(Res.string.settings_view),
-                    options =
-                    listOf<Pair<CounterViewMode?, String>>(
-                        null to stringResource(Res.string.settings_default_value, globals.defaultView.label),
-                    ) +
-                        CounterViewMode.entries.map { it to it.label },
-                    selected = view,
-                    onSelect = { view = it },
-                )
-                ChoiceRow(
-                    label = stringResource(Res.string.settings_click_sound),
-                    options = listOf(
-                        null to stringResource(Res.string.settings_default_value, onOff(globals.sound)),
-                        true to on,
-                        false to off,
-                    ),
-                    selected = sound,
-                    onSelect = { sound = it },
-                )
-                ChoiceRow(
-                    label = stringResource(Res.string.settings_haptics),
-                    options = listOf(
-                        null to stringResource(Res.string.settings_default_value, onOff(globals.haptics)),
-                        true to on,
-                        false to off,
-                    ),
-                    selected = haptics,
-                    onSelect = { haptics = it },
+            }
+            DigitsField(
+                value = goal,
+                onValueChange = { goal = it },
+                label = stringResource(Res.string.settings_goal_or_none),
+                tag = TestTags.GOAL_FIELD,
+            )
+            if (missingGoal) {
+                Text(
+                    stringResource(Res.string.settings_goal_required),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag(TestTags.GOAL_REQUIRED),
                 )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSave(CountSettings(goalValue, view, sound, haptics)) },
-                enabled = !missingGoal,
-                modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text(stringResource(Res.string.action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+            Spacer(Modifier.height(12.dp))
+            ChoiceRow(
+                label = stringResource(Res.string.settings_view),
+                options =
+                listOf<Pair<CounterViewMode?, String>>(
+                    null to stringResource(Res.string.settings_default_value, globals.defaultView.label),
+                ) +
+                    CounterViewMode.entries.map { it to it.label },
+                selected = view,
+                onSelect = { view = it },
+            )
+            ChoiceRow(
+                label = stringResource(Res.string.settings_click_sound),
+                options = listOf(
+                    null to stringResource(Res.string.settings_default_value, onOff(globals.sound)),
+                    true to on,
+                    false to off,
+                ),
+                selected = sound,
+                onSelect = { sound = it },
+            )
+            ChoiceRow(
+                label = stringResource(Res.string.settings_haptics),
+                options = listOf(
+                    null to stringResource(Res.string.settings_default_value, onOff(globals.haptics)),
+                    true to on,
+                    false to off,
+                ),
+                selected = haptics,
+                onSelect = { haptics = it },
+            )
+        }
+    }
 }
 
 @Composable
 private fun <T> ChoiceRow(label: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    Text(label, style = MaterialTheme.typography.labelLarge)
+    Text(label, style = MaterialTheme.typography.titleSmall)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         options.forEach { (value, text) ->
-            FilterChip(selected = value == selected, onClick = { onSelect(value) }, label = { Text(text) })
+            FilterChip(selected = value == selected, onClick = {
+                onSelect(value)
+            }, label = { Text(text, style = MaterialTheme.typography.bodyMedium) })
         }
     }
     Spacer(Modifier.height(8.dp))

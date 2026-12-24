@@ -1,11 +1,11 @@
 package com.shivavashi.prana.feature.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.RowGroup
 import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.error_storage
@@ -54,39 +55,51 @@ fun SettingsScreen(
     MessageEffect(Res.string.error_storage.takeIf { state.saveFailed }, snackbar) {
         viewModel.onIntent(SettingsIntent.MessageShown)
     }
-    PageScaffold(title = stringResource(Res.string.settings_title), onBack = onBack, snackbar = snackbar) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                state.settings?.let { settings ->
-                    fields(settings) { viewModel.onIntent(SettingsIntent.Change(it)) }
+    val title = stringResource(Res.string.settings_title)
+    PageScaffold(title = title, onBack = onBack, snackbar = snackbar, isMain = true) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        ) {
+            state.settings?.let { settings ->
+                Column { fields(settings) { viewModel.onIntent(SettingsIntent.Change(it)) } }
+                RowGroup({
                     SwitchRow(
                         stringResource(Res.string.settings_shortcuts),
                         settings.showShortcuts,
                         MoreTags.SHORTCUTS_SWITCH,
                     ) { on -> viewModel.onIntent(SettingsIntent.Change { it.copy(showShortcuts = on) }) }
-                }
+                })
             }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            if (actions.canChooseLanguage) {
-                MoreRow(
-                    PageIcons.Language,
-                    stringResource(Res.string.more_language),
-                    stringResource(Res.string.more_language_sub),
-                    MoreTags.LANGUAGE,
-                ) { actions.openLanguageSettings() }
-            }
-            MoreRow(
-                PageIcons.Reminder,
-                stringResource(Res.string.reminder_title),
-                stringResource(Res.string.more_reminder_sub),
-                MoreTags.REMINDER,
-            ) { onOpen(MoreDestination.Reminder) }
-            MoreRow(
-                PageIcons.Backup,
-                stringResource(Res.string.more_backup),
-                stringResource(Res.string.more_backup_sub),
-                MoreTags.BACKUP,
-            ) { onOpen(MoreDestination.Backup) }
+            RowGroup(
+                languageRow(actions::openLanguageSettings).takeIf { actions.canChooseLanguage },
+                {
+                    MoreRow(
+                        PageIcons.Reminder,
+                        stringResource(Res.string.reminder_title),
+                        stringResource(Res.string.more_reminder_sub),
+                        MoreTags.REMINDER,
+                    ) { onOpen(MoreDestination.Reminder) }
+                },
+                {
+                    MoreRow(
+                        PageIcons.Backup,
+                        stringResource(Res.string.more_backup),
+                        stringResource(Res.string.more_backup_sub),
+                        MoreTags.BACKUP,
+                    ) { onOpen(MoreDestination.Backup) }
+                },
+            )
         }
     }
+}
+
+private fun languageRow(onOpen: () -> Unit): @Composable () -> Unit = {
+    MoreRow(
+        PageIcons.Language,
+        stringResource(Res.string.more_language),
+        stringResource(Res.string.more_language_sub),
+        MoreTags.LANGUAGE,
+        onClick = onOpen,
+    )
 }

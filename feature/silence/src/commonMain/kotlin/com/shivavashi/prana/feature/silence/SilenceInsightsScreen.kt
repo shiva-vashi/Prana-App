@@ -13,19 +13,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.DialogAction
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PageTopBar
+import com.shivavashi.prana.designsystem.PranaDialog
 import com.shivavashi.prana.designsystem.StatRow
 import com.shivavashi.prana.designsystem.formatClock
 import com.shivavashi.prana.designsystem.formatCount
@@ -92,12 +88,7 @@ fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsight
         onIntent(SilenceInsightsIntent.DismissError)
     }
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.silence_insights)) },
-                navigationIcon = { BackButton(onBack) },
-            )
-        },
+        topBar = { PageTopBar(stringResource(Res.string.silence_insights), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (state.isLoading) return@Scaffold
@@ -111,14 +102,20 @@ fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsight
                 return@LazyColumn
             }
             item {
-                Choices(SilenceRange.entries, state.range, SilenceTags.RANGE_PREFIX, {
-                    stringResource(Res.string.silence_range, it.days.toString())
-                }) { onIntent(SilenceInsightsIntent.ChooseRange(it)) }
+                ChoiceBar(
+                    SilenceRange.entries,
+                    state.range,
+                    onSelect = { onIntent(SilenceInsightsIntent.ChooseRange(it)) },
+                    tag = { SilenceTags.RANGE_PREFIX + it.name },
+                ) { stringResource(Res.string.silence_range, it.days.toString()) }
             }
             item {
-                Choices(SilenceMetric.entries, state.metric, SilenceTags.METRIC_PREFIX, {
-                    stringResource(it.label)
-                }) { onIntent(SilenceInsightsIntent.ChooseMetric(it)) }
+                ChoiceBar(
+                    SilenceMetric.entries,
+                    state.metric,
+                    onSelect = { onIntent(SilenceInsightsIntent.ChooseMetric(it)) },
+                    tag = { SilenceTags.METRIC_PREFIX + it.name },
+                ) { stringResource(it.label) }
             }
             item { SilenceChart(state.points, state.metric) }
             item { Stats(state.stats) }
@@ -134,28 +131,6 @@ fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsight
     }
     editing?.let { session ->
         EditDialog(session, onIntent, onClose = { editing = null })
-    }
-}
-
-@Composable
-private fun <T : Enum<T>> Choices(
-    all: List<T>,
-    chosen: T,
-    tagPrefix: String,
-    label: @Composable (T) -> String,
-    onChoose: (T) -> Unit,
-) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        all.forEachIndexed { index, choice ->
-            SegmentedButton(
-                selected = choice == chosen,
-                onClick = { onChoose(choice) },
-                shape = SegmentedButtonDefaults.itemShape(index, all.size),
-                // The check mark would leave too little room for the longer labels.
-                icon = {},
-                modifier = Modifier.testTag(tagPrefix + choice.name),
-            ) { Text(label(choice), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-        }
     }
 }
 
@@ -220,35 +195,29 @@ private fun EditDialog(session: SilenceSession, onIntent: (SilenceInsightsIntent
                 onClose()
             },
             onDismiss = { isDeleting = false },
+            isDestructive = true,
         )
         return
     }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(Res.string.silence_edit_title)) },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            ) {
-                ThoughtBeads(session)
-                SilenceFormFields(form, { form = it })
-            }
+    PranaDialog(
+        title = stringResource(Res.string.silence_edit_title),
+        onDismiss = onClose,
+        confirm = DialogAction(stringResource(Res.string.action_save), SilenceTags.SAVE, form.isValid) {
+            onIntent(SilenceInsightsIntent.Edit(session.id, form))
+            onClose()
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onIntent(SilenceInsightsIntent.Edit(session.id, form))
-                    onClose()
-                },
-                enabled = form.isValid,
-                modifier = Modifier.testTag(SilenceTags.SAVE),
-            ) { Text(stringResource(Res.string.action_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = { isDeleting = true }, modifier = Modifier.testTag(SilenceTags.DELETE)) {
-                Text(stringResource(Res.string.action_delete))
-            }
-        },
-    )
+        others = listOf(
+            DialogAction(stringResource(Res.string.action_delete), SilenceTags.DELETE, isDestructive = true) {
+                isDeleting = true
+            },
+        ),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        ) {
+            ThoughtBeads(session)
+            SilenceFormFields(form, { form = it })
+        }
+    }
 }

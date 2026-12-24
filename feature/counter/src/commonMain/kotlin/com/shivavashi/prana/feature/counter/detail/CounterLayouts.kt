@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,10 +47,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.ProgressBar
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.feature.counter.common.CounterTapControls
-import com.shivavashi.prana.feature.counter.common.PranaOutlinedButton
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.counter_add_one
@@ -93,13 +95,12 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
             )
             Spacer(Modifier.width(12.dp))
             CounterTapControls {
-                PranaOutlinedButton(
+                CounterButton(
                     onClick = {
                         feedback()
                         onIntent(CounterIntent.Decrement)
                     },
                     enabled = count.done > 0 && !count.isCompleted,
-                    contentPadding = PaddingValues(0.dp),
                     modifier = Modifier
                         .size(width = 64.dp, height = 48.dp)
                         .testTag(TestTags.SMALL_BUTTON)
@@ -143,7 +144,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
         }
         CounterTapControls {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-                PranaOutlinedButton(
+                CounterButton(
                     onClick = {
                         feedback()
                         onIntent(CounterIntent.Decrement)
@@ -156,7 +157,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                         .testTag(TestTags.MINUS)
                         .semantics { contentDescription = removeLabel },
                 ) { Icon(PranaIcons.Remove, contentDescription = null, Modifier.size(40.dp)) }
-                Button(
+                CounterButton(
                     onClick = {
                         feedback()
                         onIntent(CounterIntent.Increment)
@@ -174,6 +175,27 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
         Spacer(Modifier.height(16.dp))
     }
 }
+
+/** The − and + buttons: a card with the sign in the main colour. */
+@Composable
+private fun CounterButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier,
+    shape: Shape = MaterialTheme.shapes.large,
+    content: @Composable RowScope.() -> Unit,
+) = Button(
+    onClick = onClick,
+    enabled = enabled,
+    shape = shape,
+    colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.primary,
+    ),
+    contentPadding = PaddingValues(0.dp),
+    modifier = modifier,
+    content = content,
+)
 
 /** The big number (tap to edit) plus its goal and mala lines. */
 @Composable
@@ -229,10 +251,9 @@ private fun CountHeader(
         if (goal != null) {
             val progress by animateFloatAsState(count.progress, label = "progress")
             Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
-            LinearProgressIndicator(
+            ProgressBar(
                 progress = { progress },
                 color = goalColor(count.isGoalReached),
-                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -252,7 +273,6 @@ private fun subline(count: Count, countDown: Boolean): String {
     }
 }
 
-private val NightPadText = Color(0xFF9E9E9E)
 private const val NIGHT_LUMINANCE = 0.5f
 private const val DISABLED_ALPHA = 0.35f
 
@@ -268,23 +288,16 @@ private fun BigPad(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, label = "press")
-    // Night mode: a black pad with grey text, so the big button doesn't glare in the dark.
-    val night = MaterialTheme.colorScheme.background.luminance() < NIGHT_LUMINANCE
+    // At night the pad stays dark at the goal too, so the big button doesn't glare.
+    val colors = MaterialTheme.colorScheme
+    val night = colors.background.luminance() < NIGHT_LUMINANCE
     Surface(
         onClick = onTap,
         enabled = enabled,
         interactionSource = interaction,
         shape = RoundedCornerShape(28.dp),
-        color = when {
-            night -> Color.Black
-            reached -> MaterialTheme.colorScheme.tertiary
-            else -> MaterialTheme.colorScheme.primary
-        },
-        border = if (night) {
-            BorderStroke(1.dp, if (reached) MaterialTheme.colorScheme.tertiary else NightPadText.copy(alpha = 0.4f))
-        } else {
-            null
-        },
+        color = if (reached && !night) colors.tertiary else colors.surfaceContainerHighest,
+        border = BorderStroke(1.dp, colors.tertiary).takeIf { reached && night },
         modifier = modifier
             .graphicsLayer {
                 scaleX = scale
@@ -300,9 +313,9 @@ private fun BigPad(
                 contentDescription = null,
                 Modifier.size(96.dp),
                 tint = when {
-                    night -> NightPadText
-                    reached -> MaterialTheme.colorScheme.onTertiary
-                    else -> MaterialTheme.colorScheme.onPrimary
+                    !reached -> colors.primary
+                    night -> colors.tertiary
+                    else -> colors.onTertiary
                 },
             )
         }
@@ -322,7 +335,7 @@ internal fun NeedsGoal(onSetGoal: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onSetGoal, modifier = Modifier.testTag(TestTags.SET_GOAL)) {
+        PrimaryButton(onClick = onSetGoal, modifier = Modifier.testTag(TestTags.SET_GOAL)) {
             Text(stringResource(Res.string.counter_set_goal))
         }
     }

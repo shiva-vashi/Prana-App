@@ -16,7 +16,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,11 +28,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
+import com.shivavashi.prana.designsystem.PageTopBar
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
@@ -121,20 +119,15 @@ fun CounterScreen(
             val settingsLabel = stringResource(Res.string.settings_title)
             val insightsLabel = stringResource(Res.string.group_action_insights)
             // Two lines of the title must fit, also with a large phone font size.
-            val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp)
-            val titleHeight = with(LocalDensity.current) { titleStyle.lineHeight.toDp() } * 2 + 16.dp
-            TopAppBar(
-                expandedHeight = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, titleHeight),
-                navigationIcon = { BackButton(onBack, Modifier.testTag(TestTags.BACK)) },
-                title = {
-                    Text(
-                        count?.title.orEmpty(),
-                        style = titleStyle,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag(TestTags.COUNTER_TITLE),
-                    )
-                },
+            val lineHeight = MaterialTheme.typography.titleMedium.lineHeight
+            val titleHeight = with(LocalDensity.current) { lineHeight.toDp() } * 2 + 16.dp
+            PageTopBar(
+                title = count?.title.orEmpty(),
+                onBack = onBack,
+                maxLines = 2,
+                height = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, titleHeight),
+                titleTag = TestTags.COUNTER_TITLE,
+                backTag = TestTags.BACK,
                 actions = {
                     if (count != null) {
                         IconButton(

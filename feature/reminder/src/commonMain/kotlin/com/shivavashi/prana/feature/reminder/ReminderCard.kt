@@ -2,7 +2,6 @@
 
 package com.shivavashi.prana.feature.reminder
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberTimePickerState
@@ -33,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaSwitch
 import com.shivavashi.prana.designsystem.formatTime
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
@@ -77,7 +76,7 @@ internal fun ReminderCard(item: ReminderItem, state: ReminderState, onIntent: (R
             TextButton(
                 onClick = { onIntent(ReminderIntent.Delete(id)) },
                 modifier = Modifier.align(Alignment.End).testTag(ReminderTags.REMOVE_PREFIX + id),
-            ) { Text(stringResource(Res.string.reminder_remove)) }
+            ) { Text(stringResource(Res.string.reminder_remove), color = MaterialTheme.colorScheme.error) }
         }
     }
 }
@@ -97,7 +96,7 @@ private fun TimeAndSwitch(reminder: Reminder, onIntent: (ReminderIntent) -> Unit
                 .heightIn(min = 48.dp)
                 .testTag(ReminderTags.TIME_PREFIX + reminder.id),
         ) { Text(time, style = MaterialTheme.typography.headlineSmall) }
-        Switch(
+        PranaSwitch(
             checked = reminder.isOn,
             onCheckedChange = { onIntent(ReminderIntent.SetOn(reminder, it)) },
             modifier = Modifier
@@ -130,9 +129,8 @@ private fun DayButtons(reminder: Reminder, onToggle: (DayOfWeek) -> Unit) {
                 onCheckedChange = { onToggle(day) },
                 enabled = !isChosen || reminder.days.size > 1,
                 shape = MaterialTheme.shapes.small,
-                color = if (isChosen) colors.primary else colors.surface,
+                color = if (isChosen) colors.primary else colors.surfaceVariant,
                 contentColor = if (isChosen) colors.onPrimary else colors.onSurface,
-                border = BorderStroke(1.dp, if (isChosen) colors.primary else colors.outline),
                 modifier = Modifier.weight(1f).height(48.dp).testTag("${ReminderTags.DAY_PREFIX}${reminder.id}_$day"),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = name }) {

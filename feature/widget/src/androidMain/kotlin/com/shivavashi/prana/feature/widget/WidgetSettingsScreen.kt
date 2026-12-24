@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +28,9 @@ import com.shivavashi.prana.designsystem.OrderList
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.RoundCheck
+import com.shivavashi.prana.designsystem.RowGroup
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.withMoved
@@ -60,15 +61,25 @@ internal fun WidgetSettingsScreen(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
             val home = stringResource(R.string.widget_home_shortcuts)
-            ChoiceRow(PageIcons.Shortcuts, home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) { hasHomeShortcuts = it }
-            SmallHint(stringResource(R.string.widget_home_shortcuts_hint))
-            Shortcut.entries.forEach { shortcut ->
-                val tag = WidgetTags.shortcut(shortcut)
-                val note = if (shortcut in covered) stringResource(R.string.widget_already_in_home) else null
-                ChoiceRow(shortcut.icon, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
-                    chosen = if (checked) chosen + shortcut else chosen - shortcut
+            RowGroup({
+                ChoiceRow(PageIcons.Shortcuts, home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) {
+                    hasHomeShortcuts = it
+                }
+            })
+            SmallHint(
+                stringResource(R.string.widget_home_shortcuts_hint),
+                Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 16.dp),
+            )
+            val sections = Shortcut.entries.map<_, @Composable () -> Unit> { shortcut ->
+                {
+                    val tag = WidgetTags.shortcut(shortcut)
+                    val note = if (shortcut in covered) stringResource(R.string.widget_already_in_home) else null
+                    ChoiceRow(shortcut.icon, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
+                        chosen = if (checked) chosen + shortcut else chosen - shortcut
+                    }
                 }
             }
+            RowGroup(sections)
             if (chosen.size > 1) {
                 SectionHeader(stringResource(R.string.widget_order))
                 if (chosen.any { it in covered }) SmallHint(stringResource(R.string.widget_order_covered))
@@ -84,7 +95,7 @@ internal fun WidgetSettingsScreen(
                 TextButton(onClick = onCancel, modifier = Modifier.testTag(WidgetTags.CANCEL)) {
                     Text(stringResource(R.string.widget_cancel))
                 }
-                Button(
+                PrimaryButton(
                     onClick = { onSave(choice) },
                     enabled = !choice.isEmpty,
                     modifier = Modifier.testTag(WidgetTags.SAVE),
@@ -110,14 +121,15 @@ private fun ChoiceRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+            .testTag(tag)
             .heightIn(min = 48.dp)
-            .testTag(tag),
+            .padding(horizontal = 16.dp),
     ) {
         PageIcon(icon)
         Column(Modifier.weight(1f)) {
             Text(name)
             if (note != null) SmallHint(note)
         }
-        Checkbox(checked = checked, onCheckedChange = null)
+        RoundCheck(checked)
     }
 }

@@ -3,11 +3,7 @@
 package com.shivavashi.prana.feature.counter.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,9 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.DialogAction
 import com.shivavashi.prana.designsystem.NumberField
+import com.shivavashi.prana.designsystem.PranaDialog
+import com.shivavashi.prana.designsystem.PranaTextField
 import com.shivavashi.prana.feature.counter.generated.resources.Res
-import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_delete
 import com.shivavashi.prana.feature.counter.generated.resources.action_reset
 import com.shivavashi.prana.feature.counter.generated.resources.action_save
@@ -49,27 +47,20 @@ internal val CounterViewMode.label: String
 @Composable
 internal fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
     var title by remember { mutableStateOf(current) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.count_rename_title)) },
-        text = {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it.take(MAX_TITLE) },
-                singleLine = true,
-                label = { Text(stringResource(Res.string.count_field_title)) },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.TITLE_FIELD),
-            )
+    PranaDialog(
+        title = stringResource(Res.string.count_rename_title),
+        onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(Res.string.action_save), TestTags.CONFIRM, title.isNotBlank()) {
+            onRename(title.trim())
         },
-        confirmButton = {
-            TextButton(
-                onClick = { onRename(title.trim()) },
-                enabled = title.isNotBlank(),
-                modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text(stringResource(Res.string.action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+    ) {
+        PranaTextField(
+            value = title,
+            onValueChange = { title = it.take(MAX_TITLE) },
+            label = stringResource(Res.string.count_field_title),
+            modifier = Modifier.fillMaxWidth().testTag(TestTags.TITLE_FIELD),
+        )
+    }
 }
 
 /** Set the number done directly. */
@@ -77,26 +68,20 @@ internal fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss
 internal fun EditDoneDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(current.toString()) }
     val parsed = text.toIntOrNull()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.count_set_title)) },
-        text = {
-            DigitsField(
-                value = text,
-                onValueChange = { text = it },
-                label = stringResource(Res.string.count_field_done),
-                tag = TestTags.DONE_FIELD,
-            )
+    PranaDialog(
+        title = stringResource(Res.string.count_set_title),
+        onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(Res.string.action_save), TestTags.CONFIRM, parsed != null) {
+            parsed?.let(onSave)
         },
-        confirmButton = {
-            TextButton(
-                onClick = { parsed?.let(onSave) },
-                enabled = parsed != null,
-                modifier = Modifier.testTag(TestTags.CONFIRM),
-            ) { Text(stringResource(Res.string.action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+    ) {
+        DigitsField(
+            value = text,
+            onValueChange = { text = it },
+            label = stringResource(Res.string.count_field_done),
+            tag = TestTags.DONE_FIELD,
+        )
+    }
 }
 
 @Composable
