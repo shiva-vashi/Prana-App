@@ -52,7 +52,7 @@ jobs:
             git commit -m "test: re-record Roborazzi baselines on Linux"
             git push
             # A push made with GITHUB_TOKEN starts no workflows, so the PR's required
-            # `verify` check would stay on the old result. Run it on the new commit.
+            # `tests` check would stay on the old result. Run it on the new commit.
             gh workflow run pr.yml --ref "${{ github.ref_name }}"
           fi
         env:

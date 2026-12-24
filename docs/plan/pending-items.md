@@ -65,7 +65,7 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Pull request** from `improvements` to `main`: merged, up to `1534692`.
 - [x] **Pull request for the cleanup after it:**
   [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27), merged, up to `e3d23fe`.
-- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but a passing `verify`.
+- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but passing `static`, `tests` and `lint` checks.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
   required yet.
 - [x] **Raise the version.** `appVersionName` is now `1.1.0`.
