@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -516,6 +517,26 @@ class AppNavigationTest {
         onNodeWithText("Paused").assertExists()
         onNodeWithText("Resume").performClick()
         onNodeWithText("Paused").assertDoesNotExist()
+    }
+
+    @Test
+    fun eyesClosedCounting_endsWhenThePhoneIsLocked() = runComposeUiTest {
+        val phone = setAppContent()
+        openJapa()
+        onNodeWithTag(TestTags.NEW_COUNT).performClick()
+        onNodeWithText("New count").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.EYES_CLOSED_OPEN) }
+        onNodeWithTag(TestTags.EYES_CLOSED_OPEN).performClick()
+        onNodeWithTag(TestTags.EYES_CLOSED).performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasContentDescription("1 done", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        runOnIdle { phone.moveTo(Lifecycle.State.CREATED) }
+        runOnIdle { phone.moveTo(Lifecycle.State.RESUMED) }
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
+        onNodeWithTag(TestTags.EYES_CLOSED).assertDoesNotExist()
+        onNodeWithTag(TestTags.COUNT).assertTextEquals("1")
     }
 
     @Test

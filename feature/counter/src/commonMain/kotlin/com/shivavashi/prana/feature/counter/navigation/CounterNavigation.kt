@@ -3,6 +3,8 @@ package com.shivavashi.prana.feature.counter.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -11,6 +13,7 @@ import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
+import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
@@ -156,6 +159,8 @@ internal fun CounterHost(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val groupsState by groupsViewModel.state.collectAsStateWithLifecycle()
+    // After unlocking the phone, a black screen without buttons would confuse.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onIntent(CounterIntent.CloseEyesClosed) }
     // Leave if the count disappears (e.g. deleted).
     LaunchedEffect(state.isMissing) { if (state.isMissing) onBack() }
     CounterScreen(

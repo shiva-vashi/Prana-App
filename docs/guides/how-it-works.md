@@ -41,7 +41,8 @@ sequenceDiagram
 - **An edit** of the number is a correction: the difference goes into today's japa. **A reset** keeps the japa in the
   history, and its Undo adds back what it took without recording anything. A group's reset has no Undo.
 - **Eyes-closed counting** is a state of the same page and ViewModel (`CounterState.isEyesClosed`): tap adds one,
-  swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions.
+  swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions. Locking the phone or
+  leaving the app also ends it (`ON_STOP` in `CounterHost`), so the user comes back to the normal counter.
 
 ## Completing counts
 

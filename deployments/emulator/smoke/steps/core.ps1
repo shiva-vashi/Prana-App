@@ -48,6 +48,8 @@ $core = @(
     @{ Name = 'Press and hold leaves'; Do = 'run'; Arg = { Adb shell input swipe 500 1200 500 1200 1500 }; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Eyes closed again'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done." }
     @{ Name = 'Back leaves only that mode'; Do = 'back'; Expect = '=108', '=Add one'; Absent = $eyes }
+    @{ Name = 'Eyes closed before locking'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done." }
+    @{ Name = 'Locking the phone leaves that mode'; Do = 'run'; Arg = { Invoke-LockAndUnlock }; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
     @{ Name = 'Screen may turn off again'; Do = 'run'; Arg = { $null = Wait-For 'the app to let the screen turn off' { -not (Test-ScreenKeptOn) } } }
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Edit shortcuts', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }

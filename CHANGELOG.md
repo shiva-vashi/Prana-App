@@ -10,6 +10,8 @@ workflow copies a version's section into its release notes.
 ### Changed
 - A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
   every day, and the day the target was reached isn't stored.
+- Counting with eyes closed ends when the phone is locked or the app is left. You come back to the normal counter, with
+  the same number, not to a black screen.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
 
 ### Fixed

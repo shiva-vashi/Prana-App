@@ -9,9 +9,21 @@ function Open-App {
 # Goes to the home screen. The app hears of it only when Android stops it, up to a second later.
 function Exit-App {
     Adb shell input keyevent 3
+    Wait-AppStopped
+}
+
+function Wait-AppStopped {
     $null = Wait-For 'the app to stop' {
         (Adb shell dumpsys activity activities | Out-String) -match "(?s)Hist +#\d+: ActivityRecord\{[^\n]* $([regex]::Escape($pkg))/((?!Hist +#).)*?\bstate=STOPPED"
     }
+}
+
+# The power button, twice, and the swipe that a phone without a PIN asks for.
+function Invoke-LockAndUnlock {
+    Adb shell input keyevent KEYCODE_SLEEP
+    Wait-AppStopped
+    Adb shell input keyevent KEYCODE_WAKEUP
+    Adb shell wm dismiss-keyguard
 }
 
 # As the system does to an app that isn't in front: it comes back on the page it was on, with what was typed.

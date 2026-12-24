@@ -52,7 +52,7 @@ through it and checks the texts on screen after each step. It talks only to the 
 
 | Part | Covers |
 | --- | --- |
-| `Core` | Home, the Japa list, its row and sort menus, the counter, malas, Insights, reset with Undo, screen kept on, eyes-closed counting, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
+| `Core` | Home, the Japa list, its row and sort menus, the counter, malas, Insights, reset with Undo, screen kept on, eyes-closed counting and that locking the phone ends it, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
 | `Links` | A group from a shared link, asked for once also when the app is reopened from Recents, its percentage in Insights, reaching its target |
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |
 | `Breathe` | Lengths, pause and resume, leaving the app, an Om, a box breath, a session that ends by itself, choices kept, also through a backup |
