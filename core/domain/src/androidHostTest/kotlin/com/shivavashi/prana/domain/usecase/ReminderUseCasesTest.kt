@@ -4,6 +4,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeReminderRepository
@@ -173,7 +174,7 @@ class ReminderUseCasesTest {
 
     @Test
     fun aVowsReminder_knowsWhetherTodayIsKept() = runTest {
-        vows.create(Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false))
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), length = 2, startDay = start, false))
         assertTrue(itemFor(vowId = 1).isActive)
         assertFalse(itemFor(vowId = 1).isKeptToday)
         vows.setDone(1, start, position = 0, isDone = true)
@@ -181,10 +182,21 @@ class ReminderUseCasesTest {
         assertTrue(itemFor(vowId = 1).isKeptToday)
     }
 
+    @Test
+    fun aVowsReminder_isQuietOnADayItDoesNotAskFor() = runTest {
+        // 1 December 2026 is a Tuesday.
+        val rhythm = VowRhythm.Weekly(setOf(DayOfWeek.WEDNESDAY))
+        vows.create(Vow(0, "Fast", "", listOf("Fast"), length = 4, startDay = start, false, rhythm = rhythm))
+        assertTrue(itemFor(vowId = 1).isActive)
+        assertTrue(itemFor(vowId = 1).isKeptToday)
+        today = LocalDate(2026, 12, 2)
+        assertFalse(itemFor(vowId = 1).isKeptToday)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aNewDay_showsTodaysStateByItself() = runTest(UnconfinedTestDispatcher()) {
-        vows.create(Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false))
+        vows.create(Vow(0, "Morning", "", listOf("Lamp"), length = 2, startDay = start, false))
         vows.setDone(1, start, position = 0, isDone = true)
         val reminders = FakeReminderRepository()
         reminders.save(Reminder(vowId = 1))
@@ -200,7 +212,7 @@ class ReminderUseCasesTest {
 
     @Test
     fun aVowsReminder_isOverWithTheVow() = runTest {
-        val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 2, startDay = start, false)
+        val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 2, startDay = start, false)
         vows.create(vow)
         // Its days have passed, though no page has saved that yet.
         today = LocalDate(2026, 12, 3)

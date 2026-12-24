@@ -1,0 +1,12 @@
+-- Migration v23 -> v24: vows that aren't daily, and numbers to reach. The vows there are stay daily.
+ALTER TABLE sankalpaEntity ADD COLUMN rhythm TEXT NOT NULL DEFAULT 'DAILY';
+ALTER TABLE sankalpaEntity ADD COLUMN weekdays INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sankalpaEntity ADD COLUMN monthDay INTEGER;
+ALTER TABLE sankalpaEntity ADD COLUMN target INTEGER;
+ALTER TABLE sankalpaEntity ADD COLUMN countsJapa INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE sankalpaAmountEntity (
+    vowId INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    amount INTEGER NOT NULL,
+    PRIMARY KEY (vowId, day)
+);

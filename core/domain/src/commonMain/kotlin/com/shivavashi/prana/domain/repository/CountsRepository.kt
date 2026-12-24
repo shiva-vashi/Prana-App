@@ -42,7 +42,10 @@ interface CountsRepository {
     /** Starts the count again from 0. The japa was done all the same, so the daily history keeps it. */
     suspend fun reset(id: Long): Outcome<Unit>
 
-    /** Gives back the [done] that [reset] took, on top of what was counted since. It is no new japa. */
+    /**
+     * Gives back the [done] that [reset] took, on top of what was counted since, also when that has reached the goal.
+     * It is no new japa.
+     */
     suspend fun undoReset(id: Long, done: Int): Outcome<Unit>
 
     /** Replaces the count's goal and overrides. */

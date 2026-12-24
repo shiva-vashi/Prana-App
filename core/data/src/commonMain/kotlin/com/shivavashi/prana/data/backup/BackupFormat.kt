@@ -1,5 +1,8 @@
 package com.shivavashi.prana.data.backup
 
+import com.shivavashi.prana.data.repository.RhythmColumns
+import com.shivavashi.prana.data.repository.RhythmName
+import com.shivavashi.prana.data.repository.toColumns
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
@@ -12,21 +15,25 @@ import com.shivavashi.prana.model.DailyCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.MAX_BACKUP_WIDGETS
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.MAX_SHORTCUTS
 import com.shivavashi.prana.model.MAX_SILENCE_COUNT
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
-import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.ShortcutTarget
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.WidgetButtons
 import com.shivavashi.prana.model.isGroupTargetDate
+import com.shivavashi.prana.model.turnCount
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
@@ -44,9 +51,10 @@ internal object BackupFormat {
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
      * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
      * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]),
-     * 10 added `showEyesClosed` to `settings`, 11 added `homeShortcutsAt` to `widgets`.
+     * 10 added `showEyesClosed` to `settings`, 11 added `homeShortcutsAt` to `widgets`,
+     * 12 added the rhythm, target and amounts of a [BackupVow].
      */
-    const val VERSION = 11
+    const val VERSION = 12
     private const val FIRST_WITH_ACTIONS = 4
     private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
@@ -160,12 +168,12 @@ internal object BackupFormat {
         taps = taps,
     )
 
-    private fun Vow.toFile() = BackupVow(
+    private fun Vow.toFile(columns: RhythmColumns = rhythm.toColumns()) = BackupVow(
         id = id,
         name = name,
         intention = intention,
         actions = actions,
-        lengthDays = lengthDays,
+        lengthDays = length,
         startDay = startDay.toString(),
         restartOnMiss = restartOnMiss,
         status = status.name,
@@ -173,6 +181,12 @@ internal object BackupFormat {
         keptDays = keptDays,
         missedDays = missedDays,
         done = done.map { (day, positions) -> BackupVowDay(day.toString(), positions.toList()) },
+        rhythm = columns.name.name,
+        weekdays = columns.weekdays.map { it.isoDayNumber },
+        monthDay = columns.monthDay,
+        target = columns.target,
+        countsJapa = columns.countsJapa,
+        amounts = amounts.map { (day, amount) -> BackupVowAmount(day.toString(), amount) },
     )
 
     private fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
@@ -262,17 +276,16 @@ internal object BackupFormat {
     private fun BackupVow.toDomain(): Vow {
         require(id in 1..MAX_ID && name.length <= MAX_TEXT && intention.length <= MAX_TEXT)
         require(actions.size in 1..MAX_VOW_ACTIONS && actions.all { it.isNotBlank() && it.length <= MAX_TEXT })
-        require(lengthDays in 1..MAX_VOW_DAYS && keptDays in 0..lengthDays && missedDays >= 0)
         done.map { it.day }.requireUnique()
         require(done.all { it.actions.isNotEmpty() && it.actions.requireUnique().all(actions.indices::contains) })
         val vowStatus = VowStatus.valueOf(status)
         require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))
-        return Vow(
+        val vow = Vow(
             id = id,
             name = name,
             intention = intention,
             actions = actions,
-            lengthDays = lengthDays,
+            length = lengthDays,
             startDay = date(startDay),
             restartOnMiss = restartOnMiss,
             status = vowStatus,
@@ -280,7 +293,19 @@ internal object BackupFormat {
             keptDays = keptDays,
             missedDays = missedDays,
             done = done.associate { date(it.day) to it.actions.toSet() },
+            rhythm = rhythm(),
+            amounts = amounts(),
         )
+        require(lengthDays in 1..vow.rhythm.maxLength && keptDays in 0..vow.turnCount && missedDays >= 0)
+        return vow
+    }
+
+    /** Those of japa are net changes, so they can be negative. */
+    private fun BackupVow.amounts(): Map<LocalDate, Int> {
+        amounts.map { it.day }.requireUnique()
+        require(amounts.isEmpty() || target != null)
+        require(countsJapa || amounts.all { it.amount in 0..MAX_GROUP_TARGET })
+        return amounts.associate { date(it.day) to it.amount }
     }
 
     private fun BackupSilence.toDomain(): SilenceSession {
@@ -443,7 +468,31 @@ internal data class BackupVow(
     val missedDays: Int,
     /** Only days with at least one ticked action. */
     val done: List<BackupVowDay>,
+    // Defaults, because every vow was daily before version 12.
+    val rhythm: String = RhythmName.DAILY.name,
+    /** 1 is Monday. Only for a weekly one. */
+    val weekdays: List<Int> = emptyList(),
+    val monthDay: Int? = null,
+    val target: Int? = null,
+    val countsJapa: Boolean = false,
+    /** What was added towards the target. For an active vow that counts japa, only that of deleted counts. */
+    val amounts: List<BackupVowAmount> = emptyList(),
 )
+
+@Serializable
+internal data class BackupVowAmount(val day: String, val amount: Int)
+
+private fun BackupVow.rhythm(): VowRhythm {
+    val name = RhythmName.valueOf(rhythm)
+    require(weekdays.toSet().size == weekdays.size && weekdays.all { it in 1..DayOfWeek.entries.size })
+    require((name == RhythmName.WEEKLY) == weekdays.isNotEmpty())
+    require(monthDay == null || name == RhythmName.MONTHLY && monthDay in 1..MAX_MONTH_DAY)
+    require(target == null || name == RhythmName.ONCE && target in 1..MAX_GROUP_TARGET && actions.size == 1)
+    require(!countsJapa || target != null)
+    return RhythmColumns(name, weekdays.map(::DayOfWeek).toSet(), monthDay, target, countsJapa).toRhythm()
+}
+
+private const val MAX_MONTH_DAY = 31
 
 /** The [actions] ticked on [day], as positions in the vow's list from 0. */
 @Serializable

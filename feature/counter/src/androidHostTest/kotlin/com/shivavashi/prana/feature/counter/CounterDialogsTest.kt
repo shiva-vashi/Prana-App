@@ -31,6 +31,7 @@ import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -82,6 +83,14 @@ class CounterDialogsTest {
         onNodeWithTag(TestTags.DONE_FIELD).assertTextContains("1008")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(CounterIntent.SaveDone(1008), intents.last())
+    }
+
+    @Test
+    fun editCount_takesAsManyDigitsAsAGroupsTarget() = runComposeUiTest {
+        show(state(CounterDialog.EditCount))
+        onNodeWithTag(TestTags.DONE_FIELD).performTextReplacement("$MAX_GROUP_TARGET")
+        onNodeWithTag(TestTags.CONFIRM).performClick()
+        assertEquals(CounterIntent.SaveDone(MAX_GROUP_TARGET), intents.last())
     }
 
     @Test

@@ -17,8 +17,9 @@ erDiagram
     japaCountEntity ||--o{ groupMemberEntity : "member of"
     japaGroupEntity ||--o{ groupMemberEntity : "has"
     japaCountEntity ||--o{ dailyCountEntity : "per day"
-    sankalpaEntity ||--|{ sankalpaActionEntity : "every day"
+    sankalpaEntity ||--|{ sankalpaActionEntity : "asks for"
     sankalpaEntity ||--o{ sankalpaTickEntity : "ticked"
+    sankalpaEntity ||--o{ sankalpaAmountEntity : "added per day"
 
     japaCountEntity {
         INTEGER id PK
@@ -72,13 +73,18 @@ erDiagram
         INTEGER id PK
         TEXT name
         TEXT intention "can be empty"
-        INTEGER lengthDays "1 to 365"
+        INTEGER lengthDays "in days, weeks or months, by its rhythm"
         TEXT startDay "yyyy-MM-dd local"
         INTEGER restartOnMiss
         TEXT status "ACTIVE, COMPLETED, ENDED"
         TEXT closedDay "null while active"
         INTEGER keptDays "0 while active"
         INTEGER missedDays "0 while active"
+        TEXT rhythm "DAILY, WEEKLY, MONTHLY, ONCE"
+        INTEGER weekdays "bits, 1 is Monday; 0 unless WEEKLY"
+        INTEGER monthDay "1 to 31, null for any day"
+        INTEGER target "the number to reach, null for actions"
+        INTEGER countsJapa "japa counts towards the target"
     }
     sankalpaActionEntity {
         INTEGER vowId PK
@@ -89,6 +95,11 @@ erDiagram
         INTEGER vowId PK
         TEXT day PK "yyyy-MM-dd local"
         INTEGER position PK "the action that was ticked"
+    }
+    sankalpaAmountEntity {
+        INTEGER vowId PK
+        TEXT day PK "yyyy-MM-dd local"
+        INTEGER amount
     }
     silenceEntity {
         INTEGER id PK
@@ -132,6 +143,9 @@ erDiagram
 - `shortcutsEntity`: without a row Home has the default shortcuts; an empty text means none. An id is fixed, such as
   `silence.insights` or `breathe:OM`, or a `ShortcutTarget` with a row's id, such as `count:7`. Ids never change, and one
   that nothing offers is not shown, so new pages need no migration.
+- `sankalpaActionEntity` of a vow with a `target` has one row, what is counted, such as "verses".
+- `sankalpaAmountEntity` of an active vow that counts japa has only what a backup brought from deleted counts; the rest is
+  read from `dailyCountEntity`. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
 - `lotusEntity`: see [Growing the lotus](how-it-works.md#growing-the-lotus).
 
 ### Widget buttons
@@ -149,12 +163,12 @@ The names of `Shortcut` can never change, because backup files hold them.
 | Rule | Query |
 | --- | --- |
 | `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
-| Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
+| Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL`; only `undoReset` still adds back what a reset took |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
 | A goal above `done`, or none, unlocks | `updateCountSettings` clears `completedAt` unless `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
-| A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
+| A closed vow never changes | `closeVow`, `tick`, `untick` and `setAmount` change only a vow with status `ACTIVE`; only `restore` (Undo) puts one back as it was |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |
@@ -185,14 +199,14 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `11` |
+| `format`, `version` | `"prana-backup"`, `12` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
 | `members` | `groupId`, `countId` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts`, `showEyesClosed` |
-| `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
+| `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0), `rhythm`, `weekdays` (1 is Monday), `monthDay`, `target`, `countsJapa`, `amounts` (each a `day` and its `amount`) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 | `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
@@ -220,6 +234,7 @@ and widget choices that still wait for a widget.
 | 9 | No `collapsed` of a group or `baseline` of a membership | Older files must have them; they are left out when reading |
 | 10 | `showEyesClosed` in `settings` | `true` |
 | 11 | `homeShortcutsAt` in `widgets` | 0: Home's shortcuts come first |
+| 12 | `rhythm` to `amounts` of a vow | Every vow is daily |
 
 `taps`, `homeShortcutsAt`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to
 `true`. Files saved before the

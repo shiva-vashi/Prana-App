@@ -2,6 +2,7 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="action_back">వెనుకకు</string>
+    <string name="action_ok">సరే</string>
     <string name="action_cancel">రద్దు చేయండి</string>
     <string name="order_up">%1$s: పైకి జరపండి</string>
     <string name="order_down">%1$s: కిందికి జరపండి</string>
@@ -24,4 +25,25 @@
     <string name="month_10">అక్టో</string>
     <string name="month_11">నవం</string>
     <string name="month_12">డిసెం</string>
+    <string name="day_1">సోమవారం</string>
+    <string name="day_2">మంగళవారం</string>
+    <string name="day_3">బుధవారం</string>
+    <string name="day_4">గురువారం</string>
+    <string name="day_5">శుక్రవారం</string>
+    <string name="day_6">శనివారం</string>
+    <string name="day_7">ఆదివారం</string>
+    <string name="day_short_1">సో</string>
+    <string name="day_short_2">మం</string>
+    <string name="day_short_3">బు</string>
+    <string name="day_short_4">గు</string>
+    <string name="day_short_5">శు</string>
+    <string name="day_short_6">శ</string>
+    <string name="day_short_7">ఆ</string>
+    <string name="day_medium_1">సోమ</string>
+    <string name="day_medium_2">మంగళ</string>
+    <string name="day_medium_3">బుధ</string>
+    <string name="day_medium_4">గురు</string>
+    <string name="day_medium_5">శుక్ర</string>
+    <string name="day_medium_6">శని</string>
+    <string name="day_medium_7">ఆది</string>
 </resources>

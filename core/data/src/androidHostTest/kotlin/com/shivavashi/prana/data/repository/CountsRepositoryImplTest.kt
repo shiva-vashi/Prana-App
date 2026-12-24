@@ -152,6 +152,22 @@ class CountsRepositoryImplTest {
     }
 
     @Test
+    fun undoingAReset_worksOnACountThatWasLockedSince() = runTest {
+        val id = newCount(goal = 3)
+        repository.setDone(id, 2)
+        repository.reset(id)
+        repository.adjust(id, 3)
+        repository.completeReached()
+
+        repository.undoReset(id, 2)
+
+        val count = repository.observeCount(id).first()!!
+        assertEquals(5, count.done)
+        assertTrue(count.isCompleted)
+        assertEquals(5, recorded(id))
+    }
+
+    @Test
     fun aHigherGoalOrNone_opensALockedCountAgain() = runTest {
         suspend fun isLockedAfter(goal: Int?): Boolean {
             val id = newCount(goal = 3)

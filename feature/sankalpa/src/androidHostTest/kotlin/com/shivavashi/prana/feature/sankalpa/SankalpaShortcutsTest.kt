@@ -15,7 +15,7 @@ class SankalpaShortcutsTest {
 
     @Test
     fun onlyActiveVows_areOffered() = runTest {
-        val vow = Vow(3, "Morning", "", listOf("Lamp"), lengthDays = 21, startDay = LocalDate(2026, 12, 1), false)
+        val vow = Vow(3, "Morning", "", listOf("Lamp"), length = 21, startDay = LocalDate(2026, 12, 1), false)
         val vows = FakeVowsRepository()
         vows.vows.value = listOf(vow, vow.copy(id = 2, status = VowStatus.ENDED))
         val offered = SankalpaShortcuts(ObserveVowsUseCase(vows)).observe().first()

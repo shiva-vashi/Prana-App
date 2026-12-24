@@ -2,6 +2,7 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="action_back">वापस</string>
+    <string name="action_ok">ठीक है</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="order_up">%1$s को ऊपर ले जाएँ</string>
     <string name="order_down">%1$s को नीचे ले जाएँ</string>
@@ -24,4 +25,25 @@
     <string name="month_10">अक्तू॰</string>
     <string name="month_11">नव॰</string>
     <string name="month_12">दिस॰</string>
+    <string name="day_1">सोमवार</string>
+    <string name="day_2">मंगलवार</string>
+    <string name="day_3">बुधवार</string>
+    <string name="day_4">गुरुवार</string>
+    <string name="day_5">शुक्रवार</string>
+    <string name="day_6">शनिवार</string>
+    <string name="day_7">रविवार</string>
+    <string name="day_short_1">सो</string>
+    <string name="day_short_2">मं</string>
+    <string name="day_short_3">बु</string>
+    <string name="day_short_4">गु</string>
+    <string name="day_short_5">शु</string>
+    <string name="day_short_6">श</string>
+    <string name="day_short_7">र</string>
+    <string name="day_medium_1">सोम</string>
+    <string name="day_medium_2">मंगल</string>
+    <string name="day_medium_3">बुध</string>
+    <string name="day_medium_4">गुरु</string>
+    <string name="day_medium_5">शुक्र</string>
+    <string name="day_medium_6">शनि</string>
+    <string name="day_medium_7">रवि</string>
 </resources>

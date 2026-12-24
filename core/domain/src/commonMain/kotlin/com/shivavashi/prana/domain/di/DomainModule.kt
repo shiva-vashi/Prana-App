@@ -39,6 +39,7 @@ import com.shivavashi.prana.domain.usecase.ResetCountUseCase
 import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
 import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
+import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
 import com.shivavashi.prana.domain.usecase.SaveBreathChoicesUseCase
 import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
@@ -46,6 +47,7 @@ import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -100,9 +102,11 @@ val domainModule = module {
     factoryOf(::ObserveVowsUseCase)
     factoryOf(::CreateVowUseCase)
     factoryOf(::SetVowActionDoneUseCase)
+    factoryOf(::SetVowAmountUseCase)
     factoryOf(::SettleVowsUseCase)
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)
+    factoryOf(::RestoreVowUseCase)
     factoryOf(::ObserveLotusUseCase)
     factoryOf(::ObserveTodayUseCase)
     factoryOf(::ObserveShortcutsUseCase)

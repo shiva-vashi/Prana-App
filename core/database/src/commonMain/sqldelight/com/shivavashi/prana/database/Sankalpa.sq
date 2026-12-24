@@ -1,9 +1,11 @@
--- A vow (sankalpa): actions to do every day, ticked by the user, for a number of days.
--- While it is ACTIVE its progress is worked out from sankalpaTickEntity; the result is stored when it closes.
+-- A vow (sankalpa): actions to do as often as its rhythm asks, ticked by the user, or a number to reach.
+-- While it is ACTIVE its progress is worked out from sankalpaTickEntity and sankalpaAmountEntity; the result is stored
+-- when it closes.
 CREATE TABLE sankalpaEntity (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     intention TEXT NOT NULL,
+    -- Weeks or months if the rhythm goes by them.
     lengthDays INTEGER NOT NULL,
     -- Local day (yyyy-MM-dd), like dailyCountEntity.day.
     startDay TEXT NOT NULL,
@@ -12,10 +14,19 @@ CREATE TABLE sankalpaEntity (
     status TEXT NOT NULL DEFAULT 'ACTIVE',
     closedDay TEXT,
     keptDays INTEGER NOT NULL DEFAULT 0,
-    missedDays INTEGER NOT NULL DEFAULT 0
+    missedDays INTEGER NOT NULL DEFAULT 0,
+    -- DAILY, WEEKLY, MONTHLY or ONCE. Each column below is for only one of them.
+    rhythm TEXT NOT NULL DEFAULT 'DAILY',
+    -- A bit for each day of the week, like reminderEntity.days.
+    weekdays INTEGER NOT NULL DEFAULT 0,
+    -- Null is any day of the month.
+    monthDay INTEGER,
+    -- The number to reach; null when the actions are ticked.
+    target INTEGER,
+    countsJapa INTEGER NOT NULL DEFAULT 0
 );
 
--- What to do every day of a vow, in order from 0.
+-- What to do each time, in order from 0. With a target it is only what is counted.
 CREATE TABLE sankalpaActionEntity (
     vowId INTEGER NOT NULL,
     position INTEGER NOT NULL,
@@ -29,6 +40,15 @@ CREATE TABLE sankalpaTickEntity (
     day TEXT NOT NULL,
     position INTEGER NOT NULL,
     PRIMARY KEY (vowId, day, position)
+);
+
+-- What was added towards a target on a local day. An active vow that counts japa has here only the japa that
+-- dailyCountEntity doesn't have, after a backup was restored.
+CREATE TABLE sankalpaAmountEntity (
+    vowId INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    amount INTEGER NOT NULL,
+    PRIMARY KEY (vowId, day)
 );
 
 selectVows:
@@ -46,9 +66,25 @@ SELECT *
 FROM sankalpaTickEntity
 ORDER BY vowId, day, position;
 
+selectAmounts:
+SELECT *
+FROM sankalpaAmountEntity
+ORDER BY vowId, day;
+
+-- Deleted counts included: the japa was done all the same.
+japaOfDays:
+SELECT day, CAST(coalesce(sum(amount), 0) AS INTEGER) AS total
+FROM dailyCountEntity
+GROUP BY day
+ORDER BY day;
+
 insertVow:
-INSERT INTO sankalpaEntity(name, intention, lengthDays, startDay, restartOnMiss)
-VALUES (:name, :intention, :lengthDays, :startDay, :restartOnMiss);
+INSERT INTO sankalpaEntity(
+    name, intention, lengthDays, startDay, restartOnMiss, rhythm, weekdays, monthDay, target, countsJapa
+)
+VALUES (
+    :name, :intention, :lengthDays, :startDay, :restartOnMiss, :rhythm, :weekdays, :monthDay, :target, :countsJapa
+);
 
 insertAction:
 INSERT INTO sankalpaActionEntity
@@ -63,6 +99,10 @@ untick:
 DELETE FROM sankalpaTickEntity
 WHERE vowId = :vowId AND day = :day AND position = :position
     AND vowId IN (SELECT id FROM sankalpaEntity WHERE status = 'ACTIVE');
+
+setAmount:
+INSERT OR REPLACE INTO sankalpaAmountEntity(vowId, day, amount)
+SELECT id, :day, :amount FROM sankalpaEntity WHERE id = :vowId AND status = 'ACTIVE';
 
 closeVow:
 UPDATE sankalpaEntity
@@ -81,12 +121,20 @@ deleteTicksOfVow:
 DELETE FROM sankalpaTickEntity
 WHERE vowId = :vowId;
 
+deleteAmountsOfVow:
+DELETE FROM sankalpaAmountEntity
+WHERE vowId = :vowId;
+
 restoreVow:
 INSERT INTO sankalpaEntity
 VALUES ?;
 
 restoreTick:
 INSERT INTO sankalpaTickEntity
+VALUES ?;
+
+restoreAmount:
+INSERT INTO sankalpaAmountEntity
 VALUES ?;
 
 deleteAllVows:
@@ -97,3 +145,6 @@ DELETE FROM sankalpaActionEntity;
 
 deleteAllTicks:
 DELETE FROM sankalpaTickEntity;
+
+deleteAllAmounts:
+DELETE FROM sankalpaAmountEntity;

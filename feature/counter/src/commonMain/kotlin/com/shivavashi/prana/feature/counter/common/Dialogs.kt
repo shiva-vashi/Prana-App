@@ -32,6 +32,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.view_big_minus
 import com.shivavashi.prana.feature.counter.generated.resources.view_big_plus
 import com.shivavashi.prana.feature.counter.generated.resources.view_classic
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.typedDigits
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,8 +112,10 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
 
 @Composable
 internal fun DigitsField(value: String, onValueChange: (String) -> Unit, label: String, tag: String) {
-    NumberField(value, { onValueChange(typedDigits(it, MAX_DIGITS)) }, label, Modifier.testTag(tag))
+    NumberField(value, { onValueChange(typedDigits(it, MAX_JAPA_DIGITS)) }, label, Modifier.testTag(tag))
 }
 
 private const val MAX_TITLE = 60
-private const val MAX_DIGITS = 7
+
+/** Those of [MAX_GROUP_TARGET]; a count's goal can be as high, because it can be a group's daily pace. */
+internal const val MAX_JAPA_DIGITS = 8

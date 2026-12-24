@@ -11,7 +11,18 @@ workflow copies a version's section into its release notes.
 - **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
   Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
   version 10. Older files still restore.
-- **Undo** after a reminder is removed.
+- **Sankalpas that aren't daily.** A new one can be every day, on chosen days of the week, every month (on any day or a
+  set date), or by a date:
+  - By a date it is something to do once, or a number to reach, such as 700 verses. You add to the number yourself, or it
+    counts all your japa by itself. It shows how much is left and how much that is a day.
+  - The Today tab keeps what is due today on top. What can wait has its own list with the days left, and numbers have
+    another. Home counts only what is due today, and a sankalpa's reminder is quiet on days that ask for nothing.
+  - Any sankalpa can start on a later day.
+  - The form has the name, the intention, **Actions** and **How often?**. The last two have a page
+    each, and their rows say what is chosen.
+  - Stored in new `sankalpaEntity` columns and `sankalpaAmountEntity` (migration `23.sqm`, schema version 24), and in
+    backup files, now version 12. Older files still restore, and the sankalpas you have stay daily.
+- **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed
 - **Edit shortcuts and Widget buttons** have the same layout: what you chose is on top, with a tick that takes it
@@ -23,6 +34,10 @@ workflow copies a version's section into its release notes.
 - **Reminders page:** each reminder is one short row with its time, its days and a switch. Tapping it opens the choices,
   and **Save** or **Cancel** ends them; until now every tap was saved at once. A + at the top adds one, as on the Japa
   page. The note that reminders can be late shows only when one is on.
+- **Sankalpa page:** three tabs. **Today** is one checklist for all your sankalpas, with what is left on top, and
+  "Yesterday isn't finished" while a missed yesterday can still be ticked. **Sankalpas** has a row for each with its day;
+  tapping it opens the intention, the actions, the days so far and **End early**. **History** has the completed and ended
+  ones. A + at the top makes a new one. A shortcut to a sankalpa shows it opened.
 - The button to count with eyes closed is now a closed eye at the top of the counter, next to the − (in Classic, in the
   corner). Under the big + it was easy to tap by mistake.
 - A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
@@ -36,6 +51,11 @@ workflow copies a version's section into its release notes.
   It went back to Home.
 - Reopening the app from Recents no longer repeats the group link or widget button it was first opened with.
 - Percentages in a group's Insights are exact. Some were one too low, such as 52% for 53 of 100.
+- **Undo** of a reset gives the number back also when the count has reached its goal and locked since. It did nothing.
+- The **Undo** message goes away after 10 seconds. It stayed until it was tapped, and errors waited behind it unseen.
+- **Undo** after a delete is offered only once the count is deleted, not when that failed.
+- The chart in Insights keeps showing 60 days. After the 60th day it fell back to 31.
+- A count's number and goal can have 8 digits, like a group's target. Editing a longer one than 7 digits cut it.
 
 ## [1.1.0] - 2026-12-24
 

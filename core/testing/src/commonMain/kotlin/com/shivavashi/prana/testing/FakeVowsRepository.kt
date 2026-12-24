@@ -33,12 +33,23 @@ class FakeVowsRepository : VowsRepository {
         }
     }
 
+    override suspend fun setAmount(id: Long, day: LocalDate, amount: Int): Outcome<Unit> = write {
+        vows.value = vows.value.map { vow ->
+            if (vow.id != id || vow.status != VowStatus.ACTIVE) return@map vow
+            vow.copy(amounts = if (amount == 0) vow.amounts - day else vow.amounts + (day to amount))
+        }
+    }
+
     override suspend fun close(vow: Vow): Outcome<Unit> = write {
         vows.value = vows.value.map { if (it.id == vow.id && it.status == VowStatus.ACTIVE) vow else it }
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = write {
         vows.value = vows.value.filterNot { it.id == id }
+    }
+
+    override suspend fun restore(vow: Vow): Outcome<Unit> = write {
+        vows.value = (vows.value.filterNot { it.id == vow.id } + vow).sortedByDescending { it.id }
     }
 
     private inline fun write(block: () -> Unit): Outcome<Unit> {

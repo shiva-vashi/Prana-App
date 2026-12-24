@@ -2,7 +2,9 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -21,7 +23,7 @@ class VowUseCasesTest {
     private val observe = ObserveVowsUseCase(vows)
     private val settle = SettleVowsUseCase(observe, vows) { today }
     private val setDone = SetVowActionDoneUseCase(vows) { today }
-    private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 21, startDay = start, false)
+    private val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 21, startDay = start, false)
 
     private fun day(number: Int) = start.plus(number - 1, DateTimeUnit.DAY)
 
@@ -63,6 +65,73 @@ class VowUseCasesTest {
             assertEquals(Outcome.Success(Unit), setDone(saved(), day, position, isDone = true))
         }
         assertEquals(emptyMap(), saved().done)
+    }
+
+    private val monthly = vow.copy(rhythm = VowRhythm.Monthly(day = null), length = 2)
+    private val reading = vow.copy(rhythm = VowRhythm.Once(VowTarget(100, countsJapa = false)))
+
+    @Test
+    fun setDone_unticksAnyDayOfTheMonth() = runTest {
+        vows.create(monthly)
+        today = day(3)
+        setDone(saved(), day(3), position = 0, isDone = true)
+        assertEquals(setOf(day(3)), saved().done.keys)
+        today = day(20)
+        setDone(saved(), day(20), position = 0, isDone = false)
+        assertEquals(emptyMap(), saved().done)
+        // Not ahead of time.
+        setDone(saved(), day(25), position = 0, isDone = true)
+        assertEquals(emptyMap(), saved().done)
+    }
+
+    @Test
+    fun setAmount_changesOnlyOpenDaysOfANumberTheUserCounts() = runTest {
+        val setAmount = SetVowAmountUseCase(vows) { today }
+        vows.create(reading)
+        setAmount(saved(), day(1), 40)
+        setAmount(saved(), day(2), 40)
+        assertEquals(mapOf(day(1) to 40), saved().amounts)
+        setAmount(saved(), day(1), -5)
+        assertEquals(emptyMap(), saved().amounts)
+
+        // It has no actions to tick.
+        setDone(saved(), day(1), position = 0, isDone = true)
+        assertEquals(emptyMap(), saved().done)
+
+        today = day(23)
+        setAmount(saved(), day(21), 40)
+        assertEquals(emptyMap(), saved().amounts)
+        vows.vows.value = listOf(reading.copy(id = 1, rhythm = VowRhythm.Once(VowTarget(100, countsJapa = true))))
+        today = day(1)
+        setAmount(saved(), day(1), 40)
+        assertEquals(emptyMap(), saved().amounts)
+    }
+
+    @Test
+    fun settle_closesANumberOnTheDayItWasReached_withItsJapa() = runTest {
+        vows.create(
+            reading.copy(
+                rhythm = VowRhythm.Once(VowTarget(100, countsJapa = true)),
+                amounts = mapOf(day(1) to 10),
+                japa = mapOf(day(1) to 50L, day(3) to 45L, day(4) to 9L),
+            ),
+        )
+        today = day(5)
+        settle()
+        assertEquals(listOf(VowStatus.COMPLETED, day(3)), listOf(saved().status, saved().closedDay))
+        assertEquals(mapOf(day(1) to 60, day(3) to 45, day(4) to 9), saved().amounts)
+        assertEquals(emptyMap(), saved().japa)
+    }
+
+    @Test
+    fun settle_endsWhatWasNotDoneByItsDate_oneDayLater() = runTest {
+        vows.create(vow.copy(rhythm = VowRhythm.Once()))
+        today = day(22)
+        settle()
+        assertEquals(VowStatus.ACTIVE, saved().status)
+        today = day(23)
+        settle()
+        assertEquals(listOf(VowStatus.ENDED, day(21)), listOf(saved().status, saved().closedDay))
     }
 
     @Test
@@ -140,11 +209,22 @@ class VowUseCasesTest {
     }
 
     @Test
+    fun restore_makesAnEndedVowActiveAgain() = runTest {
+        createKeptOn(1..3)
+        today = day(5)
+        val before = saved()
+        EndVowUseCase(vows) { today }(before)
+        assertEquals(Outcome.Success(Unit), RestoreVowUseCase(vows)(before))
+        assertEquals(before, saved())
+    }
+
+    @Test
     fun failures_areReported() = runTest {
         createKeptOn(IntRange.EMPTY)
         vows.failWrites = true
         assertIs<Outcome.Failure>(CreateVowUseCase(vows)(vow))
         assertIs<Outcome.Failure>(setDone(saved(), start, position = 0, isDone = true))
         assertIs<Outcome.Failure>(DeleteVowUseCase(vows)(1))
+        assertIs<Outcome.Failure>(RestoreVowUseCase(vows)(saved()))
     }
 }

@@ -1,4 +1,4 @@
-package com.shivavashi.prana.feature.counter.common
+package com.shivavashi.prana.designsystem
 
 import androidx.compose.runtime.Composable
 import androidx.navigationevent.NavigationEventInfo
@@ -7,5 +7,5 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 
 /** The swipe from the left edge. */
 @Composable
-internal actual fun SystemBackHandler(onBack: () -> Unit) =
+actual fun SystemBackHandler(onBack: () -> Unit) =
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBack)

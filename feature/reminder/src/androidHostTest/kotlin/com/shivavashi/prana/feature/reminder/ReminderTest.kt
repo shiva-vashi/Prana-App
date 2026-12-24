@@ -90,7 +90,7 @@ class ReminderTest {
     private val controller = FakeController(allowed = true)
     private val sixAm = LocalTime(6, 0)
     private val six = Reminder(id = 1, isOn = true, time = sixAm)
-    private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 40, startDay = start, false)
+    private val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 40, startDay = start, false)
 
     /** Every page is open for the whole test. */
     private val pages = CoroutineScope(Dispatchers.Unconfined)
@@ -586,6 +586,16 @@ class ReminderTest {
         onNodeWithTag(ReminderTags.ADD).performClick()
         onNodeWithTag(ReminderTags.TIME_OK).assertDoesNotExist()
         onNodeWithText("You can have up to 8 reminders.").assertExists()
+    }
+
+    @Test
+    fun page_undoGoesAwayByItself() = runComposeUiTest {
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Add(sixAm))
+        setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        vm.onIntent(ReminderIntent.Delete(vm.state.value.reminders!!.single().reminder.id))
+        onNodeWithText("Undo").assertExists()
+        waitUntil(timeoutMillis = 30_000) { vm.state.value.removed == null }
     }
 
     @Test

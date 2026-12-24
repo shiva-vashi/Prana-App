@@ -18,10 +18,13 @@ import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -268,7 +271,7 @@ class BackupRepositoryImplTest {
         name = name,
         intention = "For peace",
         actions = listOf(action),
-        lengthDays = 40,
+        length = 40,
         startDay = LocalDate(2026, 12, 19),
         restartOnMiss = true,
         done = kept.associate { LocalDate(2026, 12, it) to setOf(0) },
@@ -347,6 +350,76 @@ class BackupRepositoryImplTest {
         assertInvalidWith("\"id\":5,\"name\":\"Morning\"", "\"id\":2,\"name\":\"Morning\"")
         assertInvalidWith("\"lotusCarried\":5000", "\"lotusCarried\":9000000000000")
         assertInvalidWith("\"lotusAdded\":-300", "\"lotusAdded\":-9000000000000")
+    }
+
+    private val rhythms = listOf(
+        VowRhythm.Weekly(setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY)),
+        VowRhythm.Monthly(day = 31),
+        VowRhythm.Monthly(day = null),
+        VowRhythm.Once(),
+        VowRhythm.Once(VowTarget(700, countsJapa = false)),
+        VowRhythm.Once(VowTarget(100_000, countsJapa = true)),
+    )
+
+    @Test
+    fun everyRhythmSurvivesBackupAndRestore() = runTest {
+        val vows = rhythms.mapIndexed { index, rhythm ->
+            val hasTarget = rhythm is VowRhythm.Once && rhythm.target != null
+            Vow(
+                id = rhythms.size - index.toLong(),
+                name = "Vow $index",
+                intention = "",
+                actions = listOf("verses"),
+                length = 12,
+                startDay = LocalDate(2027, 1, 1),
+                restartOnMiss = false,
+                rhythm = rhythm,
+                amounts = if (hasTarget) mapOf(LocalDate(2027, 1, 2) to 12) else emptyMap(),
+            )
+        }
+        backups.restore(data.copy(vows = vows, shortcuts = emptyList()))
+        assertEquals(vows, exported().vows)
+    }
+
+    @Test
+    fun rejectsRhythmsThatMakeNoSense() = runTest {
+        val daily = "\"rhythm\":\"DAILY\",\"weekdays\":[],\"monthDay\":null,\"target\":null"
+        fun terms(rhythm: String, weekdays: String = "", monthDay: Int? = null, target: Int? = null) =
+            "\"rhythm\":\"$rhythm\",\"weekdays\":[$weekdays],\"monthDay\":$monthDay,\"target\":$target"
+        assertInvalidWith(daily, terms("YEARLY"))
+        assertInvalidWith(daily, terms("WEEKLY"))
+        assertInvalidWith(daily, terms("WEEKLY", weekdays = "8"))
+        assertInvalidWith(daily, terms("WEEKLY", weekdays = "1,1"))
+        assertInvalidWith(daily, terms("DAILY", weekdays = "1"))
+        assertInvalidWith(daily, terms("MONTHLY", monthDay = 32))
+        assertInvalidWith(daily, terms("WEEKLY", weekdays = "1", monthDay = 3))
+        // The first vow has two actions, and a number needs exactly one.
+        assertInvalidWith(daily, terms("ONCE", target = 5))
+        assertInvalidWith(daily, terms("MONTHLY", target = 5))
+        assertInvalidWith("\"countsJapa\":false", "\"countsJapa\":true")
+        assertInvalidWith("\"amounts\":[]", "\"amounts\":[{\"day\":\"2026-12-15\",\"amount\":3}]")
+    }
+
+    @Test
+    fun aJapaTargetKeepsItsTotalAlsoWithoutADeletedCount() = runTest {
+        val day = LocalDate(2026, 12, 21)
+        val phone = newDatabase()
+        val counts = CountsRepositoryImpl(phone, testStorage(), clock, TimeZoneProvider.System)
+        val rhythm = VowRhythm.Once(VowTarget(1_000, countsJapa = true))
+        val vow = Vow(0, "Japa", "", listOf("japa"), 30, day, restartOnMiss = false, rhythm = rhythm)
+        VowsRepositoryImpl(phone, testStorage()).create(vow)
+        listOf(100, 8).forEach { counts.adjust((counts.create("A", null) as Outcome.Success).value, it) }
+        counts.delete(1)
+
+        val otherPhone = newDatabase()
+        val saved = exported(repository(phone))
+        assertEquals(mapOf(day to 100), saved.vows.single().amounts)
+        repository(otherPhone).restore(saved)
+
+        val restored = VowsRepositoryImpl(otherPhone, testStorage()).observeVows().first().single()
+        assertEquals(108L, restored.total)
+        // Again, so that nothing is counted twice.
+        assertEquals(saved.vows, exported(repository(otherPhone)).vows)
     }
 
     @Test
@@ -487,8 +560,8 @@ class BackupRepositoryImplTest {
         ).value
         val backedUp = setOf(
             "japaCountEntity", "dailyCountEntity", "lastCountedEntity", "japaGroupEntity", "groupMemberEntity",
-            "counterSettingsEntity", "sankalpaEntity", "sankalpaActionEntity", "sankalpaTickEntity", "lotusEntity",
-            "silenceEntity", "breathEntity", "shortcutsEntity",
+            "counterSettingsEntity", "sankalpaEntity", "sankalpaActionEntity", "sankalpaTickEntity",
+            "sankalpaAmountEntity", "lotusEntity", "silenceEntity", "breathEntity", "shortcutsEntity",
         )
         val leftOut = setOf("reminderEntity")
         assertEquals(backedUp + leftOut, tables)
@@ -522,7 +595,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":11", "\"version\":0")
+        assertInvalidWith("\"version\":12", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -533,7 +606,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":11", "\"version\":12,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":12", "\"version\":13,\"panchang\":[[{}]]"),
         )
     }
 

@@ -15,7 +15,7 @@ import com.shivavashi.prana.feature.sankalpa.SankalpaViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The user's vows, scrolled to the one with [vowId]; 0 is none. */
+/** Today's actions, or the vow with [vowId] opened; 0 is none. */
 @Serializable
 data class SankalpaRoute(val vowId: Long = 0)
 
@@ -38,6 +38,6 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
         val viewModel: NewVowViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
-        NewVowScreen(state, viewModel::onIntent, onBack = onBack)
+        NewVowScreen(state, viewModel::onIntent, onBack = onBack, today = viewModel.today())
     }
 }

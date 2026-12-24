@@ -41,6 +41,12 @@ UPDATE japaCountEntity
 SET done = max(0, done + :delta)
 WHERE id = :id AND completedAt IS NULL;
 
+-- Also on a locked count: it may have reached its goal since the reset.
+undoReset:
+UPDATE japaCountEntity
+SET done = done + :done
+WHERE id = :id;
+
 setDone:
 UPDATE japaCountEntity
 SET done = max(0, :done)

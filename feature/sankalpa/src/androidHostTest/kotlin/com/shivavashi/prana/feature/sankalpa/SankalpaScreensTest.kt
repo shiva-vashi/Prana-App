@@ -53,7 +53,7 @@ class SankalpaScreensTest {
         name = "Morning practice",
         intention = "For my family's health",
         actions = listOf("Light the lamp", "Read one shloka", "No sweets"),
-        lengthDays = 40,
+        length = 40,
         startDay = start,
         restartOnMiss = false,
         // Day 12: day 5 was missed, and today has two of three.
@@ -84,14 +84,16 @@ class SankalpaScreensTest {
         SankalpaState(active.toList(), closed, isLoading = false)
 
     @Test
-    fun openedForOneVow_thePageScrollsToIt() = runComposeUiTest {
-        val vows = (1L..6L).map { id -> vow.copy(id = id).let { ActiveVow(it, vowProgress(it, today), today) } }
-        setContent {
-            SankalpaScreen(list(*vows.toTypedArray()), sent::add, {}, {}, shownVowId = 5)
-        }
-        onNodeWithTag(SankalpaTags.END_PREFIX + 5).assertExists()
-        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+    fun openedForOneVow_showsItOpened() = runComposeUiTest {
+        val vows = (1L..12L).map { active(vow.copy(id = it)) }
+        setContent { SankalpaScreen(list(*vows.toTypedArray()), sent::add, {}, {}, shownVowId = 11) }
+        onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.SANKALPAS).assertIsSelected()
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + 11).assertExists()
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + 1).assertDoesNotExist()
+        onNodeWithText("For my family's health").assertExists()
     }
+
+    private fun ComposeUiTest.open(tab: SankalpaTab) = onNodeWithTag(SankalpaTags.TAB_PREFIX + tab).performClick()
 
     private fun ComposeUiTest.scrollTo(tag: String) =
         onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasTestTag(tag))
@@ -99,29 +101,61 @@ class SankalpaScreensTest {
     private fun ComposeUiTest.assertListShows(text: String) =
         onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasText(text))
 
+    /** Opens or closes the card. */
+    private fun ComposeUiTest.tapHeader(vowId: Long) {
+        scrollTo(SankalpaTags.HEADER_PREFIX + vowId)
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + vowId).performClick()
+    }
+
     @Test
     fun empty_explainsAndOffersANewOne() = runComposeUiTest {
         show(list())
         onNodeWithText("A sankalpa is a vow", substring = true).assertExists()
+        onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.TODAY).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.NEW_FIRST).performClick()
         onNodeWithTag(SankalpaTags.NEW).performClick()
         onNodeWithContentDescription("Back").performClick()
-        assertEquals(listOf<Any>("new", "back"), sent)
+        assertEquals(listOf<Any>("new", "new", "back"), sent)
     }
 
     @Test
-    fun activeVow_showsDayActionsAndResult() = runComposeUiTest {
+    fun onlyPastOnes_offerANewOneBesideTheHistory() = runComposeUiTest {
+        show(list(closed = listOf(completed)))
+        onNodeWithTag(SankalpaTags.NEW_FIRST).assertExists()
+        open(SankalpaTab.SANKALPAS)
+        onNodeWithTag(SankalpaTags.NEW_FIRST).assertExists()
+        open(SankalpaTab.HISTORY)
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + 2).assertExists()
+        // The new one's actions are in Today.
+        onNodeWithTag(SankalpaTags.NEW).performClick()
+        onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.TODAY).assertIsSelected()
+    }
+
+    @Test
+    fun history_saysWhatComesThere() = runComposeUiTest {
         show(list(active()))
-        assertListShows("For my family's health")
-        assertListShows("Day 12 of 40")
-        assertListShows("Today")
-        assertListShows("Kept: 10 · Missed: 1")
-        assertListShows("Last day: 9 Jan 2027")
-        onNodeWithTag(SankalpaTags.tick(1, today, 1)).assertIsOn().performClick()
+        open(SankalpaTab.HISTORY)
+        onNodeWithText("Completed and ended sankalpas are kept here.").assertExists()
+    }
+
+    @Test
+    fun today_hasTheActionsOfAllVows() = runComposeUiTest {
+        val other = vow.copy(id = 3, name = "Gita reading", actions = listOf("Read one verse"), done = emptyMap())
+        show(list(active(), active(other)))
+        onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.TODAY).assertIsSelected()
+        assertListShows("2 of 4 done")
+        assertListShows("Done")
+        assertListShows("Gita reading")
+        scrollTo(SankalpaTags.tick(3, today, 0))
+        onNodeWithTag(SankalpaTags.tick(3, today, 0)).assertIsOff()
+        scrollTo(SankalpaTags.tick(1, today, 2))
         onNodeWithTag(SankalpaTags.tick(1, today, 2)).assertIsOff().performClick()
+        scrollTo(SankalpaTags.tick(1, today, 1))
+        onNodeWithTag(SankalpaTags.tick(1, today, 1)).assertIsOn().performClick()
         assertEquals(
             listOf<Any>(
-                SankalpaIntent.SetDone(vow, today, position = 1, isDone = false),
                 SankalpaIntent.SetDone(vow, today, position = 2, isDone = true),
+                SankalpaIntent.SetDone(vow, today, position = 1, isDone = false),
             ),
             sent,
         )
@@ -129,70 +163,136 @@ class SankalpaScreensTest {
 
     @Test
     fun keptToday_saysSo() = runComposeUiTest {
-        show(list(active(vow.copy(done = mapOf(today to setOf(0, 1, 2))))))
+        show(list(active(vow.copy(done = vow.done + (today to setOf(0, 1, 2))))))
         assertListShows("Today: kept ✓")
+        onNodeWithText("Done").assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.tick(1, today, 0)).assertIsOn()
+        assertListShows("Show yesterday")
     }
 
     @Test
-    fun yesterday_canBeOpenedAndTicked() = runComposeUiTest {
+    fun unfinishedYesterday_canBeTicked() = runComposeUiTest {
         val yesterday = LocalDate(2026, 12, 11)
         val missed = vow.copy(done = vow.done - yesterday)
-        show(list(active(missed)))
+        var shown by mutableStateOf(missed)
+        setContent { SankalpaScreen(list(active(shown)), sent::add, {}, {}) }
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertDoesNotExist()
-        scrollTo(SankalpaTags.YESTERDAY_PREFIX + 1)
-        onNodeWithText("Show yesterday").performClick()
+        assertListShows("Yesterday isn't finished")
+        onNodeWithText("Yesterday isn't finished").performClick()
+        assertListShows("Yesterday")
         scrollTo(SankalpaTags.tick(1, yesterday, 0))
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertIsOff().performClick()
         assertEquals(listOf<Any>(SankalpaIntent.SetDone(missed, yesterday, position = 0, isDone = true)), sent)
-        scrollTo(SankalpaTags.YESTERDAY_PREFIX + 1)
+
+        shown = vow
+        assertListShows("Yesterday: kept ✓")
+        scrollTo(SankalpaTags.YESTERDAY)
         onNodeWithText("Hide yesterday").performClick()
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertDoesNotExist()
+        onNodeWithText("Show yesterday").assertExists()
     }
 
     @Test
     fun firstDay_hasNoYesterday() = runComposeUiTest {
-        show(list(active(today = start)))
-        onNodeWithTag(SankalpaTags.YESTERDAY_PREFIX + 1).assertDoesNotExist()
+        show(list(active(vow.copy(done = emptyMap()), today = start)))
+        onNodeWithTag(SankalpaTags.YESTERDAY).assertDoesNotExist()
         onNodeWithTag(SankalpaTags.tick(1, start, 0)).assertExists()
     }
 
     @Test
+    fun dayAfterTheLast_hasOnlyYesterday() = runComposeUiTest {
+        show(list(active(vow.copy(length = 11, done = vow.done - LocalDate(2026, 12, 11)))))
+        onNodeWithText("Nothing to tick today.").assertExists()
+        onNodeWithText("Yesterday isn't finished").assertExists()
+    }
+
+    @Test
+    fun activeVow_isOneRowUntilItIsOpened() = runComposeUiTest {
+        show(list(active()))
+        open(SankalpaTab.SANKALPAS)
+        assertListShows("Day 12 of 40")
+        onNodeWithTag(SankalpaTags.NEW_FIRST).assertDoesNotExist()
+        onNodeWithText("For my family's health").assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+        tapHeader(1)
+        assertListShows("For my family's health")
+        assertListShows("• No sweets")
+        assertListShows("Kept: 10 · Missed: 1")
+        assertListShows("Last day: 9 Jan 2027")
+        // Ticking is in Today.
+        onNodeWithTag(SankalpaTags.tick(1, today, 0)).assertDoesNotExist()
+        // It is still open after a look at another tab.
+        open(SankalpaTab.TODAY)
+        open(SankalpaTab.SANKALPAS)
+        assertListShows("For my family's health")
+        tapHeader(1)
+        onNodeWithText("For my family's health").assertDoesNotExist()
+    }
+
+    @Test
     fun finishedVow_canStillBeUntickedAndSaysWhatComesNext() = runComposeUiTest {
-        show(list(active(vow.copy(lengthDays = 1, done = mapOf(start to setOf(0, 1, 2))), today = start)))
-        assertListShows("Every day is done 🙏 This moves to Past the next time you open this page.")
+        show(list(active(vow.copy(length = 1, done = mapOf(start to setOf(0, 1, 2))), today = start)))
         onNodeWithTag(SankalpaTags.tick(1, start, 0)).assertIsOn()
+        open(SankalpaTab.SANKALPAS)
+        assertListShows("All done 🙏 This moves to History the next time you open this page.")
     }
 
     @Test
     fun restartingVow_showsItsRuleAndRestarts() = runComposeUiTest {
         show(list(active(vow.copy(restartOnMiss = true))))
+        open(SankalpaTab.SANKALPAS)
+        tapHeader(1)
         assertListShows("Day 7 of 40")
         assertListShows("Started again: 1")
         assertListShows("A missed day starts it again from day 1.")
     }
 
     @Test
-    fun endingEarly_needsConfirming() = runComposeUiTest {
-        val vow = active()
-        show(list(vow))
+    fun endingEarly_isInTheOpenCard() = runComposeUiTest {
+        show(list(active()))
+        open(SankalpaTab.SANKALPAS)
+        tapHeader(1)
         scrollTo(SankalpaTags.END_PREFIX + 1)
         onNodeWithTag(SankalpaTags.END_PREFIX + 1).performClick()
-        onNodeWithText("Cancel").performClick()
+        assertEquals(listOf<Any>(SankalpaIntent.End(1)), sent)
+    }
+
+    @Test
+    fun endedOrRemoved_offersUndo() = runComposeUiTest {
+        var state by mutableStateOf(list().copy(undo = VowUndo(vow)))
+        setContent { SankalpaScreen(state, sent::add, {}, {}) }
+        onNodeWithText("Sankalpa ended").assertExists()
+        state = list().copy(undo = VowUndo(completed.copy(status = VowStatus.ENDED)))
+        onNodeWithText("Sankalpa removed").assertExists()
+        onNodeWithText("Sankalpa ended").assertDoesNotExist()
+        state = list().copy(undo = VowUndo(completed))
+        onNodeWithText("Sankalpa and its lamp removed").assertExists()
         assertTrue(sent.isEmpty())
-        onNodeWithTag(SankalpaTags.END_PREFIX + 1).performClick()
-        onNodeWithTag(SankalpaTags.CONFIRM).performClick()
-        assertEquals(listOf<Any>(SankalpaIntent.End(vow.vow)), sent)
-        onNodeWithTag(SankalpaTags.CONFIRM).assertDoesNotExist()
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(listOf<Any>(SankalpaIntent.Undo), sent)
+    }
+
+    @Test
+    fun undoMessage_goesAwayByItself() = runComposeUiTest {
+        show(list().copy(undo = VowUndo(vow)))
+        onNodeWithText("Sankalpa ended").assertExists()
+        mainClock.advanceTimeBy(15_000)
+        waitForIdle()
+        assertEquals(listOf<Any>(SankalpaIntent.ClearUndo), sent)
     }
 
     @Test
     fun completedVow_isSharedWithoutItsIntention() = runComposeUiTest {
         show(list(closed = listOf(completed)))
-        assertListShows("Sankalpa complete 🙏")
+        open(SankalpaTab.HISTORY)
+        assertListShows("Complete ✓")
+        assertListShows("1 Dec 2026 to 9 Jan 2027")
+        onNodeWithText("• Light the lamp").assertDoesNotExist()
+        tapHeader(2)
         assertListShows("Every day for 40 days:")
         assertListShows("• Light the lamp")
         assertListShows("Kept: 39 · Missed: 1")
-        assertListShows("1 Dec 2026 to 9 Jan 2027")
         scrollTo(SankalpaTags.SHARE_PREFIX + 2)
         onNodeWithTag(SankalpaTags.SHARE_PREFIX + 2).performClick()
         val chooser = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
@@ -208,11 +308,13 @@ class SankalpaScreensTest {
     @Test
     fun endedVow_canOnlyBeRemoved() = runComposeUiTest {
         show(list(closed = listOf(completed.copy(status = VowStatus.ENDED))))
+        open(SankalpaTab.HISTORY)
         assertListShows("Ended")
+        assertListShows("1 Dec 2026 to 9 Jan 2027")
+        tapHeader(2)
         onNodeWithTag(SankalpaTags.SHARE_PREFIX + 2).assertDoesNotExist()
         scrollTo(SankalpaTags.REMOVE_PREFIX + 2)
         onNodeWithTag(SankalpaTags.REMOVE_PREFIX + 2).performClick()
-        onNodeWithTag(SankalpaTags.CONFIRM).performClick()
         assertEquals(listOf<Any>(SankalpaIntent.Remove(2)), sent)
     }
 
@@ -241,27 +343,32 @@ class SankalpaScreensTest {
                     if (it is NewVowIntent.ChangeIntention) state = state.copy(intention = it.text)
                 },
                 onBack = {},
+                today = today,
             )
         }
-        onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 21).assertIsSelected()
         onNodeWithTag(SankalpaTags.NAME).performScrollTo().performTextReplacement("Evening")
+        onNodeWithTag(SankalpaTags.INTENTION).performScrollTo().performTextReplacement("Peace")
+        onNodeWithTag(SankalpaTags.ACTIONS).performScrollTo().performClick()
         onNodeWithTag(SankalpaTags.ACTION_PREFIX + 1).performScrollTo().performTextReplacement("Shloka")
-        onNodeWithTag(SankalpaTags.ADD_ACTION).performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.ADD_ACTION).performClick()
         onNodeWithContentDescription("Remove action 1").performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
+        onNodeWithTag(SankalpaTags.RHYTHM).performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 21).assertIsSelected()
         onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 40).performScrollTo().performClick()
         onNodeWithTag(SankalpaTags.LENGTH).performScrollTo().performTextReplacement("33")
-        onNodeWithTag(SankalpaTags.INTENTION).performScrollTo().performTextReplacement("Peace")
         onNodeWithTag(SankalpaTags.RESTART).performScrollTo().assertIsOff().performClick()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsEnabled().performClick()
         assertEquals(
             listOf<Any>(
                 NewVowIntent.ChangeName("Evening"),
+                NewVowIntent.ChangeIntention("Peace"),
                 NewVowIntent.ChangeAction(1, "Shloka"),
                 NewVowIntent.AddAction,
                 NewVowIntent.RemoveAction(0),
                 NewVowIntent.ChangeLength("40"),
                 NewVowIntent.ChangeLength("33"),
-                NewVowIntent.ChangeIntention("Peace"),
                 NewVowIntent.SetRestartOnMiss(true),
                 NewVowIntent.Begin,
             ),
@@ -272,8 +379,9 @@ class SankalpaScreensTest {
     @Test
     fun form_limitsTheActions() = runComposeUiTest {
         var state by mutableStateOf(NewVowState())
-        setContent { NewVowScreen(state, {}, {}) }
+        setContent { NewVowScreen(state, {}, {}, today) }
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+        onNodeWithTag(SankalpaTags.ACTIONS).performScrollTo().performClick()
         // The only one can't be removed.
         onNodeWithContentDescription("Remove action 1").assertDoesNotExist()
         state = form.copy(actions = List(MAX_VOW_ACTIONS) { "Lamp" })
@@ -284,8 +392,12 @@ class SankalpaScreensTest {
     @Test
     fun form_explainsWhatIsWrong() = runComposeUiTest {
         var state by mutableStateOf(form.copy(length = "366"))
-        setContent { NewVowScreen(state, {}, {}) }
+        setContent { NewVowScreen(state, {}, {}, today) }
+        // Also before that part is opened.
+        onNodeWithText("Not filled in yet").assertExists()
+        onNodeWithTag(SankalpaTags.RHYTHM).performScrollTo().performClick()
         onNodeWithText("Enter a number from 1 to 365.").assertExists()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
         state = form.copy(hasError = true)
         onNodeWithText("Couldn't save — please try again.").assertExists()

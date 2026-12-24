@@ -2,8 +2,11 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.VowsRepository
+import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTurn
 import com.shivavashi.prana.model.vowProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -25,14 +28,37 @@ class CreateVowUseCase(private val vows: VowsRepository) {
     )
 }
 
-/** Ticks or unticks one action of a day. */
+/** Ticks one action on a day, or unticks it for the whole [VowTurn] of that day. */
 class SetVowActionDoneUseCase(private val vows: VowsRepository, private val today: TodayProvider) {
     /** Changes nothing on a day that can't be ticked any more, such as on a page left open for days. */
     suspend operator fun invoke(vow: Vow, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> {
-        val canChange = day in vowProgress(vow, today.today()).openDays && position in vow.actions.indices
-        return if (canChange) vows.setDone(vow.id, day, position, isDone) else Outcome.Success(Unit)
+        val turn = vow.openTurn(day, today.today())
+        val days = when {
+            turn == null || vow.target != null || position !in vow.actions.indices -> emptySet()
+            isDone -> setOf(day)
+            else -> vow.done.filter { (on, positions) -> on in turn && position in positions }.keys
+        }
+        return days.map { vows.setDone(vow.id, it, position, isDone) }.find { it is Outcome.Failure }
+            ?: Outcome.Success(Unit)
     }
 }
+
+/** Sets what was added on a day towards a target that the user counts. */
+class SetVowAmountUseCase(private val vows: VowsRepository, private val today: TodayProvider) {
+    /** Changes nothing on a day that is closed by now. */
+    suspend operator fun invoke(vow: Vow, day: LocalDate, amount: Int): Outcome<Unit> {
+        val canChange = vow.target?.countsJapa == false && vow.openTurn(day, today.today()) != null
+        return if (canChange) {
+            vows.setAmount(vow.id, day, amount.coerceIn(0, MAX_GROUP_TARGET))
+        } else {
+            Outcome.Success(Unit)
+        }
+    }
+}
+
+/** The turn of [day] if it can still be changed. */
+private fun Vow.openTurn(day: LocalDate, today: LocalDate): VowTurn? =
+    vowProgress(this, today).openTurns.find { day in it && day <= today }
 
 /**
  * Closes vows that are finished and can't get better any more. Run when a page that shows vows opens, not
@@ -60,13 +86,26 @@ class DeleteVowUseCase(private val vows: VowsRepository) {
     suspend operator fun invoke(id: Long): Outcome<Unit> = vows.delete(id)
 }
 
-/** The vow with its result: complete if its last day is settled and it was ever kept, otherwise ended [today]. */
+/** Undoes ending or removing a vow. */
+class RestoreVowUseCase(private val vows: VowsRepository) {
+    /** [vow] is how it was before; its id stays, so its reminder and shortcut still belong to it. */
+    suspend operator fun invoke(vow: Vow): Outcome<Unit> = vows.restore(vow)
+}
+
+/**
+ * The vow with its result: complete if its last day is settled and it was ever kept, otherwise ended [today].
+ * From then on more japa doesn't change it.
+ */
 private fun Vow.closedOn(today: LocalDate): Vow {
     val progress = vowProgress(this, today)
     return copy(
         status = if (progress.isFinished && progress.keptDays > 0) VowStatus.COMPLETED else VowStatus.ENDED,
-        closedDay = if (progress.isFinished) progress.lastDay else today,
+        closedDay = if (progress.isFinished) reachedDayOfOnce() ?: progress.lastDay else today,
         keptDays = progress.keptDays,
         missedDays = progress.missedDays,
+        amounts = (amounts.keys + japa.keys).associateWith { ((amounts[it] ?: 0) + (japa[it] ?: 0L)).toInt() },
+        japa = emptyMap(),
     )
 }
+
+private fun Vow.reachedDayOfOnce(): LocalDate? = if (rhythm is VowRhythm.Once) reachedDay else null

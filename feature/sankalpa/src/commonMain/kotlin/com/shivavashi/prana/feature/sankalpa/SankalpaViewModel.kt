@@ -8,7 +8,9 @@ import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
+import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowProgress
@@ -17,6 +19,7 @@ import com.shivavashi.prana.model.vowProgress
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -24,11 +27,19 @@ import kotlinx.datetime.LocalDate
 /** An active vow and how far it is. */
 data class ActiveVow(val vow: Vow, val progress: VowProgress, val today: LocalDate)
 
+/** A vow that was just ended or removed, as it was [before]. */
+data class VowUndo(val before: Vow) {
+    /** Only an active one can be ended, and only a closed one removed. */
+    val isRemoved: Boolean get() = before.status != VowStatus.ACTIVE
+}
+
 data class SankalpaState(
     val active: List<ActiveVow> = emptyList(),
     /** Completed and ended vows, newest first. */
     val closed: List<Vow> = emptyList(),
     val isLoading: Boolean = true,
+    /** What can be brought back. */
+    val undo: VowUndo? = null,
     val hasError: Boolean = false,
 )
 
@@ -38,28 +49,46 @@ sealed interface SankalpaIntent {
 
     /** Ticks or unticks the action at [position] on [day]. */
     data class SetDone(val vow: Vow, val day: LocalDate, val position: Int, val isDone: Boolean) : SankalpaIntent
-    data class End(val vow: Vow) : SankalpaIntent
+
+    /** Makes [amount] what was added on [day] towards the vow's number. */
+    data class SetAmount(val vow: Vow, val day: LocalDate, val amount: Int) : SankalpaIntent
+    data class End(val vowId: Long) : SankalpaIntent
     data class Remove(val vowId: Long) : SankalpaIntent
+
+    /** Brings the ended or removed one back. */
+    data object Undo : SankalpaIntent
+
+    /** It can't be brought back any more. */
+    data object ClearUndo : SankalpaIntent
     data object DismissError : SankalpaIntent
 }
 
 class SankalpaViewModel(
-    observe: ObserveVowsUseCase,
+    private val observe: ObserveVowsUseCase,
     private val setDone: SetVowActionDoneUseCase,
+    private val setAmount: SetVowAmountUseCase,
     private val settle: SettleVowsUseCase,
     private val end: EndVowUseCase,
     private val delete: DeleteVowUseCase,
+    private val restore: RestoreVowUseCase,
     currentDay: CurrentDay,
 ) : ViewModel() {
 
     private val hasError = MutableStateFlow(false)
+    private val undo = MutableStateFlow<VowUndo?>(null)
 
-    val state: StateFlow<SankalpaState> = combine(observe(), currentDay.day, hasError) { vows, today, error ->
+    val state: StateFlow<SankalpaState> = combine(
+        observe(),
+        currentDay.day,
+        undo,
+        hasError,
+    ) { vows, today, undo, error ->
         val (active, closed) = vows.partition { it.status == VowStatus.ACTIVE }
         SankalpaState(
             active = active.map { ActiveVow(it, vowProgress(it, today), today) },
             closed = closed,
             isLoading = false,
+            undo = undo,
             hasError = error,
         )
     }.stateIn(viewModelScope, WhilePageIsOpen, SankalpaState())
@@ -70,10 +99,26 @@ class SankalpaViewModel(
             is SankalpaIntent.SetDone -> write {
                 setDone(intent.vow, intent.day, intent.position, intent.isDone)
             }
-            is SankalpaIntent.End -> write { end(intent.vow) }
-            is SankalpaIntent.Remove -> write { delete(intent.vowId) }
+            is SankalpaIntent.SetAmount -> write { setAmount(intent.vow, intent.day, intent.amount) }
+            is SankalpaIntent.End -> close(intent.vowId, isActive = true) { end(it) }
+            is SankalpaIntent.Remove -> close(intent.vowId, isActive = false) { delete(it.id) }
+            SankalpaIntent.Undo -> bringBack()
+            SankalpaIntent.ClearUndo -> undo.value = null
             SankalpaIntent.DismissError -> hasError.value = false
         }
+    }
+
+    /** Ends or removes the vow with [action], and keeps how it was for Undo. A second tap finds nothing to do. */
+    private fun close(vowId: Long, isActive: Boolean, action: suspend (Vow) -> Outcome<Unit>) = write {
+        val before = observe().first().find { it.id == vowId && (it.status == VowStatus.ACTIVE) == isActive }
+            ?: return@write Outcome.Success(Unit)
+        action(before).also { if (it is Outcome.Success) undo.value = VowUndo(before) }
+    }
+
+    private fun bringBack() {
+        val before = undo.value?.before ?: return
+        undo.value = null
+        write { restore(before) }
     }
 
     private fun write(block: suspend () -> Outcome<Unit>) {

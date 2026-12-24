@@ -1,8 +1,10 @@
 package com.shivavashi.prana.feature.sankalpa
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,8 +19,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -38,11 +43,16 @@ import com.shivavashi.prana.designsystem.PranaTextField
 import com.shivavashi.prana.designsystem.PrimaryButton
 import com.shivavashi.prana.designsystem.RowGroup
 import com.shivavashi.prana.designsystem.SectionHeader
+import com.shivavashi.prana.designsystem.SmallHint
+import com.shivavashi.prana.designsystem.SystemBackHandler
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
+import com.shivavashi.prana.feature.sankalpa.generated.resources.action_save
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
+import com.shivavashi.prana.feature.sankalpa.generated.resources.form_done
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action_add
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action_hint
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action_hint_other
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action_remove
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_actions_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_begin
@@ -51,22 +61,133 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_intention_hint
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length_header
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length_months
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_length_weeks
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_months
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_name
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_name_hint
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_number_error
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_other
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub_other
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_rhythm_header
+import com.shivavashi.prana.feature.sankalpa.generated.resources.new_weeks
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
-import com.shivavashi.prana.model.MAX_VOW_DAYS
-import com.shivavashi.prana.model.VOW_LENGTHS
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** Making a vow: its name, what to do every day, how long and why. */
+/** Making a vow: its name, why, what to do, and how often and how long. The last two have a page each. */
 @Composable
-fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit) {
-    Scaffold(
-        topBar = { PageTopBar(stringResource(Res.string.sankalpa_new), onBack) },
-    ) { padding ->
+fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit, today: LocalDate) {
+    var part by rememberSaveable { mutableStateOf<FormPart?>(null) }
+    val scroll = rememberScrollState()
+    when (part) {
+        null -> MainPage(state, today, onIntent, onBack, scroll) { part = it }
+        FormPart.ACTIONS -> ActionsPage(state, onIntent) { part = null }
+        FormPart.TERMS -> TermsPage(state, today, onIntent) { part = null }
+    }
+}
+
+private enum class FormPart { ACTIONS, TERMS }
+
+@Composable
+private fun MainPage(
+    state: NewVowState,
+    today: LocalDate,
+    onIntent: (NewVowIntent) -> Unit,
+    onBack: () -> Unit,
+    scroll: ScrollState,
+    onOpen: (FormPart) -> Unit,
+) {
+    FormPage(
+        title = stringResource(Res.string.sankalpa_new),
+        onBack = onBack,
+        scroll = scroll,
+        bottom = {
+            if (state.hasError) SaveError()
+            PrimaryButton(
+                onClick = { onIntent(NewVowIntent.Begin) },
+                enabled = state.canBegin,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.BEGIN),
+            ) {
+                val isToday = state.terms.startDay(today) == today
+                Text(stringResource(if (isToday) Res.string.new_begin else Res.string.action_save))
+            }
+        },
+    ) {
+        NameField(state, onIntent)
+        IntentionField(state, onIntent)
+        // A number has no actions.
+        if (!state.terms.isNumber) {
+            FormRow(
+                title = stringResource(Res.string.new_actions_header),
+                summary = actionsSummary(state.actions),
+                tag = SankalpaTags.ACTIONS,
+            ) { onOpen(FormPart.ACTIONS) }
+        }
+        FormRow(
+            title = stringResource(Res.string.new_rhythm_header),
+            summary = rhythmSummary(state, today),
+            tag = SankalpaTags.RHYTHM,
+        ) { onOpen(FormPart.TERMS) }
+    }
+}
+
+/** What to do. What is typed is kept however the page is left. */
+@Composable
+internal fun ActionsPage(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit) = PartPage(
+    title = stringResource(Res.string.new_actions_header),
+    onBack = onBack,
+    actions = { if (state.canAddAction) AddActionButton { onIntent(NewVowIntent.AddAction) } },
+) { ActionFields(state, onIntent) }
+
+/** How often, how long and from when. What is chosen is kept however the page is left. */
+@Composable
+internal fun TermsPage(state: NewVowState, today: LocalDate, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit) =
+    PartPage(stringResource(Res.string.new_rhythm_header), onBack) {
+        val onTerms = { terms: VowTerms -> onIntent(NewVowIntent.ChangeTerms(terms)) }
+        val hasLength = state.terms.choice != RhythmChoice.DATE
+        RhythmFields(state.terms, onTerms)
+        if (hasLength) LengthChoice(state, onIntent)
+        DayRows(state.terms, today, onTerms)
+        if (hasLength) RowGroup({ RestartSwitch(state, onIntent) })
+    }
+
+/** A part of the form, which goes back to the rest of it. */
+@Composable
+private fun PartPage(
+    title: String,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    fields: @Composable () -> Unit,
+) {
+    SystemBackHandler(onBack)
+    FormPage(
+        title = title,
+        onBack = onBack,
+        actions = actions,
+        bottom = {
+            PrimaryButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.PART_DONE),
+            ) { Text(stringResource(Res.string.form_done)) }
+        },
+        fields = fields,
+    )
+}
+
+/** Fields that scroll, over a [bottom] that doesn't. */
+@Composable
+private fun FormPage(
+    title: String,
+    onBack: () -> Unit,
+    bottom: @Composable () -> Unit,
+    scroll: ScrollState = rememberScrollState(),
+    actions: @Composable RowScope.() -> Unit = {},
+    fields: @Composable () -> Unit,
+) {
+    Scaffold(topBar = { PageTopBar(title, onBack, actions = actions) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -78,20 +199,9 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).testTag(SankalpaTags.FORM),
-            ) {
-                NameField(state, onIntent)
-                ActionFields(state, onIntent)
-                LengthChoice(state, onIntent)
-                IntentionField(state, onIntent)
-                RowGroup({ RestartSwitch(state, onIntent) })
-            }
-            if (state.hasError) SaveError()
-            PrimaryButton(
-                onClick = { onIntent(NewVowIntent.Begin) },
-                enabled = state.canBegin,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.BEGIN),
-            ) { Text(stringResource(Res.string.new_begin)) }
+                modifier = Modifier.weight(1f).verticalScroll(scroll).testTag(SankalpaTags.FORM),
+            ) { fields() }
+            bottom()
         }
     }
 }
@@ -106,10 +216,19 @@ private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = Pr
     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(SankalpaTags.NAME),
 )
 
-/** One field for each action, and a button for one more. */
+@Composable
+private fun AddActionButton(onClick: () -> Unit) {
+    val label = stringResource(Res.string.new_action_add)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.testTag(SankalpaTags.ADD_ACTION).semantics { contentDescription = label },
+    ) { Icon(PranaIcons.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+}
+
+/** One field for each action. */
 @Composable
 private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
-    SectionHeader(stringResource(Res.string.new_actions_header))
+    val isDaily = state.terms.choice == RhythmChoice.DAY
     state.actions.forEachIndexed { index, action ->
         val number = (index + 1).toString()
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -130,36 +249,36 @@ private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
         }
     }
     Text(
-        stringResource(Res.string.new_action_hint),
+        stringResource(if (isDaily) Res.string.new_action_hint else Res.string.new_action_hint_other),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    if (state.canAddAction) {
-        TextButton(
-            onClick = { onIntent(NewVowIntent.AddAction) },
-            modifier = Modifier.testTag(SankalpaTags.ADD_ACTION),
-        ) { Text(stringResource(Res.string.new_action_add)) }
-    }
 }
 
-private val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+internal val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
 
-/** Any number of days, with the traditional lengths one tap away. */
+/** Any number of days, weeks or months, with a few one tap away. */
 @Composable
 private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     SectionHeader(stringResource(Res.string.new_length_header))
+    val choice = state.terms.choice
+    val (each, label) = when (choice) {
+        RhythmChoice.WEEK -> Res.string.new_weeks to Res.string.new_length_weeks
+        RhythmChoice.MONTH -> Res.string.new_months to Res.string.new_length_months
+        else -> Res.string.new_days to Res.string.new_length
+    }
     ChoiceBar(
-        VOW_LENGTHS,
-        VOW_LENGTHS.find { it == state.lengthDays },
+        choice.lengths,
+        choice.lengths.find { it == state.lengthNumber },
         onSelect = { onIntent(NewVowIntent.ChangeLength(it.toString())) },
         tag = { SankalpaTags.LENGTH_PREFIX + it },
-    ) { stringResource(Res.string.new_days, it.toString()) }
+    ) { stringResource(each, it.toString()) }
     NumberField(
         value = state.length,
         onValueChange = { onIntent(NewVowIntent.ChangeLength(it)) },
-        label = stringResource(Res.string.new_length),
-        error = stringResource(Res.string.new_number_error, MAX_VOW_DAYS.toString())
-            .takeIf { state.lengthDays == null },
+        label = stringResource(label),
+        error = stringResource(Res.string.new_number_error, choice.maxLength.toString())
+            .takeIf { state.lengthNumber == null },
         modifier = Modifier.testTag(SankalpaTags.LENGTH),
     )
 }
@@ -178,24 +297,38 @@ private fun IntentionField(state: NewVowState, onIntent: (NewVowIntent) -> Unit)
 
 @Composable
 private fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+    val isDaily = state.terms.choice == RhythmChoice.DAY
+    ExplainedSwitch(
+        label = stringResource(if (isDaily) Res.string.new_restart else Res.string.new_restart_other),
+        explanation = stringResource(if (isDaily) Res.string.new_restart_sub else Res.string.new_restart_sub_other),
+        checked = state.restartOnMiss,
+        tag = SankalpaTags.RESTART,
+        onChange = { onIntent(NewVowIntent.SetRestartOnMiss(it)) },
+    )
+}
+
+@Composable
+internal fun ExplainedSwitch(
+    label: String,
+    explanation: String,
+    checked: Boolean,
+    tag: String,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(state.restartOnMiss, role = Role.Switch) { onIntent(NewVowIntent.SetRestartOnMiss(it)) }
-            .testTag(SankalpaTags.RESTART)
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .testTag(tag)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.new_restart), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(Res.string.new_restart_sub),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            SmallHint(explanation)
         }
-        PranaSwitch(checked = state.restartOnMiss, onCheckedChange = null)
+        PranaSwitch(checked = checked, onCheckedChange = null)
     }
 }
 

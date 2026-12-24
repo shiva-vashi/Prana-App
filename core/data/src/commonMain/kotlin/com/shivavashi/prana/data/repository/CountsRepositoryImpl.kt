@@ -69,7 +69,7 @@ class CountsRepositoryImpl(
     override suspend fun reset(id: Long): Outcome<Unit> = storage.catching { counts.setDone(0, id) }
 
     override suspend fun undoReset(id: Long, done: Int): Outcome<Unit> =
-        storage.catching { counts.adjust(done.toLong(), id) }
+        storage.catching { counts.undoReset(done.toLong(), id) }
 
     /** Runs [write], adds the change in done to today's total for the count and returns it; null without the count. */
     private fun recordingDaily(id: Long, write: () -> Unit): CountChange? = counts.transactionWithResult {

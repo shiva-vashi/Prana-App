@@ -27,8 +27,8 @@ data class ReminderItem(val reminder: Reminder, val vow: Vow?, private val progr
     /** It is on and will still come. */
     val isActive: Boolean get() = reminder.isOn && !isOver
 
-    /** Its sankalpa's actions for today are all ticked. */
-    val isKeptToday: Boolean get() = progress?.isTodayKept == true
+    /** Its sankalpa asks for nothing more today: all is ticked, or it is not a day for it. */
+    val isKeptToday: Boolean get() = progress != null && (progress.todayTurn == null || progress.isTodayKept)
 }
 
 class ObserveRemindersUseCase(

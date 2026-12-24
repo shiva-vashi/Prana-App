@@ -47,8 +47,7 @@ internal class PageChanges(
             }
             is CountListIntent.Delete -> {
                 show(null)
-                _state.update { it.copy(undoable = Undoable.Deleted(intent.count)) }
-                write { counts.delete(intent.count) }
+                write { delete(intent.count) }
             }
             is CountListIntent.ConfirmReset -> {
                 show(null)
@@ -62,6 +61,13 @@ internal class PageChanges(
             CountListIntent.ClearUndo -> _state.update { it.copy(undoable = null) }
             CountListIntent.DismissError -> _state.update { it.copy(error = null) }
         }
+    }
+
+    /** Offers Undo only once it is saved: undoing a delete that failed would bring back an older copy of the count. */
+    private suspend fun delete(count: Count): Outcome<Unit> {
+        val outcome = counts.delete(count)
+        if (outcome is Outcome.Success) _state.update { it.copy(undoable = Undoable.Deleted(count)) }
+        return outcome
     }
 
     /** Offers Undo only once it is saved: undoing a reset that failed would add the japa a second time. */

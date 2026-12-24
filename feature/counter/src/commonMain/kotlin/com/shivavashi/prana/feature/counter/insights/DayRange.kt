@@ -12,8 +12,8 @@ internal const val MAX_DAYS = 60
 
 /**
  * Days from [start] (or the first recorded day, if earlier) to [end] — or today when there's no
- * target date or it has passed. At most [MAX_DAYS], keeping the days around today. Net totals
- * never go below zero.
+ * target date or it has passed. At most [MAX_DAYS]: half of them before today, and more where
+ * fewer lie ahead. Net totals never go below zero.
  */
 internal fun dayRange(recorded: List<DayTotal>, today: LocalDate, start: LocalDate, end: LocalDate?): List<DayTotal> {
     val byDay = recorded.associate { it.day to it.amount }
@@ -21,7 +21,8 @@ internal fun dayRange(recorded: List<DayTotal>, today: LocalDate, start: LocalDa
     val last = maxOf(end ?: today, today)
     var from = first
     if (from.daysUntil(last) >= MAX_DAYS) {
-        from = maxOf(first, today.minus(DatePeriod(days = MAX_DAYS / 2)))
+        val half = today.minus(DatePeriod(days = MAX_DAYS / 2))
+        from = maxOf(first, minOf(half, last.minus(DatePeriod(days = MAX_DAYS - 1))))
     }
     val to = minOf(last, from.plus(DatePeriod(days = MAX_DAYS - 1)))
     return (0..from.daysUntil(to)).map { offset ->

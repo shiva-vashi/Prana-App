@@ -2,22 +2,33 @@
 <resources>
     <string name="sankalpa_title">Sankalpa</string>
     <string name="error_storage">Couldn't save — please try again.</string>
+    <string name="action_undo">Undo</string>
 
     <!-- The list -->
-    <string name="sankalpa_empty">A sankalpa is a vow: things you do every day, for as many days as you choose. Tick them here each day. 21, 40 and 108 are traditional.</string>
+    <string name="sankalpa_empty">A sankalpa is a vow: something you do every day, week or month, or by a date you choose. Tick it here. 21, 40 and 108 days are traditional.</string>
     <string name="sankalpa_new">New sankalpa</string>
-    <string name="sankalpa_past">Past</string>
+    <!-- The tabs. The first one is vow_today. -->
+    <string name="tab_sankalpas">Sankalpas</string>
+    <string name="tab_history">History</string>
+    <!-- Above the actions that are already ticked. -->
+    <string name="today_done">Done</string>
+    <string name="today_none">Nothing to tick today.</string>
+    <string name="history_empty">Completed and ended sankalpas are kept here.</string>
 
     <!-- An active vow. %1$s is a day number, %2$s the length. -->
     <string name="vow_day">Day %1$s of %2$s</string>
     <!-- Above the day's actions, each with a checkbox. -->
     <string name="vow_today">Today</string>
     <string name="vow_today_kept">Today: kept ✓</string>
+    <!-- How many of today's actions are ticked, of how many. -->
+    <string name="vow_today_done">%1$s of %2$s done</string>
     <string name="vow_yesterday">Yesterday</string>
     <string name="vow_yesterday_kept">Yesterday: kept ✓</string>
     <string name="vow_yesterday_show">Show yesterday</string>
     <string name="vow_yesterday_hide">Hide yesterday</string>
-    <string name="vow_finished">Every day is done 🙏 This moves to Past the next time you open this page.</string>
+    <!-- Instead of "Show yesterday" while an action of yesterday is not ticked. -->
+    <string name="vow_yesterday_unfinished">Yesterday isn't finished</string>
+    <string name="vow_finished">All done 🙏 This moves to History the next time you open this page.</string>
     <!-- Two numbers of days. -->
     <string name="vow_kept_missed">Kept: %1$s · Missed: %2$s</string>
     <!-- How often a vow with the restart rule began again. -->
@@ -27,7 +38,7 @@
     <string name="vow_end">End early</string>
 
     <!-- A closed vow -->
-    <string name="vow_completed">Sankalpa complete 🙏</string>
+    <string name="vow_completed">Complete ✓</string>
     <string name="vow_ended">Ended</string>
     <!-- Above the list of its actions. -->
     <string name="vow_terms">Every day for %1$s days:</string>
@@ -38,17 +49,16 @@
     <!-- Shared text: name, length, days kept. -->
     <string name="vow_share_text">🙏 Sankalpa complete: %1$s, for %2$s days. Days kept: %3$s of %2$s.</string>
 
-    <!-- Confirming -->
-    <string name="vow_end_title">End this sankalpa?</string>
-    <string name="vow_end_body">It moves to Past with the days kept so far, and can't be continued.</string>
-    <string name="vow_remove_title">Remove this sankalpa?</string>
-    <string name="vow_remove_body">This can't be undone.</string>
-    <string name="vow_remove_completed_body">Its lamp leaves your lotus pond too. This can't be undone.</string>
+    <!-- Messages with Undo -->
+    <string name="vow_end_done">Sankalpa ended</string>
+    <string name="vow_removed">Sankalpa removed</string>
+    <!-- A completed one has a lamp in the lotus pond. -->
+    <string name="vow_removed_completed">Sankalpa and its lamp removed</string>
 
     <!-- Making one -->
     <string name="new_name">Name</string>
     <string name="new_name_hint">For example: Morning practice</string>
-    <string name="new_actions_header">What to do every day</string>
+    <string name="new_actions_header">Actions</string>
     <!-- %1$s: its number in the list, from 1. -->
     <string name="new_action">Action %1$s</string>
     <string name="new_action_hint">For example: Light the lamp. A day is kept once every action is ticked.</string>
@@ -64,4 +74,78 @@
     <string name="new_restart_sub">The traditional way: a missed day takes you back to day 1. Otherwise it is marked, and the sankalpa goes on.</string>
     <string name="new_begin">Begin today</string>
     <string name="sankalpa_shortcut_all">All sankalpas</string>
+
+    <!-- Weekly and monthly ones, and those with a date or a number -->
+    <string name="vow_week">Week %1$s of %2$s</string>
+    <string name="vow_month">Month %1$s of %2$s</string>
+    <!-- %1$s is a date. -->
+    <string name="vow_starts">Starts %1$s</string>
+    <!-- Such as: 232 of 700 verses. -->
+    <string name="vow_amount">%1$s of %2$s %3$s</string>
+    <string name="vow_amount_left">%1$s left · about %2$s a day</string>
+    <string name="vow_pace">About %1$s a day</string>
+    <string name="vow_percent">%1$s%</string>
+    <!-- What is counted towards a target that follows the counters. -->
+    <string name="vow_japa">japa</string>
+    <string name="vow_restart_rule_other">A miss starts it again from the beginning.</string>
+    <string name="vow_done_on">Done on %1$s</string>
+    <!-- A number, and weekdays such as Mon, Thu. Above the list of its actions. -->
+    <string name="vow_terms_week">%1$s weeks, on %2$s:</string>
+    <string name="vow_terms_month">%1$s months, any day of each:</string>
+    <string name="vow_terms_month_day">%1$s months, on day %2$s of each:</string>
+    <string name="vow_terms_once">Once, by %1$s:</string>
+    <!-- Shared text of a weekly or monthly one. -->
+    <string name="vow_share_kept">🙏 Sankalpa complete: %1$s. Kept: %2$s of %3$s.</string>
+    <string name="vow_share_once">🙏 Sankalpa complete: %1$s.</string>
+    <!-- Above actions that don't have to be done today. -->
+    <string name="today_later">On any day</string>
+    <!-- Above the targets that are a number. -->
+    <string name="today_numbers">Numbers</string>
+    <string name="amount_add">Add</string>
+    <!-- %1$s is what is counted, such as verses. -->
+    <string name="amount_add_title">Add %1$s</string>
+    <!-- Screen readers say this for the Add button; %1$s is the name. -->
+    <string name="amount_add_to">Add to %1$s</string>
+    <string name="amount_day_change">Change</string>
+    <string name="action_save">Save</string>
+    <string name="form_done">Done</string>
+    <string name="new_rhythm_header">How often?</string>
+    <string name="new_rhythm_day">Day</string>
+    <string name="new_rhythm_week">Week</string>
+    <string name="new_rhythm_month">Month</string>
+    <string name="new_rhythm_date">By a date</string>
+    <string name="new_weekdays_header">On these days</string>
+    <string name="new_month_header">On which day?</string>
+    <string name="new_month_any">Any day</string>
+    <string name="new_month_set">Set date</string>
+    <string name="new_month_day">Day of the month</string>
+    <string name="new_month_hint">A shorter month uses its last day.</string>
+    <string name="new_target_header">What is the target?</string>
+    <string name="new_target_once">To do once</string>
+    <string name="new_target_number">A number</string>
+    <string name="new_amount">How many</string>
+    <string name="new_unit">Of what</string>
+    <string name="new_unit_hint">For example: verses</string>
+    <string name="new_counts_japa">Add my japa by itself</string>
+    <string name="new_counts_japa_sub">All japa you count from the first day on. Otherwise you add the number yourself.</string>
+    <string name="new_action_hint_other">For example: Puja at home. It is kept once every action is ticked.</string>
+    <string name="new_weeks">%1$s weeks</string>
+    <string name="new_months">%1$s months</string>
+    <string name="new_length_weeks">Weeks</string>
+    <string name="new_length_months">Months</string>
+    <string name="new_first_day">First day</string>
+    <string name="new_last_day">Last day</string>
+    <string name="new_choose_day">Choose</string>
+    <string name="new_restart_other">Start again after a miss</string>
+    <string name="new_restart_sub_other">The traditional way: a miss takes you back to the beginning. Otherwise it is marked, and the sankalpa goes on.</string>
+    <!-- What a closed part of the form says. %1$s is a date in form_by. -->
+    <string name="form_every_day">Every day</string>
+    <string name="form_month_any">Every month, any day</string>
+    <string name="form_month_day">Every month on day %1$s</string>
+    <string name="form_by">By %1$s</string>
+    <string name="form_unfinished">Not filled in yet</string>
+    <plurals name="vow_left">
+        <item quantity="one">%1$s day left</item>
+        <item quantity="other">%1$s days left</item>
+    </plurals>
 </resources>
