@@ -101,7 +101,7 @@ Play Console asks for it next to each picture. Google recommends it, for people 
 | `japa/list.png` | `List of japa counts and a group, each with a progress bar towards its goal.` |
 | `japa/insights.png` | `Insights for one count: total, streaks, best day and a bar chart of daily japa.` |
 | `lotus/pond.png` | `Pond with red, yellow and blue lotuses and koi, which grows with the japa counted.` |
-| `sankalpa/sankalpa.png` | `A sankalpa on day 12 of 40, with three daily actions to tick off.` |
+| `sankalpa/sankalpa.png` | `Sankalpas for today: daily actions to tick off, a monthly one, and numbers to reach.` |
 | `silence/insights.png` | `Silence insights: a chart of thoughts per 10 minutes over 360 days, with streaks.` |
 | `breathe/setup.png` | `Breathing timer with a choice of even breath, box breath or Om chant, and its length.` |
 | `home/home.png` | `Home page with a row of shortcuts above tiles for Japa, Sankalpa, Breathe, Silence, Lotus and More.` |

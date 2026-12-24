@@ -48,6 +48,8 @@ workflow copies a version's section into its release notes.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
+- **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
+  five new pictures: all of them, the form, how often, a number to reach, and the history.
 
 ### Fixed
 - Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
@@ -59,6 +61,12 @@ workflow copies a version's section into its release notes.
 - **Undo** after a delete is offered only once the count is deleted, not when that failed.
 - The chart in Insights keeps showing 60 days. After the 60th day it fell back to 31.
 - A count's number and goal can have 8 digits, like a group's target. Editing a longer one than 7 digits cut it.
+- **Silence:** tapping the bell's notification stops the vibration too, and opens the form. The phone vibrated for the rest
+  of the minute, and the app could open on Home, without a button to stop it.
+- A count that reached its goal locks however you leave its counter. Back on a group's page, or on Home from a shortcut
+  or the widget, it stayed open until the Japa list was shown.
+- A group link is read also with punctuation right after it, such as a full stop or a bracket. It was refused, or lost
+  its target date.
 
 ## [1.1.0] - 2026-12-24
 

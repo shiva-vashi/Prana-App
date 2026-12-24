@@ -50,8 +50,8 @@ sequenceDiagram
 
 ## Completing counts
 
-A count with a goal locks once `done >= goal` **and** the user returns to the list, which runs
-`CompleteReachedCountsUseCase`. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
+A count with a goal locks once `done >= goal` **and** the user leaves its counter. The pages it can lead back to, which are
+the list, a group's page and Home, run `CompleteReachedCountsUseCase` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
 the count's group unlocks it.
 
 ## Group progress
@@ -178,7 +178,7 @@ stateDiagram-v2
     Setup --> Running: Start (saved with its start time)
     Running --> Ringing: Time is up
     Running --> Form: End early
-    Ringing --> Form: Close, swipe the notification away, or after 1 minute
+    Ringing --> Form: Close, tap the notification or swipe it away, or after 1 minute
     Form --> Setup: Save or Discard
 ```
 
@@ -188,6 +188,9 @@ stateDiagram-v2
   and `SilenceAlarm`, for when the app isn't open.
 - **Android** sets one alarm: exact if the user allowed "Alarms & reminders", else possibly late. The sound follows silent
   mode; the app vibrates by itself with alarm usage. The alarm is set again after a restart or an app update.
+- A tap on the bell's notification opens the silence page with its form. Android reports a swipe but not a tap, so
+  `MainActivity` sends `SilenceAlarmReceiver` the same broadcast. The sitting is ended before the ringing: the opening app
+  rings the bell of a sitting that is still open.
 - **iOS** hands over a notification at the start, with up to 30 seconds of sound.
 
 ## Reminders

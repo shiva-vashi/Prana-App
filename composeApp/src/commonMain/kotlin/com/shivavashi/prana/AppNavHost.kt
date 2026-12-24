@@ -115,7 +115,10 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         startDestination = HomeRoute,
     ) {
         composable<HomeRoute> {
-            val today by koinViewModel<HomeViewModel>().today.collectAsStateWithLifecycle()
+            val viewModel: HomeViewModel = koinViewModel()
+            val today by viewModel.today.collectAsStateWithLifecycle()
+            // A counter opened from a shortcut or the widget leads back here, not to the list.
+            LaunchedEffect(Unit) { viewModel.lockReachedCounts() }
             HomeScreen(
                 tiles = homeTiles(navController, japaStatus(today.japa), sankalpaStatus(today.actionsLeft)),
                 shortcuts = {

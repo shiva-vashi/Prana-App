@@ -19,7 +19,7 @@ import com.shivavashi.prana.R
 import com.shivavashi.prana.canNotify
 import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.feature.silence.SilenceKeeper
-import com.shivavashi.prana.openAppIntent
+import com.shivavashi.prana.openBellIntent
 import com.shivavashi.prana.openExactAlarmSettings
 import com.shivavashi.prana.setWakingAlarm
 import kotlinx.coroutines.Job
@@ -77,7 +77,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         silence()
     }
 
-    /** Ends the ringing only, as when the user swipes the notification away. */
+    /** Ends the ringing only, as when the user swipes the notification away or taps it. */
     fun silence() {
         notifications.cancel(NOTIFICATION_ID)
         ringing?.cancel()
@@ -117,7 +117,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
             .setContentText(context.getString(R.string.silence_alarm_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(openAppIntent(context))
+            .setContentIntent(openBellIntent(context))
             .setDeleteIntent(receiverIntent(SilenceAlarmReceiver.ACTION_DISMISSED))
             .setTimeoutAfter(SilenceKeeper.RING_TIME.inWholeMilliseconds)
             .setAutoCancel(true)

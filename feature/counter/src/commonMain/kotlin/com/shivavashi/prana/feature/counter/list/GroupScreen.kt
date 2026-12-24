@@ -63,6 +63,8 @@ fun GroupScreen(
     val snackbar = remember { SnackbarHostState() }
     var showActive by rememberSaveable { mutableStateOf(true) }
     var showCompleted by rememberSaveable { mutableStateOf(false) }
+    // As on the list: each time the page comes back on screen, lock counts that reached their goal.
+    LaunchedEffect(Unit) { onIntent(CountListIntent.Shown) }
     PageEffects(state.undoable, state.error, onIntent, snackbar)
     val onGroupAction = groupActionHandler(onIntent, onOpenInsights.group, share)
 
