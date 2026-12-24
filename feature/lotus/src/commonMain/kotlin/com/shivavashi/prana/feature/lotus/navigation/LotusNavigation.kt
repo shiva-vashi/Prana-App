@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
@@ -46,11 +47,25 @@ fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Uni
             state = state,
             onIntent = viewModel::onIntent,
             onOpenSection = {
-                navController.previousBackStackEntry?.savedStateHandle?.set(OPEN_SECTION, it.name)
-                onBack()
+                navController.openPondAt(it, onBack)
             },
             onBack = onBack,
         )
+    }
+}
+
+/** Leaves the summary for the pond, at [section]. A shortcut opens the summary without the pond behind it. */
+private fun NavController.openPondAt(section: PondSection, onBack: () -> Unit) {
+    val behind = previousBackStackEntry
+    if (behind?.destination?.hasRoute<LotusRoute>() == true) {
+        behind.savedStateHandle[OPEN_SECTION] = section.name
+        onBack()
+    } else {
+        navigate(LotusRoute) {
+            popUpTo<LotusSummaryRoute> { inclusive = true }
+            launchSingleTop = true
+        }
+        currentBackStackEntry?.savedStateHandle?.set(OPEN_SECTION, section.name)
     }
 }
 

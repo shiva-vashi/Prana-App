@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -351,6 +352,20 @@ class AppNavigationTest {
         onNodeWithText("Gayatri", substring = true).assertExists()
         waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
         onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
+    }
+
+    @Test
+    fun aColourInTheSummaryFromAShortcut_opensThePond_andBackLeadsHome() = runComposeUiTest {
+        GlobalContext.get().get<IncomingShortcuts>().offer(HomeShortcut("lotus.summary"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Yellow")).fetchSemanticsNodes().isNotEmpty() }
+
+        onNodeWithText("Yellow").performScrollTo().performClick()
+
+        waitUntil(timeoutMillis = 5_000) { exists(LotusTags.POND) }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("All flowers")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithContentDescription("Back").performClick()
         waitUntil(timeoutMillis = 5_000) { exists(HomeTags.GRID) }
     }
 

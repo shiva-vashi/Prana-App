@@ -64,7 +64,6 @@
     <string name="group_link_confirm">जोड़ें</string>
     <string name="group_japa_line">%1$s / %2$s जप</string>
     <string name="group_completed">✓ लक्ष्य पूरा</string>
-    <string name="group_completed_early">✓ लक्ष्य पूरा · %1$s पहले</string>
     <string name="group_ended_short">समाप्त · %1$s कम रहे</string>
     <string name="group_last_day">आख़िरी दिन · %1$s शेष</string>
     <string name="group_days_left_pace">%1$s शेष · ~%2$s/दिन</string>

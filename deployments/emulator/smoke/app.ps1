@@ -31,6 +31,26 @@ function Restart-App {
     $null = Wait-For 'Home' { Find-Node @(Get-Nodes) 'Calm breathing and Om' } -Seconds 60
 }
 
+# As a tapped link does to an app that is closed. The device's shell needs the quotes for the '&' in it.
+function Open-ClosedAppByLink([string]$link) {
+    Adb shell am force-stop $pkg
+    Adb shell "am start -a android.intent.action.VIEW -d '$link' $pkg" *> $null
+}
+
+# Back closes the app, unlike the home button; Recents then opens it anew.
+function Open-FromRecents {
+    $null = Wait-For 'the app to close' {
+        Adb shell input keyevent 4
+        Start-Sleep -Milliseconds 500
+        (Adb shell dumpsys window | Out-String) -notmatch "mCurrentFocus=[^\n]* $([regex]::Escape($pkg))/"
+    }
+    Adb shell input keyevent 187
+    # The launcher's picture of the app. The release app can be there too, with another name.
+    Invoke-Tap (Wait-For 'the app in Recents' {
+        Get-Nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and $_.Id -like '*:id/snapshot' } | Select-Object -First 1
+    })
+}
+
 # --- The app's data -----------------------------------------------------------
 # All of it: its database, its settings with the widget's buttons, its files, and a waiting crash report.
 $dataDirs = 'databases shared_prefs files cache/crash'

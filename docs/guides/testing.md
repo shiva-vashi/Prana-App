@@ -53,11 +53,12 @@ through it and checks the texts on screen after each step. It talks only to the 
 | Part | Covers |
 | --- | --- |
 | `Core` | Home, the Japa list, its row and sort menus, the counter, malas, Insights, reset with Undo, screen kept on, eyes-closed counting, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
+| `Links` | A group from a shared link, asked for once also when the app is reopened from Recents, its percentage in Insights, reaching its target |
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |
 | `Breathe` | Lengths, pause and resume, leaving the app, an Om, a box breath, a session that ends by itself, choices kept, also through a backup |
 | `Silence` | Lengths, a tapped thought, ending early, the form (it survives the system closing the app), deleting a sitting |
 | `Sankalpa` | Actions, lengths, a reminder, ticking and unticking, backup, ending, restoring |
-| `Lotus` | A section up close, the summary, growing, correcting to 0, editing the total, a section clearing |
+| `Lotus` | A section up close, the summary, growing, correcting to 0, editing the total, a section clearing, a colour from the summary's shortcut |
 | `Reminders` | Days, interval and hours, checked in `dumpsys alarm` |
 | `Shortcuts` | Groups that open and close, order by arrows and dragging, the limit of five, opening one, hiding the row |
 | `Widget` | Choosing and ordering buttons, opening pages from the launcher, sections left out for Home's shortcuts, resizing, backup and restore |

@@ -7,6 +7,17 @@ workflow copies a version's section into its release notes.
 
 ## [Unreleased]
 
+### Changed
+- A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
+  every day, and the day the target was reached isn't stored.
+- Testing: the smoke test has a new part, `Links`, for groups from shared links.
+
+### Fixed
+- Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
+  It went back to Home.
+- Reopening the app from Recents no longer repeats the group link or widget button it was first opened with.
+- Percentages in a group's Insights are exact. Some were one too low, such as 52% for 53 of 100.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

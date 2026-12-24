@@ -45,4 +45,10 @@ $lotus = @(
     @{ Name = 'Back to the recorded japa'; Do = 'run'; Arg = { Invoke-Taps '^Next flower: ', 'Edit total', 'Use my recorded japa'; Test-PondJapa $script:pond }; Absent = 'by you' }
     @{ Name = 'Delete the count'; Do = 'run'; Arg = { Invoke-Path '<', '<', 'Japa'; Remove-Count $count }; Expect = "Deleted $lq$count$rq" }
     @{ Name = 'Its japa stays'; Do = 'run'; Arg = { Invoke-Path '<', 'Lotus'; Test-PondJapa $script:pond } }
+
+    # The summary from its shortcut, without the pond behind it
+    @{ Name = 'Its summary on Home'; Do = 'run'; Arg = { Invoke-Path '<'; Invoke-LongPress 'Reminders'; Add-Shortcut 'Lotus pond' 'Lotus summary'; Invoke-Path '<' }; Expect = '=Lotus summary', '=Calm breathing and Om' }
+    @{ Name = 'The shortcut opens it'; Do = 'tap'; Arg = 'Lotus summary'; Expect = '=Edit total', '=Red' }
+    @{ Name = 'A colour opens the pond'; Do = 'tap'; Arg = 'Red'; Expect = '=Lotus pond', '=All flowers', '=Red' }
+    @{ Name = 'Back leads to Home'; Do = 'back'; Expect = '=Calm breathing and Om' }
 )

@@ -54,6 +54,14 @@ the count's group unlocks it.
 `ObserveGroupProgressUseCase` combines groups, memberships and counts. A group's `done` is the sum of its counts' totals;
 `daysLeft` and `dailyPace` come from the target date and today. Today is `CurrentDay.day`, a flow that moves on at
 midnight and when the user returns to the app, so pages left open stay right.
+A completed group doesn't say how early it was, because the day it reached its target isn't stored.
+
+## Links and shortcuts
+
+- A group link or a widget button waits in `IncomingGroupLinks` or `IncomingShortcuts` until the navigation takes it.
+  Android hands the app its first link again when it is reopened from Recents, so `MainActivity` ignores that one.
+- A shortcut opens its page above Home. The lotus summary then has no pond behind it, so a tapped colour opens the pond
+  in its place, and Back leads to Home.
 
 ## Write and error handling
 
