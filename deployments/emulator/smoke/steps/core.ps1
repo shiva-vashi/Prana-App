@@ -18,6 +18,7 @@ $core = @(
     @{ Name = 'Save title'; Do = 'tap'; Arg = 'Save'; Expect = "=$count", '=Japa' }
     @{ Name = 'Open the count'; Do = 'tap'; Arg = $count; Expect = '=Add one', '=0 malas · 1 / 108' }
     @{ Name = 'Tap the number to set it'; Do = 'tap'; Arg = '^1 done'; Expect = '=Set count', '=Japa done' }
+    @{ Name = 'Type eight digits'; Do = 'type'; Arg = 'Japa done', '12345678'; Expect = '=12345678' }
     @{ Name = 'Type one short of a mala'; Do = 'type'; Arg = 'Japa done', '107'; Expect = '=107' }
     @{ Name = 'Save the number'; Do = 'tap'; Arg = 'Save'; Expect = '=107', '=0 malas · 107 / 108' }
     @{ Name = 'One more completes a mala'; Do = 'tap'; Arg = 'Add one'; Expect = '=108', '=1 mala · 0 / 108' }
@@ -158,4 +159,5 @@ $core = @(
     @{ Name = 'Clean up: row menu'; Do = 'menuFor'; Arg = $count, 'More options'; Expect = '=Delete' }
     @{ Name = 'Clean up: delete dialog'; Do = 'tap'; Arg = 'Delete'; Expect = '=Cancel' }
     @{ Name = 'Clean up: confirm delete'; Do = 'tap'; Arg = 'Delete'; Expect = "Deleted $lq$count$rq" }
+    @{ Name = 'Undo goes away by itself'; Do = 'none'; Absent = '=Undo'; Timeout = 30 }
 )

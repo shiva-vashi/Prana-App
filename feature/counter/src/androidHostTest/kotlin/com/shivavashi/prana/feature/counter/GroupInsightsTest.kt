@@ -155,9 +155,16 @@ class GroupInsightsTest {
             start = LocalDate(2026, 1, 1),
             end = null,
         )
-        // Older days drop off: the range keeps the half-window before today and ends today.
-        assertEquals(MAX_DAYS / 2 + 1, range.size)
-        assertEquals(LocalDate(2026, 10, 28), range.first().day)
+        // Older days drop off, and nothing lies ahead: all of the days are before today.
+        assertEquals(MAX_DAYS, range.size)
         assertEquals(today, range.last().day)
+    }
+
+    @Test
+    fun dayRange_nearItsEnd_fillsUpWithDaysBeforeToday() {
+        val end = LocalDate(2026, 12, 6)
+        val range = dayRange(recorded = emptyList(), today = today, start = LocalDate(2026, 1, 1), end = end)
+        assertEquals(MAX_DAYS, range.size)
+        assertEquals(end, range.last().day)
     }
 }

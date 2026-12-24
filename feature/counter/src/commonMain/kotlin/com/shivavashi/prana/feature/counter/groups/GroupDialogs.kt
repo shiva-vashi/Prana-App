@@ -44,6 +44,7 @@ import com.shivavashi.prana.designsystem.RoundCheck
 import com.shivavashi.prana.designsystem.SecondaryButton
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
+import com.shivavashi.prana.feature.counter.common.MAX_JAPA_DIGITS
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
@@ -83,7 +84,6 @@ import com.shivavashi.prana.model.GroupProgress
 import com.shivavashi.prana.model.GroupShare
 import com.shivavashi.prana.model.MAX_GROUP_DESCRIPTION
 import com.shivavashi.prana.model.MAX_GROUP_NAME
-import com.shivavashi.prana.model.MAX_GROUP_TARGET
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalDate
@@ -146,7 +146,7 @@ internal fun GroupDialog(
             )
             NumberField(
                 value = target,
-                onValueChange = { target = typedDigits(it, MAX_TARGET_DIGITS) },
+                onValueChange = { target = typedDigits(it, MAX_JAPA_DIGITS) },
                 label = stringResource(Res.string.group_field_target),
                 modifier = Modifier.testTag(TestTags.GROUP_TARGET),
             )
@@ -330,9 +330,6 @@ private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggl
         }
     }
 }
-
-/** Those of [MAX_GROUP_TARGET]. */
-private const val MAX_TARGET_DIGITS = 8
 
 /** Reads plain text from the clipboard, if any. */
 @Suppress("DEPRECATION") // LocalClipboardManager is fine for reading plain text

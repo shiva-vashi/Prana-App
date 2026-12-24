@@ -311,6 +311,29 @@ class CounterViewModelsTest {
     }
 
     @Test
+    fun resetFromList_canBeUndone_afterTheCountReachedItsGoal() = runTest {
+        val vm = listVm()
+        repository.create("Gayatri", 3)
+        repository.setDone(1, 2)
+        vm.onIntent(CountListIntent.ConfirmReset(repository.counts.single()))
+        repository.adjust(1, 3)
+        vm.onIntent(CountListIntent.Shown)
+        assertTrue(repository.counts.single().isCompleted)
+        vm.onIntent(CountListIntent.Undo)
+        assertEquals(5, repository.counts.single().done)
+    }
+
+    @Test
+    fun delete_offersNoUndo_whenItFailed() = runTest {
+        val vm = listVm()
+        repository.create("Gayatri", null)
+        repository.failWrites = true
+        vm.onIntent(CountListIntent.Delete(repository.counts.single()))
+        assertNull(vm.state.value.undoable)
+        assertEquals(UiError.Storage, vm.state.value.error)
+    }
+
+    @Test
     fun resetFromCounter_canBeUndoneOnce() = runTest {
         repository.create("Gayatri", null)
         repository.setDone(1, 108)

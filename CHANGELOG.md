@@ -36,6 +36,11 @@ workflow copies a version's section into its release notes.
   It went back to Home.
 - Reopening the app from Recents no longer repeats the group link or widget button it was first opened with.
 - Percentages in a group's Insights are exact. Some were one too low, such as 52% for 53 of 100.
+- **Undo** of a reset gives the number back also when the count has reached its goal and locked since. It did nothing.
+- The **Undo** message goes away after 10 seconds. It stayed until it was tapped, and errors waited behind it unseen.
+- **Undo** after a delete is offered only once the count is deleted, not when that failed.
+- The chart in Insights keeps showing 60 days. After the 60th day it fell back to 31.
+- A count's number and goal can have 8 digits, like a group's target. Editing a longer one than 7 digits cut it.
 
 ## [1.1.0] - 2026-12-24
 

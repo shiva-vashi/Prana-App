@@ -39,7 +39,10 @@ sequenceDiagram
   completed (108), or with eyes closed a quarter of a mala. It is decided from the `CountChange` read in the
   transaction that saved the tap, so an edit, undo or reset never plays one.
 - **An edit** of the number is a correction: the difference goes into today's japa. **A reset** keeps the japa in the
-  history, and its Undo adds back what it took without recording anything. A group's reset has no Undo.
+  history, and its Undo adds back what it took without recording anything, also when the count has locked since. A
+  group's reset has no Undo.
+- **Undo** is offered only once the delete or reset is saved, and for 10 seconds, so that it doesn't hold back the
+  messages after it.
 - **Eyes-closed counting** is a state of the same page and ViewModel (`CounterState.isEyesClosed`): tap adds one,
   swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions. Locking the phone or
   leaving the app also ends it (`ON_STOP` in `CounterHost`), so the user comes back to the normal counter.
@@ -48,7 +51,7 @@ sequenceDiagram
 ## Completing counts
 
 A count with a goal locks once `done >= goal` **and** the user returns to the list, which runs
-`CompleteReachedCountsUseCase`. Locked counts reject changes at the SQL level. A higher goal, no goal, or a reset of
+`CompleteReachedCountsUseCase`. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
 the count's group unlocks it.
 
 ## Group progress

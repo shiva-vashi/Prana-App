@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.counter.common
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ internal fun UndoEffect(undoable: Undoable?, snackbar: SnackbarHostState, onEnd:
             message = getString(message, done.count.title),
             actionLabel = getString(Res.string.action_undo),
             withDismissAction = true,
+            // With a button it would otherwise stay until it is tapped, and hold back the messages after it.
+            duration = SnackbarDuration.Long,
         )
         onEnd(result == SnackbarResult.ActionPerformed)
     }

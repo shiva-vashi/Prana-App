@@ -149,7 +149,7 @@ The names of `Shortcut` can never change, because backup files hold them.
 | Rule | Query |
 | --- | --- |
 | `done` never below zero | `adjust`, `setDone` use `max(0, …)` |
-| Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL` |
+| Locked counts don't change | `adjust`, `setDone` have `WHERE completedAt IS NULL`; only `undoReset` still adds back what a reset took |
 | Lock counts at goal | `completeReached` sets `completedAt` where `done >= goal` |
 | A goal above `done`, or none, unlocks | `updateCountSettings` clears `completedAt` unless `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |

@@ -365,6 +365,14 @@ class ListDialogsTest {
     }
 
     @Test
+    fun undo_goesAwayByItself_soThatAnErrorIsSeen() = runComposeUiTest {
+        showList(listState.copy(undoable = Undoable.Deleted(gayatri), error = UiError.Storage))
+        onNodeWithText("Undo").assertExists()
+        waitUntil(timeoutMillis = 30_000) { CountListIntent.DismissError in intents }
+        assertTrue(CountListIntent.ClearUndo in intents)
+    }
+
+    @Test
     fun error_isShownThenCleared() = runComposeUiTest {
         showList(listState.copy(error = UiError.Storage))
         waitUntil(timeoutMillis = 10_000) { CountListIntent.DismissError in intents }

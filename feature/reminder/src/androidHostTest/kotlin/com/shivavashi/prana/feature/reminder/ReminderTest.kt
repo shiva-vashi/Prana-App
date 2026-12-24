@@ -589,6 +589,16 @@ class ReminderTest {
     }
 
     @Test
+    fun page_undoGoesAwayByItself() = runComposeUiTest {
+        val vm = viewModel()
+        vm.onIntent(ReminderIntent.Add(sixAm))
+        setContent { ReminderScreen(onBack = {}, viewModel = vm) }
+        vm.onIntent(ReminderIntent.Delete(vm.state.value.reminders!!.single().reminder.id))
+        onNodeWithText("Undo").assertExists()
+        waitUntil(timeoutMillis = 30_000) { vm.state.value.removed == null }
+    }
+
+    @Test
     fun page_cancellingThePickerChangesNothing() = runComposeUiTest {
         setContent { ReminderScreen(onBack = {}, viewModel = viewModel()) }
         onNodeWithTag(ReminderTags.ADD).performClick()
