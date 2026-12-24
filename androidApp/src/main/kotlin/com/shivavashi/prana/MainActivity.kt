@@ -26,7 +26,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            offer(intent)
+            // Reopened from Recents, the app gets the link or button it was first opened with once more.
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) offer(intent)
             // The language may have been changed in the phone's settings while the app was closed.
             ShortcutsWidget.refresh(applicationContext)
         }

@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionTwentyTwo() {
-        assertEquals(22L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionTwentyThree() {
+        assertEquals(23L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -102,6 +102,7 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO counterSettingsEntity(id, defaultView) VALUES (0, 'CLASSIC');")
         PranaDatabase.Schema.migrate(driver, oldVersion = 4, newVersion = 11)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
 
         val row = PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne()
         assertEquals("CLASSIC", row.defaultView)
@@ -182,10 +183,11 @@ class PranaDatabaseSchemaTest {
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 11)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, showShortcuts = 1, showEyesClosed = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         val count = db.japaCountQueries.selectAll().executeAsOne()
@@ -204,10 +206,11 @@ class PranaDatabaseSchemaTest {
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 12)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1, showEyesClosed = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
@@ -479,15 +482,27 @@ class PranaDatabaseSchemaTest {
         assertEquals(1L, idOfANewGroup())
     }
 
+    @Test
+    fun migrationFromV22KeepsTheSettingsAndShowsTheEyesClosedButton() {
+        createV21()
+        fillV21()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
+        assertEquals(
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 0, showEyesClosed = 1),
+            PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne(),
+        )
+    }
+
     /** Test builds of 1.1.0 made this column, and nothing removes it from them. */
     @Test
     fun aLeftoverVolumeKeysColumnDoesNoHarm() {
         PranaDatabase.Schema.create(driver)
         exec("ALTER TABLE counterSettingsEntity ADD COLUMN volumeKeys INTEGER NOT NULL DEFAULT 0;")
         val settings = PranaDatabase(driver).counterSettingsQueries
-        settings.upsertSettings("CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, showShortcuts = 1)
+        settings.upsertSettings("CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1, showEyesClosed = 0)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1, showEyesClosed = 0),
             settings.selectSettings().executeAsOne(),
         )
     }

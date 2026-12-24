@@ -54,6 +54,7 @@
     <string name="settings_click_sound">Click sound</string>
     <string name="settings_haptics">Haptics</string>
     <string name="settings_keep_screen_on">Keep screen on while counting</string>
+    <string name="settings_eyes_closed">Show eyes-closed button</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">Phone setting</string>
     <string name="theme_light">Light</string>
@@ -72,7 +73,6 @@
     <string name="group_link_confirm">Add</string>
     <string name="group_japa_line">%1$s / %2$s japa</string>
     <string name="group_completed">✓ Goal completed</string>
-    <string name="group_completed_early">✓ Goal completed · %1$s early</string>
     <string name="group_ended_short">Ended · %1$s short</string>
     <string name="group_last_day">Last day · %1$s to go</string>
     <string name="group_days_left_pace">%1$s left · ~%2$s/day</string>

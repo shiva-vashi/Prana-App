@@ -4,15 +4,18 @@ package com.shivavashi.prana.feature.reminder
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.PranaTextField
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.SwitchRow
 import com.shivavashi.prana.designsystem.formatTime
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
@@ -41,37 +45,50 @@ import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Once a day, or again every so many minutes or hours up to a time. */
+/**
+ * Once a day, or again every so many minutes or hours up to a time. [onValid] gets whether what is typed makes sense.
+ */
 @Composable
-internal fun RepeatChoice(reminder: Reminder, limitsRepeats: Boolean, onChange: (ReminderRepeat?) -> Unit) {
+internal fun RepeatChoice(
+    reminder: Reminder,
+    limitsRepeats: Boolean,
+    onValid: (Boolean) -> Unit,
+    onChange: (ReminderRepeat?) -> Unit,
+) {
     SwitchRow(
         stringResource(Res.string.reminder_repeat),
         checked = reminder.repeat != null,
         tag = ReminderTags.REPEAT_PREFIX + reminder.id,
     ) { onChange(if (it) ReminderRepeat.startingAt(reminder.time) else null) }
     val repeat = reminder.repeat ?: return
-    EveryField(reminder.id, repeat.everyMinutes) { onChange(repeat.copy(everyMinutes = it)) }
-    UntilRow(reminder, repeat.until) { onChange(repeat.copy(until = it)) }
-    val is24Hour = rememberTimePickerState().is24hour
-    Text(
-        stringResource(
-            Res.string.reminder_times,
-            reminder.minutes.size.toString(),
-            formatTime(reminder.time, is24Hour),
-            formatTime(repeat.until, is24Hour),
-        ),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    if (limitsRepeats) {
-        Text(stringResource(Res.string.reminder_repeat_limited), style = MaterialTheme.typography.bodySmall)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
+        EveryField(reminder.id, repeat.everyMinutes, onValid) { onChange(repeat.copy(everyMinutes = it)) }
+        UntilRow(reminder, repeat.until) { onChange(repeat.copy(until = it)) }
+        SmallHint(timesText(reminder, repeat))
+        if (limitsRepeats) SmallHint(stringResource(Res.string.reminder_repeat_limited))
     }
 }
 
-/** A number of minutes or hours. It is saved as soon as it makes sense, and until then says what would. */
+/** "16 times a day, from 6:00 AM to 9:00 PM" */
 @Composable
-private fun EveryField(id: Long, everyMinutes: Int, onChange: (Int) -> Unit) {
+internal fun timesText(reminder: Reminder, repeat: ReminderRepeat): String {
+    val is24Hour = rememberTimePickerState().is24hour
+    val times = reminder.minutes.size
+    return pluralStringResource(
+        Res.plurals.reminder_times,
+        times,
+        times.toString(),
+        formatTime(reminder.time, is24Hour),
+        formatTime(repeat.until, is24Hour),
+    )
+}
+
+/** A number of minutes or hours. It counts as soon as it makes sense, and until then says what would. */
+@Composable
+private fun EveryField(id: Long, everyMinutes: Int, onValid: (Boolean) -> Unit, onChange: (Int) -> Unit) {
     var isHours by rememberSaveable { mutableStateOf(everyMinutes % MINUTES_PER_HOUR == 0) }
     var text by rememberSaveable {
         mutableStateOf((if (isHours) everyMinutes / MINUTES_PER_HOUR else everyMinutes).toString())
@@ -81,6 +98,11 @@ private fun EveryField(id: Long, everyMinutes: Int, onChange: (Int) -> Unit) {
             REPEAT_MINUTES
     }
     val isError = minutes() == null
+    DisposableEffect(isError) {
+        onValid(!isError)
+        // Without the field there is nothing wrong.
+        onDispose { onValid(true) }
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PranaTextField(
             value = text,

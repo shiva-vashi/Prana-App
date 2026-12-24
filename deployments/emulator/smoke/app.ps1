@@ -9,9 +9,21 @@ function Open-App {
 # Goes to the home screen. The app hears of it only when Android stops it, up to a second later.
 function Exit-App {
     Adb shell input keyevent 3
+    Wait-AppStopped
+}
+
+function Wait-AppStopped {
     $null = Wait-For 'the app to stop' {
         (Adb shell dumpsys activity activities | Out-String) -match "(?s)Hist +#\d+: ActivityRecord\{[^\n]* $([regex]::Escape($pkg))/((?!Hist +#).)*?\bstate=STOPPED"
     }
+}
+
+# The power button, twice, and the swipe that a phone without a PIN asks for.
+function Invoke-LockAndUnlock {
+    Adb shell input keyevent KEYCODE_SLEEP
+    Wait-AppStopped
+    Adb shell input keyevent KEYCODE_WAKEUP
+    Adb shell wm dismiss-keyguard
 }
 
 # As the system does to an app that isn't in front: it comes back on the page it was on, with what was typed.
@@ -29,6 +41,26 @@ function Restart-App {
     Open-App
     # Usually 2 seconds, but the emulator's graphics can stall for half a minute while an app starts.
     $null = Wait-For 'Home' { Find-Node @(Get-Nodes) 'Calm breathing and Om' } -Seconds 60
+}
+
+# As a tapped link does to an app that is closed. The device's shell needs the quotes for the '&' in it.
+function Open-ClosedAppByLink([string]$link) {
+    Adb shell am force-stop $pkg
+    Adb shell "am start -a android.intent.action.VIEW -d '$link' $pkg" *> $null
+}
+
+# Back closes the app, unlike the home button; Recents then opens it anew.
+function Open-FromRecents {
+    $null = Wait-For 'the app to close' {
+        Adb shell input keyevent 4
+        Start-Sleep -Milliseconds 500
+        (Adb shell dumpsys window | Out-String) -notmatch "mCurrentFocus=[^\n]* $([regex]::Escape($pkg))/"
+    }
+    Adb shell input keyevent 187
+    # The launcher's picture of the app. The release app can be there too, with another name.
+    Invoke-Tap (Wait-For 'the app in Recents' {
+        Get-Nodes | Where-Object { $_.Desc -ceq 'prana-debug' -and $_.Id -like '*:id/snapshot' } | Select-Object -First 1
+    })
 }
 
 # --- The app's data -----------------------------------------------------------

@@ -43,9 +43,10 @@ internal object BackupFormat {
     /**
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
      * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
-     * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]).
+     * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]),
+     * 10 added `showEyesClosed` to `settings`.
      */
-    const val VERSION = 9
+    const val VERSION = 10
     private const val FIRST_WITH_ACTIONS = 4
     private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
@@ -134,6 +135,7 @@ internal object BackupFormat {
             theme = settings.theme.name,
             keepScreenOn = settings.keepScreenOn,
             showShortcuts = settings.showShortcuts,
+            showEyesClosed = settings.showEyesClosed,
         ),
         vows = vows.map { it.toFile() },
         lotusCarried = lotusCarried,
@@ -204,6 +206,7 @@ internal object BackupFormat {
                 theme = ThemeMode.valueOf(settings.theme),
                 keepScreenOn = settings.keepScreenOn,
                 showShortcuts = settings.showShortcuts,
+                showEyesClosed = settings.showEyesClosed,
             ),
             vows = vows.map { it.toDomain() },
             lotusCarried = lotusCarried,
@@ -421,6 +424,7 @@ internal data class BackupSettings(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val volumeKeys: Boolean = false,
     val showShortcuts: Boolean = true,
+    val showEyesClosed: Boolean = true,
 )
 
 @Serializable

@@ -87,6 +87,19 @@ object PranaIcons {
         icon("Remove") { stroke { line(5f, 12f, 19f, 12f) } }
     }
 
+    /** A bin: takes something away for good. */
+    val Delete: ImageVector by lazy {
+        icon("Delete") {
+            stroke {
+                line(4f, 7f, 20f, 7f)
+                line(9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)
+                line(6f, 7f, 7f, 20f, 17f, 20f, 18f, 7f)
+                line(10f, 11f, 10f, 16f)
+                line(14f, 11f, 14f, 16f)
+            }
+        }
+    }
+
     val Close: ImageVector by lazy {
         icon("Close") {
             stroke {
@@ -116,6 +129,20 @@ object PranaIcons {
                 arcToRelative(8.5f, 8.5f, 0f, isMoreThanHalf = true, isPositiveArc = false, 2.8f, -6.3f)
                 lineTo(3.5f, 8.2f)
                 line(3.5f, 3.5f, 3.5f, 8.2f, 8.2f, 8.2f)
+            }
+        }
+    }
+
+    /** A closed eye: a lid with four lashes. */
+    val EyesClosed: ImageVector by lazy {
+        icon("EyesClosed") {
+            stroke {
+                moveTo(3f, 8f)
+                quadTo(12f, 18f, 21f, 8f)
+                line(6f, 10.8f, 4f, 13.2f)
+                line(10f, 12.8f, 9.3f, 16f)
+                line(14f, 12.8f, 14.7f, 16f)
+                line(18f, 10.8f, 20f, 13.2f)
             }
         }
     }

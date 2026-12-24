@@ -48,22 +48,35 @@ $core = @(
     @{ Name = 'Press and hold leaves'; Do = 'run'; Arg = { Adb shell input swipe 500 1200 500 1200 1500 }; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Eyes closed again'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done." }
     @{ Name = 'Back leaves only that mode'; Do = 'back'; Expect = '=108', '=Add one'; Absent = $eyes }
+    @{ Name = 'Eyes closed before locking'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done." }
+    @{ Name = 'Locking the phone leaves that mode'; Do = 'run'; Arg = { Invoke-LockAndUnlock }; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
     @{ Name = 'Screen may turn off again'; Do = 'run'; Arg = { $null = Wait-For 'the app to let the screen turn off' { -not (Test-ScreenKeptOn) } } }
+    @{ Name = 'Settings for the eyes-closed button'; Do = 'tap'; Arg = 'Settings'; Checked = 'Show eyes-closed button' }
+    @{ Name = 'Hide the button'; Do = 'switch'; Arg = 'Show eyes-closed button', $false; Unchecked = 'Show eyes-closed button' }
+    @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Show eyes-closed button' }
+    @{ Name = 'The counter has no such button'; Do = 'tap'; Arg = $count; Expect = '=Add one', '=Undo one'; Absent = '=Count with eyes closed' }
+    @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
+    @{ Name = 'Settings again'; Do = 'tap'; Arg = 'Settings'; Unchecked = 'Show eyes-closed button' }
+    @{ Name = 'Show the button'; Do = 'switch'; Arg = 'Show eyes-closed button', $true; Checked = 'Show eyes-closed button' }
+    @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Show eyes-closed button' }
+    @{ Name = 'The counter has it again'; Do = 'tap'; Arg = $count; Expect = '=Add one', '=Count with eyes closed' }
+    @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Edit shortcuts', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }
-    @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'a little late'; Absent = '=Remove' }
+    @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'Get a gentle reminder'; Absent = '=Remove' }
     @{ Name = 'Add a reminder'; Do = 'tap'; Arg = 'Add a reminder'; Expect = '=Reminder time', '=OK' }
     @{ Name = 'The first one asks permission'; Do = 'tap'; Arg = 'OK'; Expect = '=Allow' }
     @{ Name = 'Allow notifications'; Do = 'run'; Arg = { Invoke-SystemTap 'Allow' }; Expect = '=Repeat during the day', '=Remove'; Absent = 'allowed to show notifications' }
-    @{ Name = 'Repeat it'; Do = 'switch'; Arg = 'Repeat during the day', $true; Expect = '=Every', '=Until', 'Times a day: 16, only from' }
+    @{ Name = 'Repeat it'; Do = 'switch'; Arg = 'Repeat during the day', $true; Expect = '=Every', '=Until', '=16 times a day, from 6:00 AM to 9:00 PM' }
     @{ Name = 'Repeat it no more'; Do = 'switch'; Arg = 'Repeat during the day', $false; Absent = '=Until' }
+    @{ Name = 'Save it'; Do = 'tap'; Arg = 'Save'; Expect = '=6:00 AM', '=Every day'; Absent = '=Save', '=Remove' }
     @{ Name = 'Reminder alarm is set'; Do = 'run'; Arg = { $null = Wait-For 'the reminder alarm' { Test-ReminderAlarm } } }
     @{ Name = 'No notification while the app is open'; Do = 'run'; Arg = { Invoke-ReminderAlarm -LeftOut -InUse } }
     @{ Name = 'Alarm shows the notification'; Do = 'run'; Arg = { Invoke-ReminderAlarm } }
     @{ Name = 'Notification text'; Do = 'run'; Arg = { Adb shell cmd statusbar expand-notifications }; Expect = '=Time for japa', '=A quiet moment for your practice today.' }
     @{ Name = 'Tap it opens the app'; Do = 'tap'; Arg = 'Time for japa'; Expect = '=Add a reminder' }
     @{ Name = 'Notification is gone'; Do = 'run'; Arg = { $null = Wait-For 'the notification to go' { -not (Test-ReminderShown) } } }
-    @{ Name = 'Remove the reminder'; Do = 'tap'; Arg = 'Remove'; Expect = '=Add a reminder'; Absent = '=Remove' }
+    @{ Name = 'Remove the reminder'; Do = 'run'; Arg = { Invoke-Taps '6:00 AM', 'Remove' }; Expect = '=Add a reminder'; Absent = '=Remove' }
     @{ Name = 'Reminder alarm is gone'; Do = 'run'; Arg = { $null = Wait-For 'the alarm to go' { -not (Test-ReminderAlarm) } } }
     @{ Name = 'Back from reminders'; Do = 'back'; Expect = '=Privacy policy' }
     @{ Name = 'Privacy policy'; Do = 'tap'; Arg = 'Privacy policy'; Expect = 'Last updated', 'In short' }

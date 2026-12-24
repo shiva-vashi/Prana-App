@@ -46,6 +46,8 @@ data class CounterState(
     /** Eyes-closed counting needs a count that can be counted: not locked, and not Big Minus without a goal. */
     val canCountEyesClosed: Boolean get() = count?.isCompleted == false && !needsGoal
 
+    val showsEyesClosedButton: Boolean get() = settings.showEyesClosed && canCountEyesClosed
+
     val memberGroups: List<GroupProgress>
         get() = count?.let { c -> groups.filter { p -> p.counts.any { it.id == c.id } } }.orEmpty()
 }

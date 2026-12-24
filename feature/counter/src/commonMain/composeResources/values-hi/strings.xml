@@ -48,6 +48,7 @@
     <string name="settings_click_sound">क्लिक की आवाज़</string>
     <string name="settings_haptics">कंपन</string>
     <string name="settings_keep_screen_on">गिनते समय स्क्रीन चालू रखें</string>
+    <string name="settings_eyes_closed">आँखें बंद करके गिनने का बटन दिखाएँ</string>
     <string name="settings_theme">थीम</string>
     <string name="theme_system">फ़ोन की सेटिंग</string>
     <string name="theme_light">हल्की</string>
@@ -64,7 +65,6 @@
     <string name="group_link_confirm">जोड़ें</string>
     <string name="group_japa_line">%1$s / %2$s जप</string>
     <string name="group_completed">✓ लक्ष्य पूरा</string>
-    <string name="group_completed_early">✓ लक्ष्य पूरा · %1$s पहले</string>
     <string name="group_ended_short">समाप्त · %1$s कम रहे</string>
     <string name="group_last_day">आख़िरी दिन · %1$s शेष</string>
     <string name="group_days_left_pace">%1$s शेष · ~%2$s/दिन</string>

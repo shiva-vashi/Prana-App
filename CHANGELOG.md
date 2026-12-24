@@ -7,6 +7,30 @@ workflow copies a version's section into its release notes.
 
 ## [Unreleased]
 
+### Added
+- **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
+  Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
+  version 10. Older files still restore.
+- **Undo** after a reminder is removed.
+
+### Changed
+- **Reminders page:** each reminder is one short row with its time, its days and a switch. Tapping it opens the choices,
+  and **Save** or **Cancel** ends them; until now every tap was saved at once. A + at the top adds one, as on the Japa
+  page. The note that reminders can be late shows only when one is on.
+- The button to count with eyes closed is now a closed eye at the top of the counter, next to the − (in Classic, in the
+  corner). Under the big + it was easy to tap by mistake.
+- A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
+  every day, and the day the target was reached isn't stored.
+- Counting with eyes closed ends when the phone is locked or the app is left. You come back to the normal counter, with
+  the same number, not to a black screen.
+- Testing: the smoke test has a new part, `Links`, for groups from shared links.
+
+### Fixed
+- Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
+  It went back to Home.
+- Reopening the app from Recents no longer repeats the group link or widget button it was first opened with.
+- Percentages in a group's Insights are exact. Some were one too low, such as 52% for 53 of 100.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

@@ -2,6 +2,7 @@ package com.shivavashi.prana.feature.reminder
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,32 +33,46 @@ import com.shivavashi.prana.feature.reminder.generated.resources.reminder_for_en
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_for_title
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_vow_repeats
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_vow_skips
+import com.shivavashi.prana.model.Reminder
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun PurposeChoice(item: ReminderItem, state: ReminderState, onIntent: (ReminderIntent) -> Unit) {
+internal fun PurposeChoice(
+    draft: Reminder,
+    item: ReminderItem,
+    state: ReminderState,
+    onIntent: (ReminderIntent) -> Unit,
+) {
     var isChoosing by rememberSaveable { mutableStateOf(false) }
-    val vow = item.vow
-    val purpose = when {
-        item.isOver -> stringResource(Res.string.reminder_for_ended)
-        vow != null -> vow.name
-        else -> stringResource(Res.string.reminder_for_any)
-    }
     TextButton(
         onClick = { isChoosing = true },
-        modifier = Modifier.testTag(ReminderTags.PURPOSE_PREFIX + item.reminder.id),
-    ) { Text(stringResource(Res.string.reminder_for, purpose)) }
+        contentPadding = PaddingValues(),
+        modifier = Modifier.testTag(ReminderTags.PURPOSE_PREFIX + draft.id),
+    ) { Text(purposeText(draft, item, state)) }
     if (isChoosing) {
         PurposeDialog(
-            vowId = item.reminder.vowId,
+            vowId = draft.vowId,
             state = state,
             onChoose = {
                 isChoosing = false
-                onIntent(ReminderIntent.SetVow(item.reminder.id, it))
+                onIntent(ReminderIntent.SetVow(it))
             },
             onDismiss = { isChoosing = false },
         )
     }
+}
+
+/** What [reminder] is for. It is [item]'s, perhaps with changes. */
+@Composable
+internal fun purposeText(reminder: Reminder, item: ReminderItem, state: ReminderState): String {
+    val vow = state.vows.find { it.id == reminder.vowId }
+    val isOver = item.isOver && reminder.vowId == item.reminder.vowId
+    val purpose = when {
+        reminder.vowId == null -> stringResource(Res.string.reminder_for_any)
+        vow == null || isOver -> stringResource(Res.string.reminder_for_ended)
+        else -> vow.name
+    }
+    return stringResource(Res.string.reminder_for, purpose)
 }
 
 @Composable

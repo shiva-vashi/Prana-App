@@ -105,6 +105,15 @@ class CounterScreensTest {
     }
 
     @Test
+    fun aCompletedGroup_doesNotSayHowEarlyItWas() = runComposeUiTest {
+        // The days left are counted from today, so they shrink every day after the target was reached.
+        val done = navaratri.copy(done = 10_000)
+        val state = listState.copy(overview = listState.overview.copy(groups = listOf(done)))
+        setContent { PranaTheme { CountListScreen(state, {}, onOpenCount = {}) } }
+        onNodeWithText("✓ Goal completed").assertExists()
+    }
+
+    @Test
     fun noticeIsShownBeforeItIsCleared() = runComposeUiTest {
         val intents = mutableListOf<CountListIntent>()
         setContent {

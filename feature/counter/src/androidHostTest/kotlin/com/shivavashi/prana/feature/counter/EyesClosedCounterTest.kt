@@ -143,6 +143,18 @@ class EyesClosedCounterTest {
     }
 
     @Test
+    fun button_isInEveryLayoutUntilItIsTurnedOffInTheSettings() = runComposeUiTest {
+        show(normal)
+        CounterViewMode.entries.forEach { view ->
+            val shown = normal.copy(count = gayatri.copy(goal = 1_080, view = view))
+            update(shown)
+            onNodeWithTag(TestTags.EYES_CLOSED_OPEN).assertContentDescriptionEquals("Count with eyes closed")
+            update(shown.copy(settings = shown.settings.copy(showEyesClosed = false)))
+            onNodeWithTag(TestTags.EYES_CLOSED_OPEN).assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun hint_showsOnEntryAndThenGoesAway() = runComposeUiTest {
         mainClock.autoAdvance = false
         show(open)

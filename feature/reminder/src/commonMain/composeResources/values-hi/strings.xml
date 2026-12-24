@@ -3,9 +3,11 @@
 <resources>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_ok">ठीक है</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_undo">वापस लाएँ</string>
     <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
     <string name="reminder_title">रिमाइंडर</string>
-    <string name="reminder_intro">अपने चुने हुए समय और दिनों पर एक सौम्य याद पाएँ। ऐप खोलने के लिए उस पर टैप करें।</string>
+    <string name="reminder_intro">अपने चुने हुए समय और दिनों पर एक सौम्य याद पाएँ।</string>
     <string name="reminder_add">रिमाइंडर जोड़ें</string>
     <string name="reminder_max">आप ज़्यादा से ज़्यादा %1$s रिमाइंडर रख सकते हैं।</string>
     <string name="reminder_switch">%1$s का रिमाइंडर</string>
@@ -17,9 +19,18 @@
     <string name="reminder_every_error">10 मिनट से 12 घंटे के बीच चुनें।</string>
     <string name="reminder_until">कब तक</string>
     <string name="reminder_until_error">%1$s के बाद का समय चुनें।</string>
-    <string name="reminder_times">दिन में %1$s बार, सिर्फ़ %2$s से %3$s तक</string>
+    <plurals name="reminder_times">
+        <item quantity="one">दिन में %1$s बार, %2$s से %3$s तक</item>
+        <item quantity="other">दिन में %1$s बार, %2$s से %3$s तक</item>
+    </plurals>
     <string name="reminder_repeat_limited">फ़ोन सिर्फ़ अगले रिमाइंडर रखता है, ज़्यादा से ज़्यादा 64। वे आते रहें, इसके लिए कभी-कभी प्राण खोलें।</string>
     <string name="reminder_remove">हटाएँ</string>
+    <string name="reminder_removed">रिमाइंडर हटाया गया</string>
+    <string name="reminder_unsaved">पहले अपने बदलाव सहेजें या रद्द करें।</string>
+    <string name="reminder_time">समय</string>
+    <string name="reminder_every_day">हर दिन</string>
+    <string name="reminder_weekdays">सोमवार से शुक्रवार</string>
+    <string name="reminder_weekends">शनिवार और रविवार</string>
     <string name="day_1">सोमवार</string>
     <string name="day_2">मंगलवार</string>
     <string name="day_3">बुधवार</string>
@@ -34,6 +45,13 @@
     <string name="day_short_5">शु</string>
     <string name="day_short_6">श</string>
     <string name="day_short_7">र</string>
+    <string name="day_medium_1">सोम</string>
+    <string name="day_medium_2">मंगल</string>
+    <string name="day_medium_3">बुध</string>
+    <string name="day_medium_4">गुरु</string>
+    <string name="day_medium_5">शुक्र</string>
+    <string name="day_medium_6">शनि</string>
+    <string name="day_medium_7">रवि</string>
     <string name="reminder_for">किसके लिए: %1$s</string>
     <string name="reminder_for_title">किसकी याद दिलाएँ</string>
     <string name="reminder_for_any">कोई भी जप</string>

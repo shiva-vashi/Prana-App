@@ -31,7 +31,8 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   - the vibration for a tap, a full mala and a reached goal
   - malas, count Insights and the counter title
   - eyes-closed counting: the gestures, the swipe from the left edge to leave, how
-    the pulse at 27, 54 and 81 differs from a tap, and its VoiceOver actions
+    the pulse at 27, 54 and 81 differs from a tap, its VoiceOver actions, and that
+    locking the phone ends it
   - Breathe: the pulse at each phase, the screen staying on, and Reduce Motion
   - Sankalpa: sharing a completed one
   - Silence: the bell with the app open, with the phone locked and on silent, and reminders still coming

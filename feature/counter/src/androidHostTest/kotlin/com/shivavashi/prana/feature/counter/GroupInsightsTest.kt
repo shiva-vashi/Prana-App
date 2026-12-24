@@ -1,5 +1,8 @@
 package com.shivavashi.prana.feature.counter
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -74,6 +77,24 @@ class GroupInsightsTest {
         onNodeWithContentDescription("$today: 540").assertExists()
         onNodeWithContentDescription("Back").performClick()
         assertTrue(back)
+    }
+
+    @Test
+    fun screen_showsExactPercentages() = runComposeUiTest {
+        // As Floats, 53 and 59 of 100 come out as 52% and 58%.
+        val group = navaratri.group.copy(target = 100)
+        val counts = listOf(Fixtures.shiva.copy(done = 53), Fixtures.over.copy(done = 47))
+        var progress by mutableStateOf(navaratri.copy(group = group, counts = counts, done = 100))
+        setContent {
+            PranaTheme { GroupInsightsScreen(GroupInsightsState(false, progress, days, today), onBack = {}) }
+        }
+        onNodeWithText("100% done", substring = true).assertExists()
+        onNodeWithTag(TestTags.INSIGHTS).performScrollToNode(hasText("Share by count"))
+        onNodeWithText("53%", substring = true).assertExists()
+        onNodeWithText("47%", substring = true).assertExists()
+
+        progress = navaratri.copy(group = group, counts = counts, done = 59)
+        onNodeWithTag(TestTags.INSIGHTS).performScrollToNode(hasText("59% done", substring = true))
     }
 
     @Test

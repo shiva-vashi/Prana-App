@@ -20,7 +20,6 @@ import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.group_completed
-import com.shivavashi.prana.feature.counter.generated.resources.group_completed_early
 import com.shivavashi.prana.feature.counter.generated.resources.group_days_left_pace
 import com.shivavashi.prana.feature.counter.generated.resources.group_ended_short
 import com.shivavashi.prana.feature.counter.generated.resources.group_japa_line
@@ -41,7 +40,6 @@ internal fun GroupProgress.japaLine(): String =
 internal fun GroupProgress.statusLine(): String? {
     val days = daysLeft
     return when {
-        isCompleted && days != null && days > 0 -> stringResource(Res.string.group_completed_early, formatDays(days))
         isCompleted -> stringResource(Res.string.group_completed)
         days == null -> null
         days < 0 -> stringResource(Res.string.group_ended_short, formatCount(remaining))

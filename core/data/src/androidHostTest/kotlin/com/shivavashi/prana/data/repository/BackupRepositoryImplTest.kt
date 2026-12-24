@@ -114,6 +114,8 @@ class BackupRepositoryImplTest {
             CounterSettings(sort = SortOption(SortField.STARTED, descending = false)),
             CounterSettings(theme = ThemeMode.LIGHT),
             CounterSettings(keepScreenOn = false),
+            CounterSettings(showShortcuts = false),
+            CounterSettings(showEyesClosed = false),
         ).forEach { changed ->
             val database = newDatabase()
             val settings = SettingsRepositoryImpl(database, testStorage())
@@ -134,7 +136,7 @@ class BackupRepositoryImplTest {
     fun theSettingsKeepTheirNamesInTheFile() = runTest {
         val expected = "\"settings\":{\"defaultView\":\"BIG_MINUS\",\"sound\":false,\"haptics\":false," +
             "\"sortField\":\"TITLE\",\"sortDescending\":false,\"theme\":\"DARK\"," +
-            "\"keepScreenOn\":false,\"showShortcuts\":false}"
+            "\"keepScreenOn\":false,\"showShortcuts\":false,\"showEyesClosed\":true}"
         val file = json()
         assertTrue(expected in file, file)
     }
@@ -520,7 +522,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":9", "\"version\":0")
+        assertInvalidWith("\"version\":10", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -531,7 +533,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":9", "\"version\":10,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":10", "\"version\":11,\"panchang\":[[{}]]"),
         )
     }
 

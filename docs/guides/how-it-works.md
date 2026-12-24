@@ -41,7 +41,9 @@ sequenceDiagram
 - **An edit** of the number is a correction: the difference goes into today's japa. **A reset** keeps the japa in the
   history, and its Undo adds back what it took without recording anything. A group's reset has no Undo.
 - **Eyes-closed counting** is a state of the same page and ViewModel (`CounterState.isEyesClosed`): tap adds one,
-  swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions.
+  swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions. Locking the phone or
+  leaving the app also ends it (`ON_STOP` in `CounterHost`), so the user comes back to the normal counter.
+  Its button is at the top, away from the big +; `showEyesClosed` in the settings hides it on every counter.
 
 ## Completing counts
 
@@ -54,6 +56,14 @@ the count's group unlocks it.
 `ObserveGroupProgressUseCase` combines groups, memberships and counts. A group's `done` is the sum of its counts' totals;
 `daysLeft` and `dailyPace` come from the target date and today. Today is `CurrentDay.day`, a flow that moves on at
 midnight and when the user returns to the app, so pages left open stay right.
+A completed group doesn't say how early it was, because the day it reached its target isn't stored.
+
+## Links and shortcuts
+
+- A group link or a widget button waits in `IncomingGroupLinks` or `IncomingShortcuts` until the navigation takes it.
+  Android hands the app its first link again when it is reopened from Recents, so `MainActivity` ignores that one.
+- A shortcut opens its page above Home. The lotus summary then has no pond behind it, so a tapped colour opens the pond
+  in its place, and Back leads to Home.
 
 ## Write and error handling
 
@@ -169,6 +179,8 @@ flowchart TD
     S --> G
 ```
 
+- One reminder is open at a time. Its choices are a draft in `ReminderState` until Save or Cancel; leaving the page drops
+  it. A new reminder and the switch are saved at once, and Undo adds a removed one again under a new id.
 - The page only saves. `keepInStep()`, started with the process on both platforms, follows the saved reminders and
   sankalpas and sets the alarms. It leaves an alarm that is already right alone: Android may be holding it back, and
   setting it again would skip it.

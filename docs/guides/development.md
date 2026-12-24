@@ -82,7 +82,7 @@ in English; a text without a translation falls back to English.
 To add a language:
 
 1. Create `values-<code>/strings.xml` in every module that has `values/strings.xml`, with the same names. That includes
-   the month names of `:core:designsystem` and the short day names of `:feature:reminder`.
+   the month names of `:core:designsystem` and the two sets of short day names of `:feature:reminder`.
 2. Add its code to `localeFilters` in `androidApp/build.gradle.kts`, to `res/xml/locales_config.xml`, to
    `CFBundleLocalizations` in `iosApp/Info.plist` and to `TranslationsTest`.
 3. Add its own name to `more_language_sub` in every language.
@@ -92,7 +92,7 @@ To add a language:
 
 SQLDelight generates code from `.sq` files on build. Users already have data, so
 every schema change needs two edits: the new shape in the `.sq` file, and the next
-numbered migration (`22.sqm` after `21.sqm`) in the same folder. Then add a case to
+numbered migration (`23.sqm` after `22.sqm`) in the same folder. Then add a case to
 `PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](architecture.md#risks).
 
 ## Adding to Home, the shortcuts and the widget

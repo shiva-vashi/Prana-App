@@ -32,7 +32,7 @@ function Get-ReminderAlarmTime {
 # Turns off the weekday the alarm is due on, which must move it to the day after.
 function Test-ReminderDayOff {
     $before = Wait-For 'the reminder alarm' { Get-ReminderAlarmTime }
-    Invoke-Tap (Wait-Node "$($before.DayOfWeek)")
+    Invoke-Taps "$($before.DayOfWeek)", 'Save'
     $null = Wait-For "the alarm to skip $($before.DayOfWeek)" { (Get-ReminderAlarmTime) -eq $before.AddDays(1) }
 }
 

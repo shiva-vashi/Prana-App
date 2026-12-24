@@ -48,6 +48,7 @@
     <string name="settings_click_sound">క్లిక్ శబ్దం</string>
     <string name="settings_haptics">వైబ్రేషన్</string>
     <string name="settings_keep_screen_on">లెక్కించేటప్పుడు స్క్రీన్ ఆన్‌లో ఉంచండి</string>
+    <string name="settings_eyes_closed">కళ్లు మూసుకుని లెక్కించే బటన్ చూపించండి</string>
     <string name="settings_theme">థీమ్</string>
     <string name="theme_system">ఫోన్ సెట్టింగ్</string>
     <string name="theme_light">లైట్</string>
@@ -64,7 +65,6 @@
     <string name="group_link_confirm">జోడించండి</string>
     <string name="group_japa_line">%1$s / %2$s జపం</string>
     <string name="group_completed">✓ లక్ష్యం పూర్తయింది</string>
-    <string name="group_completed_early">✓ లక్ష్యం పూర్తయింది · %1$s ముందే</string>
     <string name="group_ended_short">ముగిసింది · %1$s తక్కువ</string>
     <string name="group_last_day">చివరి రోజు · ఇంకా %1$s</string>
     <string name="group_days_left_pace">%1$s మిగిలి · ~%2$s/రోజు</string>
