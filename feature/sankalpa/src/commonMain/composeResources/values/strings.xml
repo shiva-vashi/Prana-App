@@ -2,6 +2,7 @@
 <resources>
     <string name="sankalpa_title">Sankalpa</string>
     <string name="error_storage">Couldn't save — please try again.</string>
+    <string name="action_undo">Undo</string>
 
     <!-- The list -->
     <string name="sankalpa_empty">A sankalpa is a vow: things you do every day, for as many days as you choose. Tick them here each day. 21, 40 and 108 are traditional.</string>
@@ -17,6 +18,8 @@
     <string name="vow_yesterday_kept">Yesterday: kept ✓</string>
     <string name="vow_yesterday_show">Show yesterday</string>
     <string name="vow_yesterday_hide">Hide yesterday</string>
+    <!-- Instead of "Show yesterday" while an action of yesterday is not ticked. -->
+    <string name="vow_yesterday_unfinished">Yesterday isn't finished</string>
     <string name="vow_finished">Every day is done 🙏 This moves to Past the next time you open this page.</string>
     <!-- Two numbers of days. -->
     <string name="vow_kept_missed">Kept: %1$s · Missed: %2$s</string>
@@ -38,12 +41,11 @@
     <!-- Shared text: name, length, days kept. -->
     <string name="vow_share_text">🙏 Sankalpa complete: %1$s, for %2$s days. Days kept: %3$s of %2$s.</string>
 
-    <!-- Confirming -->
-    <string name="vow_end_title">End this sankalpa?</string>
-    <string name="vow_end_body">It moves to Past with the days kept so far, and can't be continued.</string>
-    <string name="vow_remove_title">Remove this sankalpa?</string>
-    <string name="vow_remove_body">This can't be undone.</string>
-    <string name="vow_remove_completed_body">Its lamp leaves your lotus pond too. This can't be undone.</string>
+    <!-- Messages with Undo -->
+    <string name="vow_end_done">Sankalpa ended</string>
+    <string name="vow_removed">Sankalpa removed</string>
+    <!-- A completed one has a lamp in the lotus pond. -->
+    <string name="vow_removed_completed">Sankalpa and its lamp removed</string>
 
     <!-- Making one -->
     <string name="new_name">Name</string>

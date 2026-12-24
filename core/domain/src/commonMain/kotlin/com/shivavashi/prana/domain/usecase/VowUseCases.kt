@@ -60,6 +60,12 @@ class DeleteVowUseCase(private val vows: VowsRepository) {
     suspend operator fun invoke(id: Long): Outcome<Unit> = vows.delete(id)
 }
 
+/** Undoes ending or removing a vow. */
+class RestoreVowUseCase(private val vows: VowsRepository) {
+    /** [vow] is how it was before; its id stays, so its reminder and shortcut still belong to it. */
+    suspend operator fun invoke(vow: Vow): Outcome<Unit> = vows.restore(vow)
+}
+
 /** The vow with its result: complete if its last day is settled and it was ever kept, otherwise ended [today]. */
 private fun Vow.closedOn(today: LocalDate): Vow {
     val progress = vowProgress(this, today)

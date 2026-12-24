@@ -140,11 +140,22 @@ class VowUseCasesTest {
     }
 
     @Test
+    fun restore_makesAnEndedVowActiveAgain() = runTest {
+        createKeptOn(1..3)
+        today = day(5)
+        val before = saved()
+        EndVowUseCase(vows) { today }(before)
+        assertEquals(Outcome.Success(Unit), RestoreVowUseCase(vows)(before))
+        assertEquals(before, saved())
+    }
+
+    @Test
     fun failures_areReported() = runTest {
         createKeptOn(IntRange.EMPTY)
         vows.failWrites = true
         assertIs<Outcome.Failure>(CreateVowUseCase(vows)(vow))
         assertIs<Outcome.Failure>(setDone(saved(), start, position = 0, isDone = true))
         assertIs<Outcome.Failure>(DeleteVowUseCase(vows)(1))
+        assertIs<Outcome.Failure>(RestoreVowUseCase(vows)(saved()))
     }
 }

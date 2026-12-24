@@ -61,11 +61,23 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = storage.catching {
+        vows.transaction { deleteRows(id) }
+    }
+
+    override suspend fun restore(vow: Vow): Outcome<Unit> = storage.catching {
         vows.transaction {
-            vows.deleteVow(id)
-            vows.deleteActionsOfVow(id)
-            vows.deleteTicksOfVow(id)
+            // A closed vow still has its rows.
+            deleteRows(vow.id)
+            vows.restoreVow(vow.toEntity())
+            vow.actionEntities().forEach(vows::insertAction)
+            vow.tickEntities().forEach(vows::restoreTick)
         }
+    }
+
+    private fun deleteRows(id: Long) {
+        vows.deleteVow(id)
+        vows.deleteActionsOfVow(id)
+        vows.deleteTicksOfVow(id)
     }
 }
 

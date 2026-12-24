@@ -108,6 +108,24 @@ class VowsRepositoryImplTest {
     }
 
     @Test
+    fun restore_bringsBackAnEndedAndARemovedVowAsTheyWere() = runTest {
+        repeat(3) { vows.create(vow) }
+        vows.setDone(2, today, position = 1, isDone = true)
+        val before = all()
+        val active = before.single { it.id == 2L }
+
+        vows.close(active.copy(status = VowStatus.ENDED, closedDay = today, missedDays = 1))
+        val ended = all()
+        assertEquals(Outcome.Success(Unit), vows.restore(active))
+        assertEquals(before, all())
+
+        vows.close(ended.single { it.id == 2L })
+        vows.delete(2)
+        assertEquals(Outcome.Success(Unit), vows.restore(ended.single { it.id == 2L }))
+        assertEquals(ended, all())
+    }
+
+    @Test
     fun anUnknownStatus_countsAsActiveUntilTheVowIsClosed() = runTest {
         repeat(2) { vows.create(vow) }
         vows.close(vow.copy(id = 1, status = VowStatus.COMPLETED, closedDay = today))

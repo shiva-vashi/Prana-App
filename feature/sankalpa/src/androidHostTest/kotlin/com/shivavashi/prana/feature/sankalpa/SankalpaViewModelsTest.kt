@@ -6,6 +6,7 @@ import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
 import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
+import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
@@ -34,6 +35,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 
@@ -62,6 +64,7 @@ class SankalpaViewModelsTest {
             SettleVowsUseCase(observe, vows, today),
             EndVowUseCase(vows, today),
             DeleteVowUseCase(vows),
+            RestoreVowUseCase(vows),
             currentDay,
         ).also { it.state.launchIn(this) }
     }
@@ -136,19 +139,68 @@ class SankalpaViewModelsTest {
     }
 
     @Test
-    fun endAndRemove() = runTest(dispatcher) {
+    fun ending_canBeUndoneWithItsTicks() = runTest(dispatcher) {
+        vows.create(vow.copy(done = mapOf(start to setOf(0))))
+        val before = vows.vows.value
+        val vm = backgroundScope.listViewModel()
+        vm.onIntent(SankalpaIntent.End(1))
+        assertEquals(VowStatus.ENDED, vm.state.value.closed.single().status)
+        assertEquals(false, vm.state.value.undo?.isRemoved)
+
+        vm.onIntent(SankalpaIntent.Undo)
+        assertEquals(before, vows.vows.value)
+        assertNull(vm.state.value.undo)
+    }
+
+    @Test
+    fun removing_canBeUndoneInItsPlace() = runTest(dispatcher) {
+        repeat(3) { vows.create(vow) }
+        val vm = backgroundScope.listViewModel()
+        (1L..3L).forEach { vm.onIntent(SankalpaIntent.End(it)) }
+        val before = vows.vows.value
+        vm.onIntent(SankalpaIntent.Remove(2))
+        assertEquals(listOf(3L, 1L), vm.state.value.closed.map { it.id })
+        assertEquals(true, vm.state.value.undo?.isRemoved)
+
+        vm.onIntent(SankalpaIntent.Undo)
+        assertEquals(before, vows.vows.value)
+    }
+
+    @Test
+    fun undo_doesNothingOnceItsMessageIsGone() = runTest(dispatcher) {
         vows.create(vow)
         val vm = backgroundScope.listViewModel()
-        vm.onIntent(SankalpaIntent.End(vm.state.value.active.single().vow))
+        vm.onIntent(SankalpaIntent.End(1))
+        vm.onIntent(SankalpaIntent.ClearUndo)
+        assertNull(vm.state.value.undo)
+        vm.onIntent(SankalpaIntent.Undo)
         assertEquals(VowStatus.ENDED, vm.state.value.closed.single().status)
-        vm.onIntent(SankalpaIntent.Remove(1))
-        assertTrue(vm.state.value.closed.isEmpty())
+    }
+
+    @Test
+    fun endingTwice_stillBringsBackTheActiveOne() = runTest(dispatcher) {
+        vows.create(vow)
+        val vm = backgroundScope.listViewModel()
+        repeat(2) { vm.onIntent(SankalpaIntent.End(1)) }
+        vm.onIntent(SankalpaIntent.Undo)
+        assertEquals(VowStatus.ACTIVE, vm.state.value.active.single().vow.status)
+    }
+
+    @Test
+    fun aFailedEnd_offersNoUndo() = runTest(dispatcher) {
+        vows.create(vow)
+        val vm = backgroundScope.listViewModel()
+        vows.failWrites = true
+        vm.onIntent(SankalpaIntent.End(1))
+        assertTrue(vm.state.value.hasError)
+        assertNull(vm.state.value.undo)
     }
 
     @Test
     fun aFailedWrite_isShownUntilDismissed() = runTest(dispatcher) {
         vows.create(vow)
         val vm = backgroundScope.listViewModel()
+        vm.onIntent(SankalpaIntent.End(1))
         vows.failWrites = true
         vm.onIntent(SankalpaIntent.Remove(1))
         assertTrue(vm.state.value.hasError)

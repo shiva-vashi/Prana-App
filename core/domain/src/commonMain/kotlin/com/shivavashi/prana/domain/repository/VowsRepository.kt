@@ -20,4 +20,7 @@ interface VowsRepository {
     suspend fun close(vow: Vow): Outcome<Unit>
 
     suspend fun delete(id: Long): Outcome<Unit>
+
+    /** Puts [vow] back as it was before it was closed or deleted, under the same id. */
+    suspend fun restore(vow: Vow): Outcome<Unit>
 }

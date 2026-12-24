@@ -89,8 +89,8 @@ class SankalpaScreensTest {
         setContent {
             SankalpaScreen(list(*vows.toTypedArray()), sent::add, {}, {}, shownVowId = 5)
         }
-        onNodeWithTag(SankalpaTags.END_PREFIX + 5).assertExists()
-        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + 5).assertExists()
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + 1).assertDoesNotExist()
     }
 
     private fun ComposeUiTest.scrollTo(tag: String) =
@@ -99,23 +99,35 @@ class SankalpaScreensTest {
     private fun ComposeUiTest.assertListShows(text: String) =
         onNodeWithTag(SankalpaTags.LIST).performScrollToNode(hasText(text))
 
+    /** Opens or closes the card. */
+    private fun ComposeUiTest.tapHeader(vowId: Long) {
+        scrollTo(SankalpaTags.HEADER_PREFIX + vowId)
+        onNodeWithTag(SankalpaTags.HEADER_PREFIX + vowId).performClick()
+    }
+
     @Test
     fun empty_explainsAndOffersANewOne() = runComposeUiTest {
         show(list())
         onNodeWithText("A sankalpa is a vow", substring = true).assertExists()
+        onNodeWithTag(SankalpaTags.NEW_FIRST).performClick()
         onNodeWithTag(SankalpaTags.NEW).performClick()
         onNodeWithContentDescription("Back").performClick()
-        assertEquals(listOf<Any>("new", "back"), sent)
+        assertEquals(listOf<Any>("new", "new", "back"), sent)
     }
 
     @Test
     fun activeVow_showsDayActionsAndResult() = runComposeUiTest {
         show(list(active()))
-        assertListShows("For my family's health")
         assertListShows("Day 12 of 40")
         assertListShows("Today")
+        onNodeWithTag(SankalpaTags.NEW_FIRST).assertDoesNotExist()
+        onNodeWithText("For my family's health").assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+        tapHeader(1)
+        assertListShows("For my family's health")
         assertListShows("Kept: 10 · Missed: 1")
         assertListShows("Last day: 9 Jan 2027")
+        scrollTo(SankalpaTags.tick(1, today, 1))
         onNodeWithTag(SankalpaTags.tick(1, today, 1)).assertIsOn().performClick()
         onNodeWithTag(SankalpaTags.tick(1, today, 2)).assertIsOff().performClick()
         assertEquals(
@@ -128,30 +140,43 @@ class SankalpaScreensTest {
     }
 
     @Test
-    fun keptToday_saysSo() = runComposeUiTest {
-        show(list(active(vow.copy(done = mapOf(today to setOf(0, 1, 2))))))
+    fun keptToday_isOneRowUntilItIsOpened() = runComposeUiTest {
+        show(list(active(vow.copy(done = vow.done + (today to setOf(0, 1, 2))))))
+        assertListShows("Day 12 of 40 · Today: kept ✓")
+        onNodeWithTag(SankalpaTags.tick(1, today, 0)).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.YESTERDAY_PREFIX + 1).assertDoesNotExist()
+        tapHeader(1)
+        onNodeWithTag(SankalpaTags.tick(1, today, 0)).assertIsOn()
         assertListShows("Today: kept ✓")
+        assertListShows("Show yesterday")
+        tapHeader(1)
+        onNodeWithTag(SankalpaTags.tick(1, today, 0)).assertDoesNotExist()
     }
 
     @Test
-    fun yesterday_canBeOpenedAndTicked() = runComposeUiTest {
+    fun unfinishedYesterday_showsInTheShortCardAndCanBeTicked() = runComposeUiTest {
         val yesterday = LocalDate(2026, 12, 11)
         val missed = vow.copy(done = vow.done - yesterday)
-        show(list(active(missed)))
+        var shown by mutableStateOf(missed)
+        setContent { SankalpaScreen(list(active(shown)), sent::add, {}, {}) }
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertDoesNotExist()
-        scrollTo(SankalpaTags.YESTERDAY_PREFIX + 1)
-        onNodeWithText("Show yesterday").performClick()
+        onNodeWithText("Yesterday isn't finished").performClick()
         scrollTo(SankalpaTags.tick(1, yesterday, 0))
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertIsOff().performClick()
         assertEquals(listOf<Any>(SankalpaIntent.SetDone(missed, yesterday, position = 0, isDone = true)), sent)
+
+        // Its last tick doesn't take it away; hiding it does.
+        shown = vow
+        assertListShows("Yesterday: kept ✓")
         scrollTo(SankalpaTags.YESTERDAY_PREFIX + 1)
         onNodeWithText("Hide yesterday").performClick()
         onNodeWithTag(SankalpaTags.tick(1, yesterday, 0)).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.YESTERDAY_PREFIX + 1).assertDoesNotExist()
     }
 
     @Test
     fun firstDay_hasNoYesterday() = runComposeUiTest {
-        show(list(active(today = start)))
+        show(list(active(vow.copy(done = emptyMap()), today = start)))
         onNodeWithTag(SankalpaTags.YESTERDAY_PREFIX + 1).assertDoesNotExist()
         onNodeWithTag(SankalpaTags.tick(1, start, 0)).assertExists()
     }
@@ -160,6 +185,7 @@ class SankalpaScreensTest {
     fun finishedVow_canStillBeUntickedAndSaysWhatComesNext() = runComposeUiTest {
         show(list(active(vow.copy(lengthDays = 1, done = mapOf(start to setOf(0, 1, 2))), today = start)))
         assertListShows("Every day is done 🙏 This moves to Past the next time you open this page.")
+        tapHeader(1)
         onNodeWithTag(SankalpaTags.tick(1, start, 0)).assertIsOn()
     }
 
@@ -167,32 +193,54 @@ class SankalpaScreensTest {
     fun restartingVow_showsItsRuleAndRestarts() = runComposeUiTest {
         show(list(active(vow.copy(restartOnMiss = true))))
         assertListShows("Day 7 of 40")
+        tapHeader(1)
         assertListShows("Started again: 1")
         assertListShows("A missed day starts it again from day 1.")
     }
 
     @Test
-    fun endingEarly_needsConfirming() = runComposeUiTest {
-        val vow = active()
-        show(list(vow))
+    fun endingEarly_isInTheOpenCard() = runComposeUiTest {
+        show(list(active()))
+        tapHeader(1)
         scrollTo(SankalpaTags.END_PREFIX + 1)
         onNodeWithTag(SankalpaTags.END_PREFIX + 1).performClick()
-        onNodeWithText("Cancel").performClick()
+        assertEquals(listOf<Any>(SankalpaIntent.End(1)), sent)
+    }
+
+    @Test
+    fun endedOrRemoved_offersUndo() = runComposeUiTest {
+        var state by mutableStateOf(list().copy(undo = VowUndo(vow)))
+        setContent { SankalpaScreen(state, sent::add, {}, {}) }
+        onNodeWithText("Sankalpa ended").assertExists()
+        state = list().copy(undo = VowUndo(completed.copy(status = VowStatus.ENDED)))
+        onNodeWithText("Sankalpa removed").assertExists()
+        onNodeWithText("Sankalpa ended").assertDoesNotExist()
+        state = list().copy(undo = VowUndo(completed))
+        onNodeWithText("Sankalpa and its lamp removed").assertExists()
         assertTrue(sent.isEmpty())
-        onNodeWithTag(SankalpaTags.END_PREFIX + 1).performClick()
-        onNodeWithTag(SankalpaTags.CONFIRM).performClick()
-        assertEquals(listOf<Any>(SankalpaIntent.End(vow.vow)), sent)
-        onNodeWithTag(SankalpaTags.CONFIRM).assertDoesNotExist()
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(listOf<Any>(SankalpaIntent.Undo), sent)
+    }
+
+    @Test
+    fun undoMessage_goesAwayByItself() = runComposeUiTest {
+        show(list().copy(undo = VowUndo(vow)))
+        onNodeWithText("Sankalpa ended").assertExists()
+        mainClock.advanceTimeBy(15_000)
+        waitForIdle()
+        assertEquals(listOf<Any>(SankalpaIntent.ClearUndo), sent)
     }
 
     @Test
     fun completedVow_isSharedWithoutItsIntention() = runComposeUiTest {
         show(list(closed = listOf(completed)))
-        assertListShows("Sankalpa complete 🙏")
+        assertListShows("Sankalpa complete 🙏 · 1 Dec 2026 to 9 Jan 2027")
+        onNodeWithText("• Light the lamp").assertDoesNotExist()
+        tapHeader(2)
         assertListShows("Every day for 40 days:")
         assertListShows("• Light the lamp")
         assertListShows("Kept: 39 · Missed: 1")
-        assertListShows("1 Dec 2026 to 9 Jan 2027")
         scrollTo(SankalpaTags.SHARE_PREFIX + 2)
         onNodeWithTag(SankalpaTags.SHARE_PREFIX + 2).performClick()
         val chooser = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
@@ -208,11 +256,11 @@ class SankalpaScreensTest {
     @Test
     fun endedVow_canOnlyBeRemoved() = runComposeUiTest {
         show(list(closed = listOf(completed.copy(status = VowStatus.ENDED))))
-        assertListShows("Ended")
+        assertListShows("Ended · 1 Dec 2026 to 9 Jan 2027")
+        tapHeader(2)
         onNodeWithTag(SankalpaTags.SHARE_PREFIX + 2).assertDoesNotExist()
         scrollTo(SankalpaTags.REMOVE_PREFIX + 2)
         onNodeWithTag(SankalpaTags.REMOVE_PREFIX + 2).performClick()
-        onNodeWithTag(SankalpaTags.CONFIRM).performClick()
         assertEquals(listOf<Any>(SankalpaIntent.Remove(2)), sent)
     }
 

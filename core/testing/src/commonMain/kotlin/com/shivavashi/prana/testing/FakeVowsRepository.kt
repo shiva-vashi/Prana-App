@@ -41,6 +41,10 @@ class FakeVowsRepository : VowsRepository {
         vows.value = vows.value.filterNot { it.id == id }
     }
 
+    override suspend fun restore(vow: Vow): Outcome<Unit> = write {
+        vows.value = (vows.value.filterNot { it.id == vow.id } + vow).sortedByDescending { it.id }
+    }
+
     private inline fun write(block: () -> Unit): Outcome<Unit> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
         block()

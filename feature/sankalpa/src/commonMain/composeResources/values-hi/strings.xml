@@ -3,6 +3,7 @@
 <resources>
     <string name="sankalpa_title">संकल्प</string>
     <string name="error_storage">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="action_undo">वापस लाएँ</string>
     <string name="sankalpa_empty">संकल्प एक व्रत है: वे काम जो आप अपने चुने हुए दिनों तक हर दिन करते हैं। हर दिन यहाँ उन पर निशान लगाएँ। 21, 40 और 108 दिन पारंपरिक हैं।</string>
     <string name="sankalpa_new">नया संकल्प</string>
     <string name="sankalpa_past">पिछले</string>
@@ -13,6 +14,7 @@
     <string name="vow_yesterday_kept">कल: निभाया ✓</string>
     <string name="vow_yesterday_show">बीता कल दिखाएँ</string>
     <string name="vow_yesterday_hide">बीता कल छिपाएँ</string>
+    <string name="vow_yesterday_unfinished">बीता कल अधूरा है</string>
     <string name="vow_finished">सभी दिन पूरे हुए 🙏 अगली बार यह पेज खोलने पर यह “पिछले” में चला जाएगा।</string>
     <string name="vow_kept_missed">निभाए: %1$s · छूटे: %2$s</string>
     <string name="vow_restarts">फिर से शुरू: %1$s</string>
@@ -26,11 +28,9 @@
     <string name="vow_share">साझा करें</string>
     <string name="vow_remove">हटाएँ</string>
     <string name="vow_share_text">🙏 संकल्प पूरा हुआ: %1$s, %2$s दिनों के लिए। निभाए दिन: %2$s में से %3$s।</string>
-    <string name="vow_end_title">यह संकल्प समाप्त करें?</string>
-    <string name="vow_end_body">यह अब तक निभाए दिनों के साथ “पिछले” में चला जाएगा, और इसे जारी नहीं रखा जा सकेगा।</string>
-    <string name="vow_remove_title">यह संकल्प हटाएँ?</string>
-    <string name="vow_remove_body">इसे वापस नहीं लाया जा सकता।</string>
-    <string name="vow_remove_completed_body">इसका दीप भी आपके कमल सरोवर से हट जाएगा। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="vow_end_done">संकल्प समाप्त हुआ</string>
+    <string name="vow_removed">संकल्प हटाया गया</string>
+    <string name="vow_removed_completed">संकल्प और उसका दीप हटाए गए</string>
     <string name="new_name">नाम</string>
     <string name="new_name_hint">उदाहरण: सुबह की साधना</string>
     <string name="new_actions_header">हर दिन क्या करना है</string>

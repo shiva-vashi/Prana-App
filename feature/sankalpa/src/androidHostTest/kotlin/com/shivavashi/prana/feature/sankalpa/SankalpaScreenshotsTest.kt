@@ -50,12 +50,14 @@ class SankalpaScreenshotsTest {
         missedDays = 1,
     )
 
+    private val kept = vow.copy(id = 3, name = "Evening silence", done = vow.done + (today to setOf(0, 1, 2)))
+
     private fun active(vow: Vow = this.vow, today: LocalDate = this.today) =
         ActiveVow(vow, vowProgress(vow, today), today)
 
     @Test
     fun list() = shot("sankalpa_list") {
-        SankalpaScreen(SankalpaState(listOf(active()), listOf(completed), isLoading = false), {}, {}, {})
+        SankalpaScreen(SankalpaState(listOf(active(), active(kept)), listOf(completed), isLoading = false), {}, {}, {})
     }
 
     @Test

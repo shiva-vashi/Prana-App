@@ -154,7 +154,7 @@ The names of `Shortcut` can never change, because backup files hold them.
 | A goal above `done`, or none, unlocks | `updateCountSettings` clears `completedAt` unless `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
-| A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE` |
+| A closed vow never changes | `closeVow`, `tick` and `untick` change only a vow with status `ACTIVE`; only `restore` (Undo) puts one back as it was |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |

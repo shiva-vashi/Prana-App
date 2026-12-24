@@ -3,6 +3,7 @@
 <resources>
     <string name="sankalpa_title">సంకల్పం</string>
     <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="action_undo">రద్దు చేయండి</string>
     <string name="sankalpa_empty">సంకల్పం ఒక వ్రతం: మీరు ఎంచుకున్నన్ని రోజులు ప్రతిరోజూ చేసే పనులు. ప్రతిరోజూ ఇక్కడ వాటికి టిక్ పెట్టండి. 21, 40, 108 రోజులు సంప్రదాయం.</string>
     <string name="sankalpa_new">కొత్త సంకల్పం</string>
     <string name="sankalpa_past">గతంలోవి</string>
@@ -13,6 +14,7 @@
     <string name="vow_yesterday_kept">నిన్న: పాటించారు ✓</string>
     <string name="vow_yesterday_show">నిన్నటిని చూపండి</string>
     <string name="vow_yesterday_hide">నిన్నటిని దాచండి</string>
+    <string name="vow_yesterday_unfinished">నిన్నటివి పూర్తి కాలేదు</string>
     <string name="vow_finished">అన్ని రోజులూ పూర్తయ్యాయి 🙏 తదుపరి సారి ఈ పేజీ తెరిచినప్పుడు ఇది “గతంలోవి”కి వెళ్తుంది.</string>
     <string name="vow_kept_missed">పాటించినవి: %1$s · తప్పినవి: %2$s</string>
     <string name="vow_restarts">మళ్లీ ప్రారంభం: %1$s</string>
@@ -26,11 +28,9 @@
     <string name="vow_share">షేర్ చేయండి</string>
     <string name="vow_remove">తీసివేయండి</string>
     <string name="vow_share_text">🙏 సంకల్పం పూర్తయింది: %1$s, %2$s రోజుల పాటు. పాటించిన రోజులు: %2$sలో %3$s.</string>
-    <string name="vow_end_title">ఈ సంకల్పాన్ని ముగించాలా?</string>
-    <string name="vow_end_body">ఇప్పటి వరకు పాటించిన రోజులతో ఇది “గతంలోవి”కి వెళ్తుంది, మళ్లీ కొనసాగించలేరు.</string>
-    <string name="vow_remove_title">ఈ సంకల్పాన్ని తీసివేయాలా?</string>
-    <string name="vow_remove_body">దీన్ని తిరిగి తీసుకురాలేరు.</string>
-    <string name="vow_remove_completed_body">దీని దీపం కూడా మీ కమలాల కొలను నుండి తొలగిపోతుంది. దీన్ని తిరిగి తీసుకురాలేరు.</string>
+    <string name="vow_end_done">సంకల్పం ముగిసింది</string>
+    <string name="vow_removed">సంకల్పం తీసివేయబడింది</string>
+    <string name="vow_removed_completed">సంకల్పం, దాని దీపం తీసివేయబడ్డాయి</string>
     <string name="new_name">పేరు</string>
     <string name="new_name_hint">ఉదాహరణ: ఉదయం సాధన</string>
     <string name="new_actions_header">ప్రతిరోజూ ఏం చేయాలి</string>
