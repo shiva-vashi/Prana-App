@@ -113,6 +113,14 @@ class ShortcutsWidgetTest {
         assertEquals(listOf("Om", "Gayatri", "Lotus"), labels(widget))
     }
 
+    @Test
+    fun homesShortcuts_canBeBetweenTheSections_alsoWhenTheyHideOne() {
+        val sections = listOf(Shortcut.LOTUS, Shortcut.JAPA, Shortcut.SANKALPA)
+        val choice = WidgetChoice(sections, hasHomeShortcuts = true, homeShortcutsAt = 2)
+        assertEquals(listOf("Lotus", "Japa", "Om", "Gayatri", "Sankalpa"), labels(drawn(choice, listOf(om, gayatri))))
+        assertEquals(listOf("Japa", "Om", "Lotus pond", "Sankalpa"), labels(drawn(choice, listOf(om, lotus))))
+    }
+
     private val lotus = HomeButton("lotus", PageIcons.Lotus, "Lotus pond")
 
     @Test
@@ -395,6 +403,14 @@ class ShortcutsWidgetTest {
     fun aChoiceFromBeforeTheOrder_isInTheOrderOfHome() {
         val names = setOf("LOTUS", "HOME_SHORTCUTS", "SANKALPA")
         context.getSharedPreferences("widget_shortcuts", Context.MODE_PRIVATE).edit { putStringSet("7", names) }
+        val expected = WidgetChoice(listOf(Shortcut.SANKALPA, Shortcut.LOTUS), hasHomeShortcuts = true)
+        assertEquals(expected, WidgetChoices(context)[7])
+    }
+
+    @Test
+    fun homesShortcuts_fromBeforeTheyCouldBeMoved_stayFirst() {
+        context.getSharedPreferences("widget_shortcuts", Context.MODE_PRIVATE)
+            .edit { putString("7", "SANKALPA LOTUS HOME_SHORTCUTS") }
         val expected = WidgetChoice(listOf(Shortcut.SANKALPA, Shortcut.LOTUS), hasHomeShortcuts = true)
         assertEquals(expected, WidgetChoices(context)[7])
     }

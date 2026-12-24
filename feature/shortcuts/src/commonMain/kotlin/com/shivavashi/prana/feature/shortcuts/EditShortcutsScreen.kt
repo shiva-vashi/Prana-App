@@ -44,11 +44,12 @@ import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.text
 import com.shivavashi.prana.feature.shortcuts.generated.resources.Res
 import com.shivavashi.prana.feature.shortcuts.generated.resources.error_storage
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_add
+import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_full
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_chosen
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_closed
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_none
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_group_open
-import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_hint
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_more
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_none
 import com.shivavashi.prana.feature.shortcuts.generated.resources.shortcuts_order
@@ -74,15 +75,20 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize().testTag(ShortcutsTags.LIST),
         ) {
-            item { Hint(stringResource(Res.string.shortcuts_hint, MAX_SHORTCUTS.toString())) }
-            item { SectionHeader(stringResource(Res.string.shortcuts_order)) }
+            item {
+                val chosen = state.chosen.size.toString()
+                SectionHeader(stringResource(Res.string.shortcuts_order, chosen, MAX_SHORTCUTS.toString()))
+            }
             if (state.chosen.isEmpty()) item { Hint(stringResource(Res.string.shortcuts_none)) }
             item {
                 OrderList(
                     state.chosen.map { OrderItem(it.id, it.icon, it.name.text()) },
                     onMove = { id, to -> onIntent(ShortcutsIntent.Move(id, to)) },
+                    onRemove = { onIntent(ShortcutsIntent.Choose(it, isChosen = false)) },
                 )
             }
+            item { SectionHeader(stringResource(Res.string.shortcuts_add)) }
+            if (state.isFull) item { Hint(stringResource(Res.string.shortcuts_full)) }
             items(state.groups, key = { it.key }) { group ->
                 val isOpen = group.key in open
                 val header: @Composable () -> Unit = {

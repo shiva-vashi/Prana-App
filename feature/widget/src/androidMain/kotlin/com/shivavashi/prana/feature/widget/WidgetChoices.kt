@@ -11,10 +11,14 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * What one widget shows: Home's shortcuts if it [hasHomeShortcuts], and then a button for each of [sections], in
- * their order.
+ * What one widget shows: a button for each of [sections], in their order, and Home's shortcuts if it
+ * [hasHomeShortcuts], after the first [homeShortcutsAt] of them.
  */
-internal data class WidgetChoice(val sections: List<Shortcut>, val hasHomeShortcuts: Boolean = false) {
+internal data class WidgetChoice(
+    val sections: List<Shortcut>,
+    val hasHomeShortcuts: Boolean = false,
+    val homeShortcutsAt: Int = 0,
+) {
     val isEmpty: Boolean get() = sections.isEmpty() && !hasHomeShortcuts
 }
 
@@ -29,8 +33,10 @@ internal class WidgetChoices(context: Context) {
     /** Never empty: [DEFAULT] for a widget that has no choice yet. */
     operator fun get(id: Int): WidgetChoice {
         val names = namesIn(preferences.all[id.toString()])
-        val sections = names.mapNotNull { name -> Shortcut.entries.find { it.name == name } }
-        val choice = WidgetChoice(sections, HOME_SHORTCUTS in names)
+        fun List<String>.sections() = mapNotNull { name -> Shortcut.entries.find { it.name == name } }
+        val hasHome = HOME_HERE in names
+        val before = if (hasHome) names.takeWhile { it != HOME_HERE }.sections().size else 0
+        val choice = WidgetChoice(names.sections(), hasHome, before)
         return if (choice.isEmpty) DEFAULT else choice
     }
 
@@ -52,7 +58,7 @@ internal class WidgetChoices(context: Context) {
     /** The choices of the widgets with these [ids], in the order of the ids, for a backup. */
     fun saved(ids: IntArray): List<WidgetButtons> = ids.sorted().map { id ->
         val names = namesIn(preferences.all[id.toString()]).ifEmpty { DEFAULT.names().split(' ') }
-        WidgetButtons(names - HOME_SHORTCUTS, HOME_SHORTCUTS in names)
+        WidgetButtons(names - HOME_HERE, HOME_HERE in names, names.indexOf(HOME_HERE).coerceAtLeast(0))
     }
 
     /**
@@ -60,7 +66,12 @@ internal class WidgetChoices(context: Context) {
      * earlier rest. While there is a rest, every placed widget has a choice, so only new ones take from it.
      */
     fun restore(saved: List<WidgetButtons>, placedIds: () -> IntArray) = synchronized(restoring) {
-        val choices = saved.map { names(it.sections - HOME_SHORTCUTS, it.hasHomeShortcuts) }
+        val choices = saved.map { widget ->
+            // A section can't be named like Home's shortcuts, which would turn them on.
+            val (before, after) = widget.sections.withIndex().partition { it.index < widget.homeShortcutsAt }
+                .toList().map { part -> part.map { it.value } - setOf(HOME_HERE, HOME_FIRST) }
+            names(before + after, widget.hasHomeShortcuts, before.size)
+        }
         give(choices, placedIds().sorted())
     }
 
@@ -80,7 +91,7 @@ internal class WidgetChoices(context: Context) {
 
     /** Whether any widget shows Home's shortcuts, now and after every change. */
     fun observeHomeShortcutsShown(): Flow<Boolean> = callbackFlow {
-        fun send() = trySend((preferences.all - REST).values.any { HOME_SHORTCUTS in namesIn(it) })
+        fun send() = trySend((preferences.all - REST).values.any { HOME_HERE in namesIn(it) })
         // Kept in a variable: the preferences hold it only weakly.
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> send() }
         preferences.registerOnSharedPreferenceChangeListener(listener)
@@ -88,23 +99,35 @@ internal class WidgetChoices(context: Context) {
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().distinctUntilChanged()
 
-    private fun WidgetChoice.names(): String = names(sections.map { it.name }, hasHomeShortcuts)
+    private fun WidgetChoice.names(): String = names(sections.map { it.name }, hasHomeShortcuts, homeShortcutsAt)
 
-    private fun names(sections: List<String>, hasHomeShortcuts: Boolean): String =
-        (sections + listOfNotNull(HOME_SHORTCUTS.takeIf { hasHomeShortcuts })).joinToString(" ")
+    private fun names(sections: List<String>, hasHomeShortcuts: Boolean, at: Int): String = if (hasHomeShortcuts) {
+        (sections.take(at) + HOME_HERE + sections.drop(at)).joinToString(" ")
+    } else {
+        sections.joinToString(" ")
+    }
 
-    /** The names in a [saved] value. Before the sections had an order it was a set, shown in the order of Home. */
-    private fun namesIn(saved: Any?): List<String> = when (saved) {
-        is String -> saved.split(' ').filter { it.isNotEmpty() }
-        is Set<*> -> (Shortcut.entries.map { it.name } + HOME_SHORTCUTS).filter { it in saved }
-        else -> emptyList()
+    /**
+     * The names in a [saved] value, with [HOME_HERE] in the place of Home's shortcuts. Before the sections had an
+     * order it was a set, shown in the order of Home.
+     */
+    private fun namesIn(saved: Any?): List<String> {
+        val names = when (saved) {
+            is String -> saved.split(' ').filter { it.isNotEmpty() }
+            is Set<*> -> (Shortcut.entries.map { it.name } + HOME_FIRST).filter { it in saved }
+            else -> emptyList()
+        }
+        return if (HOME_FIRST in names) listOf(HOME_HERE) + (names - HOME_FIRST) else names
     }
 
     companion object {
         val DEFAULT = WidgetChoice(listOf(Shortcut.JAPA, Shortcut.BREATHE, Shortcut.SILENCE))
 
-        /** Beside the names of [Shortcut]. */
-        private const val HOME_SHORTCUTS = "HOME_SHORTCUTS"
+        /** Among the names of [Shortcut], in the place of Home's shortcuts. */
+        private const val HOME_HERE = "HOME_SHORTCUTS_HERE"
+
+        /** As saved before Home's shortcuts could be moved: at the end of the names, but they came first. */
+        private const val HOME_FIRST = "HOME_SHORTCUTS"
 
         /** Beside the widget ids: what the last restore left over, one choice on each line. */
         private const val REST = "restored"

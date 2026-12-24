@@ -94,13 +94,17 @@ class ShortcutsWidget : AppWidgetProvider() {
             val isBlank = shown.isEmpty() && choice.sections.isEmpty()
             val chosen = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
             val homeIds = shown.map { it.id }.toSet()
-            val sections = chosen.filterNot { it.isCoveredBy(homeIds) }
+            val (before, after) = listOf(chosen.take(choice.homeShortcutsAt), chosen.drop(choice.homeShortcutsAt))
+                .map { part -> part.filterNot { it.isCoveredBy(homeIds) } }
             // One picture for every size of the widget, large enough for the roomiest.
             val density = context.resources.displayMetrics.density
-            val pictures = (shown.map { it.icon } + sections.map { it.icon }).distinct()
+            val pictures = (shown.map { it.icon } + chosen.map { it.icon }).distinct()
                 .associateWith { it.toBitmap((MAX_ICON_SIZE * density).roundToInt()) }
-            val buttons = shown.map { WidgetButton(pictures.getValue(it.icon), it.name, HomeShortcut(it.id)) } +
-                sections.map { WidgetButton(pictures.getValue(it.icon), context.getString(it.label), it) }
+            fun List<Shortcut>.buttons() =
+                map { WidgetButton(pictures.getValue(it.icon), context.getString(it.label), it) }
+            val buttons = before.buttons() +
+                shown.map { WidgetButton(pictures.getValue(it.icon), it.name, HomeShortcut(it.id)) } +
+                after.buttons()
             // The launcher takes the one for the size it gives the widget, also when the phone is turned.
             return RemoteViews(sizes.associateWith { grid(context, buttons, it) })
         }

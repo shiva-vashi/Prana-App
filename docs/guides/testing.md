@@ -60,8 +60,8 @@ through it and checks the texts on screen after each step. It talks only to the 
 | `Sankalpa` | Actions, lengths, a reminder, ticking and unticking, backup, ending, restoring |
 | `Lotus` | A section up close, the summary, growing, correcting to 0, editing the total, a section clearing, a colour from the summary's shortcut |
 | `Reminders` | Days, interval and hours, Save and Cancel, removing with Undo; the alarm is checked in `dumpsys alarm` |
-| `Shortcuts` | Groups that open and close, order by arrows and dragging, the limit of five, opening one, hiding the row |
-| `Widget` | Choosing and ordering buttons, opening pages from the launcher, sections left out for Home's shortcuts, resizing, backup and restore |
+| `Shortcuts` | Groups that open and close, order by dragging, taking one away by its tick, the limit of five, opening one, hiding the row |
+| `Widget` | Choosing and ordering buttons, Home's shortcuts between sections, opening pages from the launcher, sections left out for Home's shortcuts, resizing, backup and restore |
 
 **Not covered**, only in unit tests: a completed sankalpa, a missed day, ticking yesterday, a lamp in the pond, the bell of a
 silence, larger widget grids, a turned phone, and a widget added after a restore. Vibrations, and whether Android fires

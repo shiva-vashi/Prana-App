@@ -9,8 +9,9 @@ data class DailyCount(val countId: Long, val day: LocalDate, val amount: Int)
 /**
  * The buttons of one widget on the phone's home screen: Home's shortcuts if it [hasHomeShortcuts], and [sections] by
  * their names in `:feature:widget`, in order. A name can be unknown here, from another version of the app.
+ * [homeShortcutsAt] is how many of [sections] come before Home's shortcuts; 0 without them.
  */
-data class WidgetButtons(val sections: List<String>, val hasHomeShortcuts: Boolean)
+data class WidgetButtons(val sections: List<String>, val hasHomeShortcuts: Boolean, val homeShortcutsAt: Int = 0)
 
 /** Everything a backup file holds. The reminders are left out. */
 data class BackupData(

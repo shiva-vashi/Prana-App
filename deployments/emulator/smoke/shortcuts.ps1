@@ -1,10 +1,12 @@
 ﻿# Home's shortcuts, and the page to choose them and put them in order.
 # smoke-test.ps1 loads this file; it does nothing by itself.
 
-# The row with a checkbox on the Edit shortcuts page; what is chosen has another row above, to move it.
+# The row under "Add" on the Edit shortcuts page; what is chosen has another row above it, in the order.
 function Find-ShortcutChoice([string]$name) {
     $nodes = @(Get-Nodes)
-    $rows = $nodes | Where-Object { $_.Checkable }
+    # Scrolled away, it is above everything on the screen.
+    $add = Find-Node $nodes 'Add'
+    $rows = $nodes | Where-Object { $_.Checkable -and (-not $add -or $_.Y1 -gt $add.Y1) }
     $nodes | Where-Object { $_.Text -ceq $name } |
         Where-Object { $n = $_; $rows | Where-Object { $_.Y1 -le $n.Y1 -and $_.Y2 -ge $n.Y2 } } | Select-Object -First 1
 }
@@ -35,18 +37,34 @@ function Add-Shortcut([string]$group, [string]$name) {
     }
 }
 
+# The ticked row of the list to put in order, which is above the same name under "Add".
+function Find-OrderRow([string]$name, $nodes = @(Get-Nodes)) {
+    $add = Find-Node $nodes 'Add'
+    $label = Find-Node $nodes $name
+    if (-not ($add -and $label -and $label.Y1 -lt $add.Y1)) { return }
+    $nodes | Where-Object { $_.Checked -and $_.Y1 -le $label.Y1 -and $_.Y2 -ge $label.Y2 } | Select-Object -First 1
+}
+
+# Whether that list has the first one above the second.
+function Test-OrderRows([string]$first, [string]$second) {
+    $nodes = @(Get-Nodes)
+    $a = Find-OrderRow $first $nodes
+    $b = Find-OrderRow $second $nodes
+    $a -and $b -and $a.Y1 -lt $b.Y1
+}
+
 # Drags a row's handle to the place of another row, and waits until it is there. Both are in a list to put in order.
 function Move-ByDragging([string]$name, [string]$to) {
-    $from = Wait-Node "Move $name down"
-    $target = Wait-Node "Move $to down"
+    $from = Wait-For "'$name' in the order" { Find-OrderRow $name }
+    $target = Wait-For "'$to' in the order" { Find-OrderRow $to }
     $isUp = $target.Y1 -lt $from.Y1
-    # Screen readers don't get the handle: it is to the right of the arrows.
-    $x = [int]($from.X2 + ($from.X2 - $from.X1) / 2)
+    # Screen readers don't get the handle: it is a square to the left of the row.
+    $x = [int]($from.X1 - ($from.Y2 - $from.Y1) / 2)
     Adb shell input swipe $x ([int](($from.Y1 + $from.Y2) / 2)) $x ([int](($target.Y1 + $target.Y2) / 2)) 800
     $null = Wait-For "'$name' to take the place of '$to'" {
         $nodes = @(Get-Nodes)
-        $a = Find-Node $nodes "Move $name down"
-        $b = Find-Node $nodes "Move $to down"
+        $a = Find-OrderRow $name $nodes
+        $b = Find-OrderRow $to $nodes
         $a -and $b -and $a.Y1 -eq $target.Y1 -and ($a.Y1 -lt $b.Y1) -eq $isUp
     }
 }

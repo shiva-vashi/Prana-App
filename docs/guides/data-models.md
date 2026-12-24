@@ -138,8 +138,8 @@ erDiagram
 
 These are in preferences, not in the database:
 
-- `widget_shortcuts`: for each widget id the `Shortcut` names in the user's order, and `HOME_SHORTCUTS` at the end if it
-  shows Home's shortcuts. The key `restored` holds choices from a backup that wait for the next widgets the user adds.
+- `widget_shortcuts`: for each widget id the `Shortcut` names in the user's order, with `HOME_SHORTCUTS_HERE` in the place
+  of Home's shortcuts if it shows them. `HOME_SHORTCUTS`, from before they could be moved, means first. The key `restored` holds choices from a backup that wait for the next widgets the user adds.
 - `widget_home_shortcuts`: the id, icon name and name of Home's shortcuts, only while a widget shows them.
 
 The names of `Shortcut` can never change, because backup files hold them.
@@ -185,7 +185,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `10` |
+| `format`, `version` | `"prana-backup"`, `11` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
@@ -199,7 +199,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `breath` | Last choices on the Breathe page: `pattern`, `boxSeconds`, `omSeconds`, `minutes`; or `null` |
 | `lastCountedId` | The count last counted on, or `null` |
 | `shortcuts` | The ids of Home's shortcuts, in order, or `null` if none were ever chosen |
-| `widgets` | One for each placed widget, 100 at most: `sections` (the names of `Shortcut` in `:feature:widget`, in order) and `homeShortcuts` (whether it shows Home's shortcuts) |
+| `widgets` | One for each placed widget, 100 at most: `sections` (the names of `Shortcut` in `:feature:widget`, in order), `homeShortcuts` (whether it shows Home's shortcuts) and `homeShortcutsAt` (how many sections come before those; 0 without them) |
 
 Times are epoch ms; optional values are `null`. Ids are kept, so links stay intact.
 
@@ -219,15 +219,17 @@ and widget choices that still wait for a widget.
 | 8 | `widgets` | The phone's widgets stay as they are |
 | 9 | No `collapsed` of a group or `baseline` of a membership | Older files must have them; they are left out when reading |
 | 10 | `showEyesClosed` in `settings` | `true` |
+| 11 | `homeShortcutsAt` in `widgets` | 0: Home's shortcuts come first |
 
-`taps`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to `true`. Files saved before the
+`taps`, `homeShortcutsAt`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to
+`true`. Files saved before the
 volume keys stopped counting also have `volumeKeys` in `settings`; it is accepted and ignored.
 
 **A file is rejected**, and nothing changes, if it:
 
 - is too large, isn't valid UTF-8 JSON with exactly these keys (apart from the optional ones), or has a higher `version`
 - repeats an id, membership or count's day, or points at a missing count or group
-- has a widget that would show nothing or a section twice
+- has a widget that would show nothing or a section twice, or Home's shortcuts at a place it doesn't have
 - holds impossible terms of a vow, a silence or Breathe, an unknown enum name, a bad date, a negative number (except
   `amount`, `lotusCarried` and `lotusAdded`) or a text over 10,000 characters
 

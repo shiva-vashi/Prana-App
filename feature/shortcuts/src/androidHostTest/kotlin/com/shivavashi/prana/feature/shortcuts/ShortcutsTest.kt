@@ -199,8 +199,9 @@ class ShortcutsScreensTest {
     @Test
     fun withFiveChosen_onlyThoseCanBeChanged() = runComposeUiTest {
         setContent { EditShortcutsScreen(state(all.take(5)), sent::add) {} }
-        onNodeWithTag(OrderListTags.UP_PREFIX + "a").assertIsNotEnabled()
-        onNodeWithTag(OrderListTags.DOWN_PREFIX + "a").performClick()
+        onNodeWithText("On Home · 5 of 5").assertExists()
+        onNodeWithText("Remove one to add another.").assertExists()
+        onNodeWithTag(OrderListTags.ROW_PREFIX + "b").assertIsOn().performClick()
         tapGroup()
         fun scrollTo(id: String) =
             onNodeWithTag(ShortcutsTags.LIST).performScrollToNode(hasTestTag(ShortcutsTags.CHOICE_PREFIX + id))
@@ -209,7 +210,7 @@ class ShortcutsScreensTest {
         scrollTo("f")
         onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "f").assertIsNotEnabled()
         assertEquals<List<Any>>(
-            listOf(ShortcutsIntent.Move("a", to = 1), ShortcutsIntent.Choose("a", isChosen = false)),
+            listOf(ShortcutsIntent.Choose("b", isChosen = false), ShortcutsIntent.Choose("a", isChosen = false)),
             sent,
         )
     }
@@ -218,6 +219,8 @@ class ShortcutsScreensTest {
     fun withNoneChosen_thePageSaysSo() = runComposeUiTest {
         setContent { EditShortcutsScreen(state(emptyList()), sent::add) {} }
         onNodeWithText("None chosen yet.").assertExists()
+        onNodeWithText("On Home · 0 of 5").assertExists()
+        onNodeWithText("Remove one to add another.").assertDoesNotExist()
         onNodeWithTag(more).assertTextEquals("More · none chosen")
         tapGroup()
         onNodeWithTag(ShortcutsTags.CHOICE_PREFIX + "a").performClick()

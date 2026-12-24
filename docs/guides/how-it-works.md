@@ -224,6 +224,7 @@ Any web page can open a `prana://group` link, so nothing is added before the use
   above Home. An open Breathe page stays below the new one, because its session would end with it.
 - A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. A copy is
   kept in `WidgetHomeShortcuts` while one does, because Android can ask for the widget at any time.
+- Home's shortcuts have one place in the order of the sections, and keep the order they have on Home.
 - A section is left out while one of Home's shortcuts on the widget opens the same page. The saved choice stays.
 - `widgetGrid` picks the roomiest look that fits every button for each size the launcher gives.
 - Choices are kept for each widget id. A restored backup gives them to the placed widgets in order, and the rest to the

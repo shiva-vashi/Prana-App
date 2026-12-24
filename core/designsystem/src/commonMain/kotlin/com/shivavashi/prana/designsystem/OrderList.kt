@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,8 +37,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,8 +62,7 @@ data class OrderItem(val id: String, val icon: ImageVector, val name: String)
 
 /** Stable tags for UI tests, each followed by the item's id. */
 object OrderListTags {
-    const val UP_PREFIX = "order_up_"
-    const val DOWN_PREFIX = "order_down_"
+    const val ROW_PREFIX = "order_row_"
     const val HANDLE_PREFIX = "order_handle_"
 }
 
@@ -68,12 +70,17 @@ object OrderListTags {
 private val SAVE_WAIT = 500.milliseconds
 
 /**
- * A short list in a card to put in order, by dragging a row's handle or with its arrows, which screen readers use.
- * [onMove] gets an id and its new index; the caller then gives the [items] in their new order. It doesn't scroll, but
- * can be in a page that does.
+ * A short list in a card of what is chosen, to put in order by dragging a row's handle. Each row is ticked, and a tap
+ * takes it away. [onMove] gets an id and its new index, and [onRemove] an id; the caller then gives the new [items].
+ * It doesn't scroll, but can be in a page that does.
  */
 @Composable
-fun OrderList(items: List<OrderItem>, onMove: (id: String, to: Int) -> Unit, modifier: Modifier = Modifier) {
+fun OrderList(
+    items: List<OrderItem>,
+    onMove: (id: String, to: Int) -> Unit,
+    onRemove: (id: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scope = rememberCoroutineScope()
     val state = remember(scope) { OrderListState(scope) }
     state.ids = items.map { it.id }
@@ -89,6 +96,7 @@ fun OrderList(items: List<OrderItem>, onMove: (id: String, to: Int) -> Unit, mod
                         isFirst = index == 0,
                         isLast = index == items.lastIndex,
                         onMove = { by -> onMove(item.id, index + by) },
+                        onRemove = { onRemove(item.id) },
                         handle = Modifier.pointerInput(state) {
                             detectVerticalDragGestures(
                                 onDragStart = { state.start(item.id) },
@@ -175,16 +183,20 @@ private class OrderListState(private val scope: CoroutineScope) {
     }
 }
 
+/** The handle, and the rest of the row, which is the checkbox. Screen readers move it with its actions instead. */
 @Composable
 private fun OrderRow(
     item: OrderItem,
     isFirst: Boolean,
     isLast: Boolean,
     onMove: (by: Int) -> Unit,
+    onRemove: () -> Unit,
     handle: Modifier,
     modifier: Modifier,
 ) {
     val line = MaterialTheme.colorScheme.outlineVariant
+    val up = moveAction(stringResource(Res.string.order_up, item.name)) { onMove(-1) }
+    val down = moveAction(stringResource(Res.string.order_down, item.name)) { onMove(1) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -193,34 +205,31 @@ private fun OrderRow(
                 if (isLast) return@drawBehind
                 val y = size.height - 1.dp.toPx() / 2
                 drawLine(line, Offset(16.dp.toPx(), y), Offset(size.width, y), 1.dp.toPx())
-            }
-            .padding(start = 16.dp),
+            },
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f),
-        ) {
-            PageIcon(item.icon)
-            Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        val up = stringResource(Res.string.order_up, item.name)
-        val down = stringResource(Res.string.order_down, item.name)
-        MoveButton(PranaIcons.ArrowUp, up, OrderListTags.UP_PREFIX + item.id, isEnabled = !isFirst) { onMove(-1) }
-        MoveButton(PranaIcons.ArrowDown, down, OrderListTags.DOWN_PREFIX + item.id, isEnabled = !isLast) { onMove(1) }
-        // Screen readers have the arrows instead.
         Box(
             contentAlignment = Alignment.Center,
             modifier = handle.size(48.dp).clearAndSetSemantics { testTag = OrderListTags.HANDLE_PREFIX + item.id },
-        ) { Icon(PranaIcons.Bars, contentDescription = null) }
+        ) { Icon(PranaIcons.Bars, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .weight(1f)
+                .toggleable(value = true, role = Role.Checkbox, onValueChange = { onRemove() })
+                .semantics { customActions = listOfNotNull(up.takeUnless { isFirst }, down.takeUnless { isLast }) }
+                .testTag(OrderListTags.ROW_PREFIX + item.id)
+                .heightIn(min = 48.dp)
+                .padding(end = 16.dp),
+        ) {
+            PageIcon(item.icon)
+            Text(item.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            RoundCheck(isChecked = true)
+        }
     }
 }
 
-@Composable
-private fun MoveButton(icon: ImageVector, label: String, tag: String, isEnabled: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        enabled = isEnabled,
-        modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
-    ) { Icon(icon, contentDescription = null) }
+private fun moveAction(label: String, move: () -> Unit) = CustomAccessibilityAction(label) {
+    move()
+    true
 }

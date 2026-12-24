@@ -35,6 +35,11 @@ function Get-WidgetNodes {
     }
 }
 
+# The names of its buttons in their order; a small widget has them only for screen readers.
+function Get-WidgetLabels {
+    Get-WidgetNodes | Where-Object { $_.Desc -cne 'prana-debug' } | ForEach-Object { if ($_.Text) { $_.Text } else { $_.Desc } } | Where-Object { $_ }
+}
+
 # Saves, and goes to the launcher.
 function Save-Widget {
     Invoke-Taps 'Save'

@@ -61,8 +61,8 @@ class BackupWidgetsTest {
     @Test
     fun theWidgetsKeepTheirShapeInTheFile() = runTest {
         backups.restore(data)
-        val expected = "\"widgets\":[{\"sections\":[\"LOTUS\",\"JAPA\"],\"homeShortcuts\":false}," +
-            "{\"sections\":[],\"homeShortcuts\":true}]"
+        val expected = "\"widgets\":[{\"sections\":[\"LOTUS\",\"JAPA\"],\"homeShortcuts\":false," +
+            "\"homeShortcutsAt\":0},{\"sections\":[],\"homeShortcuts\":true,\"homeShortcutsAt\":0}]"
         val file = file().decodeToString()
         assertTrue(expected in file, file)
     }
@@ -72,6 +72,16 @@ class BackupWidgetsTest {
         val later = WidgetButtons(listOf("LATER_PAGE"), hasHomeShortcuts = false)
         backups.restore(data.copy(widgets = listOf(later, later)))
         assertEquals(listOf(later, later), widgetsIn(file()))
+    }
+
+    @Test
+    fun thePlaceOfHomesShortcutsIsKept_andFirstInAFileWithoutIt() = runTest {
+        val between = WidgetButtons(listOf("LOTUS", "JAPA"), hasHomeShortcuts = true, homeShortcutsAt = 1)
+        backups.restore(data.copy(widgets = listOf(between)))
+        val file = file().decodeToString()
+        assertEquals(listOf(between), widgetsIn(file.encodeToByteArray()))
+        val older = file.replace("\"version\":11", "\"version\":10").replace(",\"homeShortcutsAt\":1", "")
+        assertEquals(listOf(between.copy(homeShortcutsAt = 0)), widgetsIn(older.encodeToByteArray()))
     }
 
     @Test
@@ -96,6 +106,11 @@ class BackupWidgetsTest {
         assertInvalidWith(sections, "\"JAPA\"")
         assertInvalidWith("\"homeShortcuts\":true", "\"homeShortcuts\":null")
         assertInvalidWith("\"homeShortcuts\":true", "\"homeShortcuts\":true,\"id\":7")
+        // Past the end, before the start, and without them.
+        val home = "\"homeShortcuts\":true,\"homeShortcutsAt\":"
+        assertInvalidWith("${home}0", "${home}1")
+        assertInvalidWith("\"homeShortcutsAt\":0", "\"homeShortcutsAt\":-1")
+        assertInvalidWith("\"homeShortcutsAt\":0", "\"homeShortcutsAt\":1")
         val more = "{\"sections\":[],\"homeShortcuts\":true},".repeat(MAX_BACKUP_WIDGETS - 1)
         assertInvalidWith("\"widgets\":[", "\"widgets\":[$more")
     }

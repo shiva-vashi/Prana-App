@@ -3,9 +3,10 @@
 <resources>
     <string name="shortcuts_title">शॉर्टकट</string>
     <string name="shortcuts_edit">शॉर्टकट बदलें</string>
-    <string name="shortcuts_hint">होम के लिए %1$s तक चुनें।</string>
-    <string name="shortcuts_order">होम पर, इसी क्रम में</string>
+    <string name="shortcuts_order">होम पर · %2$s में से %1$s</string>
     <string name="shortcuts_none">अभी कोई नहीं चुना गया।</string>
+    <string name="shortcuts_add">जोड़ें</string>
+    <string name="shortcuts_full">एक और जोड़ने के लिए पहले कोई एक हटाएँ।</string>
     <string name="shortcuts_more">अन्य</string>
     <string name="shortcuts_group_chosen">%1$s · चुने हुए: %2$s</string>
     <string name="shortcuts_group_none">%1$s · कोई नहीं चुना गया</string>
