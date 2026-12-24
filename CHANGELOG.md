@@ -48,6 +48,8 @@ workflow copies a version's section into its release notes.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
+- **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
+  five new pictures: all of them, the form, how often, a number to reach, and the history.
 
 ### Fixed
 - Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.

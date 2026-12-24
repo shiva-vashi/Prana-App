@@ -23,7 +23,15 @@
   <img src="docs/screenshots/japa/list.png" width="150" alt="Japa list with a group and two counts">
   <img src="docs/screenshots/japa/counter_dark.png" width="150" alt="Counter with the big + pad and malas, dark theme">
   <img src="docs/screenshots/japa/eyes_closed.png" width="150" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
-  <img src="docs/screenshots/sankalpa/sankalpa.png" width="150" alt="A sankalpa on day 12 of 40, with its daily actions to tick">
+  <img src="docs/screenshots/japa/insights.png" width="150" alt="Insights for one count: total, streaks, best day and a bar chart of daily japa">
+</p>
+<p align="center">
+  <img src="docs/screenshots/sankalpa/sankalpa.png" width="130" alt="Sankalpa, Today: what is left and done today, what can wait, and numbers to reach">
+  <img src="docs/screenshots/sankalpa/list.png" width="130" alt="All sankalpas with their progress; one is opened on day 12 of 40">
+  <img src="docs/screenshots/sankalpa/new.png" width="130" alt="A new sankalpa with its name, intention, actions and how often">
+  <img src="docs/screenshots/sankalpa/how_often.png" width="130" alt="How often: every week on chosen days, for 8 weeks">
+  <img src="docs/screenshots/sankalpa/number.png" width="130" alt="A number to reach by a date: 700 verses">
+  <img src="docs/screenshots/sankalpa/history.png" width="130" alt="Sankalpa history: three completed and one ended">
 </p>
 <p align="center">
   <img src="docs/screenshots/lotus/pond_full.png" width="150" alt="The lotus pond: red, yellow, blue and violet lotuses on clear water, with koi between them">
