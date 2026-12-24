@@ -27,5 +27,9 @@
 - **Every UX change comes with smoke test steps.** When you change what the user sees or does,
   add or update the steps for it in `deployments/emulator/smoke/steps/`, in the same piece of
   work, and update `docs/guides/testing.md` to match.
+- **Always start with a fresh emulator.** Every smoke test closes the emulator and starts it again with
+  `-no-snapshot-load`. `smoke-test.ps1` does this itself: don't take it out or work around it.
+- **Always show the run in the Terminal panel**, so the user can follow each step. Never run a smoke test hidden in the
+  background.
 - Run only the parts your change touches, on the emulator:
   `.\deployments\emulator\smoke-test.ps1 -Part Shortcuts, Widget`.

@@ -48,7 +48,8 @@ Debug and release use different application IDs, so both can be installed side b
 *(shared)* workflows call [`shiva-vashi/shared-workflows`](https://github.com/shiva-vashi/shared-workflows), pinned at `@v1`.
 
 A ruleset lets changes into `main` only through a pull request with `static`, `tests`, `lint`, `e2e` and
-`review / Dependency Review` passed. The `ios` job doesn't block a merge.
+`review / Dependency Review` passed. The one for `stage` asks for the same, except Dependency Review. The `ios` job
+doesn't block a merge.
 
 ## Build configuration
 

@@ -11,6 +11,9 @@
   screenshot to deployments/emulator/out/ (gitignored). After the steps the
   crash log must be empty.
 
+  It always closes the emulator first, if it is running, and starts it again
+  without its snapshot (-no-snapshot-load), because a tired one makes steps fail.
+
   It sets up its own data: it puts the app's data aside, starts every part with
   an empty app, and puts the data back at the end, also after a failed step or
   Ctrl+C. If the run was killed, the next one puts it back.
@@ -84,17 +87,10 @@ $sdk = ($sdkLine -replace '^\s*sdk\.dir\s*=\s*', '') -replace '\\:', ':' -replac
 $adbExe = Join-Path $sdk 'platform-tools\adb.exe'
 $emulatorExe = Join-Path $sdk 'emulator\emulator.exe'
 
-# --- Find (or start) the emulator; never a physical device --------------------
-$serial = Get-EmulatorSerial
-if (-not $serial) {
-    Write-Host "Starting emulator $Avd..."
-    Start-Process -FilePath $emulatorExe -ArgumentList '-avd', $Avd -WindowStyle Minimized | Out-Null
-    $deadline = (Get-Date).AddMinutes(3)
-    while (-not ($serial = Get-EmulatorSerial)) {
-        if ((Get-Date) -gt $deadline) { throw "Emulator $Avd did not appear in adb devices." }
-        Start-Sleep -Seconds 2
-    }
-}
+# --- Start the emulator afresh; never a physical device -----------------------
+# One that has run for a while gets slow, and steps then fail for no reason.
+Stop-Emulator
+$serial = Start-Emulator
 if ($serial -notmatch '^emulator-\d+$') { throw "Refusing to run on '$serial': not an emulator." }
 
 $deadline = (Get-Date).AddMinutes(3)

@@ -1,5 +1,5 @@
 ﻿# The emulator: finding it, and every command to it. smoke-test.ps1 loads this file; it does nothing by itself.
-# $adbExe, $Avd and $serial are set there; $serial is only ever an emulator.
+# $adbExe, $emulatorExe, $Avd and $serial are set there; $serial is only ever an emulator.
 
 function Get-EmulatorSerial {
     $lines = & $adbExe devices | Select-Object -Skip 1
@@ -10,6 +10,32 @@ function Get-EmulatorSerial {
         }
     }
     return $null
+}
+
+# Closes the emulator $Avd, if it is running, and waits until it is gone: it can't be started again before that.
+function Stop-Emulator {
+    $running = Get-EmulatorSerial
+    if (-not $running) { return }
+    Write-Host "Closing emulator $Avd ($running)..."
+    & $adbExe -s $running emu kill | Out-Null
+    $deadline = (Get-Date).AddMinutes(1)
+    while (Get-CimInstance Win32_Process -Filter "Name LIKE 'qemu-system%' OR Name = 'emulator.exe'" | Where-Object { $_.CommandLine -match "-avd `"?$([regex]::Escape($Avd))\b" }) {
+        if ((Get-Date) -gt $deadline) { throw "Emulator $Avd did not close: close its window and try again." }
+        Start-Sleep -Seconds 1
+    }
+}
+
+# Starts the emulator $Avd without its snapshot and returns its serial.
+function Start-Emulator {
+    Write-Host "Starting emulator $Avd..."
+    $process = Start-Process -FilePath $emulatorExe -ArgumentList '-avd', $Avd, '-no-snapshot-load' -PassThru
+    $deadline = (Get-Date).AddMinutes(3)
+    while (-not ($started = Get-EmulatorSerial)) {
+        if ($process.HasExited) { throw "Emulator $Avd quit at once. To see why, run: & '$emulatorExe' -avd $Avd" }
+        if ((Get-Date) -gt $deadline) { throw "Emulator $Avd did not appear in adb devices." }
+        Start-Sleep -Seconds 2
+    }
+    return $started
 }
 
 # Every command may change the screen, so what was read before it no longer counts (see Get-Screen).

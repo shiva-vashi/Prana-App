@@ -2,21 +2,12 @@
 
 All notable changes to Prana are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
-[Semantic Versioning](https://semver.org/). Release notes are generated from
-[Conventional Commits](https://www.conventionalcommits.org/) by the release
-workflow.
+[Semantic Versioning](https://semver.org/). The App Release
+workflow copies a version's section into its release notes.
 
 ## [Unreleased]
 
-### Changed
-- Docs: the Windows setup guide has a short section on starting the emulator, and the testing guide links to it.
-
-### Removed
-- **Count with volume keys** (Android): the setting is gone, and the volume keys always change the volume. Migration
-  `22.sqm` (schema version 23) drops `volumeKeys` and keeps the other settings. Backup files no longer have it;
-  older files that do still restore. The privacy policy no longer lists the setting.
-
-## [1.1.0] - 2026-12-23
+## [1.1.0] - 2026-12-24
 
 ### Added
 - **Undo for a reset:** after a count is reset to 0, a message offers to bring its number back, without counting it as
@@ -151,8 +142,7 @@ workflow.
   - A new, stronger pulse at 27, 54 and 81 beads marks each quarter of a mala,
     besides the usual click per bead and long pulse at 108. It plays only in this
     mode and only when counting up.
-  - The count's own sound and haptics, the screen staying on and the volume keys
-    work as on the normal counter.
+  - The count's own sound and haptics, and the screen staying on, work as on the normal counter.
   - TalkBack and VoiceOver get the total and "Add one", "Undo one" and "Leave"
     as actions.
   - A locked count, or Big Minus without a goal, doesn't offer it. If the count
@@ -188,13 +178,8 @@ workflow.
   vibration plays.
 - **Keep screen on while counting** (Settings, on by default): the screen stays
   awake while a counter is open, unless the count is locked.
-- **Count with volume keys** (Settings, Android only, off by default): on the
-  counter, volume up adds one and volume down undoes one, with the count's own
-  sound and haptics. Holding a key counts once. Elsewhere, in dialogs, and on a
-  locked count the keys change the volume as usual.
-- Both settings are stored in two new `counterSettingsEntity` columns
-  (migration `8.sqm`, schema version 9) and in backup files. Backups made before
-  them still restore, with the defaults.
+  Stored in a new `counterSettingsEntity` column (migration `8.sqm`, schema version 9) and in backup files. Backups made
+  before it still restore, with the default.
 - Back up and restore (More → Back up and restore): save all counts, groups,
   daily totals and settings to a JSON file you choose, and restore it later or
   on another phone. The file is checked completely first, you confirm before it
@@ -209,7 +194,7 @@ workflow.
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
   It also adds a reminder, fires its alarm, opens its notification and removes it.
-  It covers malas, count Insights, the volume keys, keeping the screen on,
+  It covers malas, count Insights, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.
   It covers the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices too,
@@ -226,6 +211,10 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- Docs: the Windows setup guide has a short section on starting the emulator, and the testing guide links to it. The
+  release guides say when to build a draft release again, and name the rules of `stage`.
+- Testing: the smoke test always closes the emulator and starts it again without its snapshot, in a window you can see,
+  because one that has run for a while made steps fail.
 - The VS Code test tasks (`.vscode/tasks.json`) run the tests of every module again.
 - **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
   where to look. The first design plans are deleted; they stay in the git history.
@@ -293,7 +282,7 @@ workflow.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
   for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
   the package name to enter when you create the app. The store name is now just Prana, in all three languages.
-- Google Play: the store text also names malas, the volume keys, the screen staying on, and tablets and foldables, in all
+- Google Play: the store text also names malas, the screen staying on, and tablets and foldables, in all
   three languages.
 - Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
   reports, and no longer says that data never leaves the phone, since you can share it or back it up.
@@ -395,6 +384,8 @@ workflow.
   the Code Release steps are now in `docs/release/code-release.md`.
 
 ### Fixed
+- **Typing on a page:** the field you tap stays above the keyboard. Before, on Android, the note of a silence with thoughts
+  could be hidden while you typed it, with an empty gap above the keyboard.
 - A tap that completes a mala always vibrates for it, also when you correct or reset the count right after it. Before, the
   vibration could be lost.
 - Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick

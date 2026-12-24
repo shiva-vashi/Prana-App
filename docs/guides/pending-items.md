@@ -17,7 +17,7 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
     Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
-- [ ] **The database upgrade on Android 12.** The migrations that rebuild tables (`21.sqm`, `22.sqm`) were tried only on an
+- [ ] **The database upgrade on Android 12.** The migration that rebuilds two tables (`21.sqm`) was tried only on an
   Android 17 emulator. Android 12 has an older SQLite: install over an older version there, and check the counts and groups.
 - [ ] **Automated tests on iOS.** There are none. Put off, because the iOS app isn't urgent.
 
@@ -51,6 +51,9 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
 
 - [ ] **Decide whether `ios` blocks a merge.** `e2e` now does; the `ios` job isn't
   required yet.
+- [ ] **Build the release again.** The `v1.1.0` draft on GitHub was built before counting with the volume keys was removed,
+  so its `.aab` and notes still have it. Don't upload it. Merge `stage` into `main`, delete the draft and run App Release.
+- [ ] **Check the live privacy policy** after that merge: it should say 24 December 2026 and not name the volume keys.
 - [ ] **Publish on Google Play.** Follow the
   [guide](../release/google-play/publish-to-google-play.md), and settle two things first: the signing key, and whether
   Google wants an organization account (Step 1). **Don't release to users before the listing is live**: Share Prana and

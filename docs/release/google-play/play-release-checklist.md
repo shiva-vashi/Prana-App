@@ -11,9 +11,10 @@ which does the rest.
    following SemVer. `versionCode` is the App Release run number plus 1000, set automatically.
 3. Update [`CHANGELOG.md`](../../../CHANGELOG.md) (move items out of *Unreleased*).
 4. Merge that into `main` through a pull request, then run **Actions → App Release → Run workflow** with the version.
-   Under **Use workflow from**, choose `main` (or `stage` for a pre-release).
+   Under **Use workflow from**, choose `main` (or `stage` for a pre-release). Tick **draft** until the Play listing is live.
 5. App Release runs the full gate, builds the signed `.aab`, creates the
    `v*` tag, and publishes a GitHub Release with notes from `CHANGELOG.md` and the `.aab` attached.
+   A draft gets its tag only when you publish it.
 
 ## Pre-release gate (enforced by CI, verify before widening rollout)
 

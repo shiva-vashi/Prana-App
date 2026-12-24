@@ -216,6 +216,7 @@ $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 ```
 
 If it is slow or stuck, close it and start it afresh by adding `"-no-snapshot-load"` to the arguments. The app's data stays.
+The [smoke test](testing.md#emulator-smoke-test) always does that itself.
 
 ## 4. Verification checklist
 

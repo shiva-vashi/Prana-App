@@ -20,7 +20,7 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
 | Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
-| Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
+| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but the text of 24 December 2026 only shows once `stage` is merged into `main`. Check it then |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Phone and foldable screenshots | `docs/screenshots/`, listed in [store-listing.md](store-listing.md#alt-text-max-140-each) | ✅ |
 | Feature graphic | `docs/release/google-play/feature-graphic.png` | ✅ |
@@ -55,7 +55,7 @@ Don't choose "no health features" in the declaration to get around this. Breathe
 
 ## Step 2 — Put the privacy policy online (done)
 
-This is already set up. Only check that the page opens; the steps are here in case it ever has to be redone.
+This is already set up. Only check that the page opens and has the date of `docs/privacy-policy.md`; the steps are here in case it ever has to be redone.
 
 Google needs a public web link. This repo is public, so GitHub Pages can serve it straight from the `docs` folder:
 
@@ -91,7 +91,8 @@ The upload key proves future updates come from you.
 
 ## Step 4 — Build the release file (.aab)
 
-1. Merge the work into `main`.
+1. Merge the work into `main`. If **Releases** already has a draft of this version from before that merge, delete it: its
+   `.aab` is out of date.
 2. On GitHub, open **Actions → App Release → Run workflow**. Under **Use workflow from** choose **main**, enter version `1.1.0`, type **stable**, and tick **draft**.
 3. When it is done, open **Releases**, then the draft, and download `androidApp-release.aab`.
 

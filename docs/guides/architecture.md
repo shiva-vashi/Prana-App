@@ -123,7 +123,7 @@ Group links never carry counts or progress. Those leave the app only in a backup
 | Responsiveness | Reactive SQLDelight `Flow`s on an IO dispatcher; each screen renders a single `StateFlow` |
 
 Screens follow MVI: a State, Intents, a ViewModel with `onIntent`, and a stateless composable. Navigation
-Compose gives type-safe `@Serializable` routes. The [decision records](architecture.md) have the reasoning.
+Compose gives type-safe `@Serializable` routes. The [decision records](#decisions) have the reasoning.
 
 ## Building blocks
 
@@ -334,7 +334,7 @@ Build and app settings: [configuration reference](releasing.md).
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`22.sqm` so far).
+- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`21.sqm` so far).
 
 ### ADR-004: Layered modules with convention plugins
 
