@@ -286,6 +286,9 @@ workflow copies a version's section into its release notes.
   three languages.
 - Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
   reports, and no longer says that data never leaves the phone, since you can share it or back it up.
+- Google Play: the release notes are written for a first release on Google Play, and the Hindi and Telugu texts name
+  everything the English one does. The store text says that the phone's own backup can include your data, and that undo is
+  for a deleted or reset count.
 - The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 - The privacy policy in the app also says that the moments of tapped thoughts are stored, like the one online.

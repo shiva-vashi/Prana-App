@@ -34,7 +34,7 @@ GOALS AND GROUPS
 • Insights: a daily progress chart against the pace you need, and each count's share
 • Insights for each count: current and longest streak, best day and average
 • Share a group with family or friends as a link – they tap it to add the same group
-• Finished groups move to a Completed section
+• Finished counts and groups move to a Completed section
 
 MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
@@ -45,22 +45,22 @@ MADE FOR PRACTICE
 • Sankalpa: choose what to do every day and tick it off, for 21, 40, 108 or your own number of days, and see the days you kept
 • Home shows today's japa and malas, and what is left of your sankalpas
 • Shortcuts on Home to the counts, groups and pages you use most
-• A home screen widget that opens the parts you choose
+• A home screen widget that opens the parts you choose, and your shortcuts from Home
 • A lotus pond that grows with you: a flower for every mala, in four colours up to 108 million japa
 • Breathe: even breath, box breath or Om, with a calm circle to follow for 3, 5, 10 or your own number of minutes
-• Silence: sit until the bell, note your thoughts and see your calm over 30, 90 or 360 days
+• Silence: sit until the bell, tap when a thought comes, and see your calm over 30, 90 or 360 days
 • Gentle click sound and haptic feedback (each can be turned off)
 • Night mode, or follow your phone's theme
-• Optional reminders at the times and on the days you choose
+• Optional reminders at the times and on the days you choose, once or repeating through the day, also for a sankalpa
 • Sort by count, start date or name
 • Back up to a file and restore it, also on a new phone
 • In English, Hindi and Telugu
-• Confirm before deleting, with undo
+• Confirm before deleting, and undo for a deleted or reset count
 
 PRIVATE BY DESIGN
 • No account, no ads, no tracking
 • Works completely offline – no internet permission
-• Your data stays on your phone unless you share it or back it up
+• Your data stays on your phone unless you share it, back it up, or your phone's own backup includes it
 • Crash reports are sent only if you choose to send one
 
 HEALTH NOTE
@@ -112,10 +112,14 @@ Play Console asks for it next to each picture. Google recommends it, for people 
 
 ## Release notes (max 500)
 
-```
-New: Hindi and Telugu. Silence with a bell, Sankalpa for daily vows, a lotus pond that grows with your japa, a breathing and Om timer, reminders, counting with eyes closed, and Insights for each count. Also shortcuts on Home and a home screen widget.
+For 1.1.0, the first release on Google Play. Write new ones for each update, in all three languages.
 
-You can also back up to a file and restore it. Prana now needs Android 12 or newer.
+```
+The first release of Prana on Google Play.
+
+Count japa and malas, with goals, groups and insights. Keep a sankalpa, breathe with a calm circle, sit in silence until the bell, and watch a lotus pond grow with your japa. With reminders, backups, shortcuts on Home and a home screen widget, in English, Hindi and Telugu.
+
+Ideas or problems? Use More → Send feedback.
 ```
 
 ## Contact details
