@@ -19,22 +19,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home_light.png" width="220" alt="Home page with a tile for each section">
-  <img src="docs/screenshots/japa_list_light.png" width="220" alt="Japa list with a group and a count">
-  <img src="docs/screenshots/counter_dark.png" width="220" alt="Counter with the big + pad and malas, dark theme">
+  <img src="docs/screenshots/home/home.png" width="150" alt="Home page with a row of shortcuts and a tile for each section">
+  <img src="docs/screenshots/japa/list.png" width="150" alt="Japa list with a group and two counts">
+  <img src="docs/screenshots/japa/counter_dark.png" width="150" alt="Counter with the big + pad and malas, dark theme">
+  <img src="docs/screenshots/japa/eyes_closed.png" width="150" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
+  <img src="docs/screenshots/sankalpa/sankalpa.png" width="150" alt="A sankalpa on day 12 of 40, with its daily actions to tick">
 </p>
 <p align="center">
-  <img src="docs/screenshots/eyes_closed_dark.png" width="220" alt="Counting with eyes closed: a black screen with a hint to tap anywhere">
-  <img src="docs/screenshots/sankalpa_light.png" width="220" alt="A sankalpa on day 12 of 40, with its daily actions to tick">
-  <img src="docs/screenshots/lotus_light.png" width="220" alt="The lotus pond: red, yellow, blue and violet lotuses on clear water, with koi and lamps between them">
+  <img src="docs/screenshots/lotus/pond_full.png" width="150" alt="The lotus pond: red, yellow, blue and violet lotuses on clear water, with koi between them">
+  <img src="docs/screenshots/silence/running.png" width="150" alt="A silence counting down on a near-black screen">
+  <img src="docs/screenshots/silence/form.png" width="150" alt="After the bell: when thoughts came on a ring of beads, how many thoughts came and how often you tried to regain calm">
+  <img src="docs/screenshots/silence/insights.png" width="150" alt="Silence insights: thoughts per 10 minutes over 360 days, with streaks">
+  <img src="docs/screenshots/breathe/running.png" width="150" alt="Breathing timer with its guiding circle">
 </p>
 <p align="center">
-  <img src="docs/screenshots/silence_running.png" width="220" alt="A silence counting down on a near-black screen">
-  <img src="docs/screenshots/silence_form_light.png" width="220" alt="After the bell: how many thoughts came and how often you tried to regain calm">
-  <img src="docs/screenshots/silence_insights_light.png" width="220" alt="Silence insights: thoughts per 10 minutes over 360 days, with streaks">
-</p>
-<p align="center">
-  <img src="docs/screenshots/breathe_light.png" width="220" alt="Breathing timer with its guiding circle">
+  <img src="docs/screenshots/widget/small.png" width="250" alt="The widget at a small size: nine buttons in three rows">
+  <img src="docs/screenshots/widget/wide.png" width="250" alt="The widget across the screen: its buttons in two rows">
+  <img src="docs/screenshots/widget/large.png" width="250" alt="The widget at a large size, with room for the full names">
 </p>
 
 ## Features

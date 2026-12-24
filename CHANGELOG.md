@@ -98,6 +98,9 @@ workflow.
 - **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
   below it, where they left the pond only a strip.
 - The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
+- **Screenshots:** those of the README and of the Google Play listing show the new look, and are now together in
+  `docs/screenshots/`, in a folder for each feature. The phone ones have the size of a real phone (1080 × 2400), and the
+  README also shows the widget at three sizes.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
   for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
   the package name to enter when you create the app. The store name is now just Prana, in all three languages.

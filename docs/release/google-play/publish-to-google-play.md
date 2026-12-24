@@ -22,7 +22,8 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
 | Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
-| Phone and foldable screenshots + feature graphic | `docs/release/google-play/` | ✅ |
+| Phone and foldable screenshots | `docs/screenshots/`, listed in [store-listing.md](store-listing.md#alt-text-max-140-each) | ✅ |
+| Feature graphic | `docs/release/google-play/feature-graphic.png` | ✅ |
 | Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
 
 ---
@@ -183,7 +184,7 @@ Checked on 23 December 2026 against Google's [policy deadlines](https://support.
 | 1 February 2027 | Trader status declared | ⚠️ yours to answer (Step 6) |
 | 15 February 2027 | [Memory limits](https://support.google.com/googleplay/android-developer/answer/18852573), and optimized code in apps with more than 10 MB of it | ✅ 5 MB of code, optimized by R8. Memory is only measured once people use the app: see **Android vitals** |
 | April 2027 | [Layouts that fill every screen](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) and keep their place when it is turned or unfolded | ✅ checked in foldable and landscape sizes |
-| April 2027 | 3 foldable screenshots besides the phone ones | ✅ in `screenshots/foldable/` |
+| April 2027 | 3 foldable screenshots besides the phone ones | ✅ the `_foldable` ones in `docs/screenshots/` |
 | August 2027 | Target Android 17 (API 37) | ✅ |
 
 ## Common problems
