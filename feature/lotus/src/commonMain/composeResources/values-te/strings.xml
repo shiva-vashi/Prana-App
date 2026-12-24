@@ -8,14 +8,6 @@
     <string name="section_yellow">పసుపు</string>
     <string name="section_blue">నీలం</string>
     <string name="section_violet">ఊదా</string>
-    <string name="section_red_title">ఎరుపు · మూలాధార</string>
-    <string name="section_yellow_title">పసుపు · మణిపూర (నాభి)</string>
-    <string name="section_blue_title">నీలం · విశుద్ధ (కంఠం)</string>
-    <string name="section_violet_title">ఊదా · సహస్రార (శిరస్సు)</string>
-    <string name="section_red_meaning">ఆధారం, స్థిరత్వం</string>
-    <string name="section_yellow_meaning">శక్తి, సంకల్ప బలం</string>
-    <string name="section_blue_meaning">వ్యక్తీకరణ, సత్యం</string>
-    <string name="section_violet_meaning">చైతన్యం, స్పష్టత</string>
     <string name="pond_description">నాలుగు రంగుల కమలాలున్న కొలను. వికసించిన పూలు: ఎరుపు %1$s, పసుపు %2$s, నీలం %3$s, ఊదా %4$s. దీపాలు: %5$s.</string>
     <string name="pond_section_description">%1$s, వికసించిన పూలు: %2$s</string>
     <string name="pond_total">%1$s జపం</string>

@@ -70,7 +70,7 @@ private fun SectionCard(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val name = stringResource(section.texts.name)
+    val name = stringResource(section.label)
     val flowers = formatCount(growth.flowers(section))
     val description = stringResource(Res.string.pond_section_description, name, flowers)
     val surface = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -154,8 +154,7 @@ internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -
             Text(stringResource(Res.string.pond_next_red, formatCount(growth.japaLeft(PondSection.RED))))
             Hint(stringResource(Res.string.pond_hint))
         } else {
-            LinkTitle(stringResource(section.texts.title), MaterialTheme.typography.titleMedium)
-            Hint(stringResource(section.texts.meaning))
+            LinkTitle(stringResource(section.label), MaterialTheme.typography.titleMedium)
             NextFlower(section, growth)
             val notDrawn = growth.flowers(section) - growth.drawn(section)
             if (notDrawn > 0) Hint(stringResource(Res.string.pond_not_drawn, formatCount(notDrawn)))
@@ -181,12 +180,12 @@ private fun LinkTitle(text: String, style: TextStyle) {
 
 /** "Next flower: 89 japa to go" and, below it, "1 flower = 108 japa". */
 @Composable
-internal fun NextFlower(section: PondSection, growth: LotusGrowth) {
+private fun NextFlower(section: PondSection, growth: LotusGrowth) {
     Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
     Hint(stringResource(Res.string.pond_flower_worth, formatCount(section.japaPerFlower)))
 }
 
-private fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower - japaTowardsNext(section)
+internal fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower - japaTowardsNext(section)
 
 /** Also when the theme was chosen in the app and isn't the phone's. */
 @Composable

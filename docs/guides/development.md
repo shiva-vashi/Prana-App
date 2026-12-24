@@ -45,7 +45,7 @@ last_updated: 2026-12-23
 
 1. `data class FooState` and `sealed interface FooIntent`, next to the ViewModel, or in a `FooContract.kt` when they are long.
 2. `FooViewModel`: `StateFlow<FooState>` and `fun onIntent(intent: FooIntent)`. Keep an `Outcome.Failure` in the state, so the screen can show it.
-   Share the state with `WhilePageIsOpen` and save what the user types, as in [Presentation pattern](../architecture/08-cross-cutting.md#presentation-pattern).
+   Share the state with `WhilePageIsOpen` and save what the user types, as in [Presentation pattern](architecture.md#presentation-pattern).
 3. `FooScreen(state, onIntent)`: stateless composable.
 4. Register the ViewModel in the feature's Koin module and add a `@Serializable` route.
 
@@ -93,7 +93,36 @@ To add a language:
 SQLDelight generates code from `.sq` files on build. Users already have data, so
 every schema change needs two edits: the new shape in the `.sq` file, and the next
 numbered migration (`22.sqm` after `21.sqm`) in the same folder. Then add a case to
-`PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](../architecture/11-risks.md).
+`PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](architecture.md).
+
+## Adding to Home, the shortcuts and the widget
+
+- **Home tile:** add the route and one `HomeTile` in `AppNavHost`. Its `status`, such as today's japa, replaces its subtitle.
+- **Shortcut to a page:** add an `AppShortcut` to its feature's `ShortcutSource`, or write a source and bind it:
+  `singleOf(::MyShortcuts) bind ShortcutSource::class`. Its icon must be one of `PageIcons`, because the widget saves the icon's name.
+  A new kind of the user's own things, with ids from the database, also needs a `ShortcutTarget`.
+- **Widget section:** add it to `Shortcut` in the order of Home's tiles, with its `homeShortcutId`, its icon and label in
+  `ShortcutsWidget.kt` and its route in `AppNavHost`.
+
+`AppNavigationTest` fails when one of these is missing or doesn't match Home.
+
+## Public interfaces
+
+The code is the reference; its KDoc says what each function does.
+
+| What | Where |
+| --- | --- |
+| Repository interfaces and use cases | `:core:domain`. Every write returns `Outcome<T>` |
+| Shared UI pieces, icons, formatting, phone controls | `:core:designsystem`. Look here before you build a new one |
+| A feature's entry point | `NavGraphBuilder.<name>Section(…)` in the feature module |
+| What only the platform can do | `ReminderController`, `SilenceAlarm`, `BackupFilePicker`, `PlatformActions` |
+
+```kotlin
+val outcome = renameCount(id, "Gayatri 108")
+if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
+```
+
+`TodayProvider` gives the date once. Pages that stay open use `CurrentDay`, a flow that moves on at midnight.
 
 ## Code review checklist
 

@@ -41,6 +41,8 @@ import com.shivavashi.prana.feature.lotus.generated.resources.edit_label
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_limit
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_title
 import com.shivavashi.prana.feature.lotus.generated.resources.edit_undo
+import com.shivavashi.prana.feature.lotus.generated.resources.pond_flower_worth
+import com.shivavashi.prana.feature.lotus.generated.resources.pond_next
 import com.shivavashi.prana.feature.lotus.generated.resources.pond_total
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_added
 import com.shivavashi.prana.feature.lotus.generated.resources.summary_bloomed
@@ -127,17 +129,22 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
     ) {
         FlowerIcon(section, growth, Modifier.size(56.dp))
         Column {
-            Text(stringResource(section.texts.title), style = MaterialTheme.typography.titleMedium)
-            Hint(stringResource(section.texts.meaning))
+            Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium)
+            Hint(stringResource(Res.string.pond_flower_worth, formatCount(section.japaPerFlower)))
             Text(
                 stringResource(
                     Res.string.summary_bloomed,
                     formatCount(growth.flowers(section)),
                     formatCount(growth.japaInFlowers(section)),
                 ),
+                modifier = Modifier.padding(top = 8.dp),
             )
             GrowthBar(section, growth, Modifier.padding(vertical = 6.dp))
-            NextFlower(section, growth)
+            // Small enough for the longest number to stay on one line.
+            Text(
+                stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

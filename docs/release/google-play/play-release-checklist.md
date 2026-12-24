@@ -12,8 +12,8 @@ which does the rest.
 3. Update [`CHANGELOG.md`](../../../CHANGELOG.md) (move items out of *Unreleased*).
 4. Merge that into `main` through a pull request, then run **Actions → App Release → Run workflow** with the version.
    Under **Use workflow from**, choose `main` (or `stage` for a pre-release).
-5. App Release runs the full gate, builds the signed APK and `.aab`, creates the
-   `v*` tag, and publishes a GitHub Release with notes from `CHANGELOG.md` and both attached.
+5. App Release runs the full gate, builds the signed `.aab`, creates the
+   `v*` tag, and publishes a GitHub Release with notes from `CHANGELOG.md` and the `.aab` attached.
 
 ## Pre-release gate (enforced by CI, verify before widening rollout)
 

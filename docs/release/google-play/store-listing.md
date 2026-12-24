@@ -77,32 +77,35 @@ Questions or ideas? Use “Send feedback” in the app.
 |---|---|---|
 | App icon | 512 × 512, 32-bit PNG | `docs/release/google-play/play-icon-512.png` ✅ |
 | Feature graphic | 1024 × 500, 24-bit PNG | `docs/release/google-play/feature-graphic.png` ✅ |
-| Phone screenshots | 1080 × 1920, 24-bit PNG (Play takes 2–8) | `docs/release/google-play/screenshots/`, in the order of their numbers ✅ |
-| Foldable screenshots | 4:3 landscape, 10:16 portrait and 1:1, 24-bit PNG (Play takes 3–8) | `docs/release/google-play/screenshots/foldable/`, in the order of their numbers ✅ |
+| Phone screenshots | 1080 × 2400, 24-bit PNG (Play takes 2–8, at most 2.3 times as tall as wide) | `docs/screenshots/`: the first 8 in the table below, in that order ✅ |
+| Foldable screenshots | 4:3 landscape, 10:16 portrait and 1:1, 24-bit PNG (Play takes 3–8) | `docs/screenshots/`: the 4 `_foldable` ones in the table below, in that order ✅ |
 
 Google asks for foldable screenshots from April 2027, and takes them now. It wants at least one of each of the three shapes.
+
+The phone screenshots have the size of a real phone. Google only recommends an app in the places that show screenshots if at
+least four are 9:16 (1080 × 1920), so retake them at that size if that matters more.
 
 Keep the status bar of a screenshot clean: full Wi-Fi and battery, and no notification icons. Google asks for this.
 
 ### Alt text (max 140 each)
 
-Play Console asks for it next to each picture. Google recommends it, for people who use a screen reader.
+Play Console asks for it next to each picture. Google recommends it, for people who use a screen reader. The screenshots are in `docs/screenshots/`.
 
 | Picture | Alt text |
 |---|---|
 | Feature graphic | `White Om symbol in a ring of beads on orange, with the words Prana, Japa Counter. Simple. Private. Offline.` |
-| `1_counter.png` | `Japa counter showing 23,787 japa and 220 malas, above one large plus button.` |
-| `2_japa.png` | `List of japa counts and a group, each with a progress bar towards its goal.` |
-| `3_insights.png` | `Insights for one count: total, streaks, best day and a bar chart of daily japa.` |
-| `4_lotus.png` | `Pond with red, yellow and blue lotuses and koi, which grows with the japa counted.` |
-| `5_sankalpa.png` | `A sankalpa on day 12 of 40, with three daily actions to tick off.` |
-| `6_silence_insights.png` | `Silence insights: a chart of thoughts per 10 minutes over 360 days, with streaks.` |
-| `7_breathe.png` | `Breathing timer with a choice of even breath, box breath or Om chant, and its length.` |
-| `8_home.png` | `Home page with tiles for Japa, Sankalpa, Breathe, Silence, Lotus and More.` |
-| `foldable/1_lotus.png` | `Lotus pond on a wide screen, with the flowers of each colour counted beside it.` |
-| `foldable/2_counter.png` | `Japa counter on a folded screen: 23,787 of 54,000 japa above one large plus button.` |
-| `foldable/3_insights.png` | `Insights on a square screen: total, streaks, best day and a bar chart of daily japa.` |
-| `foldable/4_japa.png` | `List of japa counts and a group on a wide screen, each with a progress bar.` |
+| `japa/counter.png` | `Japa counter showing 23,787 japa and 220 malas, above one large plus button.` |
+| `japa/list.png` | `List of japa counts and a group, each with a progress bar towards its goal.` |
+| `japa/insights.png` | `Insights for one count: total, streaks, best day and a bar chart of daily japa.` |
+| `lotus/pond.png` | `Pond with red, yellow and blue lotuses and koi, which grows with the japa counted.` |
+| `sankalpa/sankalpa.png` | `A sankalpa on day 12 of 40, with three daily actions to tick off.` |
+| `silence/insights.png` | `Silence insights: a chart of thoughts per 10 minutes over 360 days, with streaks.` |
+| `breathe/setup.png` | `Breathing timer with a choice of even breath, box breath or Om chant, and its length.` |
+| `home/home.png` | `Home page with a row of shortcuts above tiles for Japa, Sankalpa, Breathe, Silence, Lotus and More.` |
+| `lotus/pond_foldable.png` | `Lotus pond on a wide screen, with the flowers of each colour counted beside it.` |
+| `japa/counter_foldable.png` | `Japa counter on a folded screen: 23,787 of 54,000 japa above one large plus button.` |
+| `japa/insights_foldable.png` | `Insights on a square screen: total, streaks, best day and a bar chart of daily japa.` |
+| `japa/list_foldable.png` | `List of japa counts and a group on a wide screen, each with a progress bar.` |
 
 ## Release notes (max 500)
 

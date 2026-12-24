@@ -2,7 +2,7 @@
 
 > **Planned.** You need a developer account of the right type (**settle this first, see Step 1**) and, for a personal account, a 14-day closed test with 12+ testers.
 >
-> **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
+> **Prana 1.0.0 was given out on GitHub and is on some phones, so decide about the key before Steps 3 and 7:**
 > - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one, and back it up first: GitHub's `KEYSTORE_BASE64` secret can't be read back.
 > - In Step 7, **Use Google-generated key** signs the Play app differently from the GitHub app. People who have the GitHub app then can't update to the Play one: they must back up, uninstall and restore. To avoid that, give Play App Signing the existing key instead. This is hard to change after the first release.
 
@@ -22,7 +22,8 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
 | Privacy policy text | `docs/privacy-policy.md` | ✅ online, checked on 23 December 2026 |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
-| Phone and foldable screenshots + feature graphic | `docs/release/google-play/` | ✅ |
+| Phone and foldable screenshots | `docs/screenshots/`, listed in [store-listing.md](store-listing.md#alt-text-max-140-each) | ✅ |
+| Feature graphic | `docs/release/google-play/feature-graphic.png` | ✅ |
 | Upload key | GitHub secrets, used by App Release | ⚠️ find your own copy and back it up (Step 3) |
 
 ---
@@ -98,7 +99,7 @@ Keep the release a draft until the Play listing is live: the app's **Share Prana
 
 > Always upload the file from App Release. It is signed with the upload key, and its version code is above 1000. A file built on your PC has version code 1, which Play refuses after a higher one.
 
-Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md)). It has the same package as the Play version but another key, so uninstall it before you install Prana from Play. That deletes its data: make a backup first.
+Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../guides/install-on-phone.md)). It has the same package as the Play version but another key, so uninstall it before you install Prana from Play. That deletes its data: make a backup first.
 
 ## Step 5 — Screenshots and the feature graphic (done)
 
@@ -134,6 +135,19 @@ These are ready, and listed in [store-listing.md](store-listing.md#graphics-chec
 **Data safety answers:**
 - *Does your app collect or share any of the required user data types?* → **No**
 - That is all. The questions about encryption and deletion only come after a Yes.
+- This holds while the app has no internet permission, analytics, crash vendor, accounts or sync. If one is added, change the form before shipping it.
+
+**Permissions**, if Google asks why. Update this list with each new one:
+
+| Permission | Why |
+|---|---|
+| `VIBRATE` | Haptics for taps, counting and breathing, and the bell of a silence |
+| `POST_NOTIFICATIONS` | The optional reminders and the bell of a silence; asked for only when one is turned on or started |
+| `RECEIVE_BOOT_COMPLETED` | Sets the reminders and the bell again after a restart |
+| `SCHEDULE_EXACT_ALARM` | The reminders and the bell on time; off until the user allows it. The restricted one is `USE_EXACT_ALARM`, which Prana doesn't use |
+
+The [health policy](https://support.google.com/googleplay/android-developer/answer/16679511) asks for a "not a medical device" note. It is in the store text and on
+the app's About page (`about_health`). Keep the two the same.
 
 **Package name:** 1.0.0 was given out on GitHub as `com.shivavashi.prana`, so Play Console may ask you to prove that you own its signing key. You then sign an APK with the 1.0.0 key and upload it, so keep that key even if Google makes a new one for Play. See [Google's guide](https://developer.android.com/developer-verification/guides/google-play-console).
 
@@ -159,7 +173,7 @@ After 14 days, Play Console unlocks **Apply for production**.
 
 1. Answer the short questions about your test.
 2. **Production → Create new release.** Add the same or a newer `.aab`.
-3. Choose a **staged rollout** (e.g. 20%), then **Start rollout**.
+3. Choose a **staged rollout** (e.g. 10%, then 50%), then **Start rollout**.
 4. Google reviews it, usually within a few days. 🎉 Your app is on the Play Store.
 5. Raise the rollout to 100% after a few days if there are no crashes (**Play Console → Quality → Android vitals**).
 
@@ -170,9 +184,15 @@ After 14 days, Play Console unlocks **Apply for production**.
 1. Make your changes, then raise the version in `gradle/libs.versions.toml`:
    - `appVersionName` → e.g. `1.1.1`
    - Leave `appVersionCode` alone. App Release sets a higher one by itself.
-2. Add a line to `CHANGELOG.md`.
-3. Merge to `main`, run App Release and download the `.aab` (Step 4).
-4. **Play Console → Production → Create new release**, upload, then roll out.
+2. In `CHANGELOG.md`, move the items out of *Unreleased* into the new version.
+3. Merge to `main`, run App Release and download the `.aab` (Step 4). It runs every check first.
+4. Try the release build on a phone, and check that the Data safety answers and the store text still fit.
+5. **Play Console → Internal testing**: upload it there first. Then promote it to **Production** with a staged rollout.
+
+Crash reports in Play are readable without an upload, because the `.aab` holds the R8 mapping.
+
+**Uploading automatically, later:** add a `PLAY_SERVICE_ACCOUNT_JSON` secret and a publish step (e.g. `r0adkll/upload-google-play`) to
+App Release for the `internal` track, and keep production behind a manual approval.
 
 ## Google's next deadlines
 
@@ -183,7 +203,7 @@ Checked on 23 December 2026 against Google's [policy deadlines](https://support.
 | 1 February 2027 | Trader status declared | ⚠️ yours to answer (Step 6) |
 | 15 February 2027 | [Memory limits](https://support.google.com/googleplay/android-developer/answer/18852573), and optimized code in apps with more than 10 MB of it | ✅ 5 MB of code, optimized by R8. Memory is only measured once people use the app: see **Android vitals** |
 | April 2027 | [Layouts that fill every screen](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) and keep their place when it is turned or unfolded | ✅ checked in foldable and landscape sizes |
-| April 2027 | 3 foldable screenshots besides the phone ones | ✅ in `screenshots/foldable/` |
+| April 2027 | 3 foldable screenshots besides the phone ones | ✅ the `_foldable` ones in `docs/screenshots/` |
 | August 2027 | Target Android 17 (API 37) | ✅ |
 
 ## Common problems

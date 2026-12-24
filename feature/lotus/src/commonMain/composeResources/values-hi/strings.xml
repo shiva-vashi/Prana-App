@@ -8,14 +8,6 @@
     <string name="section_yellow">पीला</string>
     <string name="section_blue">नीला</string>
     <string name="section_violet">बैंगनी</string>
-    <string name="section_red_title">लाल · मूलाधार</string>
-    <string name="section_yellow_title">पीला · मणिपूर (नाभि)</string>
-    <string name="section_blue_title">नीला · विशुद्ध (कंठ)</string>
-    <string name="section_violet_title">बैंगनी · सहस्रार (शिखर)</string>
-    <string name="section_red_meaning">आधार और स्थिरता</string>
-    <string name="section_yellow_meaning">शक्ति और संकल्प-बल</string>
-    <string name="section_blue_meaning">अभिव्यक्ति और सत्य</string>
-    <string name="section_violet_meaning">चेतना और स्पष्टता</string>
     <string name="pond_description">चार रंगों के कमलों वाला सरोवर। खिले फूल: लाल %1$s, पीले %2$s, नीले %3$s, बैंगनी %4$s। दीप: %5$s।</string>
     <string name="pond_section_description">%1$s, खिले फूल: %2$s</string>
     <string name="pond_total">%1$s जप</string>

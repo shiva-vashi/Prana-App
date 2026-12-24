@@ -40,6 +40,9 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- The VS Code test tasks (`.vscode/tasks.json`) run the tests of every module again.
+- **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
+  where to look. The first design plans are deleted; they stay in the git history.
 - **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
   the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
   three instead of `verify`, and now the emulator tests (`e2e`) too.
@@ -86,6 +89,8 @@ workflow.
   It leaves the app before a reminder's alarm, because Prana shows none while it is open.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
+- **Lotus pond:** the pond and its summary name only the four colours, without the chakras and what they stand for. In
+  the summary, what one flower is worth is now under the colour, and how far the next one is under its bar.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
 - **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
   "Growing: 19 of 108 japa".
@@ -96,6 +101,9 @@ workflow.
 - **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
   below it, where they left the pond only a strip.
 - The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
+- **Screenshots:** those of the README and of the Google Play listing show the new look, and are now together in
+  `docs/screenshots/`, in a folder for each feature. The phone ones have the size of a real phone (1080 × 2400), and the
+  README also shows the widget at three sizes.
 - Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
   for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
   the package name to enter when you create the app. The store name is now just Prana, in all three languages.
@@ -105,6 +113,9 @@ workflow.
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Removed
+- **The APK on GitHub:** App Release no longer builds or publishes `Prana.apk`, and the README and the page of shared group
+  links no longer offer it. The Android app will come from Google Play; App Release still makes the `.aab` for it.
+  The 1.0.0 releases and their tags are deleted from GitHub.
 - Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
   groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
   the id of a deleted one. New backup files leave both out, and older ones still restore.
@@ -198,7 +209,6 @@ workflow.
     or out, double-tap to zoom in on a spot, or tap
     "Whole pond" to see all of it. Screen readers get "Zoom in" and "Zoom out" as actions.
   - Tap a colour's card to see only its flowers, and again, or "All flowers", to see all of them.
-    The colours stand for four chakras.
   - Each colour's card has a bar for its next flower. Its flower is faint until the first
     one has bloomed.
   - What grew since the last look is shown once. A tap skips it, and with "Remove
@@ -615,5 +625,5 @@ First public release.
   crash/analytics interfaces, baseline profile, and secret scanning.
 
 [Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.1.0...main
-[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/shiva-vashi/Prana-App/releases/tag/v1.0.0
+[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/fb2c3c236ffbdfb5d8e6262e3bb66f25881895df...v1.1.0
+[1.0.0]: https://github.com/shiva-vashi/Prana-App/tree/fb2c3c236ffbdfb5d8e6262e3bb66f25881895df
