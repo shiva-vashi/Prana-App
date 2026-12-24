@@ -48,6 +48,7 @@
     <string name="settings_click_sound">क्लिक की आवाज़</string>
     <string name="settings_haptics">कंपन</string>
     <string name="settings_keep_screen_on">गिनते समय स्क्रीन चालू रखें</string>
+    <string name="settings_eyes_closed">आँखें बंद करके गिनने का बटन दिखाएँ</string>
     <string name="settings_theme">थीम</string>
     <string name="theme_system">फ़ोन की सेटिंग</string>
     <string name="theme_light">हल्की</string>

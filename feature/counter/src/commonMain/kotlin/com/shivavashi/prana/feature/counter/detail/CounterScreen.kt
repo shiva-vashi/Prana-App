@@ -15,11 +15,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -44,7 +42,6 @@ import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
 import com.shivavashi.prana.feature.counter.generated.resources.counter_reset
-import com.shivavashi.prana.feature.counter.generated.resources.eyes_closed_open
 import com.shivavashi.prana.feature.counter.generated.resources.group_action_insights
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.groups.CountGroupsDialog
@@ -155,15 +152,6 @@ fun CounterScreen(
                 GroupLines(state.memberGroups)
                 if (count.isCompleted) CompletedBanner()
                 Box(Modifier.weight(1f)) { CounterBody(count, state, onIntent) }
-                if (state.canCountEyesClosed) {
-                    TextButton(
-                        onClick = { onIntent(CounterIntent.OpenEyesClosed) },
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .padding(bottom = 8.dp)
-                            .testTag(TestTags.EYES_CLOSED_OPEN),
-                    ) { Text(stringResource(Res.string.eyes_closed_open)) }
-                }
             }
         }
     }

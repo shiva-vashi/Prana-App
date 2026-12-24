@@ -120,6 +120,20 @@ object PranaIcons {
         }
     }
 
+    /** A closed eye: a lid with four lashes. */
+    val EyesClosed: ImageVector by lazy {
+        icon("EyesClosed") {
+            stroke {
+                moveTo(3f, 8f)
+                quadTo(12f, 18f, 21f, 8f)
+                line(6f, 10.8f, 4f, 13.2f)
+                line(10f, 12.8f, 9.3f, 16f)
+                line(14f, 12.8f, 14.7f, 16f)
+                line(18f, 10.8f, 20f, 13.2f)
+            }
+        }
+    }
+
     /** A gear: a ring with eight teeth. */
     val Settings: ImageVector by lazy {
         icon("Settings") {

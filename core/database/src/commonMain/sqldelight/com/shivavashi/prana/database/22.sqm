@@ -1,0 +1,2 @@
+-- Migration v22 -> v23: whether the counter shows the button for eyes-closed counting.
+ALTER TABLE counterSettingsEntity ADD COLUMN showEyesClosed INTEGER NOT NULL DEFAULT 1;

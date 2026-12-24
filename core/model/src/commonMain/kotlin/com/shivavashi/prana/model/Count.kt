@@ -71,6 +71,8 @@ data class CounterSettings(
     val keepScreenOn: Boolean = true,
     /** Show the chosen shortcuts at the top of Home. */
     val showShortcuts: Boolean = true,
+    /** Show the button for eyes-closed counting on the counters. */
+    val showEyesClosed: Boolean = true,
 )
 
 /** Sorts counts by [option]; ties fall back to newest first. */

@@ -53,6 +53,7 @@ class PranaIconsTest {
         PranaIcons.Close,
         PranaIcons.Sort,
         PranaIcons.Reset,
+        PranaIcons.EyesClosed,
         PranaIcons.Settings,
     )
 

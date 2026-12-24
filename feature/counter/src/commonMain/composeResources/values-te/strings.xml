@@ -48,6 +48,7 @@
     <string name="settings_click_sound">క్లిక్ శబ్దం</string>
     <string name="settings_haptics">వైబ్రేషన్</string>
     <string name="settings_keep_screen_on">లెక్కించేటప్పుడు స్క్రీన్ ఆన్‌లో ఉంచండి</string>
+    <string name="settings_eyes_closed">కళ్లు మూసుకుని లెక్కించే బటన్ చూపించండి</string>
     <string name="settings_theme">థీమ్</string>
     <string name="theme_system">ఫోన్ సెట్టింగ్</string>
     <string name="theme_light">లైట్</string>

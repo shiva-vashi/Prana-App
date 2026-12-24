@@ -69,6 +69,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.counter_over
 import com.shivavashi.prana.feature.counter.generated.resources.counter_remove_one
 import com.shivavashi.prana.feature.counter.generated.resources.counter_set_goal
 import com.shivavashi.prana.feature.counter.generated.resources.counter_undo_one
+import com.shivavashi.prana.feature.counter.generated.resources.eyes_closed_open
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.MALA_BEADS
 import org.jetbrains.compose.resources.pluralStringResource
@@ -94,6 +95,10 @@ internal fun BigButtonLayout(count: Count, state: CounterState, onIntent: (Count
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(12.dp))
+            if (state.showsEyesClosedButton) {
+                EyesClosedButton(onIntent)
+                Spacer(Modifier.width(12.dp))
+            }
             CounterTapControls {
                 CounterButton(
                     onClick = {
@@ -141,6 +146,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
                 countDown = false,
                 onEdit = { onIntent(CounterIntent.OpenDialog(CounterDialog.EditCount)) },
             )
+            if (state.showsEyesClosedButton) EyesClosedButton(onIntent, Modifier.align(Alignment.TopEnd))
         }
         CounterTapControls {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
@@ -176,7 +182,21 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
     }
 }
 
-/** The − and + buttons: a card with the sign in the main colour. */
+/** Opens eyes-closed counting. At the top, away from the + that is tapped without looking. */
+@Composable
+private fun EyesClosedButton(onIntent: (CounterIntent) -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(Res.string.eyes_closed_open)
+    CounterButton(
+        onClick = { onIntent(CounterIntent.OpenEyesClosed) },
+        enabled = true,
+        modifier = modifier
+            .size(width = 56.dp, height = 48.dp)
+            .testTag(TestTags.EYES_CLOSED_OPEN)
+            .semantics { contentDescription = label },
+    ) { Icon(PranaIcons.EyesClosed, contentDescription = null, Modifier.size(28.dp)) }
+}
+
+/** The −, + and eyes-closed buttons: a card with the sign in the main colour. */
 @Composable
 private fun CounterButton(
     onClick: () -> Unit,

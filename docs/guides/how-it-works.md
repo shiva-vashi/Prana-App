@@ -43,6 +43,7 @@ sequenceDiagram
 - **Eyes-closed counting** is a state of the same page and ViewModel (`CounterState.isEyesClosed`): tap adds one,
   swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions. Locking the phone or
   leaving the app also ends it (`ON_STOP` in `CounterHost`), so the user comes back to the normal counter.
+  Its button is at the top, away from the big +; `showEyesClosed` in the settings hides it on every counter.
 
 ## Completing counts
 

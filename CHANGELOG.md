@@ -7,7 +7,14 @@ workflow copies a version's section into its release notes.
 
 ## [Unreleased]
 
+### Added
+- **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
+  Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
+  version 10. Older files still restore.
+
 ### Changed
+- The button to count with eyes closed is now a closed eye at the top of the counter, next to the − (in Classic, in the
+  corner). Under the big + it was easy to tap by mistake.
 - A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
   every day, and the day the target was reached isn't stored.
 - Counting with eyes closed ends when the phone is locked or the app is left. You come back to the normal counter, with

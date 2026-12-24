@@ -58,6 +58,7 @@ erDiagram
         TEXT themeMode
         INTEGER keepScreenOn
         INTEGER showShortcuts
+        INTEGER showEyesClosed
     }
     lastCountedEntity {
         INTEGER id PK "always 0"
@@ -184,13 +185,13 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `9` |
+| `format`, `version` | `"prana-backup"`, `10` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
 | `members` | `groupId`, `countId` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
-| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts` |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts`, `showEyesClosed` |
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
@@ -217,8 +218,9 @@ and widget choices that still wait for a widget.
 | 7 | `shortcuts` | The phone's own stay, except those to a count, group or sankalpa |
 | 8 | `widgets` | The phone's widgets stay as they are |
 | 9 | No `collapsed` of a group or `baseline` of a membership | Older files must have them; they are left out when reading |
+| 10 | `showEyesClosed` in `settings` | `true` |
 
-`taps`, `keepScreenOn` and `showShortcuts` may be missing; the last two default to `true`. Files saved before the
+`taps`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to `true`. Files saved before the
 volume keys stopped counting also have `volumeKeys` in `settings`; it is accepted and ignored.
 
 **A file is rejected**, and nothing changes, if it:

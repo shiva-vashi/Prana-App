@@ -38,6 +38,7 @@ private fun CounterSettingsEntity.toDomain() = CounterSettings(
     theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
     keepScreenOn = keepScreenOn != 0L,
     showShortcuts = showShortcuts != 0L,
+    showEyesClosed = showEyesClosed != 0L,
 )
 
 internal fun CounterSettingsQueries.save(settings: CounterSettings) {
@@ -50,5 +51,6 @@ internal fun CounterSettingsQueries.save(settings: CounterSettings) {
         themeMode = settings.theme.name,
         keepScreenOn = settings.keepScreenOn.toLong(),
         showShortcuts = settings.showShortcuts.toLong(),
+        showEyesClosed = settings.showEyesClosed.toLong(),
     )
 }

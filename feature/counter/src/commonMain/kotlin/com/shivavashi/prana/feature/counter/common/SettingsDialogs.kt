@@ -37,6 +37,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.action_save
 import com.shivavashi.prana.feature.counter.generated.resources.settings_click_sound
 import com.shivavashi.prana.feature.counter.generated.resources.settings_default_value
 import com.shivavashi.prana.feature.counter.generated.resources.settings_defaults_hint
+import com.shivavashi.prana.feature.counter.generated.resources.settings_eyes_closed
 import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_or_none
 import com.shivavashi.prana.feature.counter.generated.resources.settings_goal_required
 import com.shivavashi.prana.feature.counter.generated.resources.settings_haptics
@@ -59,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Global defaults (view, click sound, haptics), keeping the screen on,
- * and the theme. [onSave] gets [settings] with the changes.
+ * the eyes-closed button and the theme. [onSave] gets [settings] with the changes.
  */
 @Composable
 internal fun GlobalSettingsDialog(
@@ -111,6 +112,13 @@ fun GlobalSettingsFields(settings: CounterSettings, onChange: ((CounterSettings)
                 settings.keepScreenOn,
                 TestTags.KEEP_SCREEN_ON_SWITCH,
             ) { on -> onChange { it.copy(keepScreenOn = on) } }
+        },
+        {
+            SwitchRow(
+                stringResource(Res.string.settings_eyes_closed),
+                settings.showEyesClosed,
+                TestTags.EYES_CLOSED_SWITCH,
+            ) { on -> onChange { it.copy(showEyesClosed = on) } }
         },
     )
     Spacer(Modifier.height(12.dp))
