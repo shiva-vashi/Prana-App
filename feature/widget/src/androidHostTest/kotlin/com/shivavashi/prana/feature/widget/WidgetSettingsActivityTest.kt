@@ -5,6 +5,7 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -71,7 +72,19 @@ class WidgetSettingsActivityTest {
     private fun ComposeUiTest.row(shortcut: Shortcut) = onNodeWithTag(WidgetTags.shortcut(shortcut))
 
     private fun ComposeUiTest.click(tag: String) {
-        onNodeWithTag(tag).performScrollTo().performClick()
+        onNodeWithTag(tag).apply { if (tag !in alwaysOnScreen) performScrollTo() }.performClick()
+    }
+
+    private val alwaysOnScreen = setOf(WidgetTags.SAVE, WidgetTags.CANCEL)
+
+    private val homeRow = OrderListTags.ROW_PREFIX + "HOME"
+
+    private fun orderRow(shortcut: Shortcut) = OrderListTags.ROW_PREFIX + shortcut.name
+
+    /** As a screen reader does. */
+    private fun ComposeUiTest.moveUp(tag: String) {
+        val actions = onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        runOnIdle { actions.first { it.label.endsWith(" up") }.action() }
     }
 
     @Test
@@ -127,50 +140,70 @@ class WidgetSettingsActivityTest {
         home.value = listOf(onHome("silence"), onHome("breathe:OM"))
         val id = placedWidget()
         val note = context.getString(R.string.widget_already_in_home)
-        val orderHint = context.getString(R.string.widget_order_covered)
         open(id).use {
             row(Shortcut.SILENCE).assertTextEquals("Silence")
-            onNodeWithText(orderHint).assertDoesNotExist()
+            onNodeWithTag(orderRow(Shortcut.SILENCE)).assertExists()
 
             click(WidgetTags.HOME_SHORTCUTS)
             row(Shortcut.SILENCE).assertIsOn().assertTextEquals("Silence", note)
             row(Shortcut.BREATHE).assertTextEquals("Breathe")
-            onNodeWithText(orderHint).assertExists()
+            onNodeWithTag(orderRow(Shortcut.SILENCE)).assertDoesNotExist()
 
-            click(WidgetTags.HOME_SHORTCUTS)
+            click(homeRow)
             row(Shortcut.SILENCE).assertTextEquals("Silence")
-            onNodeWithText(orderHint).assertDoesNotExist()
+            onNodeWithTag(orderRow(Shortcut.SILENCE)).assertExists()
 
             click(WidgetTags.HOME_SHORTCUTS)
             click(WidgetTags.SAVE)
         }
-        val expected = WidgetChoice(WidgetChoices.DEFAULT.sections, hasHomeShortcuts = true)
+        val expected = WidgetChoice(WidgetChoices.DEFAULT.sections, hasHomeShortcuts = true, homeShortcutsAt = 3)
         assertEquals(expected, WidgetChoices(context)[id])
     }
 
     @Test
-    fun theOrderHint_isOnlyThereForATickedSection() = runEmptyComposeUiTest {
+    fun thePrivacyNote_isThereWhileHomesShortcutsAreTicked() = runEmptyComposeUiTest {
         home.value = listOf(onHome("lotus"))
         val note = context.getString(R.string.widget_already_in_home)
+        val privacy = context.getString(R.string.widget_home_shortcuts_hint)
         open(placedWidget()).use {
+            onNodeWithText(privacy).assertDoesNotExist()
             click(WidgetTags.HOME_SHORTCUTS)
             row(Shortcut.LOTUS).assertIsOff().assertTextEquals("Lotus", note)
-            onNodeWithText(context.getString(R.string.widget_order_covered)).assertDoesNotExist()
+            onNodeWithText(privacy).assertExists()
         }
     }
 
     @Test
-    fun theOrder_isKept_andOneSectionAloneHasNone() = runEmptyComposeUiTest {
+    fun homesShortcuts_moveAmongTheSections_andAHiddenOneKeepsItsPlace() = runEmptyComposeUiTest {
+        home.value = listOf(onHome("silence"))
         val id = placedWidget()
         open(id).use {
-            click(OrderListTags.UP_PREFIX + Shortcut.SILENCE.name)
+            click(WidgetTags.HOME_SHORTCUTS)
+            // Above Breathe. Silence isn't in the list, and stays third.
+            moveUp(homeRow)
+            click(WidgetTags.SAVE)
+        }
+        val sections = listOf(Shortcut.JAPA, Shortcut.SILENCE, Shortcut.BREATHE)
+        val expected = WidgetChoice(sections, hasHomeShortcuts = true, homeShortcutsAt = 1)
+        assertEquals(expected, WidgetChoices(context)[id])
+        open(id).use {
+            click(homeRow)
+            onNodeWithTag(orderRow(Shortcut.SILENCE)).assertExists()
+        }
+    }
+
+    @Test
+    fun theOrder_isKept_andATapInItTakesASectionAway() = runEmptyComposeUiTest {
+        val id = placedWidget()
+        open(id).use {
+            moveUp(orderRow(Shortcut.SILENCE))
             click(WidgetTags.SAVE)
         }
         assertEquals(listOf(Shortcut.JAPA, Shortcut.SILENCE, Shortcut.BREATHE), WidgetChoices(context)[id].sections)
         open(id).use {
-            click(WidgetTags.shortcut(Shortcut.JAPA))
-            click(WidgetTags.shortcut(Shortcut.SILENCE))
-            onNodeWithTag(OrderListTags.UP_PREFIX + Shortcut.BREATHE.name).assertDoesNotExist()
+            click(orderRow(Shortcut.SILENCE))
+            row(Shortcut.SILENCE).assertIsOff()
+            onNodeWithTag(orderRow(Shortcut.SILENCE)).assertDoesNotExist()
         }
     }
 

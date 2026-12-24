@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.widget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -42,9 +43,13 @@ internal object WidgetTags {
     fun shortcut(shortcut: Shortcut) = "widget_shortcut_${shortcut.name}"
 }
 
+/** Beside the names of [Shortcut] in the order. */
+private const val HOME_ID = "HOME"
+
 /**
- * A checkbox for Home's shortcuts and one for each section, above the order of the sections. At least one must stay
- * ticked to save. A section that Home's shortcuts, with these [homeIds], already open says so while they are ticked.
+ * What is on the widget, to put in order, above everything that can be there. At least one must stay ticked to save.
+ * Null stands for Home's shortcuts. A section that they already open, with these [homeIds], says so while they are
+ * ticked, and has no place of its own in the order.
  */
 @Composable
 internal fun WidgetSettingsScreen(
@@ -53,54 +58,76 @@ internal fun WidgetSettingsScreen(
     onSave: (WidgetChoice) -> Unit,
     onCancel: () -> Unit,
 ) {
-    var chosen by rememberSaveable { mutableStateOf(initial.sections) }
-    var hasHomeShortcuts by rememberSaveable { mutableStateOf(initial.hasHomeShortcuts) }
-    val choice = WidgetChoice(chosen, hasHomeShortcuts)
-    val covered = if (hasHomeShortcuts) Shortcut.entries.filter { it.isCoveredBy(homeIds) } else emptyList()
+    var chosen by rememberSaveable { mutableStateOf(initial.toButtons()) }
+    val covered = if (null in chosen) Shortcut.entries.filter { it.isCoveredBy(homeIds) } else emptyList()
+    val choose = { button: Shortcut?, isChosen: Boolean ->
+        chosen = if (isChosen) chosen + button else chosen - button
+    }
     PageScaffold(stringResource(R.string.widget_settings_title), onBack = onCancel) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
-            val home = stringResource(R.string.widget_home_shortcuts)
-            RowGroup({
-                ChoiceRow(PageIcons.Shortcuts, home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) {
-                    hasHomeShortcuts = it
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
+                val shown = chosen.filterNot { it in covered }
+                SectionHeader(stringResource(R.string.widget_order))
+                OrderList(
+                    shown.map { OrderItem(it?.name ?: HOME_ID, it.buttonIcon, it.buttonName()) },
+                    onMove = { id, to -> chosen = chosen.withMovedAmong(shown, buttonOf(id), to) },
+                    onRemove = { choose(buttonOf(it), false) },
+                )
+                if (null in chosen) {
+                    SmallHint(
+                        stringResource(R.string.widget_home_shortcuts_hint),
+                        Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp),
+                    )
                 }
-            })
-            SmallHint(
-                stringResource(R.string.widget_home_shortcuts_hint),
-                Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 16.dp),
-            )
-            val sections = Shortcut.entries.map<_, @Composable () -> Unit> { shortcut ->
-                {
-                    val tag = WidgetTags.shortcut(shortcut)
-                    val note = if (shortcut in covered) stringResource(R.string.widget_already_in_home) else null
-                    ChoiceRow(shortcut.icon, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
-                        chosen = if (checked) chosen + shortcut else chosen - shortcut
+                SectionHeader(stringResource(R.string.widget_add))
+                val choices = (listOf(null) + Shortcut.entries).map<_, @Composable () -> Unit> { button ->
+                    {
+                        val tag = button?.let(WidgetTags::shortcut) ?: WidgetTags.HOME_SHORTCUTS
+                        val note = if (button in covered) stringResource(R.string.widget_already_in_home) else null
+                        ChoiceRow(button.buttonIcon, button.buttonName(), tag, button in chosen, note) {
+                            choose(button, it)
+                        }
                     }
                 }
+                RowGroup(choices)
             }
-            RowGroup(sections)
-            if (chosen.size > 1) {
-                SectionHeader(stringResource(R.string.widget_order))
-                if (chosen.any { it in covered }) SmallHint(stringResource(R.string.widget_order_covered))
-                OrderList(
-                    chosen.map { OrderItem(it.name, it.icon, stringResource(it.label)) },
-                    onMove = { name, to -> chosen = chosen.withMoved(Shortcut.valueOf(name), to) },
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-            ) {
-                TextButton(onClick = onCancel, modifier = Modifier.testTag(WidgetTags.CANCEL)) {
-                    Text(stringResource(R.string.widget_cancel))
-                }
-                PrimaryButton(
-                    onClick = { onSave(choice) },
-                    enabled = !choice.isEmpty,
-                    modifier = Modifier.testTag(WidgetTags.SAVE),
-                ) { Text(stringResource(R.string.widget_save)) }
-            }
+            SaveRow(isEnabled = chosen.isNotEmpty(), onSave = { onSave(chosen.toChoice()) }, onCancel)
+        }
+    }
+}
+
+private fun WidgetChoice.toButtons(): List<Shortcut?> =
+    if (hasHomeShortcuts) sections.take(homeShortcutsAt) + null + sections.drop(homeShortcutsAt) else sections
+
+private fun List<Shortcut?>.toChoice() =
+    WidgetChoice(filterNotNull(), hasHomeShortcuts = null in this, homeShortcutsAt = indexOf(null).coerceAtLeast(0))
+
+/** Moves [button] to the index [to] of those that are [shown]; the others keep their places. */
+private fun List<Shortcut?>.withMovedAmong(shown: List<Shortcut?>, button: Shortcut?, to: Int): List<Shortcut?> {
+    val moved = shown.withMoved(button, to).iterator()
+    return map { if (it in shown) moved.next() else it }
+}
+
+private fun buttonOf(id: String): Shortcut? = Shortcut.entries.find { it.name == id }
+
+private val Shortcut?.buttonIcon: ImageVector get() = this?.icon ?: PageIcons.Shortcuts
+
+@Composable
+private fun Shortcut?.buttonName(): String = stringResource(this?.label ?: R.string.widget_home_shortcuts)
+
+/** Stays at the bottom while the page scrolls. */
+@Composable
+private fun SaveRow(isEnabled: Boolean, onSave: () -> Unit, onCancel: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        TextButton(onClick = onCancel, modifier = Modifier.testTag(WidgetTags.CANCEL)) {
+            Text(stringResource(R.string.widget_cancel))
+        }
+        PrimaryButton(onClick = onSave, enabled = isEnabled, modifier = Modifier.testTag(WidgetTags.SAVE)) {
+            Text(stringResource(R.string.widget_save))
         }
     }
 }

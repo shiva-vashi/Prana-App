@@ -14,6 +14,12 @@ workflow copies a version's section into its release notes.
 - **Undo** after a reminder is removed.
 
 ### Changed
+- **Edit shortcuts and Widget buttons** have the same layout: what you chose is on top, with a tick that takes it
+  away, and everything you can add is below. Rows are put in order by dragging; the arrows are gone, and screen readers
+  have "Move up" and "Move down" actions instead. The shortcuts page says how many of the five are chosen, and **Save**
+  and **Cancel** stay at the bottom of the widget's page.
+- **Widget:** Home's shortcuts can be moved among the other buttons; until now they always came first. Placed widgets keep
+  their order. Backup files hold the place, in version 11; older files still restore.
 - **Reminders page:** each reminder is one short row with its time, its days and a switch. Tapping it opens the choices,
   and **Save** or **Cancel** ends them; until now every tap was saved at once. A + at the top adds one, as on the Japa
   page. The note that reminders can be late shows only when one is on.

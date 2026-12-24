@@ -44,9 +44,9 @@ internal object BackupFormat {
      * 2 added `vows` and `lotusCarried`, 3 added `lotusAdded`, 4 made `vows` lists of actions ([BackupVow]),
      * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
      * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]),
-     * 10 added `showEyesClosed` to `settings`.
+     * 10 added `showEyesClosed` to `settings`, 11 added `homeShortcutsAt` to `widgets`.
      */
-    const val VERSION = 10
+    const val VERSION = 11
     private const val FIRST_WITH_ACTIONS = 4
     private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
@@ -144,7 +144,7 @@ internal object BackupFormat {
         breath = breath?.let { BackupBreath(it.pattern, it.boxSeconds, it.omSeconds, it.minutes) },
         lastCountedId = lastCountedId,
         shortcuts = shortcuts,
-        widgets = widgets.map { BackupWidget(it.sections, it.hasHomeShortcuts) },
+        widgets = widgets.map { BackupWidget(it.sections, it.hasHomeShortcuts, it.homeShortcutsAt) },
     )
 
     /** Only for saved sessions, which have every answer. */
@@ -312,7 +312,8 @@ internal object BackupFormat {
     private fun BackupWidget.toDomain(): WidgetButtons {
         require(homeShortcuts || sections.isNotEmpty())
         require(sections.size <= MAX_SECTIONS && sections.requireUnique().all(SHORTCUT_NAME::matches))
-        return WidgetButtons(sections, homeShortcuts)
+        require(homeShortcutsAt in 0..(if (homeShortcuts) sections.size else 0))
+        return WidgetButtons(sections, homeShortcuts, homeShortcutsAt)
     }
 
     private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
@@ -466,4 +467,9 @@ internal data class BackupSilence(
 internal data class BackupBreath(val pattern: String, val boxSeconds: Int, val omSeconds: Int, val minutes: Double)
 
 @Serializable
-internal data class BackupWidget(val sections: List<String>, val homeShortcuts: Boolean)
+internal data class BackupWidget(
+    val sections: List<String>,
+    val homeShortcuts: Boolean,
+    /** Missing in files before version 11, where Home's shortcuts always came first. */
+    val homeShortcutsAt: Int = 0,
+)

@@ -145,11 +145,21 @@ class AndroidWidgetButtonsRepositoryTest {
         assertEquals(listOf(mixed, unknown), repository.placed())
     }
 
-    /** It is the widget's own word for Home's shortcuts, which can show the names of the user's counts. */
+    @Test
+    fun homesShortcuts_keepTheirPlace_alsoAfterANameThisVersionDoesNotKnow() {
+        val id = addWidget()
+        val between = WidgetButtons(listOf("LATER_PAGE", "LOTUS", "JAPA"), hasHomeShortcuts = true, homeShortcutsAt = 2)
+        repository.restore(listOf(between))
+        assertEquals(listOf(between), repository.placed())
+        assertEquals(WidgetChoice(listOf(Shortcut.LOTUS, Shortcut.JAPA), true, homeShortcutsAt = 1), choices[id])
+    }
+
+    /** They are the widget's own words for Home's shortcuts, which can show the names of the user's counts. */
     @Test
     fun aSectionNamedLikeHomesShortcuts_doesNotTurnThemOn() {
         val id = addWidget()
-        repository.restore(listOf(WidgetButtons(listOf("HOME_SHORTCUTS"), hasHomeShortcuts = false)))
+        val names = listOf("HOME_SHORTCUTS", "HOME_SHORTCUTS_HERE")
+        repository.restore(listOf(WidgetButtons(names, hasHomeShortcuts = false)))
         assertEquals(WidgetChoices.DEFAULT, choices[id])
         assertEquals(listOf(default), repository.placed())
     }

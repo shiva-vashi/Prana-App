@@ -4,9 +4,10 @@
     <string name="shortcuts_title">Shortcuts</string>
     <!-- Screen readers say it for touching and holding a shortcut on Home. -->
     <string name="shortcuts_edit">Edit shortcuts</string>
-    <string name="shortcuts_hint">Choose up to %1$s for Home.</string>
-    <string name="shortcuts_order">On Home, in this order</string>
+    <string name="shortcuts_order">On Home · %1$s of %2$s</string>
     <string name="shortcuts_none">None chosen yet.</string>
+    <string name="shortcuts_add">Add</string>
+    <string name="shortcuts_full">Remove one to add another.</string>
     <string name="shortcuts_more">More</string>
     <!-- The heading of a group, such as Japa, and how many of its shortcuts are on Home. -->
     <string name="shortcuts_group_chosen">%1$s · %2$s chosen</string>
