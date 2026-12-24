@@ -40,6 +40,9 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
+  the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
+  three instead of `verify`, and now the emulator tests (`e2e`) too.
 - **New look:** the whole app has a cleaner look, the same on every phone. Pages are light grey with white cards, or black
   with dark grey cards at night, instead of sand and lilac. Buttons, links and progress are blue instead of orange, and
   what can't be taken back is red. Home, Japa, More and Settings have a large title, the other pages theirs in the

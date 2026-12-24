@@ -21,7 +21,7 @@ command installs the toolchain and builds the app.
 1. Branch from `main`.
 2. Follow the module and MVI patterns in the [development guide](docs/guides/development.md).
 3. Add or update tests ([testing guide](docs/guides/testing.md)).
-4. Run the checks of the required `verify` job:
+4. Run the checks of the required `static`, `tests` and `lint` jobs (for `e2e`, see the [testing guide](docs/guides/testing.md)):
 
    ```powershell
    .\gradlew.bat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest :koverVerify :androidApp:lintDebug
@@ -34,7 +34,7 @@ command installs the toolchain and builds the app.
 - Use a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 - Keep PRs focused; explain the why.
 - All PR checks must pass (required checks):
-  `verify` and `review / Dependency Review`.
+  `static`, `tests`, `lint`, `e2e` and `review / Dependency Review`.
 
 ## Coding standards
 

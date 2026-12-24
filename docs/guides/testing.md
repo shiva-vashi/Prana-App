@@ -209,7 +209,7 @@ OS therefore verify on any other, while a real UI change still fails.
 To update baselines after an intended UI change, run the **Record screenshots**
 workflow (`.github/workflows/record-screenshots.yml`) from the Actions tab on your
 branch. It records on Ubuntu, commits the PNGs back to the branch, and re-runs the
-PR workflow on that commit so the required `verify` check updates.
+PR workflow on that commit so the required `tests` check updates.
 
 ## Coverage
 

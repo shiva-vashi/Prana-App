@@ -65,8 +65,8 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Pull request** from `improvements` to `main`: merged, up to `1534692`.
 - [x] **Pull request for the cleanup after it:**
   [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27), merged, up to `e3d23fe`.
-- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but a passing `verify`.
-- [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
+- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but passing `static`, `tests`, `lint` and `e2e` checks.
+- [ ] **Decide whether `ios` blocks a merge.** `e2e` now does; the `ios` job isn't
   required yet.
 - [x] **Raise the version.** `appVersionName` is now `1.1.0`.
 - [x] **Tell users about Android 12.** It is in the changelog and in the Play
