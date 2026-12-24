@@ -15,8 +15,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 
 /**
- * Rings the bell when its alarm goes off, closes it when its notification is swiped away, and sets the alarm
- * again after what drops it: a restart or an app update.
+ * Rings the bell when its alarm goes off, closes it when its notification is swiped away or tapped, and sets the
+ * alarm again after what drops it: a restart or an app update.
  */
 class SilenceAlarmReceiver :
     BroadcastReceiver(),
@@ -28,10 +28,14 @@ class SilenceAlarmReceiver :
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_DISMISSED -> {
-                alarm.silence()
-                // Closes the sitting too, or the bell would ring again when the app is opened.
-                runAsync { running()?.takeIf { it.remaining(clock.now()) == Duration.ZERO }?.let { end(it) } }
+            ACTION_DISMISSED -> runAsync {
+                try {
+                    // Closes the sitting too, or the bell would ring again when the app is opened.
+                    running()?.takeIf { it.remaining(clock.now()) == Duration.ZERO }?.let { end(it) }
+                } finally {
+                    // Only now: a tap opens the app, which would ring a silenced bell again for an open sitting.
+                    alarm.silence()
+                }
             }
             // Not if it was ended in the meantime.
             ACTION_RING -> runAsync { if (running() != null) alarm.ring() }
@@ -48,5 +52,9 @@ class SilenceAlarmReceiver :
     companion object {
         const val ACTION_RING = "com.shivavashi.prana.silence.RING"
         const val ACTION_DISMISSED = "com.shivavashi.prana.silence.DISMISSED"
+
+        /** Closes the bell and its sitting. */
+        fun dismissed(context: Context): Intent =
+            Intent(context, SilenceAlarmReceiver::class.java).setAction(ACTION_DISMISSED)
     }
 }

@@ -324,6 +324,18 @@ class CounterScreensTest {
     }
 
     @Test
+    fun groupPage_saysWhenItIsShown_soThatReachedCountsLock() = runComposeUiTest {
+        val intents = mutableListOf<GroupIntent>()
+        setContent {
+            PranaTheme {
+                GroupScreen(GroupState(navaratri, isLoading = false), { intents += it }, {}, OpenInsights(), {})
+            }
+        }
+        waitForIdle()
+        assertEquals(listOf<GroupIntent>(CountListIntent.Shown), intents)
+    }
+
+    @Test
     fun counterShowsGroupLines() = runComposeUiTest {
         val state = counter(shiva, CounterViewMode.BIG_PLUS).copy(groups = listOf(navaratri, yearly))
         setContent { PranaTheme { CounterScreen(state, {}, onBack = {}) } }

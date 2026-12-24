@@ -7,7 +7,7 @@ CREATE TABLE japaCountEntity (
     viewMode TEXT,
     sound INTEGER,
     haptics INTEGER,
-    -- Set once the goal is reached and the user is back on the list; the count is then locked.
+    -- Set once the goal is reached and the user has left the counter; the count is then locked.
     completedAt INTEGER
 );
 

@@ -98,6 +98,22 @@ class CounterViewModelsTest {
     }
 
     @Test
+    fun reachedCountLocksAlsoAfterReturningToItsGroup() = runTest {
+        repository.create("Gayatri", 3)
+        groups.create(input("Navaratri", 1000, counts = setOf(1)))
+        val group = feature.group(1).also { it.state.launchIn(pages) }
+        val counter = counterVm(1)
+        repeat(3) { counter.onIntent(CounterIntent.Increment) }
+        assertFalse(repository.counts.single().isCompleted)
+
+        group.onIntent(CountListIntent.Shown)
+        counter.onIntent(CounterIntent.Increment)
+
+        assertTrue(repository.counts.single().isCompleted)
+        assertEquals(3, repository.counts.single().done)
+    }
+
+    @Test
     fun groupCountsFullTotalOfItsCounts() = runTest {
         val list = listVm()
         repository.create("Gayatri", null)

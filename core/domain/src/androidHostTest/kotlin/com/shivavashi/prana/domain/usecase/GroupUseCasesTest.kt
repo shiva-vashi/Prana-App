@@ -108,6 +108,17 @@ class GroupUseCasesTest {
     }
 
     @Test
+    fun link_isReadAlsoWithPunctuationAfterIt() {
+        val byDate = SharedGroup("Navaratri", null, 1008, LocalDate(2027, 1, 31))
+        listOf(byDate, byDate.copy(targetDate = null)).forEach { group ->
+            val link = GroupShare.webLink(group)
+            listOf("$link.", "($link)", "\"$link\"", "$link, join us", "$link!").forEach { text ->
+                assertEquals(group, GroupShare.parse(text), text)
+            }
+        }
+    }
+
+    @Test
     fun groupLink_isReadWithoutAddingTheGroup() = runTest {
         val read = ReadGroupLinkUseCase(groups)
         val link = "prana://group?n=Ekadashi&t=1008"

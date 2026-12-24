@@ -59,7 +59,6 @@ class CountListViewModel(
     fun onIntent(intent: CountListIntent) {
         when (intent) {
             is PageIntent -> page.onIntent(intent)
-            CountListIntent.Shown -> page.write { counts.completeReached() }
             is CountListIntent.NewCount -> page.write { createCount(intent.groupId) }
             CountListIntent.CountOpened -> local.update { it.copy(openCountId = null) }
             is CountListIntent.OpenGroupLink -> viewModelScope.launch { openLink(intent.text) }

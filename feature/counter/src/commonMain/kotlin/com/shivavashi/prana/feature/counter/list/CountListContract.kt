@@ -72,8 +72,8 @@ sealed interface CountListIntent {
     data class OpenDialog(val dialog: ListDialog) : PageIntent
     data object DismissDialog : PageIntent
 
-    /** The list is on screen again: counts that reached their goal become completed (locked). */
-    data object Shown : CountListIntent
+    /** The page is on screen again: counts that reached their goal become completed (locked). */
+    data object Shown : PageIntent
 
     /**
      * Creates a count with defaults (date title; in a group, the group's daily pace as goal)

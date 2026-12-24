@@ -79,6 +79,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -183,6 +184,26 @@ class AppNavigationTest {
         waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
         onNodeWithTag(TestTags.BACK).performClick()
         onNodeWithTag(HomeTags.GRID).assertExists()
+    }
+
+    @Test
+    fun aCountThatReachedItsGoalFromAShortcut_locksBackOnHome() = runComposeUiTest {
+        val counts = GlobalContext.get().get<CountsRepository>()
+        val id = runBlocking {
+            (counts.create("Gayatri", goal = 2) as Outcome.Success).value.also { counts.adjust(it, 1) }
+        }
+        fun count() = runBlocking { counts.observeCount(id).first()!! }
+        setContent { App() }
+        val lastCount = ShortcutsTags.HOME_PREFIX + "japa.last"
+        waitUntil(timeoutMillis = 5_000) { exists(lastCount) }
+        onNodeWithTag(lastCount).performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.BIG_BUTTON) }
+        onNodeWithTag(TestTags.BIG_BUTTON).performClick()
+        waitUntil(timeoutMillis = 5_000) { count().isGoalReached }
+        assertFalse(count().isCompleted)
+
+        onNodeWithTag(TestTags.BACK).performClick()
+        waitUntil(timeoutMillis = 5_000) { count().isCompleted }
     }
 
     @Test

@@ -33,8 +33,10 @@ object GroupShare {
             }
             .toMap()
         val name = params["n"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val target = params["t"]?.toIntOrNull()?.takeIf { it in 1..MAX_GROUP_TARGET } ?: return null
-        val date = params["d"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { it.isGroupTargetDate }
+        val target = params["t"]?.withoutPunctuation()?.toIntOrNull()?.takeIf { it in 1..MAX_GROUP_TARGET }
+            ?: return null
+        val date = params["d"]?.withoutPunctuation()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.takeIf { it.isGroupTargetDate }
         return SharedGroup(
             name = name.take(MAX_GROUP_NAME),
             description = params["s"]?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_GROUP_DESCRIPTION),
@@ -42,6 +44,9 @@ object GroupShare {
             targetDate = date,
         )
     }
+
+    /** A link at the end of a sentence or in brackets takes what follows it along, such as "108." or "108)". */
+    private fun String.withoutPunctuation(): String = trimEnd { !it.isLetterOrDigit() }
 
     private fun query(group: SharedGroup): String = buildList {
         add("n=${encode(group.name)}")

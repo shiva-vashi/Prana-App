@@ -35,6 +35,7 @@ internal class PageChanges(
 
     fun onIntent(intent: PageIntent) {
         when (intent) {
+            CountListIntent.Shown -> write { counts.completeReached() }
             is CountListIntent.OpenDialog -> show(intent.dialog)
             CountListIntent.DismissDialog -> show(null)
             is CountChange -> {

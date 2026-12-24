@@ -3,6 +3,18 @@
 $thoughts = 'How many thoughts?'
 $attempts = 'How many times did you try to regain calm?'
 $sat = 'quiet smoke'
+$bellTitle = 'Your silence is complete'
+
+function Test-Vibrating { (Adb shell dumpsys vibrator_manager | Out-String) -match 'CurrentVibration:\s+Vibration:\s+status = running' }
+
+# Pulls down the notifications and taps the bell's, which must also stop the vibration long before its minute is over.
+function Invoke-BellTap {
+    $null = Wait-For 'the bell to vibrate' { Test-Vibrating } -Seconds 40
+    Adb shell cmd statusbar expand-notifications
+    Invoke-SystemTap $bellTitle
+    $null = Wait-For 'the vibration to stop' { -not (Test-Vibrating) }
+}
+
 $silence = @(
     $start
     $allow
@@ -26,4 +38,8 @@ $silence = @(
     @{ Name = 'Open it'; Do = 'tap'; Arg = $sat; Expect = '=Edit session', '=2', '=1', '=Delete' }
     @{ Name = 'Clean up: delete it'; Do = 'run'; Arg = { Confirm-Tap 'Delete' 'Delete this session?' }; Absent = "=$sat", '=Edit session' }
     @{ Name = 'Back to Home'; Do = 'run'; Arg = { Invoke-Path '<', '<' }; Expect = '=Calm breathing and Om' }
+    @{ Name = 'A sitting of 12 seconds'; Do = 'run'; Arg = { Invoke-Taps 'Silence'; Invoke-Action @{ Do = 'fill'; Arg = 'Minutes (0.5 is 30 seconds)', '0.2' }; Invoke-Taps 'Start' }; Expect = '=Time left' }
+    @{ Name = 'It goes on without its page'; Do = 'back'; Expect = '=Calm breathing and Om' }
+    @{ Name = "Tapping the bell's notification stops it and asks how it was"; Do = 'run'; Arg = { Exit-App; Invoke-BellTap }; Expect = '=How was it?'; Timeout = 30 }
+    @{ Name = 'Clean up: discard it'; Do = 'run'; Arg = { Invoke-Taps 'Discard session', 'Discard' }; Expect = '=Length', '=Start' }
 )

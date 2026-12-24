@@ -15,3 +15,13 @@ fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
 )
+
+/** Opens the silence page from the bell's notification, and ends the ringing; see [MainActivity]. */
+fun openBellIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+    context,
+    0,
+    Intent(context, MainActivity::class.java).setAction(ACTION_OPEN_BELL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+)
+
+internal const val ACTION_OPEN_BELL = "com.shivavashi.prana.silence.OPEN_BELL"
