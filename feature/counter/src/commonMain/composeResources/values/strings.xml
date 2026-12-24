@@ -54,7 +54,6 @@
     <string name="settings_click_sound">Click sound</string>
     <string name="settings_haptics">Haptics</string>
     <string name="settings_keep_screen_on">Keep screen on while counting</string>
-    <string name="settings_volume_keys">Count with volume keys</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">Phone setting</string>
     <string name="theme_light">Light</string>

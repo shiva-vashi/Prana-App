@@ -39,6 +39,9 @@ GOALS AND GROUPS
 MADE FOR PRACTICE
 • One tap starts a new count, named with today's date and time
 • Count with eyes closed: a dark screen, tap anywhere, and a pulse at each quarter of a mala
+• Malas of 108 counted for you, with a stronger vibration as each one completes
+• The screen stays on while you count
+• Fits phones, tablets and foldables, upright or sideways
 • Sankalpa: choose what to do every day and tick it off, for 21, 40, 108 or your own number of days, and see the days you kept
 • Home shows today's japa and malas, and what is left of your sankalpas
 • Shortcuts on Home to the counts, groups and pages you use most

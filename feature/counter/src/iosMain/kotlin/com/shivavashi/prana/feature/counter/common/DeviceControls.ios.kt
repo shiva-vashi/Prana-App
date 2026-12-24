@@ -9,8 +9,3 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 @Composable
 internal actual fun SystemBackHandler(onBack: () -> Unit) =
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBack)
-
-internal actual val volumeKeysSupported: Boolean = false
-
-@Composable
-internal actual fun VolumeKeysEffect(enabled: Boolean, onUp: () -> Unit, onDown: () -> Unit) = Unit

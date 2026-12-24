@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionTwentyTwo() {
-        assertEquals(22L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionTwentyThree() {
+        assertEquals(23L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -182,10 +182,11 @@ class PranaDatabaseSchemaTest {
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 8, newVersion = 11)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, 0, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         val count = db.japaCountQueries.selectAll().executeAsOne()
@@ -205,10 +206,11 @@ class PranaDatabaseSchemaTest {
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 12)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, 1, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
@@ -480,6 +482,22 @@ class PranaDatabaseSchemaTest {
         assertEquals(1L, idOfANewGroup())
     }
 
+    @Test
+    fun migrationFromV22DropsOnlyTheVolumeKeysSetting() {
+        createV21()
+        fillV21()
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 22)
+        val before = tableNames(driver).associateWith { rows(it, columnsOf(it) - "volumeKeys") }
+
+        PranaDatabase.Schema.migrate(driver, oldVersion = 22, newVersion = 23)
+
+        assertEquals(before.toSortedMap(), tableNames(driver).associateWith { rows(it, columnsOf(it)) }.toSortedMap())
+        assertEquals(
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, showShortcuts = 0),
+            PranaDatabase(driver).counterSettingsQueries.selectSettings().executeAsOne(),
+        )
+    }
+
     private fun idOfANewGroup(): Long {
         val q = PranaDatabase(driver).japaGroupQueries
         q.insertGroup("New", null, 1, null, 0)
@@ -496,7 +514,7 @@ class PranaDatabaseSchemaTest {
             PranaDatabase.Schema.create(fresh)
             assertEquals(schemaOf(fresh), schemaOf(driver))
             // The rebuilt tables are the same to the letter, AUTOINCREMENT included.
-            listOf("japaGroupEntity", "groupMemberEntity").forEach {
+            listOf("japaGroupEntity", "groupMemberEntity", "counterSettingsEntity").forEach {
                 assertEquals(sqlOf(fresh, it), sqlOf(driver, it))
             }
         } finally {

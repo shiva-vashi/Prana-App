@@ -1,6 +1,6 @@
 ---
 title: Pending items
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Pending items
@@ -17,7 +17,7 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
     Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
-- [ ] **The database upgrade on Android 12.** The migration that rebuilds two tables (`21.sqm`) was tried only on an
+- [ ] **The database upgrade on Android 12.** The migrations that rebuild tables (`21.sqm`, `22.sqm`) were tried only on an
   Android 17 emulator. Android 12 has an older SQLite: install over an older version there, and check the counts and groups.
 - [ ] **Automated tests on iOS.** There are none. Put off, because the iOS app isn't urgent.
 
@@ -38,7 +38,7 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   - Lotus: how the pond and its summary look, pinching and dragging, a section clearing, and Reduce Motion
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
-  there, then try the volume keys, vibration and reminders overnight,
+  there, then try vibration and reminders overnight,
   including a repeating one: see how late they come, and that none comes at night.
   Make a backup first if the installed version has one.
   - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and

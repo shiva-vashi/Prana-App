@@ -105,7 +105,6 @@ class ListDialogsTest {
         clickInDialog("Classic")
         onNodeWithTag(TestTags.SOUND_SWITCH).performClick()
         onNodeWithTag(TestTags.KEEP_SCREEN_ON_SWITCH).performScrollTo().performClick()
-        onNodeWithTag(TestTags.VOLUME_KEYS_SWITCH).performScrollTo().performClick()
         clickInDialog("Night")
         onNodeWithTag(TestTags.CONFIRM).performClick()
         assertEquals(
@@ -115,7 +114,6 @@ class ListDialogsTest {
                     sound = false,
                     theme = ThemeMode.DARK,
                     keepScreenOn = false,
-                    volumeKeys = true,
                 ),
             ),
             intents.last(),

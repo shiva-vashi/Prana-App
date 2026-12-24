@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Data models
@@ -57,7 +57,6 @@ erDiagram
         INTEGER sortDescending
         TEXT themeMode
         INTEGER keepScreenOn
-        INTEGER volumeKeys
         INTEGER showShortcuts
     }
     lastCountedEntity {
@@ -191,7 +190,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
 | `members` | `groupId`, `countId` |
 | `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
-| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `volumeKeys`, `showShortcuts` |
+| `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts` |
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0) |
 | `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
@@ -219,7 +218,8 @@ and widget choices that still wait for a widget.
 | 8 | `widgets` | The phone's widgets stay as they are |
 | 9 | No `collapsed` of a group or `baseline` of a membership | Older files must have them; they are left out when reading |
 
-`taps`, `keepScreenOn`, `volumeKeys` and `showShortcuts` may be missing; the last three default to `true`, `false` and `true`.
+`taps`, `keepScreenOn` and `showShortcuts` may be missing; the last two default to `true`. Files saved before the
+volume keys stopped counting also have `volumeKeys` in `settings`; it is accepted and ignored.
 
 **A file is rejected**, and nothing changes, if it:
 

@@ -364,17 +364,17 @@ class CounterViewModelsTest {
     }
 
     @Test
-    fun globalSettings_saveScreenAndVolumeKeysButKeepTheSort() = runTest {
+    fun globalSettings_saveScreenOnButKeepTheSort() = runTest {
         val list = listVm()
         val sort = SortOption(SortField.TITLE, descending = false)
         list.onIntent(CountListIntent.SetSort(sort))
 
         list.onIntent(
-            CountListIntent.SaveGlobalSettings(CounterSettings(keepScreenOn = false, volumeKeys = true)),
+            CountListIntent.SaveGlobalSettings(CounterSettings(keepScreenOn = false)),
         )
 
         assertEquals(
-            CounterSettings(sort = sort, keepScreenOn = false, volumeKeys = true),
+            CounterSettings(sort = sort, keepScreenOn = false),
             list.state.value.settings,
         )
     }

@@ -47,7 +47,6 @@ import com.shivavashi.prana.feature.counter.generated.resources.settings_open_gr
 import com.shivavashi.prana.feature.counter.generated.resources.settings_theme
 import com.shivavashi.prana.feature.counter.generated.resources.settings_title
 import com.shivavashi.prana.feature.counter.generated.resources.settings_view
-import com.shivavashi.prana.feature.counter.generated.resources.settings_volume_keys
 import com.shivavashi.prana.feature.counter.generated.resources.theme_dark
 import com.shivavashi.prana.feature.counter.generated.resources.theme_light
 import com.shivavashi.prana.feature.counter.generated.resources.theme_system
@@ -59,7 +58,7 @@ import com.shivavashi.prana.model.ThemeMode
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Global defaults (view, click sound, haptics), screen and volume key behaviour,
+ * Global defaults (view, click sound, haptics), keeping the screen on,
  * and the theme. [onSave] gets [settings] with the changes.
  */
 @Composable
@@ -67,7 +66,6 @@ internal fun GlobalSettingsDialog(
     settings: CounterSettings,
     onSave: (CounterSettings) -> Unit,
     onDismiss: () -> Unit,
-    showVolumeKeys: Boolean = volumeKeysSupported,
 ) {
     var edited by remember { mutableStateOf(settings) }
     PranaDialog(
@@ -76,7 +74,7 @@ internal fun GlobalSettingsDialog(
         confirm = DialogAction(stringResource(Res.string.action_save), TestTags.CONFIRM) { onSave(edited) },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            GlobalSettingsFields(edited, showVolumeKeys) { change -> edited = change(edited) }
+            GlobalSettingsFields(edited) { change -> edited = change(edited) }
         }
     }
 }
@@ -86,11 +84,7 @@ internal fun GlobalSettingsDialog(
  * The app also shows these on the Settings page of `:feature:settings`.
  */
 @Composable
-fun GlobalSettingsFields(
-    settings: CounterSettings,
-    showVolumeKeys: Boolean = volumeKeysSupported,
-    onChange: ((CounterSettings) -> CounterSettings) -> Unit,
-) {
+fun GlobalSettingsFields(settings: CounterSettings, onChange: ((CounterSettings) -> CounterSettings) -> Unit) {
     SmallHint(stringResource(Res.string.settings_defaults_hint), Modifier.padding(horizontal = 16.dp))
     SectionHeader(stringResource(Res.string.settings_view))
     Spacer(Modifier.height(6.dp))
@@ -118,7 +112,6 @@ fun GlobalSettingsFields(
                 TestTags.KEEP_SCREEN_ON_SWITCH,
             ) { on -> onChange { it.copy(keepScreenOn = on) } }
         },
-        volumeKeysRow(settings, onChange).takeIf { showVolumeKeys },
     )
     Spacer(Modifier.height(12.dp))
     SectionHeader(stringResource(Res.string.settings_theme))
@@ -128,15 +121,6 @@ fun GlobalSettingsFields(
         settings.theme,
         onSelect = { theme -> onChange { it.copy(theme = theme) } },
     ) { themeLabel(it) }
-}
-
-private fun volumeKeysRow(
-    settings: CounterSettings,
-    onChange: ((CounterSettings) -> CounterSettings) -> Unit,
-): @Composable () -> Unit = {
-    SwitchRow(stringResource(Res.string.settings_volume_keys), settings.volumeKeys, TestTags.VOLUME_KEYS_SWITCH) { on ->
-        onChange { it.copy(volumeKeys = on) }
-    }
 }
 
 @Composable

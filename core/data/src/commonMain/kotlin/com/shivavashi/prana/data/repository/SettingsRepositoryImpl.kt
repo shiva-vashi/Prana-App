@@ -37,7 +37,6 @@ private fun CounterSettingsEntity.toDomain() = CounterSettings(
     ),
     theme = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
     keepScreenOn = keepScreenOn != 0L,
-    volumeKeys = volumeKeys != 0L,
     showShortcuts = showShortcuts != 0L,
 )
 
@@ -50,7 +49,6 @@ internal fun CounterSettingsQueries.save(settings: CounterSettings) {
         sortDescending = settings.sort.descending.toLong(),
         themeMode = settings.theme.name,
         keepScreenOn = settings.keepScreenOn.toLong(),
-        volumeKeys = settings.volumeKeys.toLong(),
         showShortcuts = settings.showShortcuts.toLong(),
     )
 }

@@ -4,10 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.VibratorManager
-import android.view.KeyEvent
 import android.view.View
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,10 +33,8 @@ import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.feature.counter.Fixtures.gayatri
 import com.shivavashi.prana.feature.counter.Fixtures.navaratriGroup
 import com.shivavashi.prana.feature.counter.Fixtures.started
-import com.shivavashi.prana.feature.counter.common.LocalVolumeKeys
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UiError
-import com.shivavashi.prana.feature.counter.common.VolumeKeys
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterState
@@ -62,11 +58,10 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], application = Application::class)
 class EyesClosedCounterTest {
 
-    private val volumeKeys = VolumeKeys()
     private val intents = mutableListOf<CounterIntent>()
     private val normal = CounterState(
         count = gayatri,
-        settings = CounterSettings(sound = false, haptics = false, volumeKeys = true),
+        settings = CounterSettings(sound = false, haptics = false),
         isLoading = false,
     )
     private val open = normal.copy(isEyesClosed = true)
@@ -82,9 +77,7 @@ class EyesClosedCounterTest {
             view = LocalView.current
             val dispatcher = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             pressBack = dispatcher::onBackPressed
-            CompositionLocalProvider(LocalVolumeKeys provides volumeKeys) {
-                PranaTheme { CounterScreen(state, { intents += it }, onBack = { backs++ }) }
-            }
+            PranaTheme { CounterScreen(state, { intents += it }, onBack = { backs++ }) }
         }
         waitForIdle()
     }
@@ -239,14 +232,9 @@ class EyesClosedCounterTest {
     // --- Counting aids ---
 
     @Test
-    fun volumeKeysAndScreenOn_keepWorking() = runComposeUiTest {
+    fun screenOn_keepsWorking() = runComposeUiTest {
         show(open)
         assertTrue(view.keepScreenOn)
-        listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN).forEach {
-            assertTrue(volumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, it)))
-            assertTrue(volumeKeys.onKeyEvent(KeyEvent(KeyEvent.ACTION_UP, it)))
-        }
-        assertEquals(listOf<CounterIntent>(CounterIntent.Increment, CounterIntent.Decrement), intents)
     }
 
     @Test

@@ -1,6 +1,6 @@
 ---
 title: Development guide
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Development guide
@@ -92,7 +92,7 @@ To add a language:
 
 SQLDelight generates code from `.sq` files on build. Users already have data, so
 every schema change needs two edits: the new shape in the `.sq` file, and the next
-numbered migration (`22.sqm` after `21.sqm`) in the same folder. Then add a case to
+numbered migration (`23.sqm` after `22.sqm`) in the same folder. Then add a case to
 `PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](architecture.md).
 
 ## Adding to Home, the shortcuts and the widget

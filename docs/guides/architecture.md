@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Architecture
@@ -17,7 +17,7 @@ Multiplatform (KMP) with Compose Multiplatform, and the same shared code runs on
 
 ### Main features (v1.1.0)
 
-- **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting, volume keys (Android).
+- **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting.
 - **Groups:** a shared target over several counts, an optional date with a daily pace, and links that share a group's definition.
 - **Insights:** daily totals per group and count, with streaks and averages.
 - **Sankalpa:** a vow of up to 10 daily actions for 1 to 365 days.
@@ -293,7 +293,6 @@ notification permission in `:core:designsystem`, the rest in the feature that ne
 | --- | --- | --- |
 | Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`) | `IosReminderController` (`UNUserNotificationCenter`, 64 requests at most) |
 | Recording a crash | `UncaughtExceptionHandler` | `setUnhandledExceptionHook`, Kotlin code only |
-| Volume keys | `MainActivity` passes them on as `LocalVolumeKeys` | None |
 | Widget | `:feature:widget` | None |
 
 ### Logging
@@ -335,7 +334,7 @@ Build and app settings: [configuration reference](releasing.md).
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`21.sqm` so far).
+- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`22.sqm` so far).
 
 ### ADR-004: Layered modules with convention plugins
 

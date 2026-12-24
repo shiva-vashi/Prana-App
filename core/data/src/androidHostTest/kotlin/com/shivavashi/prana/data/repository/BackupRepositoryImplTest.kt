@@ -114,7 +114,6 @@ class BackupRepositoryImplTest {
             CounterSettings(sort = SortOption(SortField.STARTED, descending = false)),
             CounterSettings(theme = ThemeMode.LIGHT),
             CounterSettings(keepScreenOn = false),
-            CounterSettings(volumeKeys = true),
         ).forEach { changed ->
             val database = newDatabase()
             val settings = SettingsRepositoryImpl(database, testStorage())
@@ -135,7 +134,7 @@ class BackupRepositoryImplTest {
     fun theSettingsKeepTheirNamesInTheFile() = runTest {
         val expected = "\"settings\":{\"defaultView\":\"BIG_MINUS\",\"sound\":false,\"haptics\":false," +
             "\"sortField\":\"TITLE\",\"sortDescending\":false,\"theme\":\"DARK\"," +
-            "\"keepScreenOn\":false,\"volumeKeys\":true,\"showShortcuts\":false}"
+            "\"keepScreenOn\":false,\"showShortcuts\":false}"
         val file = json()
         assertTrue(expected in file, file)
     }
@@ -206,6 +205,17 @@ class BackupRepositoryImplTest {
         assertEquals(data, exported())
     }
 
+    /** Version 9 files were also written while the volume keys could count. */
+    @Test
+    fun aFileWithTheRemovedVolumeKeysSettingStillRestores() = runTest {
+        val good = json()
+        listOf(true, false).forEach { on ->
+            val old = good.replaceFirst("\"showShortcuts\":", "\"volumeKeys\":$on,\"showShortcuts\":")
+            assertTrue("\"volumeKeys\":$on" in old, old)
+            assertEquals(BackupReadResult.Ready(data), backups.read(old.encodeToByteArray()))
+        }
+    }
+
     @Test
     fun aFileFromBeforeTheNewerSettingsStillRestores() = runTest {
         val newFields = ",\"keepScreenOn\":false,\"volumeKeys\":true,\"showShortcuts\":false"
@@ -215,7 +225,7 @@ class BackupRepositoryImplTest {
         val read = backups.read(good.replace(newFields, "").encodeToByteArray())
 
         val expected = data.copy(
-            settings = data.settings.copy(keepScreenOn = true, volumeKeys = false, showShortcuts = true),
+            settings = data.settings.copy(keepScreenOn = true, showShortcuts = true),
         )
         assertEquals(BackupReadResult.Ready(expected), read)
     }

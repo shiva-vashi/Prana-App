@@ -43,8 +43,7 @@
 - **Home page** with a tile for each section, today's japa, the sankalpa actions left, and up to 5 shortcuts of your choice
 - **Japa counter** with large tap targets, classic and big +/- layouts
 - **Malas of 108** shown as you count, with a stronger vibration for each one
-- **Easier counting:** the screen stays on, and on Android the volume keys can
-  count (off by default)
+- **Easier counting:** the screen stays on while you count
 - **Count with eyes closed:** a dark full screen where you tap anywhere, with a
   pulse at each quarter of a mala
 - **Multiple counts and groups** to track different mantras side by side

@@ -1,6 +1,6 @@
 ---
 title: Releasing and configuration
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Releasing and configuration
@@ -101,7 +101,6 @@ Shortcuts on Home only under Settings.
 | Click sound | On | Yes |
 | Haptics | On | Yes |
 | Keep screen on while counting | On | — |
-| Count with volume keys (Android only) | Off | — |
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
 | Shortcuts on Home | On | — |
@@ -118,7 +117,7 @@ belong to the phone. They are not in backup files. There are none at first, and 
 
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
-counting buttons, volume keys and eyes-closed counting instead.
+counting buttons and eyes-closed counting instead.
 
 ## Code release
 

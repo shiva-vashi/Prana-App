@@ -69,8 +69,6 @@ data class CounterSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Keep the screen awake while an unlocked count's counter is open. */
     val keepScreenOn: Boolean = true,
-    /** Count with the volume keys on the counter screen (Android only). */
-    val volumeKeys: Boolean = false,
     /** Show the chosen shortcuts at the top of Home. */
     val showShortcuts: Boolean = true,
 )
