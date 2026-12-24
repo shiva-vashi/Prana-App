@@ -33,7 +33,7 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Instant
 
 /**
- * The backup file: UTF-8 JSON, described in docs/reference/data-models.md. It has
+ * The backup file: UTF-8 JSON, described in docs/guides/data-models.md. It has
  * its own classes so a database change can't silently change the file. Raise
  * [VERSION] when the file's shape changes, and keep reading the older versions.
  */

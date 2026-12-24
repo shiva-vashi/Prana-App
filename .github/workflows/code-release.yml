@@ -3,10 +3,10 @@ name: Code Release
 # Source-code-only release from the Actions tab (Run workflow): enter a version and
 # it validates it, runs the full quality gate, creates the code-v<version> tag on
 # the branch the run was started from (it can sit alongside an app release's v<version> tag) and publishes a GitHub Release with just GitHub's source zip and
-# tarball. No app is built or signed; use App Release (app-release.yml) for a
-# release with Prana.apk. The release is never marked "latest", so
-# .../releases/latest/download/Prana.apk keeps pointing at the newest app release.
-# See docs/release/code-release.md.
+# tarball. No app is built or signed; use App Release (app-release.yml) for an
+# app release. The release is never marked "latest", so .../releases/latest, which the
+# iPhone app opens, keeps pointing at the newest app release.
+# See docs/guides/releasing.md.
 
 on:
   workflow_dispatch:
@@ -159,8 +159,7 @@ jobs:
             if [ -n "$EXTRA_NOTES" ]; then
               printf '%s\n\n' "$EXTRA_NOTES"
             fi
-            echo "Source code release. To install the app, download **Prana.apk** from the"
-            echo "[latest app release](https://github.com/${{ github.repository }}/releases/latest)."
+            echo "Source code release. It has no app to install."
             echo
             if [ -n "${section//[[:space:]]/}" ]; then
               echo "## Changelog"
@@ -180,7 +179,7 @@ jobs:
           DRAFT: ${{ inputs.draft }}
           GENERATE_NOTES: ${{ inputs.generate_notes }}
         run: |
-          # Never "latest": that would break .../releases/latest/download/Prana.apk.
+          # Never "latest": .../releases/latest, which the iPhone app opens, must stay the newest app release.
           args=(--target "$SHA" --title "${TITLE:-v$VERSION (source)}" --notes-file release-notes.md --latest=false)
           if [ "$RELEASE_TYPE" = "prerelease" ]; then args+=(--prerelease); fi
           if [ "$DRAFT" = "true" ]; then args+=(--draft); fi

@@ -1,24 +1,18 @@
 # Install Prana on Your Android Phone
 
-A first-time, step-by-step guide to putting the app on your own phone straight from this project. Takes about 10 minutes the first time, and about 1 minute after that.
+Put the app on your own phone straight from this project. It takes about 10 minutes the first time.
 
 > **What you'll install:** the *release* build, **com.shivavashi.prana**. The debug build (`com.shivavashi.prana.dev`) stays on the emulator.
 >
 > The Play Store version has the same package but another key, so the phone keeps only one of them. Before you change from one to the other, make a backup in Prana: the old one must be uninstalled, **which deletes its data**.
 
----
-
 ## What you need
 
 - ✅ An Android phone running **Android 12 or newer**. To check, open **Settings → About phone → Android version**.
 - ✅ A **USB cable that carries data**. Some cheap cables only charge. If the phone isn't detected later, try a different cable first.
-- ✅ This project on your PC, already building. If you've run the emulator before, you're set. If not, see [setup.md](setup.md) first.
-
----
+- ✅ This project on your PC, already building. If you've run the emulator before, you're set. If not, see [setup on Windows](setup-windows.md) first.
 
 ## Step 1 — Turn on Developer options (one time)
-
-Android hides the developer settings until you unlock them.
 
 1. Open **Settings** on your phone.
 2. Go to **About phone**. It's usually at the very bottom of Settings.
@@ -97,17 +91,13 @@ Wait for **`BUILD SUCCESSFUL`** and then **`Success`**.
 
 ## Step 6 — Open the app
 
-The **Prana** icon (a white ॐ on saffron) is now in your app drawer. Swipe up from the home screen to see all apps, then tap it. To keep it handy, long-press the icon and drag it to your home screen.
+The **Prana** icon (a white ॐ on saffron) is now in your app drawer.
 
 Or launch it from the PC:
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s R58M12ABCDE shell monkey -p com.shivavashi.prana -c android.intent.category.LAUNCHER 1
 ```
-
-🎉 **Done!**
-
----
 
 ## Updating to a newer version later
 
@@ -117,8 +107,6 @@ Or launch it from the PC:
 **Your counts and groups are kept.** The update installs over the old app, and the database upgrades itself.
 
 > ⚠️ **Uninstalling the app deletes all your counts and groups.** To update, just reinstall over the top. Never uninstall first.
-
----
 
 ## Shortcut: one-command install with `secrets.json`
 
@@ -151,8 +139,6 @@ If PowerShell says scripts are disabled, run this once:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
-
----
 
 ## Optional: install without a cable (Wi-Fi)
 
@@ -202,8 +188,6 @@ The connect port can change when Wi-Fi or the phone restarts. If `connect` fails
 | `failed to connect` | You used the pairing port. Use the port from the main Wireless debugging screen. |
 | Nothing happens | Check the phone and PC are on the same Wi-Fi, and that it's not guest Wi-Fi. |
 
----
-
 ## Troubleshooting
 
 **Phone not listed in `adb devices`**
@@ -248,9 +232,3 @@ The click plays at your phone's **ring/system volume**. Turn the ring volume up 
 
 **No vibration**
 Turn on **Settings → Sound and vibration → Touch feedback** (or **Vibration and haptics**), and check that haptics are on in Prana's settings.
-
----
-
-## When you're finished
-
-It's safe to leave USB debugging on. For extra safety you can turn it off in **Developer options**. Turn it back on (Step 2) next time you install.

@@ -1,10 +1,15 @@
-# Prana App — macOS Setup Guide
+---
+title: Setup on a Mac, and install on an iPhone
+last_updated: 2026-12-23
+---
+
+# Setup on a Mac, and install on an iPhone
+
+[Docs](../README.md) › Setup on a Mac, and install on an iPhone
 
 Step-by-step setup for a **Mac with Apple Silicon** (M1 / M2 / M3 / M4), from
 nothing installed to building and running Prana on the **iOS Simulator** and on
 a **physical iPhone**.
-
-This guide complements [setup.md](setup.md) (Windows / Android).
 
 > **TL;DR**: install Xcode from the App Store (no CLI shortcut), then in the repo root run:
 > ```zsh
@@ -12,8 +17,6 @@ This guide complements [setup.md](setup.md) (Windows / Android).
 > ```
 > Then open a **new** terminal (so the env vars take effect). Everything below
 > is what that script does, spelled out, plus troubleshooting.
-
----
 
 ## Automated setup (recommended)
 
@@ -36,8 +39,6 @@ Xcode steps may ask for your Mac password (`sudo`).
 
 The sections below are the manual equivalent.
 
----
-
 ## 0. Prerequisites
 
 | Requirement | Check | If missing |
@@ -53,8 +54,6 @@ Clone the repo:
 git clone <your-repo-url> "Prana-App"
 cd "Prana-App"
 ```
-
----
 
 ## 1. Install Xcode
 
@@ -86,8 +85,6 @@ xcodebuild -downloadPlatform iOS
 
 Or in Xcode: **Settings → Platforms → +** → pick the iOS version you want.
 
----
-
 ## 2. Install JDK 17
 
 Gradle and Kotlin Multiplatform need a JDK. The project targets JDK 17.
@@ -115,8 +112,6 @@ Verify:
 ```zsh
 java -version   # openjdk 17.x.x
 ```
-
----
 
 ## 3. Android SDK (required, even for iOS-only work)
 
@@ -147,8 +142,6 @@ Write `local.properties` in the repo root:
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ```
 
----
-
 ## 4. Build the project
 
 From the repo root:
@@ -160,8 +153,6 @@ From the repo root:
 This downloads the Gradle distribution and all dependencies on first run
 (several minutes). A successful build confirms the JDK, Kotlin, and Compose
 Multiplatform toolchain are working.
-
----
 
 ## 5. Run on the iOS Simulator
 
@@ -192,43 +183,97 @@ The app lands in `iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app`.
 To compile only the shared Kotlin code for iOS:
 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`.
 
----
+## 6. Install on your iPhone
 
-## 6. Install on a physical iPhone (free Apple ID)
+Put the app on your own iPhone straight from this project, using a **free Apple ID**. No App Store, no TestFlight, no paid developer account. About 15 minutes the first time, about 1 minute after that.
 
-No paid Apple Developer account needed. See
-[install-on-iphone.md](install-on-iphone.md) for detailed steps. Summary:
+> **The catch with a free Apple ID:** the app stops opening after **7 days**. Plug the iPhone in and press Run in Xcode again to refresh it. Your counts are kept. A free Apple ID can also have at most **3 of your own apps** on a device at once.
 
-1. In Xcode → **Settings → Accounts**, add your Apple ID.
-2. Set the signing team to **Personal Team** in the project's Signing &
-   Capabilities.
-3. Connect your iPhone via USB, enable **Developer Mode** on it
-   (Settings → Privacy & Security → Developer Mode).
-4. Run from Xcode (⌘R).
-5. On the iPhone: **Settings → General → VPN & Device Management** → trust the
-   developer certificate.
+### What you need
 
-**Free signing limits:** the app expires after **7 days**. Re-run from Xcode to
-refresh. A free account allows up to 3 of your own apps on a device.
+- ✅ A Mac with this project already building.
+- ✅ An iPhone (or iPad) on **iOS 16 or newer**, and a cable to connect it to the Mac.
+- ✅ An Apple ID (the one you use for the App Store is fine).
 
----
+### Step 1 — Add your Apple ID to Xcode (one time)
+
+1. Open the project: `open iosApp/iosApp.xcodeproj`
+2. In the menu bar: **Xcode → Settings… → Accounts**.
+3. Click **+** at the bottom left → **Apple ID** → sign in.
+4. Close the Settings window.
+
+### Step 2 — Set signing to your Personal Team (one time)
+
+1. In the left sidebar, click the blue **iosApp** project icon at the top.
+2. Under **Targets**, pick **iosApp**, then open the **Signing & Capabilities** tab.
+3. Leave **Automatically manage signing** ticked.
+4. Set **Team** to **Your Name (Personal Team)**.
+
+If Xcode says the bundle identifier **com.shivavashi.prana** "is not available", someone else's Apple ID has it. Change **Bundle Identifier** to something unique, such as `com.shivavashi.prana.yourname`.
+
+#### Keep your team ID out of git
+
+Picking a Team makes Xcode write your team ID (e.g. `DEVELOPMENT_TEAM = AB12CD34EF`) into `iosApp/iosApp.xcodeproj/project.pbxproj`. Move it to a local file instead, so it's never committed:
+
+1. Create `iosApp/Signing.local.xcconfig` (gitignored) with one line: `DEVELOPMENT_TEAM = AB12CD34EF`, using your own ID.
+2. Undo Xcode's change to the project file: `git checkout -- iosApp/iosApp.xcodeproj/project.pbxproj`
+
+The committed `iosApp/Signing.xcconfig` reads the local file, so Xcode keeps signing with your team.
+
+### Step 3 — Connect the iPhone and turn on Developer Mode (one time)
+
+1. Unlock the iPhone and plug it into the Mac. Tap **Trust** on the iPhone if asked, and enter its passcode.
+2. In Xcode's device menu at the top (next to the **iosApp** scheme), pick your iPhone. Xcode may spend a few minutes "preparing" it the first time.
+3. On the iPhone: **Settings → Privacy & Security → Developer Mode** → turn it **on**. The iPhone restarts. After it restarts, tap **Turn On** and enter your passcode.
+   - Developer Mode only appears in Settings after the iPhone has been connected to Xcode once.
+
+### Step 4 — Run
+
+1. In Xcode, press **⌘R** (or the ▶ button).
+2. The first build takes a few minutes: Gradle compiles the shared Kotlin code before Xcode builds the app.
+3. Xcode installs the app. The first time, it can't open it yet; you'll see *"Untrusted Developer"*.
+
+### Step 5 — Trust yourself as a developer (one time)
+
+1. On the iPhone: **Settings → General → VPN & Device Management**.
+2. Under **Developer App**, tap your Apple ID → **Trust "Apple Development: …"** → **Trust**.
+3. Open **Prana** from the home screen, or press **⌘R** in Xcode again.
+
+### Every 7 days
+
+When Prana stops opening (it shows "no longer available"), refresh it:
+
+1. Plug the iPhone into the Mac and open `iosApp/iosApp.xcodeproj`.
+2. Pick the iPhone in the device menu and press **⌘R**.
+
+Your counts and groups stay. Only the signature is renewed.
+
+### iPhone troubleshooting
+
+**"Could not launch iosApp" / "Untrusted Developer"**
+Do Step 5.
+
+**"No Account for Team" or "Signing requires a development team"**
+Do Steps 1 and 2.
+
+**"Failed to register bundle identifier"**
+Change the Bundle Identifier as described in Step 2.
+
+**"Maximum number of apps for free development profiles"**
+A free Apple ID allows 3 of your own apps per device. Delete one you built earlier from the iPhone, then run again.
+
+**The iPhone isn't in Xcode's device menu**
+Unlock it, re-plug the cable and tap **Trust**. In Xcode: **Window → Devices and Simulators** shows whether the Mac sees it.
+
+**Build fails in "Compile Kotlin Framework"**
+Run `./deployments/setup/setup.sh` again; it checks the JDK and Android SDK the Kotlin build needs. The full Gradle error is in Xcode's **Report navigator** (⌘9), under the latest build.
+
+**Group links (`prana://group?...`) don't open the app**
+Install the app first. Links open Prana only once it's on the phone.
 
 ## 7. Toolchain versions
 
-| Tool | Version | Install method |
-|---|---|---|
-| Xcode | latest from the App Store (tested with 27.2) | App Store |
-| JDK | 17 (Homebrew OpenJDK) | `brew install openjdk@17` |
-| Gradle | 9.9.4 (via wrapper) | committed in repo |
-| Kotlin | 2.5.0 | pinned in `libs.versions.toml` |
-| Compose Multiplatform | 1.13.0 | pinned in `libs.versions.toml` |
-| SQLDelight | 2.4.1 | pinned in `libs.versions.toml` |
-| Koin | 4.2.2 | pinned in `libs.versions.toml` |
-
-All library/plugin versions are pinned in
-[`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
-
----
+All versions are pinned in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). Tested with Xcode 27.2.
 
 ## Troubleshooting
 

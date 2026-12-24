@@ -5,7 +5,7 @@ last_updated: 2026-12-23
 
 # Pending items
 
-[Docs](../README.md) › Plan › Pending items
+[Docs](../README.md) › Pending items
 
 What is left from the December 2026 improvements. Most of the work is in `main`, up to `e3d23fe`
 ([pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27)). What came after it, from `c31f068` on (the split smoke
@@ -19,8 +19,8 @@ in the commit that finishes it, and delete this file when nothing is left.
   vary by more than any difference. They weren't measured on a phone.
 - [ ] **Startup profile, generated.** **Decision needed:** it would cover far more than rules written by hand, but needs
   two new build-only packages, the `androidx.baselineprofile` plugin and `androidx.benchmark:benchmark-macro-junit4`.
-- [x] **Clean up unused code and old docs.** The first designs are marked as history, and the technical debt list in
-  [Risks](../architecture/11-risks.md) matches the code.
+- [x] **Clean up unused code and old docs.** The first designs are deleted (they are in the git history), and the technical debt list in
+  [Risks](architecture.md) matches the code.
 - [ ] **The last smoke checks.** `deployments/emulator/smoke-test.ps1` covers the new
   features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
@@ -78,18 +78,16 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Point the app at Google Play.** On Android, Share Prana and Check for updates open the Play
   page. The iOS app has no store page and still opens GitHub. **Don't run App Release for users
   before the listing is live**, or both links lead to a missing page.
-- [ ] **Switch the rest to Google Play**, once the listing is live and not before:
-  - The download links in `docs/g.html` and `README.md`.
-  - App Release stops publishing `Prana.apk` and the `.aab` on GitHub, and Code Release's notes
-    stop pointing there.
+- [x] **Stop offering the app on GitHub.** The README, `docs/g.html` and both release workflows no longer have the APK.
+  App Release still attaches the `.aab`, which is uploaded to Google Play by hand.
+- [ ] **Add the Google Play link** to `docs/g.html` and `README.md`, once the listing is live and not before.
 
 ## 4. Later
 
-- [x] Japa master page and group page: built, see the
-  [design](japa-master-and-group-view.md).
+- [x] Japa master page and group page: built.
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
-  ([known issue](../architecture/11-risks.md#known-issues)).
+  ([known issue](architecture.md#known-issues)).
 - [x] Hindi and Telugu, in the app and the store listing.
 - [ ] A native speaker reads the Hindi and Telugu texts, the health note above all. Do this before the release.
 - [ ] More languages. Ask before starting one.

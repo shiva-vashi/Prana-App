@@ -3,5 +3,5 @@
 //
 //   DEVELOPMENT_TEAM = <your team ID>
 //
-// See docs/setup/install-on-iphone.md.
+// See docs/guides/setup-mac.md.
 #include? "Signing.local.xcconfig"

@@ -1,0 +1,225 @@
+---
+title: How it works
+last_updated: 2026-12-23
+---
+
+# How it works
+
+[Docs](../README.md) › How it works
+
+What happens when the app runs, and the rules you can't easily see from the code.
+
+## Tap to count
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as CounterScreen
+    participant VM as CounterViewModel
+    participant UC as AdjustCountUseCase
+    participant Repo as CountsRepositoryImpl
+    participant DB as SQLite
+
+    User->>UI: Tap (or volume key, if enabled; a gesture with eyes closed)
+    UI->>UI: Click sound / haptic (if enabled)
+    UI->>VM: onIntent(Increment)
+    VM->>UC: invoke(id, +1)
+    UC->>Repo: adjust(id, 1)
+    Repo->>DB: BEGIN; adjust (only if not completed); add the change to today's daily row; COMMIT
+    DB-->>Repo: Query change notifies Flow
+    Repo-->>VM: Outcome.Success(CountChange: before, after, goal)
+    VM->>VM: completesMala / completesQuarter → malaPulses / quarterPulses
+    DB-->>VM: ObserveCountDetailUseCase emits a new CountDetail
+    VM-->>UI: new CounterState
+    Note over Repo,DB: Exceptions become Outcome.Failure(AppError.Storage)
+```
+
+- On top of the click, one tap gets at most one vibration, the first that applies: goal or group reached, mala
+  completed (108), or with eyes closed a quarter of a mala. It is decided from the `CountChange` read in the
+  transaction that saved the tap, so an edit, undo or reset never plays one.
+- **An edit** of the number is a correction: the difference goes into today's japa. **A reset** keeps the japa in the
+  history, and its Undo adds back what it took without recording anything. A group's reset has no Undo.
+- **Eyes-closed counting** is a state of the same page and ViewModel (`CounterState.isEyesClosed`): tap adds one,
+  swipe left undoes one, hold leaves. Screen readers get the same three as semantics actions.
+
+## Completing counts
+
+A count with a goal locks once `done >= goal` **and** the user returns to the list, which runs
+`CompleteReachedCountsUseCase`. Locked counts reject changes at the SQL level. A higher goal, no goal, or a reset of
+the count's group unlocks it.
+
+## Group progress
+
+`ObserveGroupProgressUseCase` combines groups, memberships and counts. A group's `done` is the sum of its counts' totals;
+`daysLeft` and `dailyPace` come from the target date and today. Today is `CurrentDay.day`, a flow that moves on at
+midnight and when the user returns to the app, so pages left open stay right.
+
+## Write and error handling
+
+```mermaid
+flowchart TD
+    A([User intent]) --> B[ViewModel runWrite]
+    B --> C[Use case]
+    C --> D[Repository StorageAccess.catching on IO dispatcher]
+    D --> E{Exception?}
+    E -- No --> F[Outcome.Success]
+    E -- Yes --> G[Logged; Outcome.Failure AppError.Storage]
+    F --> H([Flow re-emits; UI updates])
+    G --> I[toUiError → state.error]
+    I --> J([Snackbar: Couldn't save — please try again.])
+```
+
+## Keeping a sankalpa
+
+A vow stores its terms and the ticks, not its progress: `vowProgress(vow, today)` works that out each time.
+
+```mermaid
+flowchart TD
+    A([Each day from the first]) --> B{Every action ticked?}
+    B -- Yes --> K[Kept]
+    B -- No --> C{Day over?}
+    C -- No --> P([Today: still open])
+    C -- Yes --> D{Restart rule?}
+    D -- No --> M[Missed, goes on]
+    D -- Yes --> R[Back to day 1 on the next day]
+    K --> E{All days settled?}
+    M --> E
+    E -- Yes --> F([Finished])
+```
+
+- Only today and yesterday can be ticked. Ticking a missed yesterday late puts it right.
+- `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
+  `COMPLETED`, or `ENDED` if no day was kept, once no missed day can still be ticked. A closed vow never changes again.
+- Today is the phone's current day. A day skipped by travelling east is missed, unless it is ticked the next day.
+
+## Growing the lotus
+
+- The pond's total is `recordedJapa` (every row of `dailyCountEntity`, deleted counts included, plus `carried`) and
+  `added`, the user's edit. "Edit total" changes only `added`, so later japa still counts.
+- `LotusGrowth` turns the total into flowers: one per 108, 10,800, 1,080,000 and 108,000,000 japa. A colour shows its
+  flowers modulo 100; violet, the last, never clears. Lamps are the vows with status `COMPLETED`.
+- `seen` is the total the pond showed last. The growth since then is animated, and `seen` is saved only when that is over
+  or skipped. Less japa is never animated.
+- `PondPlaces` gives each of the 396 possible flowers a fixed place, so none cover each other.
+- The pond's motion stops in the background, and never starts with Reduce Motion.
+- A backup leaves out the days of deleted counts and holds their sum as `lotusCarried`, so the total is the same after
+  a restore. A restore forgets `seen`.
+
+## Breath session
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start
+    Running --> Paused: Pause, or the page is no longer visible
+    Paused --> Running: Resume
+    Running --> Finished: Length reached
+    Running --> Setup: Stop
+    Paused --> Setup: Stop
+    Finished --> Setup: Done
+```
+
+`BreathViewModel` reads a monotonic clock on every tick, and `BreathRhythm.momentAt(elapsed)` works out the phase, so late
+ticks and clock changes don't matter. The length is rounded up to a whole breath. Leaving the page ends the session;
+only the choices are saved.
+
+## A silence and its bell
+
+```mermaid
+stateDiagram-v2
+    [*] --> Setup
+    Setup --> Running: Start (saved with its start time)
+    Running --> Ringing: Time is up
+    Running --> Form: End early
+    Ringing --> Form: Close, swipe the notification away, or after 1 minute
+    Form --> Setup: Save or Discard
+```
+
+- The open session is a row in `silenceEntity`; what is left comes from its start time. So it survives the app being
+  closed, and at most one is open. Each tapped thought is saved at once.
+- Two things can ring the bell, and the second one to try does nothing: `SilenceKeeper`, which runs in `App` on any page,
+  and `SilenceAlarm`, for when the app isn't open.
+- **Android** sets one alarm: exact if the user allowed "Alarms & reminders", else possibly late. The sound follows silent
+  mode; the app vibrates by itself with alarm usage. The alarm is set again after a restart or an app update.
+- **iOS** hands over a notification at the start, with up to 30 seconds of sound.
+
+## Reminders
+
+```mermaid
+flowchart TD
+    A([Reminder added or turned on]) --> B{Notifications allowed?}
+    B -- No --> C[Ask for the permission]
+    C --> D{Allowed now?}
+    D -- No --> E([Saved as off; the page says how to allow it])
+    B -- Yes --> F[Save it]
+    D -- Yes --> F
+    F --> R
+    G[Its own alarm at nextReminder, exact if allowed] --> P[ReminderReceiver: set a spare alarm in 15 minutes, then read the reminder]
+    P -- Can't be read --> Q([The spare alarm tries again])
+    P --> H{Still on, and its sankalpa not over?}
+    H -- No --> L([No alarm, until it is active again])
+    H -- Yes --> M[Set its next alarm]
+    M --> N{Today's actions of its sankalpa all ticked, past its hours, app on screen, or not allowed?}
+    N -- No --> I([Show the notification])
+    N -- Yes --> O([Leave this one out])
+    J([Restart, app update, clock or zone change, exact alarms allowed, app process started]) --> K[For each reminder that is on and not over]
+    K --> G
+    R([Reminders or sankalpas change while the app runs]) --> S[keepInStep: set what is new or changed, remove what is over or gone]
+    S --> G
+```
+
+- The page only saves. `keepInStep()`, started with the process on both platforms, follows the saved reminders and
+  sankalpas and sets the alarms. It leaves an alarm that is already right alone: Android may be holding it back, and
+  setting it again would skip it.
+- Android can't be asked which alarms are set, so their times are kept in the `reminder_alarms` preferences. One that was
+  due within the last hour is set for the same time again, so it comes late instead of not at all.
+- `nextReminder(now, reminder, zone)` is a pure function. A time skipped when clocks go forward moves later by the gap; one
+  that comes twice counts once. A reminder missed while the phone is off isn't made up.
+- Without exact alarms Android may delay a reminder by up to an hour. When the user takes that permission back, no
+  reminder comes until the app is opened again.
+- A repeating reminder never passes midnight, and is left out if it comes more than 10 minutes after its hours.
+- **iOS** gets its notifications in advance and keeps 64 at most, one of them for the silence bell.
+  `IosReminderController` fills them up whenever the app opens.
+
+## Importing a shared group
+
+```mermaid
+flowchart TD
+    A([Link tapped or pasted]) --> B{Opened app via link?}
+    B -- Yes --> C[Platform shell calls IncomingGroupLinks.offer]
+    C --> C2[AppNavHost opens the Japa list]
+    C2 --> D[CountListHost consumes it]
+    B -- Pasted in New group dialog --> E[Dialog reads text]
+    D --> F[OpenGroupLink intent → ReadGroupLinkUseCase]
+    F --> G{GroupShare.parse valid? name + target in range}
+    G -- No --> H([Notice: That link isn't a Prana group])
+    G -- Yes --> K{Group with same name exists?}
+    K -- Yes --> L([Notice: Group already exists])
+    K -- No --> M{User taps Add in the dialog?}
+    M -- No --> N([Nothing is added])
+    M -- Yes --> I[Create group with no counts]
+    I --> J([Notice: Added group])
+    E --> P[Fills the form, or says why it can't]
+    P --> Q([Added when the user taps Save])
+```
+
+Any web page can open a `prana://group` link, so nothing is added before the user agrees.
+
+## Opening a section from the widget
+
+- A button starts `MainActivity`, which offers its `WidgetTarget` to `IncomingShortcuts`. `AppNavHost` opens the page right
+  above Home. An open Breathe page stays below the new one, because its session would end with it.
+- A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. A copy is
+  kept in `WidgetHomeShortcuts` while one does, because Android can ask for the widget at any time.
+- A section is left out while one of Home's shortcuts on the widget opens the same page. The saved choice stays.
+- `widgetGrid` picks the roomiest look that fits every button for each size the launcher gives.
+- Choices are kept for each widget id. A restored backup gives them to the placed widgets in order, and the rest to the
+  next widgets the user adds; see [the widget's buttons](data-models.md#widget-buttons).
+
+## Reporting a crash
+
+`CrashReports.recordCrashes()` writes the last uncaught exception to the cache folder, then lets the system close the app.
+The report holds class names and places in the code; exception messages are left out, because they can hold the
+user's words. At the next start the app asks once whether to send it, through the email app or the share menu. Not
+caught: native crashes, freezes, and a crash before Koin has started.

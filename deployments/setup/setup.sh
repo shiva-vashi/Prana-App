@@ -245,7 +245,7 @@ if [[ $SKIP_BUILD -eq 0 ]]; then
             || fail "iOS framework build failed."
         ok "ComposeApp.framework built"
     elif [[ $IOS_READY -eq 1 ]]; then
-        info "iOS target not wired up yet (iosApp/ has no Xcode project) — see docs/plan/ios.md."
+        info "iOS target not wired up yet (iosApp/ has no Xcode project) — see docs/guides/setup-mac.md."
     fi
 fi
 
@@ -336,5 +336,5 @@ if [[ $IOS_READY -eq 1 && $IOS_WIRED -eq 1 ]]; then
     printf '%s  - open iosApp/iosApp.xcodeproj and press Run (⌘R)%s\n' "$c_yellow" "$c_off"
 fi
 printf '%s  - re-run with --with-emulator to launch on an Android emulator, or%s\n' "$c_yellow" "$c_off"
-printf '%s  - see docs/setup/install-on-phone.md to put the release build on a phone%s\n' "$c_yellow" "$c_off"
+printf '%s  - see docs/guides/install-on-phone.md to put the release build on a phone%s\n' "$c_yellow" "$c_off"
 printf '\n%sNote: open a NEW terminal so the JAVA_HOME/ANDROID_HOME in %s take effect.%s\n' "$c_gray" "$PROFILE" "$c_off"

@@ -2,7 +2,7 @@
 
 > **Planned.** You need a developer account of the right type (**settle this first, see Step 1**) and, for a personal account, a 14-day closed test with 12+ testers.
 >
-> **Prana 1.0.0 is already out on GitHub, so decide about the key before Steps 3 and 7:**
+> **Prana 1.0.0 was given out on GitHub and is on some phones, so decide about the key before Steps 3 and 7:**
 > - Don't create a new key in Step 3 if you still have the one that signed 1.0.0. Use that one, and back it up first: GitHub's `KEYSTORE_BASE64` secret can't be read back.
 > - In Step 7, **Use Google-generated key** signs the Play app differently from the GitHub app. People who have the GitHub app then can't update to the Play one: they must back up, uninstall and restore. To avoid that, give Play App Signing the existing key instead. This is hard to change after the first release.
 
@@ -99,7 +99,7 @@ Keep the release a draft until the Play listing is live: the app's **Share Prana
 
 > Always upload the file from App Release. It is signed with the upload key, and its version code is above 1000. A file built on your PC has version code 1, which Play refuses after a higher one.
 
-Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../setup/install-on-phone.md)). It has the same package as the Play version but another key, so uninstall it before you install Prana from Play. That deletes its data: make a backup first.
+Optional but recommended: also install the release version on your phone to check it works (Step 5 of [install-on-phone.md](../../guides/install-on-phone.md)). It has the same package as the Play version but another key, so uninstall it before you install Prana from Play. That deletes its data: make a backup first.
 
 ## Step 5 — Screenshots and the feature graphic (done)
 

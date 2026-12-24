@@ -68,13 +68,12 @@ Coming next: a scripture reader and a regional calendar (panchang).
 
 ## Download
 
-Grab the latest `Prana.apk` from
-**[Releases](https://github.com/shiva-vashi/Prana-App/releases/latest)**, or
+The Android app is coming to Google Play. Until then you can
 build it yourself (see [Getting started](#getting-started)).
-Step-by-step: [install on your phone](docs/setup/install-on-phone.md).
+Step-by-step: [install on your phone](docs/guides/install-on-phone.md).
 
 On iPhone, there's no App Store build yet: install it from Xcode with a free
-Apple ID, see [install on your iPhone](docs/setup/install-on-iphone.md).
+Apple ID, see [install on your iPhone](docs/guides/setup-mac.md).
 
 ## Why this repo is worth a look for developers
 
@@ -103,21 +102,12 @@ macOS (Android and iOS):
 ./deployments/setup/setup.sh
 ```
 
-Full instructions: [docs/setup/setup.md](docs/setup/setup.md) (Windows) and
-[docs/setup/macos-setup.md](docs/setup/macos-setup.md) (macOS).
+Full instructions: [docs/guides/setup-windows.md](docs/guides/setup-windows.md) (Windows) and
+[docs/guides/setup-mac.md](docs/guides/setup-mac.md) (macOS).
 
 ## Documentation
 
-All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
-
-| Doc | What |
-| --- | --- |
-| [docs/setup/setup.md](docs/setup/setup.md) | Windows: toolchain install, build, run on device/emulator |
-| [docs/setup/macos-setup.md](docs/setup/macos-setup.md) | macOS: Xcode, JDK, build, run on the iOS Simulator or iPhone |
-| [docs/setup/install-on-phone.md](docs/setup/install-on-phone.md) | Install the app on your own Android phone (USB or Wi-Fi) |
-| [docs/setup/install-on-iphone.md](docs/setup/install-on-iphone.md) | Install the app on your own iPhone with a free Apple ID |
-| [docs/guides/testing.md](docs/guides/testing.md) | Running and writing tests |
-| [CHANGELOG.md](CHANGELOG.md) | Release history (SemVer, Conventional Commits) |
+Start with the short index: **[docs/README.md](docs/README.md)**.
 
 ## Project layout
 
@@ -142,9 +132,9 @@ All guides are listed in **[docs/README.md](docs/README.md)**. The most used:
 | `build-logic/` | Gradle convention plugins (`prana.*`) |
 | `iosApp/` | Xcode project that hosts the shared app on iPhone |
 | `deployments/` | Setup scripts, phone-install script and the emulator smoke test |
-| `docs/` | Architecture, guides, reference, operations, README screenshots (index: [docs/README.md](docs/README.md)) |
+| `docs/` | Guides, Google Play texts and screenshots |
 
-Architecture overview: [docs/architecture/05-building-blocks.md](docs/architecture/05-building-blocks.md).
+Architecture overview: [docs/guides/architecture.md](docs/guides/architecture.md#building-blocks).
 
 ## Contributing
 

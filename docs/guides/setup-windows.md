@@ -1,24 +1,13 @@
 ---
-title: Setup Guide (Windows)
+title: Setup on Windows
 last_updated: 2026-12-23
 ---
 
-# Prana App — Setup Guide
+# Setup on Windows
 
-Complete, step-by-step setup for a fresh **Windows 10/11** machine, from nothing
-installed to a **running app**. KMP + Compose Multiplatform, Android-first.
+[Docs](../README.md) › Setup on Windows
 
-For a shorter path, start with [getting started](../guides/getting-started.md).
-This page has every manual step behind it.
-
-> **TL;DR** — in the repo root:
-> ```powershell
-> pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1 -WithEmulator
-> ```
-> Then open a **new** terminal (so the env vars take effect). Everything below
-> is what that script does, spelled out, plus troubleshooting.
-
----
+From a fresh **Windows 10/11** machine to a running app. On a Mac, see [setup on a Mac](setup-mac.md).
 
 ## 0. Prerequisites
 
@@ -44,11 +33,6 @@ git clone <your-repo-url> "Prana App"
 cd "Prana App"
 ```
 
-The Gradle wrapper (`gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) is
-committed, so you do **not** need Gradle pre-installed.
-
----
-
 ## 1. Automated setup (recommended)
 
 ```powershell
@@ -70,19 +54,12 @@ Flags:
 The script is **idempotent** — re-running skips anything already installed. It
 triggers **one UAC elevation prompt** (the JDK installer); approve it.
 
-> **Important:** environment variables (`JAVA_HOME`, `ANDROID_HOME`) are
-> persisted at user scope. **Open a new terminal** after setup so new shells pick
-> them up. The script itself sets them for its own session.
-
-If the automated path works, you're done. The rest of this document is the
-manual equivalent and troubleshooting.
-
----
+Open a **new** terminal afterwards, so it picks up `JAVA_HOME` and `ANDROID_HOME`. If this worked, you're done: the rest is
+the manual equivalent and troubleshooting.
 
 ## 2. Manual setup (every step)
 
-Run these from the repo root in PowerShell. Each step matches a section of
-`setup.ps1`.
+Run these from the repo root in PowerShell.
 
 ### 2.1 Install JDK 17
 
@@ -137,8 +114,6 @@ Verify:
 ```
 
 You should see `platform-tools`, `platforms;android-37.2`, `build-tools;36.0.0`.
-(Build-tools is picked by AGP 9.5.3; nothing in the project sets
-`buildToolsVersion`.)
 
 ### 2.4 Write local.properties
 
@@ -161,8 +136,6 @@ minutes). Output APK:
 ```
 androidApp\build\outputs\apk\debug\androidApp-debug.apk
 ```
-
----
 
 ## 3. Running the app
 
@@ -219,7 +192,13 @@ Open the project folder in **Android Studio** (it bundles its own JDK and the
 AVD manager), let it sync Gradle, pick a device/emulator, and press **Run**.
 Android Studio writes its own `local.properties`, so step 2.4 is optional there.
 
----
+### 3.4 After a change
+
+Build and install again. Name the emulator, so the debug app can't land on a connected phone:
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:installDebug
+```
 
 ## 4. Verification checklist
 
@@ -233,8 +212,6 @@ $serial = "emulator-5554"                        # the emulator from that list
 
 You should see Home with its tiles. Tap **Japa**, create a count, tap it a few times, then
 reopen the app: the count is still there.
-
----
 
 ## 5. Toolchain versions
 
@@ -252,12 +229,8 @@ reopen the app: the count is still there.
 All library/plugin versions are pinned in
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
 
-Warnings fail the build. Every Kotlin compile (including `build-logic`) runs
-with `allWarningsAsErrors`, and `gradle.properties` sets
-`org.gradle.warning.mode=all`, so every Gradle deprecation is listed as a
-warning. The ones left come from third-party plugins, not from this repo's build
-scripts. Each is fixed upstream but not in a stable release yet, so update the
-plugin when one is out:
+Warnings fail the build (`allWarningsAsErrors`), and Gradle lists every deprecation. The ones left come from plugins and are
+harmless on Gradle 9; update the plugin when a fix is released:
 
 | Plugin | Deprecated call | Removed in | Fix |
 | --- | --- | --- | --- |
@@ -265,26 +238,8 @@ plugin when one is out:
 | Kover 0.9.11 | `Task.getAnt` | Gradle 10 | [kotlinx-kover#842](https://github.com/Kotlin/kotlinx-kover/issues/842) |
 | SQLDelight 2.4.1 | `Configuration.setVisible` | Gradle 11 | [sqldelight#6394](https://github.com/sqldelight/sqldelight/pull/6394) |
 
-They don't affect builds on Gradle 9. Don't move to Gradle 10 before Kover is
-updated. Detekt is pinned to a 2.0 alpha because the latest stable version,
-1.23.8, uses calls that Gradle 10 and 11 remove; move to 2.0 stable when it is out.
-Many Detekt 2 rules need type information, so the `detekt` task also runs the
-type-aware tasks and compiles the code first. "Compiler errors found during
-analysis" in its output is Detekt missing generated code, not a build error.
-
-`gradle.properties` also sets `org.gradle.deprecation.trace=false`: with
-`--stacktrace`, as in CI, each deprecation stays one line instead of a full
-trace. Traces of failures are still printed.
-
----
-
-## 6. Project layout
-
-The modules and what each one does are described in
-[building blocks](../architecture/05-building-blocks.md). The README has a
-[short layout table](../../README.md#project-layout).
-
----
+Don't move to Gradle 10 before Kover is updated. Detekt stays on a 2.0 alpha until 2.0 is stable, because 1.23.8 uses calls
+that Gradle 10 and 11 remove. "Compiler errors found during analysis" in its output is Detekt missing generated code, not a build error.
 
 ## Troubleshooting
 
@@ -322,3 +277,15 @@ Accept it once; the `--accept-source-agreements` flag handles it non-interactive
 **Corporate proxy blocks downloads.**
 Set `HTTP_PROXY`/`HTTPS_PROXY` before running, and configure Gradle proxy
 settings in `%GRADLE_USER_HOME%\gradle.properties` if needed.
+
+**Other problems**
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `verifyRoborazziAndroidHostTest` fails | UI changed | Check `*_compare.png`; re-record if intended |
+| Detekt or ktlint fails | Style issue | `.\gradlew.bat ktlintFormat`, then fix Detekt findings in code |
+| The emulator's own services keep crashing (`hasReadColorBufferDma` in the crash log) | An older `avdmanager` couldn't read "37.2" and wrote `target=android-0` | In `~/.android/avd/prana_pixel.ini` set `target=android-37.2`, then start the emulator again. The setup script does this too |
+| "Couldn't save — please try again." | Storage write failed | Check free space; see the logs |
+
+Logs: `adb -s emulator-5554 logcat | Select-String prana`. Database: Android Studio → App Inspection → Database Inspector (`prana.db`),
+debug build only. Problems with a phone are in [install on your phone](install-on-phone.md#troubleshooting).

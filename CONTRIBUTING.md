@@ -13,7 +13,7 @@ not in a public issue.
 
 ## Set up
 
-Follow [docs/guides/getting-started.md](docs/guides/getting-started.md). One
+Follow [docs/guides/setup-windows.md](docs/guides/setup-windows.md). One
 command installs the toolchain and builds the app.
 
 ## Make a change

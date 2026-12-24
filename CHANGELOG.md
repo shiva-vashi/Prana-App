@@ -40,6 +40,8 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
+  where to look. The first design plans are deleted; they stay in the git history.
 - **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
   the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
   three instead of `verify`, and now the emulator tests (`e2e`) too.
@@ -110,6 +112,9 @@ workflow.
   each picture. The publishing guide no longer recommends a new signing key against its own advice.
 
 ### Removed
+- **The APK on GitHub:** App Release no longer builds or publishes `Prana.apk`, and the README and the page of shared group
+  links no longer offer it. The Android app will come from Google Play; App Release still makes the `.aab` for it.
+  The 1.0.0 releases and their tags are deleted from GitHub.
 - Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
   groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
   the id of a deleted one. New backup files leave both out, and older ones still restore.
@@ -619,5 +624,5 @@ First public release.
   crash/analytics interfaces, baseline profile, and secret scanning.
 
 [Unreleased]: https://github.com/shiva-vashi/Prana-App/compare/v1.1.0...main
-[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/shiva-vashi/Prana-App/releases/tag/v1.0.0
+[1.1.0]: https://github.com/shiva-vashi/Prana-App/compare/fb2c3c236ffbdfb5d8e6262e3bb66f25881895df...v1.1.0
+[1.0.0]: https://github.com/shiva-vashi/Prana-App/tree/fb2c3c236ffbdfb5d8e6262e3bb66f25881895df

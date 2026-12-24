@@ -227,7 +227,7 @@ if ($WithEmulator) {
         $serial = Get-Serial
         $booted = if ($serial) { "$(& $adb -s $serial shell getprop sys.boot_completed 2>$null)".Trim() }
     } until ($booted -eq "1" -or (Get-Date) -gt $deadline)
-    if ($booted -ne "1") { Fail "Emulator did not finish booting. Check virtualization (see docs/setup/setup.md, Troubleshooting)." }
+    if ($booted -ne "1") { Fail "Emulator did not finish booting. Check virtualization (see docs/guides/setup-windows.md, Troubleshooting)." }
     Write-Ok "emulator booted"
 
     & $adb -s $serial install -r $APK
