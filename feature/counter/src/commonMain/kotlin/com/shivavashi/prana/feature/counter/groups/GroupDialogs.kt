@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.shivavashi.prana.feature.counter.groups
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,14 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.ConfirmDialog
+import com.shivavashi.prana.designsystem.DayPicker
 import com.shivavashi.prana.designsystem.DialogAction
 import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.designsystem.PranaDialog
@@ -49,7 +44,6 @@ import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.action_cancel
 import com.shivavashi.prana.feature.counter.generated.resources.action_clear
-import com.shivavashi.prana.feature.counter.generated.resources.action_ok
 import com.shivavashi.prana.feature.counter.generated.resources.action_save
 import com.shivavashi.prana.feature.counter.generated.resources.group_counts_header
 import com.shivavashi.prana.feature.counter.generated.resources.group_delete_body
@@ -87,11 +81,7 @@ import com.shivavashi.prana.model.MAX_GROUP_NAME
 import com.shivavashi.prana.model.SharedGroup
 import com.shivavashi.prana.model.typedDigits
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 
 /**
  * Create (group == null) or edit a group, including which counts it holds.
@@ -178,7 +168,7 @@ internal fun GroupDialog(
     }
 
     if (pickingDate) {
-        TargetDatePicker(
+        DayPicker(
             initial = date,
             onPick = {
                 date = it
@@ -196,26 +186,6 @@ private val dateSaver = Saver<LocalDate?, String>(
 )
 
 private val idsSaver = Saver<Set<Long>, LongArray>(save = { it.toLongArray() }, restore = { it.toSet() })
-
-@Composable
-private fun TargetDatePicker(initial: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
-    val initialMillis = initial?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds()
-    val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    state.selectedDateMillis?.let { ms ->
-                        onPick(Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC).date)
-                    }
-                },
-                enabled = state.selectedDateMillis != null,
-            ) { Text(stringResource(Res.string.action_ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    ) { DatePicker(state) }
-}
 
 /** Tick the groups one count belongs to. Finished groups aren't offered. */
 @Composable

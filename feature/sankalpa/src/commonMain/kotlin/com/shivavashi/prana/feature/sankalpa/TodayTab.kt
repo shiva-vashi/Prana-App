@@ -28,7 +28,9 @@ import com.shivavashi.prana.designsystem.RoundCheck
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.today_done
+import com.shivavashi.prana.feature.sankalpa.generated.resources.today_later
 import com.shivavashi.prana.feature.sankalpa.generated.resources.today_none
+import com.shivavashi.prana.feature.sankalpa.generated.resources.today_numbers
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_today_done
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_today_kept
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday
@@ -37,28 +39,37 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_k
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_show
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_yesterday_unfinished
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowTurn
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
-/** The action at [position] of [vow], on one day. */
-private data class DayAction(val vow: Vow, val position: Int, val isDone: Boolean)
+/** The action at [position] of [vow], to be done by [lastDay]. */
+private data class DayAction(val vow: Vow, val position: Int, val isDone: Boolean, val lastDay: LocalDate)
 
-/** Every action that can be ticked for [day], in the order of the vows. */
-private fun List<ActiveVow>.actionsOn(day: LocalDate): List<DayAction> =
-    filter { day in it.progress.openDays }.flatMap { (vow) ->
-        vow.actions.indices.map { DayAction(vow, it, isDone = it in vow.done[day].orEmpty()) }
+/** Every action whose turn can still be ticked and is one of [turns], in the order of the vows. */
+private fun List<ActiveVow>.actionsIn(turns: (VowTurn) -> Boolean): List<DayAction> =
+    filter { it.vow.target == null }.flatMap { (vow, progress) ->
+        progress.openTurns.filter(turns).flatMap { turn ->
+            val done = vow.doneIn(turn)
+            vow.actions.indices.map { DayAction(vow, it, isDone = it in done, lastDay = turn.last) }
+        }
     }
 
-/** Today's actions of all vows in one list, those left first, and yesterday's behind a button. */
+/**
+ * Today's actions of all vows in one list, those left first. Then what can wait for another day, the numbers, and
+ * yesterday's actions behind a button.
+ */
 @Composable
 internal fun TodayTab(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Unit) {
     val today = active.first().today
     val yesterday = today.minus(1, DateTimeUnit.DAY)
-    val actions = active.actionsOn(today)
+    val actions = active.actionsIn { it.last == today }
     val (done, left) = actions.partition { it.isDone }
-    val missed = active.actionsOn(yesterday)
+    val later = active.actionsIn { it.last > today }.sortedWith(compareBy({ it.isDone }, { it.lastDay }))
+    val numbers = active.filter { it.vow.target != null && it.progress.openTurns.isNotEmpty() }
+    val missed = active.actionsIn { it.last == yesterday }
     TabList {
         item {
             when {
@@ -73,6 +84,14 @@ internal fun TodayTab(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Uni
         if (done.isNotEmpty()) {
             if (left.isNotEmpty()) item { Heading(stringResource(Res.string.today_done)) }
             item { DayActions(done, today, onIntent) }
+        }
+        if (later.isNotEmpty()) {
+            item { Heading(stringResource(Res.string.today_later)) }
+            item { DayActions(later, today, onIntent) }
+        }
+        if (numbers.isNotEmpty()) {
+            item { Heading(stringResource(Res.string.today_numbers)) }
+            item { Numbers(numbers, onIntent) }
         }
         if (missed.isNotEmpty()) item { Yesterday(missed, yesterday, onIntent) }
     }
@@ -109,7 +128,7 @@ private fun Heading(text: String, modifier: Modifier = Modifier) =
 @Composable
 private fun DayActions(actions: List<DayAction>, day: LocalDate, onIntent: (SankalpaIntent) -> Unit) =
     Card(Modifier.fillMaxWidth()) {
-        actions.forEachIndexed { index, (vow, position, isDone) ->
+        actions.forEachIndexed { index, (vow, position, isDone, lastDay) ->
             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -123,10 +142,11 @@ private fun DayActions(actions: List<DayAction>, day: LocalDate, onIntent: (Sank
                     .testTag(SankalpaTags.tick(vow.id, day, position)),
             ) {
                 RoundCheck(isDone)
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(vow.actions[position], style = MaterialTheme.typography.bodyLarge)
                     SmallHint(vow.name)
                 }
+                if (lastDay > day && !isDone) SmallHint(daysLeftText(day, lastDay))
             }
         }
     }

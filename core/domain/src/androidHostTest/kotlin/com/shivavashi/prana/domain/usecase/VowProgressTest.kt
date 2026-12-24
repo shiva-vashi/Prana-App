@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class VowProgressTest {
 
     private val start = LocalDate(2026, 12, 1)
-    private val vow = Vow(1, "Morning", "", listOf("Lamp", "Shloka"), lengthDays = 21, startDay = start, false)
+    private val vow = Vow(1, "Morning", "", listOf("Lamp", "Shloka"), length = 21, startDay = start, false)
     private val all = setOf(0, 1)
 
     private fun day(number: Int) = start.plus(number - 1, DateTimeUnit.DAY)
@@ -29,10 +29,10 @@ class VowProgressTest {
     fun firstDay_isDayOneAndPending() {
         val progress = vowProgress(ticked(setOf(1)), day(1))
         assertEquals(emptyList(), progress.marks)
-        assertEquals(1, progress.dayNumber)
+        assertEquals(1, progress.number)
         assertFalse(progress.isTodayKept)
         assertEquals(LocalDate(2026, 12, 21), progress.lastDay)
-        assertEquals(listOf(day(1)), progress.openDays)
+        assertEquals(listOf(day(1)), progress.openTurns.map { it.first })
     }
 
     @Test
@@ -40,11 +40,11 @@ class VowProgressTest {
         val before = vowProgress(ticked(all, setOf(0)), day(2))
         assertEquals(listOf(true), before.marks)
         assertEquals(0, before.missedDays)
-        assertEquals(2, before.dayNumber)
+        assertEquals(2, before.number)
 
         val after = vowProgress(ticked(all, all), day(2))
         assertEquals(listOf(true, true), after.marks)
-        assertEquals(2, after.dayNumber)
+        assertEquals(2, after.number)
         assertTrue(after.isTodayKept)
 
         assertEquals(listOf(true, false), vowProgress(ticked(all, setOf(0)), day(3)).marks)
@@ -56,9 +56,9 @@ class VowProgressTest {
         assertEquals(listOf(true, false, true, false), progress.marks)
         assertEquals(2, progress.keptDays)
         assertEquals(2, progress.missedDays)
-        assertEquals(5, progress.dayNumber)
+        assertEquals(5, progress.number)
         assertEquals(day(21), progress.lastDay)
-        assertEquals(listOf(day(5), day(4)), progress.openDays)
+        assertEquals(listOf(day(5), day(4)), progress.openTurns.map { it.first })
     }
 
     @Test
@@ -67,7 +67,7 @@ class VowProgressTest {
         val progress = vowProgress(ticked(all, all, emptySet(), all, vow = restarting), day(5))
         assertEquals(listOf(true), progress.marks)
         assertEquals(1, progress.missedDays)
-        assertEquals(2, progress.dayNumber)
+        assertEquals(2, progress.number)
         assertEquals(day(24), progress.lastDay)
     }
 
@@ -75,12 +75,12 @@ class VowProgressTest {
     fun restartRule_tickingYesterdayLateUndoesTheRestart() {
         val restarting = vow.copy(restartOnMiss = true)
         val missed = vowProgress(ticked(all, setOf(0), vow = restarting), day(3))
-        assertEquals(1, missed.dayNumber)
+        assertEquals(1, missed.number)
         assertEquals(day(23), missed.lastDay)
-        assertEquals(listOf(day(3), day(2)), missed.openDays)
+        assertEquals(listOf(day(3), day(2)), missed.openTurns.map { it.first })
 
         val ticked = vowProgress(ticked(all, all, vow = restarting), day(3))
-        assertEquals(3, ticked.dayNumber)
+        assertEquals(3, ticked.number)
         assertEquals(0, ticked.missedDays)
     }
 
@@ -91,7 +91,7 @@ class VowProgressTest {
         assertTrue(done.isFinished)
         assertTrue(done.isSettled)
         assertEquals(21, done.keptDays)
-        assertEquals(21, done.dayNumber)
+        assertEquals(21, done.number)
     }
 
     @Test
@@ -107,7 +107,7 @@ class VowProgressTest {
         val afterwards = vowProgress(fullDays(20), day(22))
         assertTrue(afterwards.isFinished)
         assertFalse(afterwards.isSettled)
-        assertEquals(listOf(day(21)), afterwards.openDays)
+        assertEquals(listOf(day(21)), afterwards.openTurns.map { it.first })
         assertEquals(listOf(20, 1), listOf(afterwards.keptDays, afterwards.missedDays))
         assertTrue(vowProgress(fullDays(20), day(23)).isSettled)
     }
@@ -117,8 +117,8 @@ class VowProgressTest {
         val done = vowProgress(fullDays(30), day(40))
         assertEquals(21, done.marks.size)
         assertEquals(day(21), done.lastDay)
-        assertEquals(21, done.dayNumber)
-        assertEquals(emptyList(), done.openDays)
+        assertEquals(21, done.number)
+        assertEquals(emptyList(), done.openTurns)
     }
 
     @Test
@@ -126,7 +126,7 @@ class VowProgressTest {
         // Kept nothing on day 3, flew west, and it is day 3 once more... or even before the start.
         assertEquals(listOf(true, true), vowProgress(fullDays(2), day(3)).marks)
         val early = vowProgress(fullDays(1), start.plus(-1, DateTimeUnit.DAY))
-        assertEquals(1, early.dayNumber)
+        assertEquals(1, early.number)
         assertFalse(early.isTodayKept)
         assertEquals(emptyList(), early.marks)
     }

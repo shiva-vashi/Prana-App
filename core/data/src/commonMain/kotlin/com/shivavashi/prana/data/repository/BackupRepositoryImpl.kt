@@ -4,6 +4,7 @@ import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.data.backup.BackupFormat
+import com.shivavashi.prana.database.DailyCountEntity
 import com.shivavashi.prana.database.GroupMemberEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
@@ -77,7 +78,7 @@ class BackupRepositoryImpl(
             members = groups.selectMembers(::GroupMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
-            vows = savedVows(),
+            vows = savedVows().map { it.withCarriedJapa(daily) },
             // Whatever the days above don't cover, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
@@ -93,7 +94,30 @@ class BackupRepositoryImpl(
         vows.selectVows().executeAsList(),
         vows.selectActions().executeAsList(),
         vows.selectTicks().executeAsList(),
+        vows.selectAmounts().executeAsList(),
+        vows.japaOfDays().executeAsList(),
     )
+
+    /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
+    private fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
+        if (japa.isEmpty()) return this
+        val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
+        val carried = (amounts.keys + japa.keys)
+            .associateWith {
+                (
+                    (amounts[it] ?: 0) + (japa[it] ?: 0L) - (
+                        if (it in
+                            japa
+                        ) {
+                            saved[it] ?: 0L
+                        } else {
+                            0L
+                        }
+                        )
+                    ).toInt()
+            }
+        return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
+    }
 
     private fun replaceAll(data: BackupData) = counts.transaction {
         val before = savedVows().associateBy { it.id }
@@ -106,6 +130,7 @@ class BackupRepositoryImpl(
         vows.deleteAllVows()
         vows.deleteAllActions()
         vows.deleteAllTicks()
+        vows.deleteAllAmounts()
         silence.deleteAllSessions()
 
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
@@ -117,6 +142,7 @@ class BackupRepositoryImpl(
             vows.restoreVow(vow.toEntity())
             vow.actionEntities().forEach(vows::insertAction)
             vow.tickEntities().forEach(vows::restoreTick)
+            vow.amountEntities().forEach(vows::restoreAmount)
             // The same id can be another vow here; its reminder then stays as a general one.
             if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
         }
@@ -138,6 +164,8 @@ class BackupRepositoryImpl(
         return staying.takeIf { it.isNotEmpty() || chosen.isEmpty() }
     }
 
-    private fun Vow.isSameVowAs(other: Vow) =
-        name == other.name && startDay == other.startDay && lengthDays == other.lengthDays
+    private fun Vow.isSameVowAs(other: Vow) = name == other.name &&
+        startDay == other.startDay &&
+        length == other.length &&
+        rhythm == other.rhythm
 }

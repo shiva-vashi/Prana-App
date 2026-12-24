@@ -66,6 +66,13 @@ object SankalpaTags {
     const val SHARE_PREFIX = "sankalpa_share_"
     const val REMOVE_PREFIX = "sankalpa_remove_"
 
+    const val ADD_AMOUNT_PREFIX = "sankalpa_add_amount_"
+    const val AMOUNT = "sankalpa_amount"
+    const val SAVE_AMOUNT = "sankalpa_save_amount"
+
+    /** Opens what was added on [day], to correct it. */
+    fun amountOf(vowId: Long, day: LocalDate) = "sankalpa_amount_${vowId}_$day"
+
     /** The checkbox of the action at [position] on [day]. */
     fun tick(vowId: Long, day: LocalDate, position: Int) = "sankalpa_tick_${vowId}_${day}_$position"
 
@@ -81,6 +88,27 @@ object SankalpaTags {
     const val INTENTION = "sankalpa_intention"
     const val RESTART = "sankalpa_restart"
     const val BEGIN = "sankalpa_begin"
+
+    // Each opens a part of the form, which closes with the last one.
+    const val ACTIONS = "sankalpa_actions"
+    const val RHYTHM = "sankalpa_rhythm"
+    const val PART_DONE = "sankalpa_part_done"
+
+    /** Followed by the name of a [RhythmChoice]. */
+    const val RHYTHM_PREFIX = "sankalpa_rhythm_"
+
+    /** Followed by the name of a day. */
+    const val WEEKDAY_PREFIX = "sankalpa_weekday_"
+
+    // Followed by whether that is chosen: a set date, or a number.
+    const val MONTH_PREFIX = "sankalpa_month_"
+    const val TARGET_PREFIX = "sankalpa_target_"
+    const val MONTH_DAY = "sankalpa_month_day"
+    const val TARGET_AMOUNT = "sankalpa_target_amount"
+    const val UNIT = "sankalpa_unit"
+    const val COUNTS_JAPA = "sankalpa_counts_japa"
+    const val FIRST_DAY = "sankalpa_first_day"
+    const val LAST_DAY = "sankalpa_last_day"
 }
 
 /** The parts of the page. */
@@ -167,7 +195,7 @@ private fun ActiveVows(
             ActiveVowCard(
                 it,
                 isOpenAtFirst = it.vow.id == shownVowId,
-                onEnd = { onIntent(SankalpaIntent.End(it.vow.id)) },
+                onIntent = onIntent,
             )
         }
     }

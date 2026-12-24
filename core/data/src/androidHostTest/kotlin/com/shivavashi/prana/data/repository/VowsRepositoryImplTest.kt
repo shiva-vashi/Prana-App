@@ -4,9 +4,12 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -123,6 +126,78 @@ class VowsRepositoryImplTest {
         vows.delete(2)
         assertEquals(Outcome.Success(Unit), vows.restore(ended.single { it.id == 2L }))
         assertEquals(ended, all())
+    }
+
+    private val japaVow = vow.copy(
+        actions = listOf("japa"),
+        length = 10,
+        restartOnMiss = false,
+        rhythm = VowRhythm.Once(VowTarget(1_000, countsJapa = true)),
+    )
+
+    private fun japaOn(countId: Long, day: LocalDate, amount: Long) =
+        PranaDatabase(driver).japaCountQueries.insertDaily(countId, day.toString(), amount)
+
+    @Test
+    fun create_storesEveryRhythm() = runTest {
+        val rhythms = listOf(
+            VowRhythm.Weekly(setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
+            VowRhythm.Monthly(15),
+            VowRhythm.Monthly(null),
+            VowRhythm.Once(),
+            VowRhythm.Once(VowTarget(700, countsJapa = false)),
+            VowRhythm.Once(VowTarget(99_999_999, countsJapa = true)),
+        )
+        rhythms.forEach { vows.create(vow.copy(rhythm = it)) }
+        assertEquals(rhythms.reversed(), all().map { it.rhythm })
+    }
+
+    @Test
+    fun setAmount_replacesTheDaysAmountUntilTheVowIsClosed() = runTest {
+        vows.create(vow.copy(rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false))))
+        vows.setAmount(1, today, 12)
+        vows.setAmount(1, today, 30)
+        assertEquals(mapOf(today to 30), all().single().amounts)
+        vows.setAmount(1, today, 0)
+        assertEquals(emptyMap(), all().single().amounts)
+
+        vows.close(all().single().copy(status = VowStatus.ENDED, closedDay = today))
+        vows.setAmount(1, today, 5)
+        assertEquals(emptyMap(), all().single().amounts)
+        vows.delete(1)
+        assertEquals(emptyList(), PranaDatabase(driver).sankalpaQueries.selectAmounts().executeAsList())
+    }
+
+    @Test
+    fun aJapaTarget_countsTheJapaOfItsOwnDaysOnly() = runTest {
+        vows.create(japaVow)
+        vows.create(vow)
+        japaOn(1, LocalDate(2026, 11, 30), 5_000)
+        japaOn(1, today, 100)
+        // A count that isn't there any more; its japa was done all the same.
+        japaOn(77, today, 8)
+        japaOn(1, LocalDate(2026, 12, 10), 20)
+        japaOn(1, LocalDate(2026, 12, 11), 5_000)
+        assertEquals(listOf(0L, 128L), all().map { it.total })
+    }
+
+    @Test
+    fun aClosedJapaTarget_staysAsItWas_andUndoCountsNothingTwice() = runTest {
+        vows.create(japaVow)
+        japaOn(1, today, 100)
+        val before = all().single()
+        vows.close(
+            before.copy(
+                status = VowStatus.ENDED,
+                closedDay = today,
+                amounts = mapOf(today to 100),
+                japa = emptyMap(),
+            ),
+        )
+        japaOn(2, today, 50)
+        assertEquals(100L, all().single().total)
+        vows.restore(before)
+        assertEquals(150L, all().single().total)
     }
 
     @Test

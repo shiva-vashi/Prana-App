@@ -57,13 +57,13 @@ through it and checks the texts on screen after each step. It talks only to the 
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |
 | `Breathe` | Lengths, pause and resume, leaving the app, an Om, a box breath, a session that ends by itself, choices kept, also through a backup |
 | `Silence` | Lengths, a tapped thought, ending early, the form (it survives the system closing the app), deleting a sitting |
-| `Sankalpa` | Actions, lengths, the three tabs, opening and closing a card, a reminder, ticking and unticking, backup, ending and removing with Undo, restoring |
+| `Sankalpa` | Actions, lengths, the two pages of the form, the three tabs, opening and closing a card, a reminder, ticking and unticking, backup, ending and removing with Undo, restoring; one every week, one every month, one by a date, a number added by hand until it is complete, and a number that counts japa |
 | `Lotus` | A section up close, the summary, growing, correcting to 0, editing the total, a section clearing, a colour from the summary's shortcut |
 | `Reminders` | Days, interval and hours, Save and Cancel, removing with Undo; the alarm is checked in `dumpsys alarm` |
 | `Shortcuts` | Groups that open and close, order by dragging, taking one away by its tick, the limit of five, opening one, hiding the row |
 | `Widget` | Choosing and ordering buttons, Home's shortcuts between sections, opening pages from the launcher, sections left out for Home's shortcuts, resizing, backup and restore |
 
-**Not covered**, only in unit tests: undoing a reset after the count locked, the longest chart, a completed sankalpa, a missed day, ticking yesterday, a lamp in the pond, the bell of a
+**Not covered**, only in unit tests: undoing a reset after the count locked, the longest chart, a sankalpa that starts later, a missed day, ticking yesterday, a lamp in the pond, the bell of a
 silence, larger widget grids, a turned phone, and a widget added after a restore. Vibrations, and whether Android fires
 an alarm at the chosen time, aren't checked at all.
 

@@ -20,7 +20,7 @@ Multiplatform (KMP) with Compose Multiplatform, and the same shared code runs on
 - **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting.
 - **Groups:** a shared target over several counts, an optional date with a daily pace, and links that share a group's definition.
 - **Insights:** daily totals per group and count, with streaks and averages.
-- **Sankalpa:** a vow of up to 10 daily actions for 1 to 365 days.
+- **Sankalpa:** a vow of up to 10 actions, daily, weekly, monthly or once by a date, or a number to reach by a date.
 - **Lotus:** a pond that grows with all japa.
 - **Breathe and Silence:** a breathing and Om timer, and a timed sitting with a bell, thoughts and a graph.
 - **Reminders:** up to 8, for japa or a sankalpa. None by default.
@@ -334,7 +334,7 @@ Build and app settings: [configuration reference](releasing.md).
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`21.sqm` so far).
+- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`23.sqm` so far).
 
 ### ADR-004: Layered modules with convention plugins
 
@@ -416,7 +416,8 @@ Build and app settings: [configuration reference](releasing.md).
 | Big Plus / Big Minus / Classic | Counter layouts: large add button, countdown from goal, or compact |
 | Insights | Charts and figures on daily totals, for a group or for one count |
 | Streak | Local days in a row with a net total above 0; the current one still stands while today has nothing yet |
-| Sankalpa (vow) | Up to 10 daily actions that the user ticks, for a number of days (`Vow`) |
+| Sankalpa (vow) | Up to 10 actions that the user ticks every day, on chosen weekdays, every month or once by a date, or a number to reach by a date (`Vow`, `VowRhythm`) |
+| Turn | The day or days in which a vow asks for its actions once: a day, a month, or all days up to its date (`VowTurn`) |
 | Lotus pond | Flowers that grow with all japa: one red flower for each mala, and 100 of a colour become one of the next |
 | Silence | A timed sitting with a bell at its end (`SilenceSession`) |
 | Shortcut | A small button at the top of Home that opens a page, a count, a group or a sankalpa |

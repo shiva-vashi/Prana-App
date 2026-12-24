@@ -8,21 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberTimePickerState
@@ -36,12 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PranaIcons
@@ -49,32 +42,13 @@ import com.shivavashi.prana.designsystem.PranaSwitch
 import com.shivavashi.prana.designsystem.PrimaryButton
 import com.shivavashi.prana.designsystem.SecondaryButton
 import com.shivavashi.prana.designsystem.SmallHint
+import com.shivavashi.prana.designsystem.WeekdayButtons
 import com.shivavashi.prana.designsystem.formatTime
+import com.shivavashi.prana.designsystem.formatWeekdays
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
 import com.shivavashi.prana.feature.reminder.generated.resources.action_cancel
 import com.shivavashi.prana.feature.reminder.generated.resources.action_save
-import com.shivavashi.prana.feature.reminder.generated.resources.day_1
-import com.shivavashi.prana.feature.reminder.generated.resources.day_2
-import com.shivavashi.prana.feature.reminder.generated.resources.day_3
-import com.shivavashi.prana.feature.reminder.generated.resources.day_4
-import com.shivavashi.prana.feature.reminder.generated.resources.day_5
-import com.shivavashi.prana.feature.reminder.generated.resources.day_6
-import com.shivavashi.prana.feature.reminder.generated.resources.day_7
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_1
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_2
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_3
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_4
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_5
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_6
-import com.shivavashi.prana.feature.reminder.generated.resources.day_medium_7
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_1
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_2
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_3
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_4
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_5
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_6
-import com.shivavashi.prana.feature.reminder.generated.resources.day_short_7
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_change_time
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_every_day
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_over
@@ -164,7 +138,12 @@ private fun ReminderChoices(
     val inset = Modifier.padding(horizontal = 16.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         TimeRow(draft) { onIntent(ReminderIntent.SetTime(it)) }
-        DayButtons(draft, inset) { onIntent(ReminderIntent.ToggleDay(it)) }
+        WeekdayButtons(
+            draft.days,
+            onToggle = { onIntent(ReminderIntent.ToggleDay(it)) },
+            modifier = inset,
+            tag = { "${ReminderTags.DAY_PREFIX}${draft.id}_$it" },
+        )
         RepeatChoice(draft, state.limitsRepeats, onValid = { isValid = it }) { onIntent(ReminderIntent.SetRepeat(it)) }
         // Nothing to choose from without a sankalpa.
         if (state.vows.isNotEmpty() || draft.vowId != null) {
@@ -234,72 +213,7 @@ private fun daysText(days: Set<DayOfWeek>): String = when (days) {
     DayOfWeek.entries.toSet() -> stringResource(Res.string.reminder_every_day)
     weekend -> stringResource(Res.string.reminder_weekends)
     DayOfWeek.entries.toSet() - weekend -> stringResource(Res.string.reminder_weekdays)
-    else -> days.sorted().map { stringResource(mediumDayNames[it.ordinal]) }.joinToString()
+    else -> formatWeekdays(days)
 }
 
 private val weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
-
-/** A round button with a letter for each day, Monday first. The last chosen one can't be turned off. */
-@Composable
-private fun DayButtons(reminder: Reminder, modifier: Modifier = Modifier, onToggle: (DayOfWeek) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier.fillMaxWidth()) {
-        DayOfWeek.entries.forEach { day ->
-            val name = stringResource(dayNames[day.ordinal])
-            val isChosen = day in reminder.days
-            val colors = MaterialTheme.colorScheme
-            Surface(
-                checked = isChosen,
-                onCheckedChange = { onToggle(day) },
-                enabled = !isChosen || reminder.days.size > 1,
-                shape = CircleShape,
-                color = if (isChosen) colors.primary else colors.surfaceVariant,
-                contentColor = if (isChosen) colors.onPrimary else colors.onSurface,
-                modifier = Modifier
-                    .weight(1f)
-                    .wrapContentWidth()
-                    .widthIn(max = 44.dp)
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .testTag("${ReminderTags.DAY_PREFIX}${reminder.id}_$day"),
-            ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = name }) {
-                    Text(
-                        stringResource(shortDayNames[day.ordinal]),
-                        fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
-            }
-        }
-    }
-}
-
-private val dayNames = listOf(
-    Res.string.day_1,
-    Res.string.day_2,
-    Res.string.day_3,
-    Res.string.day_4,
-    Res.string.day_5,
-    Res.string.day_6,
-    Res.string.day_7,
-)
-
-private val shortDayNames = listOf(
-    Res.string.day_short_1,
-    Res.string.day_short_2,
-    Res.string.day_short_3,
-    Res.string.day_short_4,
-    Res.string.day_short_5,
-    Res.string.day_short_6,
-    Res.string.day_short_7,
-)
-
-private val mediumDayNames = listOf(
-    Res.string.day_medium_1,
-    Res.string.day_medium_2,
-    Res.string.day_medium_3,
-    Res.string.day_medium_4,
-    Res.string.day_medium_5,
-    Res.string.day_medium_6,
-    Res.string.day_medium_7,
-)

@@ -12,24 +12,24 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.shivavashi.prana.model.VowProgress
 
 /**
- * One mark per day: a full dot for a kept day, a cross for a missed one, a ring for today and a small dot
- * for the days to come. Only shapes tell them apart, never colour alone. The card's text says the same
- * in numbers, so screen readers skip this.
+ * One mark for each time the vow asks: a full dot for a kept one, a cross for a missed one, a ring for the one that
+ * is open today and a small dot for those to come. Only shapes tell them apart, never colour alone. The card's text
+ * says the same in numbers, so screen readers skip this.
  */
 @Composable
-internal fun DayMarks(progress: VowProgress, lengthDays: Int, modifier: Modifier) {
+internal fun DayMarks(progress: VowProgress, count: Int, modifier: Modifier) {
     val kept = MaterialTheme.colorScheme.primary
     val other = MaterialTheme.colorScheme.onSurfaceVariant
-    val columns = columnsFor(lengthDays)
-    val rows = (lengthDays + columns - 1) / columns
+    val columns = columnsFor(count)
+    val rows = (count + columns - 1) / columns
     Canvas(modifier.aspectRatio(columns / rows.toFloat())) {
         val cell = size.width / columns
-        repeat(lengthDays) { index ->
+        repeat(count) { index ->
             val center = Offset((index % columns + HALF) * cell, (index / columns + HALF) * cell)
             when (progress.marks.getOrNull(index)) {
                 true -> drawCircle(kept, cell * DOT, center)
                 false -> drawCross(other, cell * DOT, cell * LINE, center)
-                null -> if (index == progress.marks.size && !progress.isTodayKept) {
+                null -> if (index == progress.marks.size && progress.todayTurn != null && !progress.isTodayKept) {
                     drawCircle(kept, cell * DOT, center, style = Stroke(cell * LINE))
                 } else {
                     drawCircle(other, cell * FUTURE_DOT, center)
@@ -45,8 +45,8 @@ private fun DrawScope.drawCross(color: Color, arm: Float, width: Float, center: 
 }
 
 /** Full rows when the length allows it (40 days are 2 of 20, 108 are 6 of 18), and otherwise as many as fit. */
-internal fun columnsFor(lengthDays: Int): Int =
-    (MAX_COLUMNS downTo MIN_COLUMNS).firstOrNull { lengthDays % it == 0 } ?: MAX_COLUMNS
+internal fun columnsFor(count: Int): Int =
+    (MAX_COLUMNS downTo MIN_COLUMNS).firstOrNull { count % it == 0 } ?: MAX_COLUMNS
 
 private const val MAX_COLUMNS = 21
 

@@ -42,7 +42,7 @@ import com.shivavashi.prana.designsystem.formatDay
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_completed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_dates
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_day
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_done_on
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_ended
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_finished
@@ -50,12 +50,13 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_kept_missed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_last_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_remove
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_restart_rule
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_restart_rule_other
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_restarts
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share_text
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_terms
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.turnCount
 import org.jetbrains.compose.resources.stringResource
 
 /** The name of a vow, [status] beside it and [below] under it. Tapping them opens or closes [content]. */
@@ -109,38 +110,56 @@ private fun VowCard(
     }
 }
 
-/** One row with the day and how far that is. The open card has the terms and the days so far; ticking is in Today. */
+/** One row with how far the vow is. The open card has the terms and the result so far; ticking is in Today. */
 @Composable
-internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onEnd: () -> Unit) {
-    val (vow, progress) = active
-    val day = stringResource(Res.string.vow_day, progress.dayNumber.toString(), vow.lengthDays.toString())
+internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: (SankalpaIntent) -> Unit) {
+    val (vow, progress, today) = active
+    val lastDay = stringResource(Res.string.vow_last_day, formatDay(progress.lastDay))
+    val isOnce = vow.rhythm is VowRhythm.Once && vow.target == null
     VowCard(
         vow,
-        status = day,
+        status = statusText(active),
         isOpenAtFirst = isOpenAtFirst,
         below = { isOpen ->
-            if (!isOpen) DayBar(progress.dayNumber / vow.lengthDays.toFloat())
+            when {
+                isOpen -> Unit
+                isOnce -> SmallHint(lastDay)
+                vow.target != null -> ShareBar(vow.share.toFloat())
+                today >= vow.startDay -> ShareBar(progress.number / vow.length.toFloat())
+            }
             if (progress.isSettled) SmallHint(stringResource(Res.string.vow_finished))
         },
     ) {
-        vow.actions.forEach { Text("• $it") }
-        HorizontalDivider()
-        DayMarks(progress, vow.lengthDays, Modifier.fillMaxWidth())
-        SmallHint(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
-        if (vow.restartOnMiss) SmallHint(stringResource(Res.string.vow_restart_rule))
-        SmallHint(stringResource(Res.string.vow_last_day, formatDay(progress.lastDay)))
+        if (vow.target != null) {
+            NumberDetails(active, onIntent)
+        } else {
+            if (vow.rhythm !is VowRhythm.Daily && !isOnce) Text(termsText(vow))
+            vow.actions.forEach { Text("• $it") }
+        }
+        if (vow.rhythm !is VowRhythm.Once) {
+            HorizontalDivider()
+            DayMarks(progress, vow.turnCount, Modifier.fillMaxWidth())
+            SmallHint(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
+            if (vow.restartOnMiss) {
+                val isDaily = vow.rhythm is VowRhythm.Daily
+                SmallHint(
+                    stringResource(if (isDaily) Res.string.vow_restart_rule else Res.string.vow_restart_rule_other),
+                )
+            }
+        }
+        SmallHint(lastDay)
         HorizontalDivider()
         RedButton(
             stringResource(Res.string.vow_end),
-            onClick = onEnd,
+            onClick = { onIntent(SankalpaIntent.End(vow.id)) },
             modifier = Modifier.testTag(SankalpaTags.END_PREFIX + vow.id),
         )
     }
 }
 
-/** The day as a share of the length. The text beside the name says the same, so screen readers skip this. */
+/** How much of the vow has passed or is reached. The text near it says the same, so screen readers skip this. */
 @Composable
-private fun DayBar(share: Float) = LinearProgressIndicator(
+internal fun ShareBar(share: Float) = LinearProgressIndicator(
     progress = { share },
     trackColor = MaterialTheme.colorScheme.surfaceVariant,
     gapSize = 0.dp,
@@ -157,13 +176,21 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
         status = stringResource(if (isCompleted) Res.string.vow_completed else Res.string.vow_ended),
         below = {
             vow.closedDay?.let {
-                SmallHint(stringResource(Res.string.vow_dates, formatDay(vow.startDay), formatDay(it)))
+                val isDoneOnce = isCompleted && vow.rhythm is VowRhythm.Once
+                SmallHint(
+                    if (isDoneOnce) {
+                        stringResource(Res.string.vow_done_on, formatDay(it))
+                    } else {
+                        stringResource(Res.string.vow_dates, formatDay(vow.startDay), formatDay(it))
+                    },
+                )
             }
+            if (vow.target != null) SmallHint(amountText(vow))
         },
     ) {
-        Text(stringResource(Res.string.vow_terms, vow.lengthDays.toString()))
-        vow.actions.forEach { Text("• $it") }
-        SmallHint(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
+        Text(termsText(vow))
+        if (vow.target == null) vow.actions.forEach { Text("• $it") } else Text("• ${targetText(vow)}")
+        if (vow.rhythm !is VowRhythm.Once) SmallHint(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (isCompleted) ShareButton(vow)
@@ -180,13 +207,7 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
 @Composable
 private fun ShareButton(vow: Vow) {
     val share = rememberShareText()
-    // The intention and the actions are private, so they aren't shared.
-    val text = stringResource(
-        Res.string.vow_share_text,
-        vow.name,
-        vow.lengthDays.toString(),
-        vow.keptDays.toString(),
-    )
+    val text = shareText(vow)
     PrimaryButton(onClick = { share(text) }, modifier = Modifier.testTag(SankalpaTags.SHARE_PREFIX + vow.id)) {
         Text(stringResource(Res.string.vow_share))
     }

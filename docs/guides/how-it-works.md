@@ -89,25 +89,46 @@ A vow stores its terms and the ticks, not its progress: `vowProgress(vow, today)
 
 ```mermaid
 flowchart TD
-    A([Each day from the first]) --> B{Every action ticked?}
+    A([Each turn from the first]) --> B{Every action ticked?}
     B -- Yes --> K[Kept]
-    B -- No --> C{Day over?}
-    C -- No --> P([Today: still open])
+    B -- No --> C{Turn over?}
+    C -- No --> P([Still open])
     C -- Yes --> D{Restart rule?}
     D -- No --> M[Missed, goes on]
-    D -- Yes --> R[Back to day 1 on the next day]
-    K --> E{All days settled?}
+    D -- Yes --> R[Back to the first turn from the next day]
+    K --> E{All turns settled?}
     M --> E
     E -- Yes --> F([Finished])
 ```
 
-- Only today and yesterday can be ticked. Ticking a missed yesterday late puts it right.
+- A turn is the time in which a vow asks for its actions once. `VowRhythm` decides which days that is:
+
+  | Rhythm | Turns | Length |
+  | --- | --- | --- |
+  | `Daily` | Each day | 1 to 365 days |
+  | `Weekly` | Each chosen weekday; weeks begin on the weekday of the first day | 1 to 52 weeks |
+  | `Monthly`, set day | That day of each month, or its last day if the month is shorter. The first is the next such day | 1 to 60 months |
+  | `Monthly`, any day | Each calendar month; the first one from the first day on | 1 to 60 months |
+  | `Once` | One, from the first day to the last | Up to 3,650 days |
+
+- Only turns that today or yesterday belongs to can be ticked, so a turn can still be put right on the day after it.
+  In a longer turn the ticks can be on different days, and unticking takes the action away from all of them.
+- `Once` can have a `VowTarget`, a number to reach instead of actions. The user adds to today and can correct today and
+  yesterday (`sankalpaAmountEntity`). With `countsJapa` it is all japa of its days instead, over all counts, read from
+  `dailyCountEntity` while the vow is active; closing it saves the japa of each day with it, so later corrections of a
+  count don't change it. It is completed on the day the number was reached, and ended if it wasn't.
+- A vow can start on a later day. Until then it asks for nothing.
+- Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days
+  that it doesn't ask for, and once a turn is kept.
 - `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
-  `COMPLETED`, or `ENDED` if no day was kept, once no missed day can still be ticked. A closed vow never changes again, except by Undo.
-- The page has three tabs. **Today** lists the actions of every active vow that has today, those left first, with
-  yesterday's behind a button. **Sankalpas** has a card per active vow and **History** one per closed vow; tapping a
+  `COMPLETED`, or `ENDED` if no turn was kept, once no missed one can still be ticked. A closed vow never changes again, except by Undo.
+- The page has three tabs. **Today** lists the actions that are due today, those left first, then those that can wait,
+  the numbers, and yesterday's actions behind a button. **Sankalpas** has a card per active vow and **History** one per closed vow; tapping a
   name opens its details. The open tab and cards aren't stored. A vow's shortcut shows it opened in Sankalpas, and
   without any vow there are no tabs.
+- The form of a new one asks for the name, the intention, the actions and how often. The actions and how often are rows
+  that open a page each (`ActionsPage` and `TermsPage`, in the same screen). Each row says what is chosen, or that
+  something is missing. What is typed is kept however the page is left.
 - Ending and removing are saved at once. `SankalpaState.undo` holds the vow as it was, and Undo writes it back with
   `VowsRepository.restore` under the same id, so its reminder and shortcut still belong to it. The chance ends with the
   message or when the page is left.

@@ -47,6 +47,7 @@ import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SetDoneUseCase
 import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
@@ -101,6 +102,7 @@ val domainModule = module {
     factoryOf(::ObserveVowsUseCase)
     factoryOf(::CreateVowUseCase)
     factoryOf(::SetVowActionDoneUseCase)
+    factoryOf(::SetVowAmountUseCase)
     factoryOf(::SettleVowsUseCase)
     factoryOf(::EndVowUseCase)
     factoryOf(::DeleteVowUseCase)

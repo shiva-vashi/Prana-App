@@ -10,6 +10,7 @@ import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowProgress
@@ -48,6 +49,9 @@ sealed interface SankalpaIntent {
 
     /** Ticks or unticks the action at [position] on [day]. */
     data class SetDone(val vow: Vow, val day: LocalDate, val position: Int, val isDone: Boolean) : SankalpaIntent
+
+    /** Makes [amount] what was added on [day] towards the vow's number. */
+    data class SetAmount(val vow: Vow, val day: LocalDate, val amount: Int) : SankalpaIntent
     data class End(val vowId: Long) : SankalpaIntent
     data class Remove(val vowId: Long) : SankalpaIntent
 
@@ -62,6 +66,7 @@ sealed interface SankalpaIntent {
 class SankalpaViewModel(
     private val observe: ObserveVowsUseCase,
     private val setDone: SetVowActionDoneUseCase,
+    private val setAmount: SetVowAmountUseCase,
     private val settle: SettleVowsUseCase,
     private val end: EndVowUseCase,
     private val delete: DeleteVowUseCase,
@@ -94,6 +99,7 @@ class SankalpaViewModel(
             is SankalpaIntent.SetDone -> write {
                 setDone(intent.vow, intent.day, intent.position, intent.isDone)
             }
+            is SankalpaIntent.SetAmount -> write { setAmount(intent.vow, intent.day, intent.amount) }
             is SankalpaIntent.End -> close(intent.vowId, isActive = true) { end(it) }
             is SankalpaIntent.Remove -> close(intent.vowId, isActive = false) { delete(it.id) }
             SankalpaIntent.Undo -> bringBack()

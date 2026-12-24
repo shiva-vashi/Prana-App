@@ -33,6 +33,11 @@ class ObserveTodayUseCase(
 }
 
 private fun actionsLeft(vows: List<Vow>, today: LocalDate): Int? = vows
-    .filter { it.status == VowStatus.ACTIVE && today in vowProgress(it, today).openDays }
+    .filter { it.status == VowStatus.ACTIVE && it.target == null }
+    .mapNotNull { vow ->
+        // What can also be done on a later day isn't left for today.
+        val turn = vowProgress(vow, today).todayTurn?.takeIf { it.last == today }
+        turn?.let { vow.actions.size - vow.doneIn(it).size }
+    }
     .takeIf { it.isNotEmpty() }
-    ?.sumOf { it.actions.size - it.done[today].orEmpty().size }
+    ?.sum()

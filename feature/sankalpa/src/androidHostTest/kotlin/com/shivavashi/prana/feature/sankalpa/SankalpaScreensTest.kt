@@ -53,7 +53,7 @@ class SankalpaScreensTest {
         name = "Morning practice",
         intention = "For my family's health",
         actions = listOf("Light the lamp", "Read one shloka", "No sweets"),
-        lengthDays = 40,
+        length = 40,
         startDay = start,
         restartOnMiss = false,
         // Day 12: day 5 was missed, and today has two of three.
@@ -201,7 +201,7 @@ class SankalpaScreensTest {
 
     @Test
     fun dayAfterTheLast_hasOnlyYesterday() = runComposeUiTest {
-        show(list(active(vow.copy(lengthDays = 11, done = vow.done - LocalDate(2026, 12, 11)))))
+        show(list(active(vow.copy(length = 11, done = vow.done - LocalDate(2026, 12, 11)))))
         onNodeWithText("Nothing to tick today.").assertExists()
         onNodeWithText("Yesterday isn't finished").assertExists()
     }
@@ -231,10 +231,10 @@ class SankalpaScreensTest {
 
     @Test
     fun finishedVow_canStillBeUntickedAndSaysWhatComesNext() = runComposeUiTest {
-        show(list(active(vow.copy(lengthDays = 1, done = mapOf(start to setOf(0, 1, 2))), today = start)))
+        show(list(active(vow.copy(length = 1, done = mapOf(start to setOf(0, 1, 2))), today = start)))
         onNodeWithTag(SankalpaTags.tick(1, start, 0)).assertIsOn()
         open(SankalpaTab.SANKALPAS)
-        assertListShows("Every day is done 🙏 This moves to History the next time you open this page.")
+        assertListShows("All done 🙏 This moves to History the next time you open this page.")
     }
 
     @Test
@@ -343,27 +343,32 @@ class SankalpaScreensTest {
                     if (it is NewVowIntent.ChangeIntention) state = state.copy(intention = it.text)
                 },
                 onBack = {},
+                today = today,
             )
         }
-        onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 21).assertIsSelected()
         onNodeWithTag(SankalpaTags.NAME).performScrollTo().performTextReplacement("Evening")
+        onNodeWithTag(SankalpaTags.INTENTION).performScrollTo().performTextReplacement("Peace")
+        onNodeWithTag(SankalpaTags.ACTIONS).performScrollTo().performClick()
         onNodeWithTag(SankalpaTags.ACTION_PREFIX + 1).performScrollTo().performTextReplacement("Shloka")
-        onNodeWithTag(SankalpaTags.ADD_ACTION).performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.ADD_ACTION).performClick()
         onNodeWithContentDescription("Remove action 1").performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
+        onNodeWithTag(SankalpaTags.RHYTHM).performScrollTo().performClick()
+        onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 21).assertIsSelected()
         onNodeWithTag(SankalpaTags.LENGTH_PREFIX + 40).performScrollTo().performClick()
         onNodeWithTag(SankalpaTags.LENGTH).performScrollTo().performTextReplacement("33")
-        onNodeWithTag(SankalpaTags.INTENTION).performScrollTo().performTextReplacement("Peace")
         onNodeWithTag(SankalpaTags.RESTART).performScrollTo().assertIsOff().performClick()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsEnabled().performClick()
         assertEquals(
             listOf<Any>(
                 NewVowIntent.ChangeName("Evening"),
+                NewVowIntent.ChangeIntention("Peace"),
                 NewVowIntent.ChangeAction(1, "Shloka"),
                 NewVowIntent.AddAction,
                 NewVowIntent.RemoveAction(0),
                 NewVowIntent.ChangeLength("40"),
                 NewVowIntent.ChangeLength("33"),
-                NewVowIntent.ChangeIntention("Peace"),
                 NewVowIntent.SetRestartOnMiss(true),
                 NewVowIntent.Begin,
             ),
@@ -374,8 +379,9 @@ class SankalpaScreensTest {
     @Test
     fun form_limitsTheActions() = runComposeUiTest {
         var state by mutableStateOf(NewVowState())
-        setContent { NewVowScreen(state, {}, {}) }
+        setContent { NewVowScreen(state, {}, {}, today) }
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+        onNodeWithTag(SankalpaTags.ACTIONS).performScrollTo().performClick()
         // The only one can't be removed.
         onNodeWithContentDescription("Remove action 1").assertDoesNotExist()
         state = form.copy(actions = List(MAX_VOW_ACTIONS) { "Lamp" })
@@ -386,8 +392,12 @@ class SankalpaScreensTest {
     @Test
     fun form_explainsWhatIsWrong() = runComposeUiTest {
         var state by mutableStateOf(form.copy(length = "366"))
-        setContent { NewVowScreen(state, {}, {}) }
+        setContent { NewVowScreen(state, {}, {}, today) }
+        // Also before that part is opened.
+        onNodeWithText("Not filled in yet").assertExists()
+        onNodeWithTag(SankalpaTags.RHYTHM).performScrollTo().performClick()
         onNodeWithText("Enter a number from 1 to 365.").assertExists()
+        onNodeWithTag(SankalpaTags.PART_DONE).performClick()
         onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
         state = form.copy(hasError = true)
         onNodeWithText("Couldn't save — please try again.").assertExists()

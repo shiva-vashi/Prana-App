@@ -2,12 +2,15 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeCountsRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
@@ -26,7 +29,7 @@ class ObserveTodayUseCaseTest {
         name = "Vow $id",
         intention = "",
         actions = listOf("Lamp", "Prayer"),
-        lengthDays = length,
+        length = length,
         startDay = start,
         restartOnMiss = false,
         status = status,
@@ -57,6 +60,26 @@ class ObserveTodayUseCaseTest {
             vow(4, start = LocalDate(2026, 12, 20), length = 2),
         )
         assertEquals(3, observe().first().actionsLeft)
+    }
+
+    @Test
+    fun actionsLeft_leavesOutWhatCanWait_andNumbers() = runTest {
+        // 23 December 2026 is a Wednesday.
+        val waiting = listOf(
+            vow(1).copy(rhythm = VowRhythm.Weekly(setOf(DayOfWeek.THURSDAY))),
+            vow(2).copy(rhythm = VowRhythm.Monthly(day = null)),
+            vow(3).copy(rhythm = VowRhythm.Once()),
+            vow(4, length = 1).copy(rhythm = VowRhythm.Once(VowTarget(5, countsJapa = false))),
+            vow(5, start = LocalDate(2026, 12, 24)),
+        )
+        vows.vows.value = waiting
+        assertNull(observe().first().actionsLeft)
+        vows.vows.value = waiting + listOf(
+            vow(6).copy(rhythm = VowRhythm.Weekly(setOf(DayOfWeek.WEDNESDAY))),
+            // Its last day.
+            vow(7, length = 1).copy(rhythm = VowRhythm.Once()),
+        )
+        assertEquals(4, observe().first().actionsLeft)
     }
 
     @Test

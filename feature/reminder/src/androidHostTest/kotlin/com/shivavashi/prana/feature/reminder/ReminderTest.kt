@@ -90,7 +90,7 @@ class ReminderTest {
     private val controller = FakeController(allowed = true)
     private val sixAm = LocalTime(6, 0)
     private val six = Reminder(id = 1, isOn = true, time = sixAm)
-    private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 40, startDay = start, false)
+    private val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 40, startDay = start, false)
 
     /** Every page is open for the whole test. */
     private val pages = CoroutineScope(Dispatchers.Unconfined)

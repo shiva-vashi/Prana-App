@@ -11,6 +11,17 @@ workflow copies a version's section into its release notes.
 - **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
   Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
   version 10. Older files still restore.
+- **Sankalpas that aren't daily.** A new one can be every day, on chosen days of the week, every month (on any day or a
+  set date), or by a date:
+  - By a date it is something to do once, or a number to reach, such as 700 verses. You add to the number yourself, or it
+    counts all your japa by itself. It shows how much is left and how much that is a day.
+  - The Today tab keeps what is due today on top. What can wait has its own list with the days left, and numbers have
+    another. Home counts only what is due today, and a sankalpa's reminder is quiet on days that ask for nothing.
+  - Any sankalpa can start on a later day.
+  - The form has the name, the intention, **Actions** and **How often?**. The last two have a page
+    each, and their rows say what is chosen.
+  - Stored in new `sankalpaEntity` columns and `sankalpaAmountEntity` (migration `23.sqm`, schema version 24), and in
+    backup files, now version 12. Older files still restore, and the sankalpas you have stay daily.
 - **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed

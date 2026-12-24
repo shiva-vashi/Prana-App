@@ -16,7 +16,10 @@ interface VowsRepository {
     /** Ticks or unticks the action at [position] on [day]; does nothing if the vow is closed. */
     suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit>
 
-    /** Stores the result of [vow] and its new status; does nothing if it is closed already. */
+    /** Makes [amount] what was added on [day] towards the target; does nothing if the vow is closed. */
+    suspend fun setAmount(id: Long, day: LocalDate, amount: Int): Outcome<Unit>
+
+    /** Stores the result of [vow], its amounts and its new status; does nothing if it is closed already. */
     suspend fun close(vow: Vow): Outcome<Unit>
 
     suspend fun delete(id: Long): Outcome<Unit>

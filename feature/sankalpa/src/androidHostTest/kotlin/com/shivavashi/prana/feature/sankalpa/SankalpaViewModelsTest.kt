@@ -8,12 +8,15 @@ import com.shivavashi.prana.domain.usecase.EndVowUseCase
 import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
 import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
+import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
 import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +29,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
@@ -48,7 +52,7 @@ class SankalpaViewModelsTest {
     private val clock = FakeClock(start)
     private val currentDay = CurrentDay(clock) { TimeZone.UTC }
     private val today = TodayProvider { clock.now().toLocalDateTime(TimeZone.UTC).date }
-    private val vow = Vow(0, "Morning", "", listOf("Lamp"), lengthDays = 21, startDay = start, false)
+    private val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 21, startDay = start, false)
 
     @BeforeTest
     fun setMain() = Dispatchers.setMain(dispatcher)
@@ -61,6 +65,7 @@ class SankalpaViewModelsTest {
         return SankalpaViewModel(
             observe,
             SetVowActionDoneUseCase(vows, today),
+            SetVowAmountUseCase(vows, today),
             SettleVowsUseCase(observe, vows, today),
             EndVowUseCase(vows, today),
             DeleteVowUseCase(vows),
@@ -110,7 +115,7 @@ class SankalpaViewModelsTest {
 
     @Test
     fun tickingTheLastAction_waitsForTheNextVisitToComplete() = runTest(dispatcher) {
-        vows.create(vow.copy(lengthDays = 1))
+        vows.create(vow.copy(length = 1))
         val vm = backgroundScope.listViewModel()
         vm.onIntent(SankalpaIntent.SetDone(vm.state.value.active.single().vow, start, position = 0, isDone = true))
         assertTrue(vm.state.value.active.single().progress.isSettled)
@@ -122,9 +127,9 @@ class SankalpaViewModelsTest {
     fun aNewDay_movesTheVowOnByItself() = runTest(dispatcher) {
         vows.create(vow)
         val vm = backgroundScope.listViewModel()
-        assertEquals(1, vm.state.value.active.single().progress.dayNumber)
+        assertEquals(1, vm.state.value.active.single().progress.number)
         returnAfter(days = 2)
-        assertEquals(3, vm.state.value.active.single().progress.dayNumber)
+        assertEquals(3, vm.state.value.active.single().progress.number)
         assertEquals(2, vm.state.value.active.single().progress.missedDays)
     }
 
@@ -290,11 +295,114 @@ class SankalpaViewModelsTest {
             assertFalse(vm.state.value.canBegin, "\"$it\"")
         }
         vm.onIntent(NewVowIntent.ChangeLength("36-5"))
-        assertEquals(365, vm.state.value.lengthDays)
+        assertEquals(365, vm.state.value.lengthNumber)
         vm.onIntent(NewVowIntent.ChangeLength("११"))
         assertEquals("11", vm.state.value.length)
         vm.onIntent(NewVowIntent.Begin)
-        assertEquals(11, vows.vows.value.single().lengthDays)
+        assertEquals(11, vows.vows.value.single().length)
+    }
+
+    private fun NewVowViewModel.changeTerms(change: VowTerms.() -> VowTerms) =
+        onIntent(NewVowIntent.ChangeTerms(state.value.terms.change()))
+
+    @Test
+    fun form_makesAWeeklyVow() = runTest(dispatcher) {
+        val vm = filledIn()
+        vm.changeTerms { copy(choice = RhythmChoice.WEEK) }
+        // Today's weekday, and a length that makes sense in weeks.
+        assertEquals(setOf(DayOfWeek.TUESDAY), vm.state.value.terms.weekdays)
+        assertEquals("8", vm.state.value.length)
+        vm.onIntent(NewVowIntent.ChangeLength("53"))
+        assertFalse(vm.state.value.canBegin)
+        vm.onIntent(NewVowIntent.ChangeLength("16"))
+        vm.changeTerms { copy(weekdays = setOf(DayOfWeek.MONDAY)) }
+        vm.onIntent(NewVowIntent.SetRestartOnMiss(true))
+        vm.onIntent(NewVowIntent.Begin)
+        val rhythm = VowRhythm.Weekly(setOf(DayOfWeek.MONDAY))
+        assertEquals(listOf(vow.copy(id = 1, length = 16, restartOnMiss = true, rhythm = rhythm)), vows.vows.value)
+    }
+
+    @Test
+    fun form_makesAMonthlyVow() = runTest(dispatcher) {
+        val vm = filledIn()
+        vm.changeTerms { copy(choice = RhythmChoice.MONTH) }
+        assertEquals(VowRhythm.Monthly(null), vm.state.value.toVow(start)?.rhythm)
+        vm.changeTerms { copy(hasMonthDay = true) }
+        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(monthDay = "32") }
+        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(monthDay = "1st5", firstDay = LocalDate(2027, 1, 1)) }
+        vm.onIntent(NewVowIntent.Begin)
+        assertEquals(
+            listOf(vow.copy(id = 1, length = 3, startDay = LocalDate(2027, 1, 1), rhythm = VowRhythm.Monthly(15))),
+            vows.vows.value,
+        )
+    }
+
+    @Test
+    fun form_makesAVowWithADate() = runTest(dispatcher) {
+        val vm = filledIn()
+        vm.onIntent(NewVowIntent.SetRestartOnMiss(true))
+        vm.changeTerms { copy(choice = RhythmChoice.DATE) }
+        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(lastDay = LocalDate(2026, 12, 10)) }
+        assertTrue(vm.state.value.canBegin)
+        vm.onIntent(NewVowIntent.Begin)
+        assertEquals(listOf(vow.copy(id = 1, length = 10, rhythm = VowRhythm.Once())), vows.vows.value)
+    }
+
+    @Test
+    fun form_makesANumberInsteadOfActions() = runTest(dispatcher) {
+        val vm = newVowViewModel()
+        vm.onIntent(NewVowIntent.ChangeName("Morning"))
+        vm.changeTerms { copy(choice = RhythmChoice.DATE, hasTarget = true, lastDay = start) }
+        vm.changeTerms { copy(amount = "0", unit = "verses") }
+        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(amount = "700") }
+        val verses = VowRhythm.Once(VowTarget(700, countsJapa = false))
+        assertEquals(
+            vow.copy(actions = listOf("verses"), length = 1, rhythm = verses),
+            vm.state.value.toVow(start),
+        )
+        vm.changeTerms { copy(unit = " ") }
+        assertFalse(vm.state.value.canBegin)
+        vm.changeTerms { copy(countsJapa = true) }
+        val japa = VowRhythm.Once(VowTarget(700, countsJapa = true))
+        assertEquals(vow.copy(actions = listOf("japa"), length = 1, rhythm = japa), vm.state.value.toVow(start))
+    }
+
+    @Test
+    fun form_neverStartsInThePast() = runTest(dispatcher) {
+        val vm = filledIn()
+        vm.changeTerms { copy(firstDay = LocalDate(2026, 12, 3)) }
+        // It was open for a few days.
+        assertEquals(LocalDate(2026, 12, 5), vm.state.value.toVow(LocalDate(2026, 12, 5))?.startDay)
+        vm.changeTerms { copy(choice = RhythmChoice.DATE, lastDay = LocalDate(2026, 12, 4)) }
+        assertNull(vm.state.value.toVow(LocalDate(2026, 12, 5)))
+    }
+
+    @Test
+    fun form_keepsItsTermsAfterTheSystemClosedTheApp() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        val terms = VowTerms(
+            RhythmChoice.DATE,
+            weekdays = setOf(DayOfWeek.SUNDAY),
+            hasTarget = true,
+            amount = "700",
+            unit = "verses",
+            firstDay = LocalDate(2026, 12, 3),
+            lastDay = LocalDate(2027, 3, 6),
+        )
+        newVowViewModel(saved).onIntent(NewVowIntent.ChangeTerms(terms))
+        assertEquals(terms, newVowViewModel(saved).state.value.terms)
+    }
+
+    @Test
+    fun anAmount_isSavedForItsDay() = runTest(dispatcher) {
+        vows.create(vow.copy(rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false))))
+        val vm = backgroundScope.listViewModel()
+        vm.onIntent(SankalpaIntent.SetAmount(vm.state.value.active.single().vow, start, 12))
+        assertEquals(mapOf(start to 12), vm.state.value.active.single().vow.amounts)
     }
 
     @Test

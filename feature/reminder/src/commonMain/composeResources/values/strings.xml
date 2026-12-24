@@ -38,29 +38,6 @@
     <string name="reminder_every_day">Every day</string>
     <string name="reminder_weekdays">Weekdays</string>
     <string name="reminder_weekends">Weekends</string>
-    <string name="day_1">Monday</string>
-    <string name="day_2">Tuesday</string>
-    <string name="day_3">Wednesday</string>
-    <string name="day_4">Thursday</string>
-    <string name="day_5">Friday</string>
-    <string name="day_6">Saturday</string>
-    <string name="day_7">Sunday</string>
-    <!-- The same days on narrow buttons. -->
-    <string name="day_short_1">M</string>
-    <string name="day_short_2">T</string>
-    <string name="day_short_3">W</string>
-    <string name="day_short_4">T</string>
-    <string name="day_short_5">F</string>
-    <string name="day_short_6">S</string>
-    <string name="day_short_7">S</string>
-    <!-- The same days in a list, such as "Mon, Wed". -->
-    <string name="day_medium_1">Mon</string>
-    <string name="day_medium_2">Tue</string>
-    <string name="day_medium_3">Wed</string>
-    <string name="day_medium_4">Thu</string>
-    <string name="day_medium_5">Fri</string>
-    <string name="day_medium_6">Sat</string>
-    <string name="day_medium_7">Sun</string>
     <!-- What a reminder is for: %1$s is "Any japa" or a sankalpa's name. -->
     <string name="reminder_for">For: %1$s</string>
     <string name="reminder_for_title">Remind me of</string>

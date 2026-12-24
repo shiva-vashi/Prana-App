@@ -3,7 +3,6 @@
 <resources>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_save">सहेजें</string>
-    <string name="action_ok">ठीक है</string>
     <string name="action_clear">मिटाएँ</string>
     <string name="group_new_title">नया समूह</string>
     <string name="group_edit_title">समूह बदलें</string>
