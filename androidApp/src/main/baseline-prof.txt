@@ -1,13 +1,35 @@
-# Baseline profile — a cheap cold-start win. This is a hand-written
-# starter covering app startup and the counter screen. Regenerate an optimized
-# profile later with the androidx.baselineprofile plugin + a macrobenchmark run.
-# (**) is any parameters: an entry that matches nothing is ignored without a warning.
-HSPLcom/shivavashi/prana/MainActivity;->onCreate(Landroid/os/Bundle;)V
+# Baseline profile: what Android compiles ahead of time, for a faster start. Written by hand from what a cold start of the
+# release build runs until Home shows; the libraries bring their own rules. A generated one would need the
+# androidx.baselineprofile plugin and a macrobenchmark run.
+# (**) is any parameters, ->**(**)** any method: an entry that matches nothing is ignored without a warning. What they
+# matched is in androidApp/build/intermediates/r8_art_profile/release/expandReleaseArtProfileWildcards/baseline-prof.txt.
+
+# The process and its only activity
 HSPLcom/shivavashi/prana/PranaApplication;->onCreate()V
+HSPLcom/shivavashi/prana/di/AppModulesKt;->**(**)**
+HSPLcom/shivavashi/prana/MainActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/shivavashi/prana/AppKt;->App(**)V
 HSPLcom/shivavashi/prana/AppNavHostKt;->AppNavHost(**)V
-HSPLcom/shivavashi/prana/feature/counter/detail/CounterScreenKt;->CounterScreen(**)V
-HSPLcom/shivavashi/prana/feature/counter/detail/CounterViewModel;-><init>(**)V
-Lcom/shivavashi/prana/designsystem/theme/PranaThemeKt;
-Lcom/shivavashi/prana/data/repository/CountsRepositoryImpl;
-Lcom/shivavashi/prana/data/repository/SettingsRepositoryImpl;
+HSPLcom/shivavashi/prana/AppNavHostKt;->homeTiles(**)**
+HSPLcom/shivavashi/prana/designsystem/theme/PranaThemeKt;->PranaTheme(**)V
+HSPLcom/shivavashi/prana/designsystem/device/TapFeedbackKt;->AppTapFeedback(**)V
+
+# Home, the first page, with its shortcuts
+HSPLcom/shivavashi/prana/home/HomeScreenKt;->**(**)**
+HSPLcom/shivavashi/prana/home/HomeViewModel;->**(**)**
+HSPLcom/shivavashi/prana/feature/shortcuts/HomeShortcutsKt;->**(**)**
+HSPLcom/shivavashi/prana/feature/shortcuts/ChosenShortcuts;->observe(**)**
+HSPLcom/shivavashi/prana/feature/shortcuts/ShortcutsViewModel;-><init>(**)V
+
+# What they read
+HSPLcom/shivavashi/prana/domain/usecase/ObserveCounterSettingsUseCase;->invoke(**)**
+HSPLcom/shivavashi/prana/domain/usecase/ObserveTodayUseCase;->invoke(**)**
+HSPLcom/shivavashi/prana/data/repository/SettingsRepositoryImpl;->observe(**)**
+HSPLcom/shivavashi/prana/data/repository/ShortcutsRepositoryImpl;->observe(**)**
+HSPLcom/shivavashi/prana/data/repository/VowsRepositoryImpl;->observeVows(**)**
+HSPLcom/shivavashi/prana/data/repository/CountsRepositoryImpl;->observeCounts(**)**
+HSPLcom/shivavashi/prana/data/repository/CountsRepositoryImpl;->observeTotalOf(**)**
+
+# The counter, the most used page. Not S, for startup: the app doesn't open on it.
+HPLcom/shivavashi/prana/feature/counter/detail/CounterScreenKt;->CounterScreen(**)V
+HPLcom/shivavashi/prana/feature/counter/detail/CounterViewModel;-><init>(**)V

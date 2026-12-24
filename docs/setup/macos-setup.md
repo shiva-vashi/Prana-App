@@ -72,7 +72,7 @@ sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 4. Verify:
 
 ```zsh
-xcodebuild -version          # should print Xcode 16.x and Build version
+xcodebuild -version          # should print the Xcode version and its build
 xcrun simctl list devices     # should list available simulators
 ```
 
@@ -127,18 +127,18 @@ to configure the project even when you only build the iOS target.
 brew install --cask android-commandlinetools
 ```
 
-Then accept licenses and install the platform:
-
-```zsh
-sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
-```
-
 Set `ANDROID_HOME`:
 
 ```zsh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 echo 'export ANDROID_HOME="$HOME/Library/Android/sdk"' >> ~/.zprofile
+```
+
+Then accept licenses and install the platform there. Without `--sdk_root`, Homebrew's `sdkmanager` installs into its own folder:
+
+```zsh
+sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
 ```
 
 Write `local.properties` in the repo root:
@@ -209,7 +209,7 @@ No paid Apple Developer account needed. See
    developer certificate.
 
 **Free signing limits:** the app expires after **7 days**. Re-run from Xcode to
-refresh. A free account allows up to 3 app IDs on a device.
+refresh. A free account allows up to 3 of your own apps on a device.
 
 ---
 
@@ -220,10 +220,10 @@ refresh. A free account allows up to 3 app IDs on a device.
 | Xcode | latest from the App Store (tested with 27.2) | App Store |
 | JDK | 17 (Homebrew OpenJDK) | `brew install openjdk@17` |
 | Gradle | 9.9.4 (via wrapper) | committed in repo |
-| Kotlin | 2.1.0 | pinned in `libs.versions.toml` |
-| Compose Multiplatform | 1.7.3 | pinned in `libs.versions.toml` |
-| SQLDelight | 2.0.2 | pinned in `libs.versions.toml` |
-| Koin | 4.0.2 | pinned in `libs.versions.toml` |
+| Kotlin | 2.5.0 | pinned in `libs.versions.toml` |
+| Compose Multiplatform | 1.13.0 | pinned in `libs.versions.toml` |
+| SQLDelight | 2.4.1 | pinned in `libs.versions.toml` |
+| Koin | 4.2.2 | pinned in `libs.versions.toml` |
 
 All library/plugin versions are pinned in
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).

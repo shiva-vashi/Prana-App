@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,11 +25,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PageIcon
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.TileIcons
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.about_description
 import com.shivavashi.prana.feature.settings.generated.resources.about_health
@@ -97,7 +102,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
         LazyColumn(Modifier.fillMaxSize().testTag(MoreTags.LIST)) {
             item {
                 MoreRow(
-                    "✉",
+                    PageIcons.Feedback,
                     stringResource(Res.string.more_feedback),
                     stringResource(Res.string.more_feedback_sub),
                     MoreTags.FEEDBACK,
@@ -117,7 +122,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             if (hasCrashReport) {
                 item {
                     MoreRow(
-                        "⚠",
+                        PageIcons.CrashReport,
                         stringResource(Res.string.more_crash),
                         stringResource(Res.string.more_crash_sub),
                         MoreTags.CRASH_REPORT,
@@ -127,13 +132,17 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
                 }
             }
             item {
-                MoreRow("⇩", stringResource(Res.string.more_updates), stringResource(Res.string.more_updates_sub)) {
+                MoreRow(
+                    PageIcons.Updates,
+                    stringResource(Res.string.more_updates),
+                    stringResource(Res.string.more_updates_sub),
+                ) {
                     actions.openStoreListing()
                 }
             }
             item {
                 MoreRow(
-                    "↗",
+                    PageIcons.Share,
                     stringResource(Res.string.more_share, appName),
                     stringResource(Res.string.more_share_sub),
                 ) {
@@ -143,7 +152,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
             item {
                 MoreRow(
-                    "⚙",
+                    PageIcons.Settings,
                     stringResource(Res.string.settings_title),
                     stringResource(Res.string.more_settings_sub),
                     MoreTags.SETTINGS,
@@ -153,7 +162,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             }
             item {
                 MoreRow(
-                    "📌",
+                    PageIcons.Shortcuts,
                     stringResource(Res.string.more_shortcuts),
                     stringResource(Res.string.more_shortcuts_sub),
                     MoreTags.SHORTCUTS,
@@ -163,7 +172,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             }
             item {
                 MoreRow(
-                    "⏰",
+                    PageIcons.Reminder,
                     stringResource(Res.string.reminder_title),
                     stringResource(Res.string.more_reminder_sub),
                     MoreTags.REMINDER,
@@ -173,7 +182,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             }
             item {
                 MoreRow(
-                    "💾",
+                    PageIcons.Backup,
                     stringResource(Res.string.more_backup),
                     stringResource(Res.string.more_backup_sub),
                     MoreTags.BACKUP,
@@ -183,7 +192,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             }
             item {
                 MoreRow(
-                    "🔒",
+                    PageIcons.Privacy,
                     stringResource(Res.string.more_privacy),
                     stringResource(Res.string.more_privacy_sub),
                     MoreTags.PRIVACY,
@@ -193,13 +202,17 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             }
             item {
                 MoreRow(
-                    "ⓘ",
+                    PageIcons.About,
                     stringResource(Res.string.more_about),
                     stringResource(Res.string.more_version, actions.appVersion),
                     MoreTags.ABOUT,
                 ) { onOpen(MoreDestination.About) }
             }
-            item { MoreRow("⚖", stringResource(Res.string.more_licences), null) { onOpen(MoreDestination.Licenses) } }
+            item {
+                MoreRow(PageIcons.Licences, stringResource(Res.string.more_licences), null) {
+                    onOpen(MoreDestination.Licenses)
+                }
+            }
         }
     }
 }
@@ -248,7 +261,7 @@ fun AboutScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         ) {
             Spacer(Modifier.height(24.dp))
-            Text("🪷", style = MaterialTheme.typography.displayMedium)
+            PageIcon(TileIcons.Lotus, Modifier.size(64.dp))
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(Res.string.app_name),
@@ -320,13 +333,14 @@ fun LicensesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-internal fun MoreRow(icon: String, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
+internal fun MoreRow(icon: ImageVector, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp)
             .testTag(tag),
     ) {
-        Text(icon, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(40.dp))
+        PageIcon(icon, Modifier.size(28.dp))
+        Spacer(Modifier.width(16.dp))
         Column {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             subtitle?.let {

@@ -13,9 +13,9 @@ This tutorial takes you from a fresh clone to Prana running on an emulator or ph
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| JDK | 17 (Temurin) | Required by AGP 9.5 |
+| JDK | 17 | Required by AGP 9.5; installed by the setup script |
 | Android SDK | Platform 37.2, build-tools 36 | Installed by the setup script |
-| PowerShell | 7+ | Windows setup script |
+| PowerShell | 7+ | For the Windows setup script |
 | Xcode | Current | Only for iOS, on a Mac |
 
 ## 1. Run the setup script
@@ -26,11 +26,12 @@ Windows, from the repo root:
 pwsh -ExecutionPolicy Bypass -File .\deployments\setup\setup.ps1 -WithEmulator
 ```
 
-macOS or Linux: `./deployments/setup/setup.sh`. The script installs the toolchain,
-writes `local.properties`, builds the debug APK and, with `-WithEmulator`, boots
-an emulator and launches the app.
+macOS: `./deployments/setup/setup.sh --with-emulator`. The script installs the toolchain,
+writes `local.properties`, builds the debug APK and, with the emulator option, boots
+an emulator and launches the app. There is no script for Linux.
 
-Every manual step is in [setup/setup.md](../setup/setup.md).
+Every manual step is in [setup/setup.md](../setup/setup.md) (Windows) and
+[setup/macos-setup.md](../setup/macos-setup.md) (macOS).
 
 ## 2. Build and install yourself
 

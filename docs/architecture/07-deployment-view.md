@@ -1,6 +1,6 @@
 ---
 title: 7. Deployment view
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 7. Deployment view
@@ -13,7 +13,7 @@ a signed package and getting it onto devices.
 ```mermaid
 flowchart LR
     dev([Developer]) -- push / PR --> gh[GitHub repo]
-    gh -- pull_request --> pr[PR workflow: lint, detekt, tests, screenshots, debug APK]
+    gh -- pull_request --> pr[PR workflow: lint, detekt, tests, screenshots, debug APK, emulator tests, iOS build]
     dev -- Run workflow --> rel[App Release workflow]
     rel -- signed Prana.apk + .aab --> ghr[GitHub Releases]
     dev -- Run workflow --> code[Code Release workflow]
@@ -38,7 +38,7 @@ Debug and release use different application IDs, so both can be installed side b
 
 | Workflow | Trigger | Steps |
 | --- | --- | --- |
-| [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, manual | gitleaks, ktlint, Detekt, unit tests + Kover (90% line gate), Roborazzi verify, Android Lint, debug APK |
+| [`pr.yml`](../../.github/workflows/pr.yml) | PR to `main`, push to `main`, manual | `verify`: gitleaks, ktlint, Detekt, unit tests + Kover (90% line gate), Roborazzi verify, Android Lint, debug APK. `e2e`: instrumented tests on an emulator. `ios`: the app built for the iOS Simulator |
 | [`app-release.yml`](../../.github/workflows/app-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, decode keystore from secrets, build APK + AAB, create `v*` tag, notes from `CHANGELOG.md`, publish release |
 | [`code-release.yml`](../../.github/workflows/code-release.yml) | Manual (version, stable/prerelease) | Validate version, full gate, create `code-v*` tag, notes from `CHANGELOG.md` (+ optional GitHub notes), publish a source-code-only release titled `v<version> (source)` (not marked latest) |
 | [`record-screenshots.yml`](../../.github/workflows/record-screenshots.yml) | Manual | Re-record Roborazzi baselines on Linux, commit them, re-run the PR workflow |
@@ -50,5 +50,5 @@ Workflows marked *(shared)* are short callers of
 [`shiva-vashi/shared-workflows`](https://github.com/shiva-vashi/shared-workflows), pinned at `@v1`.
 The build, test and release workflows stay in this repository: the shared ones are for Python projects.
 
-To make these checks block merges into `main`, set them as required checks in the
-repository settings on GitHub.
+A ruleset on GitHub lets changes into `main` only through a pull request, with `verify` and
+`review / Dependency Review` passed. The `e2e` and `ios` jobs don't block a merge.

@@ -43,6 +43,10 @@ workflow.
 - **Icons:** the buttons for back, insights, reset, settings, menus, adding, removing and moving have drawn icons instead of
   characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
   buttons of the silence form.
+- **Colourful icons:** Home's tiles and shortcuts, the More and Settings pages and the widget have drawn icons in colour
+  instead of emoji, such as a pink lotus and a string of prayer beads. They look the same on every phone. The counter's
+  large − and +, and the Japa list's sort and section arrows, are drawn too. Screen readers now say whether the list is
+  in ascending or descending order, and whether a section is open.
 - The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
 - **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
   Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
@@ -57,6 +61,13 @@ workflow.
   system closed the app.
 - Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
   comes back at the end, also after a failed step or Ctrl+C.
+- Build: the startup profile covers Home, on which the app opens, instead of only the counter. On the emulator the app starts
+  no clearly faster for it.
+- Testing: the emulator smoke test is split into files by what they do, with one file of steps for each part, in
+  `deployments/emulator/smoke/`. It runs as before, with the same steps.
+- Docs: the first design documents and the iOS plan are marked as history. The other pages were checked against the code and
+  corrected, among them the decisions, the library versions, the pull request checks and the Mac setup, whose manual steps put
+  the Android SDK in the wrong folder.
 - Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
   app or in backup files.
 - Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has

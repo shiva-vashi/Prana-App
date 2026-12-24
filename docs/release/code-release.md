@@ -1,6 +1,6 @@
 ---
 title: Code release
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Code release
@@ -13,7 +13,7 @@ app version.
 
 ## Run it
 
-1. Add the changes to `CHANGELOG.md`, commit and push.
+1. Add the changes to `CHANGELOG.md` and merge them into the branch to release.
 2. Open **Actions → Code Release → Run workflow**
    ([workflow](../../.github/workflows/code-release.yml)) and fill in:
 

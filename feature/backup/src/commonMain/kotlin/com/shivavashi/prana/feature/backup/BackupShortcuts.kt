@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.backup
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -17,6 +18,6 @@ class BackupShortcuts : ShortcutSource {
     override val order = 12
 
     override fun observe(): Flow<List<AppShortcut>> = flowOf(
-        listOf(AppShortcut("backup", "💾", ShortcutName.Text(Res.string.backup_title), BackupRoute)),
+        listOf(AppShortcut("backup", PageIcons.Backup, ShortcutName.Text(Res.string.backup_title), BackupRoute)),
     )
 }

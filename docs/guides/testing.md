@@ -46,6 +46,14 @@ the Settings page, Breathe, Silence, Sankalpa, Lotus, the reminders' choices, Ho
 and the home screen widget. After each step it
 reads the screen and checks the expected texts.
 
+| Where | What |
+| --- | --- |
+| `smoke-test.ps1` | The only one to run: finds the emulator, builds, installs, runs the steps and puts everything back |
+| `smoke/*.ps1` | What the steps are made of: `device` (the emulator and adb), `reader`, `screen`, `app` (with its data), `actions`, `backup`, `counts`, `reminders`, `shortcuts`, `widget` |
+| `smoke/steps/*.ps1` | The steps, one file for each part, and `shared.ps1` for what several parts use |
+
+The files in `smoke/` do nothing by themselves; the script loads them before it touches the emulator.
+
 ```powershell
 .\deployments\emulator\smoke-test.ps1
 ```
@@ -65,6 +73,10 @@ reads the screen and checks the expected texts.
   `deployments/emulator/out/reader/`, and runs it on the emulator. Nothing is installed.
 - It turns the emulator's animations off, except while Breathe runs, and sets them back at the
   end, also after Ctrl+C. A run that was killed leaves them off: check them in Developer options.
+- Most steps take about half a second. When they take several, the emulator is the slow part: close its window and start
+  it again with `emulator -avd prana_pixel -no-snapshot-load`, because its graphics get slower after hours of use. Run
+  nothing heavy beside the test, such as Gradle. On a slow emulator a Back pressed right after a dialog closed can have
+  no effect, and the step fails with the old page still open.
 - It talks only to the emulator (`emulator-NNNN` running `prana_pixel`), never
   to a phone, and finds adb through `sdk.dir` in `local.properties`.
 - Each step prints PASS or FAIL. A failure lists the missing texts and what is
@@ -93,8 +105,8 @@ reads the screen and checks the expected texts.
   - It doesn't check that Android fires the alarm at the chosen time.
 - **Malas and Insights:** it sets the count to 107, adds one and checks that a
   mala completes, then opens the count's Insights from the counter.
-- **Icons:** on the counter, the Japa list, a new sankalpa and the page to choose shortcuts it checks that the controls
-  have their names, and that no character such as "⚙" is read out for their icons.
+- **Icons:** on Home, the counter, the Japa list and its sort menu, a new sankalpa and the page to choose shortcuts it
+  checks that the controls have their names, and that no character such as "⚙" is read out for their icons.
 - **Reset:** it resets that count from its row menu and brings the 108 back with Undo.
 - **Volume keys and screen:** it turns "Count with volume keys" on, presses the
   real volume keys on the counter, and checks in `dumpsys window` that the app
@@ -145,7 +157,7 @@ reads the screen and checks the expected texts.
   − and + buttons and a note, closes the app the way the system does, and checks that the form comes back. It saves the
   form, checks that the next sitting starts with an empty one and discards that, and deletes the saved sitting in the
   insights. The bell is only in the unit tests.
-- To add a check, add a row to its part's list: an action (`tap`, `back`, `key`, `type`,
+- To add a check, add a row to its part's file in `deployments/emulator/smoke/steps/`: an action (`tap`, `back`, `key`, `type`,
   `fill` for a field on a page, `menuFor`, `switch`, `run`, `none`) and the texts expected afterwards (`=` for an exact
   match, otherwise a substring). `Absent`, `Checked`, `Unchecked`, `Enabled` and `Disabled`
   take labels too, and `Timeout` gives a slow step more seconds.
@@ -202,7 +214,7 @@ PR workflow on that commit so the required `verify` check updates.
 
 The root project merges coverage from every module, so code that one module's
 tests exercise in another counts. The build fails below **90% line coverage**
-(`:koverVerify`, run in the PR and Release workflows).
+(`:koverVerify`, run in the PR, App Release and Code Release workflows).
 
 Excluded from the number, because there is nothing of ours to test:
 

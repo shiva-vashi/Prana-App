@@ -1,6 +1,6 @@
 ---
 title: 1. Introduction and goals
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # 1. Introduction and goals
@@ -19,7 +19,7 @@ Multiplatform. The same shared code also runs on iPhone. Planned later features
 are a scripture reader and a regional calendar (panchang), each as its own
 `:feature:*` module.
 
-## Main features (v1.0.0)
+## Main features (v1.1.0)
 
 | Feature | What it does |
 | --- | --- |
@@ -37,6 +37,11 @@ are a scripture reader and a regional calendar (panchang), each as its own
 | Lotus | A pond with four sections that grows with all japa: a red flower for every mala, and 100 flowers of one colour become one of the next (yellow, blue, violet). A summary shows it in numbers, and its total can be edited. |
 | Breath and Om timer | Even, box or Om breathing for 0.1 to 60 minutes, with 3, 5 and 10 as quick choices, 2 to 20 seconds for each side of the box, 7, 14, 21, 28 or 35 seconds for an Om divided over A, U and M, each twice as long as the one before, a guiding circle and a pulse at each phase. |
 | Silence | A countdown of 0.1 to 180 minutes with a bell at its end; a tap counts a thought. Then a ring of 108 beads shows when they came, and a form asks for thoughts, attempts to regain calm and a note. A graph over 30, 90 or 360 days, and every past session. |
+| Shortcuts | Up to 5 at the top of Home, to pages, counts, groups, sankalpas and breathing rhythms. |
+| Widget | On the Android home screen: buttons for the sections the user chooses, and Home's shortcuts. |
+| Backup | Everything but the reminders in a file the user chooses, and restored from it. |
+| Crash reports | Kept on the phone; the user can read, send or delete the last one. |
+| Languages | English, Hindi and Telugu. |
 
 ## Quality goals
 

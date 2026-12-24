@@ -7,29 +7,29 @@ last_updated: 2026-12-23
 
 [Docs](../README.md) › Plan › Pending items
 
-What is left from the December 2026 improvements. The work is on the
-`improvements` branch and isn't in `main` or any release yet. Tick an item off
+What is left from the December 2026 improvements. Most of the work is in `main`, up to `e3d23fe`
+([pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27)). What came after it, from `c31f068` on (the split smoke
+test, the startup profile and these documents), is only on the `improvements` branch. None of it is in a release yet. Tick an item off
 in the commit that finishes it, and delete this file when nothing is left.
 
 ## 1. To build
 
-- [ ] **Startup profile.** `androidApp/src/main/baseline-prof.txt` names classes
-  that have moved or are gone, so much of it does nothing.
-  - **Decision needed:** a generated profile needs two new build-only packages,
-    the `androidx.baselineprofile` plugin and
-    `androidx.benchmark:benchmark-macro-junit4`. Without them, the names can only
-    be corrected by hand.
-  - **Done when:** every rule matches a class in the release build, and startup
-    is measured before and after.
-- [ ] **Clean up unused code and old docs.**
-  - `docs/plan/implementation-plan.md` describes the first design. Mark it as
-    history or remove it.
-  - **Done when:** the technical debt list in
-    [Risks](../architecture/11-risks.md) matches the code, and all checks pass.
+- [x] **Startup profile, by hand.** `androidApp/src/main/baseline-prof.txt` now covers Home, on which the app opens, and
+  every rule matches a method in the release build. Cold starts on the emulator were no clearly faster than before: they
+  vary by more than any difference. They weren't measured on a phone.
+- [ ] **Startup profile, generated.** **Decision needed:** it would cover far more than rules written by hand, but needs
+  two new build-only packages, the `androidx.baselineprofile` plugin and `androidx.benchmark:benchmark-macro-junit4`.
+- [x] **Clean up unused code and old docs.** The first designs are marked as history, and the technical debt list in
+  [Risks](../architecture/11-risks.md) matches the code.
 - [ ] **The last smoke checks.** `deployments/emulator/smoke-test.ps1` covers the new
   features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
     Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
+- [ ] **The database upgrade on Android 12.** The migration that rebuilds two tables (`21.sqm`) was tried only on an
+  Android 17 emulator. Android 12 has an older SQLite: install over an older version there, and check the counts and groups.
+- [ ] **New screenshots.** Those in `docs/screenshots`, which the README shows, and those of the Google Play listing still
+  have the old text characters and emoji as icons, such as "⚙" and "📿", instead of the drawn ones.
+- [ ] **Automated tests on iOS.** There are none. Put off, because the iOS app isn't urgent.
 
 ## 2. To check by hand
 
@@ -62,8 +62,10 @@ in the commit that finishes it, and delete this file when nothing is left.
 - [x] **Second CI run.** All jobs passed twice in a row on `8edd389`
   ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
   [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
-- [ ] **Pull request** from `improvements` to `main`. It needs no approval, but a
-  passing `verify`.
+- [x] **Pull request** from `improvements` to `main`: merged, up to `1534692`.
+- [x] **Pull request for the cleanup after it:**
+  [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27), merged, up to `e3d23fe`.
+- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but a passing `verify`.
 - [ ] **Decide which checks block a merge.** The `ios` and `e2e` jobs aren't
   required yet.
 - [x] **Raise the version.** `appVersionName` is now `1.1.0`.

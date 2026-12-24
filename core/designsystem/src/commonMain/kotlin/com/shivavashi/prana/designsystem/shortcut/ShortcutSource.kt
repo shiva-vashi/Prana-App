@@ -1,6 +1,7 @@
 package com.shivavashi.prana.designsystem.shortcut
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -24,7 +25,8 @@ interface ShortcutSource {
 data class AppShortcut(
     /** Saved in the database and in backup files, so it can never change. Has no spaces. */
     val id: String,
-    val icon: String,
+    /** One of `PageIcons`: the widget saves its name and finds it there again. */
+    val icon: ImageVector,
     val name: ShortcutName,
     /** The navigation route it opens. */
     val route: Any,

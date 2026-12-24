@@ -14,7 +14,7 @@ last_updated: 2026-12-23
 3. Run the local gate:
 
    ```powershell
-   .\gradlew.bat ktlintFormat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest
+   .\gradlew.bat ktlintFormat ktlintCheck detekt testAndroidHostTest :androidApp:testDebugUnitTest verifyRoborazziAndroidHostTest :koverVerify :androidApp:lintDebug
    ```
 
 4. Update `CHANGELOG.md` under `[Unreleased]` and any affected doc.
@@ -28,7 +28,7 @@ last_updated: 2026-12-23
 | A repository method | Interface in `:core:domain`, implementation in `:core:data`, fake in `:core:testing` |
 | A table or query | `core/database/src/commonMain/sqldelight/.../*.sq` |
 | Business rule | A use case in `:core:domain` |
-| A screen | Contract, ViewModel and screen in a `:feature:*` module |
+| A screen | State, Intents, ViewModel and screen in a `:feature:*` module |
 | A UI piece that several features use | `:core:designsystem`, with its texts |
 | A platform API | `expect` in `commonMain`, `actual` in `androidMain` and `iosMain` |
 
@@ -43,8 +43,8 @@ last_updated: 2026-12-23
 
 ## Adding a screen (MVI)
 
-1. `FooContract.kt`: `data class FooState`, `sealed interface FooIntent`.
-2. `FooViewModel`: `StateFlow<FooState>` and `fun onIntent(intent: FooIntent)`. Map `Outcome.Failure` to `UiError`.
+1. `data class FooState` and `sealed interface FooIntent`, next to the ViewModel, or in a `FooContract.kt` when they are long.
+2. `FooViewModel`: `StateFlow<FooState>` and `fun onIntent(intent: FooIntent)`. Keep an `Outcome.Failure` in the state, so the screen can show it.
    Share the state with `WhilePageIsOpen` and save what the user types, as in [Presentation pattern](../architecture/08-cross-cutting.md#presentation-pattern).
 3. `FooScreen(state, onIntent)`: stateless composable.
 4. Register the ViewModel in the feature's Koin module and add a `@Serializable` route.
@@ -92,7 +92,7 @@ To add a language:
 
 SQLDelight generates code from `.sq` files on build. Users already have data, so
 every schema change needs two edits: the new shape in the `.sq` file, and the next
-numbered migration (`10.sqm` after `9.sqm`) in the same folder. Then add a case to
+numbered migration (`22.sqm` after `21.sqm`) in the same folder. Then add a case to
 `PranaDatabaseSchemaTest` and raise the schema version it expects. See [risks](../architecture/11-risks.md).
 
 ## Code review checklist

@@ -51,6 +51,7 @@ class PranaIconsTest {
         PranaIcons.Add,
         PranaIcons.Remove,
         PranaIcons.Close,
+        PranaIcons.Sort,
         PranaIcons.Insights,
         PranaIcons.Reset,
         PranaIcons.Settings,

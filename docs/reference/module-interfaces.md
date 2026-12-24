@@ -127,20 +127,33 @@ the Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS
 | `choices()` | `BreathChoices?` | What was last chosen for breathing; null before the first choice |
 | `saveChoices(choices)` | `Outcome<Unit>` | Replaces the last choices |
 
+## `SilenceRepository` (`:core:domain`)
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `observeSessions()` | `Flow<List<SilenceSession>>` | Newest first, the open one included |
+| `start(startedAt, day, plannedSeconds)` | `Outcome<Unit>` | Does nothing while another session is open |
+| `addTap(id, second)` | `Outcome<Unit>` | A thought during the countdown; does nothing once it is over |
+| `end(id, actualSeconds)` | `Outcome<Unit>` | Stores how long it was; does nothing if it is over already |
+| `save(id, thoughts, attempts, note)` | `Outcome<Unit>` | The form, first or edited |
+| `delete(id)` | `Outcome<Unit>` | |
+
 ## Use cases (`:core:domain`)
 
 | Counts | Groups |
 | --- | --- |
-| `ObserveCountUseCase`, `ObserveCountDetailUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
+| `ObserveCountUseCase`, `ObserveCountDetailUseCase`, `ObserveLastCountUseCase` | `ObserveCountListUseCase`, `ObserveGroupProgressUseCase` |
 | `CreateCountUseCase`, `RenameCountUseCase` (trims) | `SaveGroupUseCase` (create or update) |
 | `AdjustCountUseCase`, `SetDoneUseCase`, `ResetCountUseCase`, `UndoResetCountUseCase` | `SetGroupsForCountUseCase` |
 | `UpdateCountSettingsUseCase` | `ReadGroupLinkUseCase` → `New`, `AlreadyExists`, `NotALink` |
-| `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | |
+| `CompleteReachedCountsUseCase`, `DeleteCountUseCase`, `RestoreCountUseCase` | `ResetGroupUseCase`, `DeleteGroupUseCase`, `ObserveGroupInsightsUseCase` |
 
 `ObserveCountDetailUseCase(countId)` is a `CountDetail`, all that the counter page follows: the count (null once it is
 deleted), the counter settings and every group's progress.
 
 Settings: `ObserveCounterSettingsUseCase`, `UpdateCounterSettingsUseCase`.
+
+Home: `ObserveTodayUseCase` (today's japa and the sankalpa actions left), `ObserveShortcutsUseCase`, `ChangeShortcutsUseCase`.
 
 Time comes from four injected bindings of `domainModule`: `Clock`, `TimeZoneProvider` (the phone's
 zone now, which can change while the app runs), `TodayProvider` (the date, asked once) and `CurrentDay`
@@ -267,9 +280,9 @@ opens `WidgetSettingsActivity` with a widget id to choose that widget's buttons.
 page as the section, or null; the widget doesn't show both.
 
 To add a section, add it to `Shortcut`
-in the order of Home's tiles, with its `homeShortcutId`, its emoji and label in `ShortcutsWidget.kt` and its route in
-`AppNavHost`. `AppNavigationTest` fails if a name, an emoji or the order differs from Home, in any of the three languages,
-or if a `homeShortcutId` opens another page.
+in the order of Home's tiles, with its `homeShortcutId`, its icon and label in `ShortcutsWidget.kt` and its route in
+`AppNavHost`. `AppNavigationTest` fails if a name or the order differs from Home, in any of the three languages,
+if a `homeShortcutId` opens another page, or if a section's icon isn't that of its shortcut on Home.
 
 ## App start page (`:composeApp`)
 
@@ -300,7 +313,8 @@ To offer a new page, add an `AppShortcut` to its feature's source, such as `Sile
 source and binds it: `singleOf(::MyShortcuts) bind ShortcutSource::class`. Home, the Edit page, the database and
 backup files need no change. Only a new kind of the user's own things, with ids from the database, also needs a
 `ShortcutTarget`, so that a restore drops shortcuts to deleted ones. `AppNavigationTest` fails for a page that is
-neither offered nor left out on purpose.
+neither offered nor left out on purpose, and for a shortcut whose `icon` is not one of `PageIcons`, because the widget
+saves only the icon's name.
 
 ## Feature entry point (`:feature:breath`)
 
@@ -355,10 +369,13 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | Function | Does |
 | --- | --- |
 | `PranaIcons` | The icons on controls, such as `PranaIcons.Settings`. Draw them with Material's `Icon`, which gives them the colour of the text around them, and `contentDescription = null`: the control says its name. `Back` and `ChevronRight` turn around in right-to-left layouts |
+| `PageIcons`, `TileIcons`, `PageIcon(icon, modifier)` | The colourful icons for the app's pages: `PageIcons` on Home's shortcuts, the widget and the More page, `TileIcons` larger on Home's tiles. `PageIcon` draws one in its own colours; screen readers skip it. The widget saves their names, so a renamed icon shows as a star there until the app next starts |
 | `BackButton(onClick, modifier)` | The back arrow of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
 | `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
 | `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off; the whole row is the switch, so screen readers say its label |
+| `NumberField(value, onValueChange, label, …)` | A field for a number, with its error text |
+| `MessageEffect(message, snackbar, onShown)` | Shows a message in the snackbar, then says that it is gone |
 | `StatRow(label, value)` | One number of an insights page with its name; screen readers say both at once |
 | `OrderList(items, onMove, modifier)` | A short list to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
 | `formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock` | "1,080", "12 days", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
@@ -373,8 +390,10 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | `rememberNotificationPermission(onAnswered)` | Asks for the notification permission, or opens its settings |
 | `rememberReduceMotion()` | Whether the phone asks for less motion |
 
-## User-facing errors
+## User-facing errors (`:feature:counter`)
 
 | `UiError` | Message |
 | --- | --- |
 | `Storage` | Couldn't save — please try again. |
+
+The other features show the same message from a flag in their state, such as `hasError`.

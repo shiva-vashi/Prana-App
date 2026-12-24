@@ -86,10 +86,12 @@
     <string name="list_more">మరిన్ని</string>
     <string name="list_add">జోడించండి</string>
     <string name="list_new_group">కొత్త సమూహం</string>
-    <string name="list_sort">⇅ క్రమం</string>
+    <string name="list_sort">క్రమం</string>
     <string name="sort_japa_count">జప సంఖ్య</string>
     <string name="sort_started">ప్రారంభ తేదీ</string>
     <string name="sort_title">శీర్షిక</string>
+    <string name="sort_ascending">ఆరోహణ క్రమం</string>
+    <string name="sort_descending">అవరోహణ క్రమం</string>
     <string name="list_group_options">సమూహ ఎంపికలు</string>
     <string name="list_section_active">నడుస్తున్నవి (%1$d)</string>
     <string name="list_section_completed">పూర్తయినవి (%1$d)</string>

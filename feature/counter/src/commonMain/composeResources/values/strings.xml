@@ -102,10 +102,12 @@
     <string name="list_more">More</string>
     <string name="list_add">Add</string>
     <string name="list_new_group">New group</string>
-    <string name="list_sort">⇅ Sort</string>
+    <string name="list_sort">Sort</string>
     <string name="sort_japa_count">Japa count</string>
     <string name="sort_started">Started date</string>
     <string name="sort_title">Title</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
     <string name="list_group_options">Group options</string>
     <string name="list_section_active">Active (%1$d)</string>
     <string name="list_section_completed">Completed (%1$d)</string>

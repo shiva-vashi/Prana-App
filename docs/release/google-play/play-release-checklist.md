@@ -10,7 +10,7 @@ which does the rest.
 2. Bump `appVersionName` in [`gradle/libs.versions.toml`](../../../gradle/libs.versions.toml)
    following SemVer. `versionCode` is the App Release run number plus 1000, set automatically.
 3. Update [`CHANGELOG.md`](../../../CHANGELOG.md) (move items out of *Unreleased*).
-4. Commit and push, then run **Actions → App Release → Run workflow** with the version.
+4. Merge that into `main` through a pull request, then run **Actions → App Release → Run workflow** with the version.
    Under **Use workflow from**, choose `main` (or `stage` for a pre-release).
 5. App Release runs the full gate, builds the signed APK and `.aab`, creates the
    `v*` tag, and publishes a GitHub Release with notes from `CHANGELOG.md` and both attached.

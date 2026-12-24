@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.LocaleList
 import android.util.SizeF
@@ -13,9 +14,12 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.os.BundleCompat
+import com.shivavashi.prana.designsystem.PageIcons
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The home screen widget: a button for each section chosen in [WidgetSettingsActivity], and Home's shortcuts if the
@@ -91,8 +95,12 @@ class ShortcutsWidget : AppWidgetProvider() {
             val chosen = if (isBlank) WidgetChoices.DEFAULT.sections else choice.sections
             val homeIds = shown.map { it.id }.toSet()
             val sections = chosen.filterNot { it.isCoveredBy(homeIds) }
-            val buttons = shown.map { WidgetButton(it.icon, it.name, HomeShortcut(it.id)) } +
-                sections.map { WidgetButton(it.emoji, context.getString(it.label), it) }
+            // One picture for every size of the widget, large enough for the roomiest.
+            val density = context.resources.displayMetrics.density
+            val pictures = (shown.map { it.icon } + sections.map { it.icon }).distinct()
+                .associateWith { it.toBitmap((MAX_ICON_SIZE * density).roundToInt()) }
+            val buttons = shown.map { WidgetButton(pictures.getValue(it.icon), it.name, HomeShortcut(it.id)) } +
+                sections.map { WidgetButton(pictures.getValue(it.icon), context.getString(it.label), it) }
             // The launcher takes the one for the size it gives the widget, also when the phone is turned.
             return RemoteViews(sizes.associateWith { grid(context, buttons, it) })
         }
@@ -121,12 +129,13 @@ class ShortcutsWidget : AppWidgetProvider() {
             val isRoomy = grid.look == ButtonLook.ROOMY
             val layout = if (isRoomy) R.layout.widget_shortcut else R.layout.widget_shortcut_small
             return RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.widget_emoji, button.icon)
+                setImageViewBitmap(R.id.widget_icon, button.picture)
                 setTextViewText(R.id.widget_label, button.name)
                 setInt(R.id.widget_label, "setMaxLines", grid.labelLines)
                 if (grid.look == ButtonLook.ICON_ONLY) {
                     val iconSize = min(MAX_ICON_SIZE, ICON_SHARE * min(grid.cellWidth, grid.cellHeight))
-                    setTextViewTextSize(R.id.widget_emoji, TypedValue.COMPLEX_UNIT_DIP, iconSize)
+                    setViewLayoutWidth(R.id.widget_icon, iconSize, TypedValue.COMPLEX_UNIT_DIP)
+                    setViewLayoutHeight(R.id.widget_icon, iconSize, TypedValue.COMPLEX_UNIT_DIP)
                     setViewVisibility(R.id.widget_label, View.GONE)
                     setContentDescription(R.id.widget_button, button.name)
                 }
@@ -146,7 +155,7 @@ class ShortcutsWidget : AppWidgetProvider() {
     }
 }
 
-private class WidgetButton(val icon: String, val name: String, val target: WidgetTarget)
+private class WidgetButton(val picture: Bitmap, val name: String, val target: WidgetTarget)
 
 /** The sizes in dp that the launcher gives the widget, such as one upright and one on its side. Never empty. */
 internal fun widgetSizes(options: Bundle): List<SizeF> {
@@ -176,8 +185,8 @@ private val NEW_WIDGET_SIZE = SizeF(200f, 100f)
 /** On each side, in dp, as in widget_shortcuts.xml. */
 private const val WIDGET_PADDING = 4f
 
-/** The text size of an icon without a name, in dp, and its share of the button. */
-private const val MAX_ICON_SIZE = 22f
+/** The largest icon, in dp, as in styles_widget.xml, and the share of the button that one without a name takes. */
+private const val MAX_ICON_SIZE = 24f
 private const val ICON_SHARE = 0.7f
 
 private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
@@ -185,14 +194,14 @@ private const val ACTION_PREFIX = "com.shivavashi.prana.OPEN_"
 /** Followed by the shortcut's id. No section has such a name. */
 private const val HOME_ACTION_PREFIX = "com.shivavashi.prana.OPEN_SHORTCUT:"
 
-/** The same as on Home, as is [label]; `AppNavigationTest` compares them. */
-val Shortcut.emoji: String
+/** The same as its shortcut's on Home, and [label] the same as its tile's; `AppNavigationTest` compares them. */
+val Shortcut.icon: ImageVector
     get() = when (this) {
-        Shortcut.JAPA -> "📿"
-        Shortcut.SANKALPA -> "🙏"
-        Shortcut.BREATHE -> "🌬️"
-        Shortcut.SILENCE -> "🤫"
-        Shortcut.LOTUS -> "🌸"
+        Shortcut.JAPA -> PageIcons.Japa
+        Shortcut.SANKALPA -> PageIcons.Sankalpa
+        Shortcut.BREATHE -> PageIcons.Breathe
+        Shortcut.SILENCE -> PageIcons.Silence
+        Shortcut.LOTUS -> PageIcons.Lotus
     }
 
 val Shortcut.label: Int

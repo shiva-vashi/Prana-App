@@ -2,7 +2,6 @@
 <!-- The shortcuts widget (ShortcutsWidget). Only views that a widget may use.
      The buttons here are the default ones, for the widget picker; ShortcutsWidget replaces the row. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,10 +14,9 @@
 
         <LinearLayout style="@style/WidgetButton">
 
-            <TextView
-                style="@style/WidgetEmoji"
-                android:text="📿"
-                tools:ignore="HardcodedText" />
+            <ImageView
+                style="@style/WidgetIcon"
+                android:src="@drawable/widget_icon_japa" />
 
             <TextView
                 style="@style/WidgetLabel"
@@ -27,10 +25,9 @@
 
         <LinearLayout style="@style/WidgetButton">
 
-            <TextView
-                style="@style/WidgetEmoji"
-                android:text="🌬️"
-                tools:ignore="HardcodedText" />
+            <ImageView
+                style="@style/WidgetIcon"
+                android:src="@drawable/widget_icon_breathe" />
 
             <TextView
                 style="@style/WidgetLabel"
@@ -39,10 +36,9 @@
 
         <LinearLayout style="@style/WidgetButton">
 
-            <TextView
-                style="@style/WidgetEmoji"
-                android:text="🤫"
-                tools:ignore="HardcodedText" />
+            <ImageView
+                style="@style/WidgetIcon"
+                android:src="@drawable/widget_icon_silence" />
 
             <TextView
                 style="@style/WidgetLabel"

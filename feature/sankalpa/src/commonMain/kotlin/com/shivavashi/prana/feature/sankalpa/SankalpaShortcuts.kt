@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.sankalpa
 
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -24,11 +25,21 @@ class SankalpaShortcuts(private val vows: ObserveVowsUseCase) : ShortcutSource {
 
     override fun observe(): Flow<List<AppShortcut>> = vows().map { vows ->
         val active = vows.filter { it.status == VowStatus.ACTIVE }.map { vow ->
-            AppShortcut(ShortcutTarget.VOW.idOf(vow.id), "🙏", ShortcutName.Own(vow.name), SankalpaRoute(vow.id))
+            AppShortcut(
+                ShortcutTarget.VOW.idOf(vow.id),
+                PageIcons.Sankalpa,
+                ShortcutName.Own(vow.name),
+                SankalpaRoute(vow.id),
+            )
         }
         active + listOf(
-            AppShortcut("sankalpa", "🙏", ShortcutName.Text(Res.string.sankalpa_shortcut_all), SankalpaRoute()),
-            AppShortcut("sankalpa.new", "➕", ShortcutName.Text(Res.string.sankalpa_new), NewVowRoute),
+            AppShortcut(
+                "sankalpa",
+                PageIcons.Sankalpa,
+                ShortcutName.Text(Res.string.sankalpa_shortcut_all),
+                SankalpaRoute(),
+            ),
+            AppShortcut("sankalpa.new", PageIcons.NewSankalpa, ShortcutName.Text(Res.string.sankalpa_new), NewVowRoute),
         )
     }
 }

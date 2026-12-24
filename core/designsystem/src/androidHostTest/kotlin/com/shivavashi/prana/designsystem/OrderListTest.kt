@@ -37,7 +37,7 @@ class OrderListTest {
     private fun ComposeUiTest.show(isSaved: Boolean = true) = setContent {
         Column(Modifier.height(120.dp).verticalScroll(rememberScrollState())) {
             OrderList(
-                order.map { OrderItem(it, "*", "Name $it") },
+                order.map { OrderItem(it, PageIcons.Japa, "Name $it") },
                 onMove = { id, to ->
                     moves += id to to
                     if (isSaved) order = order.withMoved(id, to)

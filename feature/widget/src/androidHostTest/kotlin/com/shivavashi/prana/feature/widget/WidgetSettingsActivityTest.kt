@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runEmptyComposeUiTest
 import com.shivavashi.prana.designsystem.OrderListTags
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.model.WidgetButtons
@@ -55,7 +56,7 @@ class WidgetSettingsActivityTest {
     @AfterTest
     fun stopGraph() = stopKoin()
 
-    private fun onHome(id: String) = AppShortcut(id, "*", ShortcutName.Own("Name $id"), route = id)
+    private fun onHome(id: String) = AppShortcut(id, PageIcons.Japa, ShortcutName.Own("Name $id"), route = id)
 
     private fun placedWidget() = shadowOf(AppWidgetManager.getInstance(context))
         .createWidget(ShortcutsWidget::class.java, R.layout.widget_shortcuts)

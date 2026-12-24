@@ -2,6 +2,7 @@ package com.shivavashi.prana
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
@@ -233,7 +234,7 @@ class AppEndToEndTest {
         // Expected: Japa count, Started date and Title.
         menuItem("Japa count").assertIsDisplayed()
         // Started date is the default sort, so it carries a direction arrow.
-        menuItem("Started date  ↓").assertIsDisplayed()
+        menuItem("Started date").assertContentDescriptionContains("Descending")
         menuItem("Title").performClick()
         // Expected: the menu closes and the list stays.
         rule.waitUntilDoesNotExist(hasText("Started date", substring = true), TIMEOUT)

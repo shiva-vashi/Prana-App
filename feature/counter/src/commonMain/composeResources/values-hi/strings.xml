@@ -86,10 +86,12 @@
     <string name="list_more">अन्य</string>
     <string name="list_add">जोड़ें</string>
     <string name="list_new_group">नया समूह</string>
-    <string name="list_sort">⇅ क्रम</string>
+    <string name="list_sort">क्रम</string>
     <string name="sort_japa_count">जप संख्या</string>
     <string name="sort_started">शुरू होने की तिथि</string>
     <string name="sort_title">शीर्षक</string>
+    <string name="sort_ascending">आरोही क्रम</string>
+    <string name="sort_descending">अवरोही क्रम</string>
     <string name="list_group_options">समूह के विकल्प</string>
     <string name="list_section_active">चालू (%1$d)</string>
     <string name="list_section_completed">पूरे हुए (%1$d)</string>

@@ -20,13 +20,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.OrderItem
 import com.shivavashi.prana.designsystem.OrderList
+import com.shivavashi.prana.designsystem.PageIcon
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.SmallHint
@@ -58,12 +60,12 @@ internal fun WidgetSettingsScreen(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.widget_settings_hint), Modifier.padding(vertical = 8.dp))
             val home = stringResource(R.string.widget_home_shortcuts)
-            ChoiceRow("⭐", home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) { hasHomeShortcuts = it }
+            ChoiceRow(PageIcons.Shortcuts, home, WidgetTags.HOME_SHORTCUTS, hasHomeShortcuts) { hasHomeShortcuts = it }
             SmallHint(stringResource(R.string.widget_home_shortcuts_hint))
             Shortcut.entries.forEach { shortcut ->
                 val tag = WidgetTags.shortcut(shortcut)
                 val note = if (shortcut in covered) stringResource(R.string.widget_already_in_home) else null
-                ChoiceRow(shortcut.emoji, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
+                ChoiceRow(shortcut.icon, stringResource(shortcut.label), tag, shortcut in chosen, note) { checked ->
                     chosen = if (checked) chosen + shortcut else chosen - shortcut
                 }
             }
@@ -71,7 +73,7 @@ internal fun WidgetSettingsScreen(
                 SectionHeader(stringResource(R.string.widget_order))
                 if (chosen.any { it in covered }) SmallHint(stringResource(R.string.widget_order_covered))
                 OrderList(
-                    chosen.map { OrderItem(it.name, it.emoji, stringResource(it.label)) },
+                    chosen.map { OrderItem(it.name, it.icon, stringResource(it.label)) },
                     onMove = { name, to -> chosen = chosen.withMoved(Shortcut.valueOf(name), to) },
                 )
             }
@@ -95,7 +97,7 @@ internal fun WidgetSettingsScreen(
 /** The whole row is the checkbox, so screen readers say its name and the [note] under it. */
 @Composable
 private fun ChoiceRow(
-    icon: String,
+    icon: ImageVector,
     name: String,
     tag: String,
     checked: Boolean,
@@ -111,7 +113,7 @@ private fun ChoiceRow(
             .heightIn(min = 48.dp)
             .testTag(tag),
     ) {
-        Text(icon, Modifier.clearAndSetSemantics {})
+        PageIcon(icon)
         Column(Modifier.weight(1f)) {
             Text(name)
             if (note != null) SmallHint(note)

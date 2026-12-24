@@ -96,6 +96,18 @@ object PranaIcons {
         }
     }
 
+    /** An arrow up next to one down. */
+    val Sort: ImageVector by lazy {
+        icon("Sort") {
+            stroke {
+                line(7f, 20f, 7f, 4f)
+                line(3f, 8f, 7f, 4f, 11f, 8f)
+                line(17f, 4f, 17f, 20f)
+                line(13f, 16f, 17f, 20f, 21f, 16f)
+            }
+        }
+    }
+
     /** A bar chart. */
     val Insights: ImageVector by lazy {
         icon("Insights") {

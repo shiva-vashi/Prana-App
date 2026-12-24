@@ -1,6 +1,6 @@
 ---
 title: Runbook
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Runbook
@@ -14,7 +14,7 @@ the release pipeline, signing and user-reported problems.
 
 | Task | When | How |
 | --- | --- | --- |
-| Dependency updates | Monthly | Edit `gradle/libs.versions.toml`, run the full gate |
+| Dependency updates | Every two months | Dependabot opens one pull request with all of them (`.github/dependabot.yml`). Merge it when its checks pass |
 | Re-sign iOS dev build | Every 7 days | Run from Xcode |
 | Check keystore backup | Each release | Confirm the offline copy opens |
 | Review GitHub Pages | After editing `privacy-policy.md` or `g.html` | Open the live pages |

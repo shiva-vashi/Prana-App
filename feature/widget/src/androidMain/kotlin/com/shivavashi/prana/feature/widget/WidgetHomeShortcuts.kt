@@ -1,9 +1,11 @@
 package com.shivavashi.prana.feature.widget
 
 import android.content.Context
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.edit
 import com.shivavashi.prana.common.flow.retryLater
 import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.load
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +23,7 @@ fun interface HomeShortcutsSource {
 }
 
 /** One of Home's shortcuts as a widget shows it, its name in the app's language. */
-internal data class HomeButton(val id: String, val icon: String, val name: String)
+internal data class HomeButton(val id: String, val icon: ImageVector, val name: String)
 
 /**
  * A copy of Home's shortcuts, because Android can ask for a widget at any time and doesn't wait for the database.
@@ -35,11 +37,13 @@ internal class WidgetHomeShortcuts(context: Context) {
             val saved = JSONArray(preferences.getString(KEY, null) ?: return emptyList())
             return List(saved.length()) { index ->
                 val button = saved.getJSONArray(index)
-                HomeButton(button.getString(0), button.getString(1), button.getString(2))
+                // An earlier version saved an emoji. The star stays only until the app copies them again.
+                val icon = PageIcons.named(button.getString(1)) ?: PageIcons.Shortcuts
+                HomeButton(button.getString(0), icon, button.getString(2))
             }
         }
         set(value) = preferences.edit {
-            val all = value.map { JSONArray(listOf(it.id, it.icon, it.name)) }
+            val all = value.map { JSONArray(listOf(it.id, it.icon.name, it.name)) }
             putString(KEY, JSONArray(all).toString())
         }
 

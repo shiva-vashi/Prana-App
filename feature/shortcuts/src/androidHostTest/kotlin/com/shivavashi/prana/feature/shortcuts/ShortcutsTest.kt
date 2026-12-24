@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.OrderListTags
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -61,7 +62,7 @@ private class TestSource(override val order: Int, override val title: StringReso
 }
 
 private fun shortcut(id: String, isDefault: Boolean = false) =
-    AppShortcut(id, "*", ShortcutName.Own("Name $id"), route = id, isDefault = isDefault)
+    AppShortcut(id, PageIcons.Japa, ShortcutName.Own("Name $id"), route = id, isDefault = isDefault)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShortcutsViewModelTest {
