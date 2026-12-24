@@ -108,24 +108,14 @@ object PranaIcons {
         }
     }
 
-    /** A bar chart. */
-    val Insights: ImageVector by lazy {
-        icon("Insights") {
-            stroke(width = 4f, cap = StrokeCap.Butt) {
-                line(6f, 20f, 6f, 10f)
-                line(12f, 20f, 12f, 4f)
-                line(18f, 20f, 18f, 13f)
-            }
-        }
-    }
-
     /** An arrow that runs back around a circle. */
     val Reset: ImageVector by lazy {
         icon("Reset") {
             stroke {
-                moveTo(12f, 6f)
-                arcTo(7f, 7f, 0f, isMoreThanHalf = true, isPositiveArc = true, 5f, 13f)
-                line(15f, 3f, 12f, 6f, 15f, 9f)
+                moveTo(3.5f, 12f)
+                arcToRelative(8.5f, 8.5f, 0f, isMoreThanHalf = true, isPositiveArc = false, 2.8f, -6.3f)
+                lineTo(3.5f, 8.2f)
+                line(3.5f, 3.5f, 3.5f, 8.2f, 8.2f, 8.2f)
             }
         }
     }

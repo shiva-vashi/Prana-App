@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PageIcon
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberTapFeedback
@@ -138,7 +140,7 @@ fun CounterScreen(
                         IconButton(
                             onClick = onOpenInsights,
                             modifier = Modifier.semantics { contentDescription = insightsLabel },
-                        ) { Icon(PranaIcons.Insights, contentDescription = null) }
+                        ) { PageIcon(PageIcons.Insights) }
                         if (!count.isCompleted) {
                             IconButton(
                                 onClick = { onIntent(CounterIntent.OpenDialog(CounterDialog.ConfirmReset)) },

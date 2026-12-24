@@ -13,7 +13,7 @@ $minutesError = 'Enter a number from 0.1 to 60.'
 $boxError = 'Enter a number from 2 to 20.'
 $breathe = @(
     $start
-    @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy' }
+    @{ Name = 'Breathe'; Do = 'tap'; Arg = 'Breathe'; Expect = '=Box breath', '=Om chant', '=5 min', '=10 min', 'If you feel dizzy'; Absent = $signs }
     # The page remembers the last choices, so an earlier run may have left others.
     @{ Name = 'Even breath'; Do = 'tap'; Arg = 'Even breath'; Checked = 'Even breath' }
     @{ Name = '3 minutes'; Do = 'tap'; Arg = '3 min'; Checked = '3 min'; Enabled = 'Start' }

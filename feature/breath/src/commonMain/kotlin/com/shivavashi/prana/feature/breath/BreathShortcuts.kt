@@ -1,7 +1,5 @@
 package com.shivavashi.prana.feature.breath
 
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
@@ -29,11 +27,4 @@ class BreathShortcuts : ShortcutSource {
             )
         },
     )
-
-    private val BreathPattern.icon: ImageVector
-        get() = when (this) {
-            BreathPattern.EVEN -> PageIcons.Breathe
-            BreathPattern.BOX -> PageIcons.BoxBreath
-            BreathPattern.OM -> PageIcons.Om
-        }
 }

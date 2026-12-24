@@ -42,19 +42,14 @@ object TileIcons {
         }
     }
 
+    /** A target with an arrow in its centre. */
     val Sankalpa: ImageVector by lazy {
         icon("Sankalpa", 48f) {
-            fill(Halo.over(3f, 2.99f, 45f, 45.01f), "M3 24a21 21 0 1 1 42 0a21 21 0 1 1 -42 0z")
-            fill(Saffron.over(8f, 8f, 40f, 40f), "M8 24a16 16 0 1 1 32 0a16 16 0 1 1 -32 0z")
-            fill(Color(0xFFFFF3E0), "M12 24a12 12 0 1 1 24 0a12 12 0 1 1 -24 0z")
-            fill(Gold.over(16f, 16f, 32f, 32f), "M16 24a8 8 0 1 1 16 0a8 8 0 1 1 -16 0z")
-            fill(Vermilion.over(20f, 20f, 28f, 28f), "M20 24a4 4 0 1 1 8 0a4 4 0 1 1 -8 0z")
-            fill(Color(0xFFFFE082), "M22.6 24a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z")
-            fill(
-                Vermilion.over(4f, 4f, 44f, 44f),
-                "M24 4l1.8 4.2h-3.6L24 4zM24 44l1.8-4.2h-3.6L24 44zM4 24l4.2 1.8v-3.6L4 24zM44 " +
-                    "24l-4.2 1.8v-3.6L44 24z",
-            )
+            fill(Color(0xFFF57C00), "M5 26a17 17 0 1 1 34 0a17 17 0 1 1 -34 0z")
+            fill(Color(0xFFFFF3E0), "M10.8 26a11.2 11.2 0 1 1 22.4 0a11.2 11.2 0 1 1 -22.4 0z")
+            fill(Color(0xFFD84315), "M16.6 26a5.4 5.4 0 1 1 10.8 0a5.4 5.4 0 1 1 -10.8 0z")
+            line(Color(0xFF5D4037), "M22 26L37 11", width = 3.4f)
+            fill(Color(0xFF00897B), "M34 14V8L40 3V9H46L41 14z")
         }
     }
 
@@ -72,21 +67,10 @@ object TileIcons {
 
     val Silence: ImageVector by lazy {
         icon("Silence", 48f) {
-            fill(Indigo.over(5f, 5f, 43f, 43f), "M5 24a19 19 0 1 1 38 0a19 19 0 1 1 -38 0z", alpha = 0.14f)
-            fill(Indigo.over(6.5f, 10f, 22f, 38f), "M22 10l-9 7.8H6.5v12.4H13l9 7.8V10z")
-            line(Color(0xFFC5CAE9), "M22 14v20", width = 1.4f, join = StrokeJoin.Miter, alpha = 0.7f)
-            fill(
-                LotusPink.over(27f, 16.5f, 42f, 31.5f),
-                "M27 24a7.5 7.5 0 1 1 15 0a7.5 7.5 0 1 1 -15 0z",
-                alpha = 0.18f,
-            )
-            line(
-                LotusPink.over(30.5f, 20f, 38.5f, 28f),
-                "M30.5 20l8 8M38.5 20l-8 8",
-                width = 3f,
-                join = StrokeJoin.Miter,
-            )
-            fill(Color(0xFFFFE082), "M12.7 24a1.8 1.8 0 1 1 3.6 0a1.8 1.8 0 1 1 -3.6 0z")
+            fill(Indigo.over(3f, 3f, 45f, 45f), "M3 24a21 21 0 1 1 42 0a21 21 0 1 1 -42 0z", alpha = 0.14f)
+            fill(Color(0xFF7986CB), "M18.6 11a5.4 5.4 0 1 1 10.8 0a5.4 5.4 0 1 1 -10.8 0z")
+            fill(Color(0xFF5C6BC0), "M24 18c-5.2 0-8 3.6-8.6 8.4L14 34h20l-1.4-7.6C32 21.6 29.2 18 24 18z")
+            fill(Color(0xFF7986CB), "M7 37.2c0-3.2 4-4.4 8-4.4h18c4 0 8 1.2 8 4.4s-4 4-8 4h-18c-4 0-8-.8-8-4z")
         }
     }
 
@@ -118,29 +102,12 @@ object TileIcons {
 
     val More: ImageVector by lazy {
         icon("More", 48f) {
+            fill(Color(0xFF00897B), "M5 24a19 19 0 1 1 38 0a19 19 0 1 1 -38 0z")
             fill(
-                Saffron.over(8f, 8f, 21.5f, 21.5f),
-                "M12 8h5.5a4 4 0 0 1 4 4v5.5a4 4 0 0 1 -4 4h-5.5a4 4 0 0 1 -4 -4v-5.5a4 4 0 0 1 4 -4z",
+                Color(0xFFFFF8E1),
+                "M12 24a3 3 0 1 1 6 0a3 3 0 1 1 -6 0zM21 24a3 3 0 1 1 6 0a3 3 0 1 1 -6 0zM30" +
+                    " 24a3 3 0 1 1 6 0a3 3 0 1 1 -6 0z",
             )
-            fill(
-                Peacock.over(26.5f, 8f, 40f, 21.5f),
-                "M30.5 8h5.5a4 4 0 0 1 4 4v5.5a4 4 0 0 1 -4 4h-5.5a4 4 0 0 1 -4 -4v-5.5a4 4 0 0 1 4 " +
-                    "-4z",
-            )
-            fill(
-                LotusPink.over(8f, 26.5f, 21.5f, 40f),
-                "M12 26.5h5.5a4 4 0 0 1 4 4v5.5a4 4 0 0 1 -4 4h-5.5a4 4 0 0 1 -4 -4v-5.5a4 4 0 0 1 4 " +
-                    "-4z",
-            )
-            fill(
-                Gold.over(26.5f, 26.5f, 40f, 40f),
-                "M30.5 26.5h5.5a4 4 0 0 1 4 4v5.5a4 4 0 0 1 -4 4h-5.5a4 4 0 0 1 -4 -4v-5.5a4 4 0 0 1 " +
-                    "4 -4z",
-            )
-            fill(Color(0xFFFFF3E0), "M12.45 14.75a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0z")
-            fill(Color(0xFFE0F7FA), "M30.95 14.75a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0z")
-            fill(Color(0xFFFCE4EC), "M12.45 33.25a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0z")
-            fill(Color(0xFFFFF8E1), "M30.95 33.25a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0z")
         }
     }
 }
