@@ -85,7 +85,7 @@ val checkUploadKey = tasks.register("checkUploadKey") {
         if (!hasUploadKey) {
             throw GradleException(
                 "The release bundle needs the upload key: add keystore.properties " +
-                    "(docs/release/google-play/play-publishing.md), or run the App Release workflow.",
+                    "(docs/release/google-play/publish-to-google-play.md), or run the App Release workflow.",
             )
         }
     }

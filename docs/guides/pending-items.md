@@ -7,27 +7,18 @@ last_updated: 2026-12-23
 
 [Docs](../README.md) › Pending items
 
-What is left from the December 2026 improvements. Most of the work is in `main`, up to `e3d23fe`
-([pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27)). What came after it, from `c31f068` on (the split smoke
-test, the startup profile and these documents), is only on the `improvements` branch. None of it is in a release yet. Tick an item off
-in the commit that finishes it, and delete this file when nothing is left.
+What is left to do for version 1.1.0 and later. Delete an item in the commit that finishes it.
 
 ## 1. To build
 
-- [x] **Startup profile, by hand.** `androidApp/src/main/baseline-prof.txt` now covers Home, on which the app opens, and
-  every rule matches a method in the release build. Cold starts on the emulator were no clearly faster than before: they
-  vary by more than any difference. They weren't measured on a phone.
 - [ ] **Startup profile, generated.** **Decision needed:** it would cover far more than rules written by hand, but needs
   two new build-only packages, the `androidx.baselineprofile` plugin and `androidx.benchmark:benchmark-macro-junit4`.
-- [x] **Clean up unused code and old docs.** The first designs are deleted (they are in the git history), and the technical debt list in
-  [Risks](architecture.md) matches the code.
 - [ ] **The last smoke checks.** `deployments/emulator/smoke-test.ps1` covers the new
   features, except for this, which needs an emulator in a certain state:
   - Install over a version from before these features: the counts are still there, and
     Sankalpa and Lotus open. Over a build with a japa sankalpa, it is now one action.
 - [ ] **The database upgrade on Android 12.** The migration that rebuilds two tables (`21.sqm`) was tried only on an
   Android 17 emulator. Android 12 has an older SQLite: install over an older version there, and check the counts and groups.
-- [x] **New screenshots.** Those of the README and of the Google Play listing show the restyled app. Both are in `docs/screenshots`, by feature.
 - [ ] **Automated tests on iOS.** There are none. Put off, because the iOS app isn't urgent.
 
 ## 2. To check by hand
@@ -58,52 +49,18 @@ in the commit that finishes it, and delete this file when nothing is left.
 
 ## 3. To release
 
-- [x] **Second CI run.** All jobs passed twice in a row on `8edd389`
-  ([first](https://github.com/shiva-vashi/Prana-App/actions/runs/51010835660),
-  [second](https://github.com/shiva-vashi/Prana-App/actions/runs/51012461405)).
-- [x] **Pull request** from `improvements` to `main`: merged, up to `1534692`.
-- [x] **Pull request for the cleanup after it:**
-  [pull request 27](https://github.com/shiva-vashi/Prana-App/pull/27), merged, up to `e3d23fe`.
-- [ ] **Pull request for the rest**, from `c31f068` on. It needs no approval, but passing `static`, `tests`, `lint` and `e2e` checks.
 - [ ] **Decide whether `ios` blocks a merge.** `e2e` now does; the `ios` job isn't
   required yet.
-- [x] **Raise the version.** `appVersionName` is now `1.1.0`.
-- [x] **Tell users about Android 12.** It is in the changelog and in the Play
-  [release notes](../release/google-play/store-listing.md#release-notes-max-500).
-- [x] **Texts Google Play asks for.** The health note is in the store text and on the About page, and the privacy
-  policy says how long data is kept and how it is protected.
 - [ ] **Publish on Google Play.** Follow the
   [guide](../release/google-play/publish-to-google-play.md), and settle two things first: the signing key, and whether
-  Google wants an organization account (Step 1).
-- [x] **Point the app at Google Play.** On Android, Share Prana and Check for updates open the Play
-  page. The iOS app has no store page and still opens GitHub. **Don't run App Release for users
-  before the listing is live**, or both links lead to a missing page.
-- [x] **Stop offering the app on GitHub.** The README, `docs/g.html` and both release workflows no longer have the APK.
-  App Release still attaches the `.aab`, which is uploaded to Google Play by hand.
+  Google wants an organization account (Step 1). **Don't release to users before the listing is live**: Share Prana and
+  Check for updates already open the Play page.
 - [ ] **Add the Google Play link** to `docs/g.html` and `README.md`, once the listing is live and not before.
 
 ## 4. Later
 
-- [x] Japa master page and group page: built.
 - [ ] Scripture reader and panchang.
 - [ ] iOS status bar icons ignore the in-app theme
   ([known issue](architecture.md#known-issues)).
-- [x] Hindi and Telugu, in the app and the store listing.
 - [ ] A native speaker reads the Hindi and Telugu texts, the health note above all. Do this before the release.
 - [ ] More languages. Ask before starting one.
-
-## Already done
-
-| Improvement | Commit |
-| --- | --- |
-| Group reset unlocks finished counts | `abb4722` |
-| Target SDK 36 for Google Play | `3a324ec` |
-| Correct day after a time zone change | `2a90aff` |
-| Back up and restore | `6fb0f51` |
-| Malas, screen stays on, volume keys | `eeeaefa` |
-| Insights for each count | `e40871f` |
-| Full title on the counter | `05aade6` |
-| Daily reminder | `d15c7c8` |
-| iOS build in CI | `97e446b`, `311772b` |
-| End-to-end tests in CI | `e60d83b`, `a772fe4`, `06401ac`, `708403e` |
-| Android 12 or newer | `8edd389` |

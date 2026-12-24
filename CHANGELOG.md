@@ -40,8 +40,9 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- The VS Code test tasks (`.vscode/tasks.json`) run the tests of every module again.
 - **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
-  where to look. The first design plans are deleted; they stay in the git history.
+  where to look. The first design plans are deleted; they stay in the git history. The three Google Play guides are now one.
 - **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
   the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
   three instead of `verify`, and now the emulator tests (`e2e`) too.
