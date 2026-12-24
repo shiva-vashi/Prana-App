@@ -46,7 +46,7 @@ A scripture reader and a regional calendar (panchang) are planned, each as its o
 | --- | --- |
 | Users (practitioners) | Simple, fast counting that never loses data |
 | Maintainer | Clear module boundaries, fast CI, one-command setup |
-| Shiva Vashi (publisher) | Signed releases on Google Play |
+| Shiva Vashi (publisher) | Signed releases on Google Play, once the listing is live |
 
 ## Constraints
 
