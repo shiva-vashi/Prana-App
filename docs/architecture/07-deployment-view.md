@@ -51,4 +51,4 @@ Workflows marked *(shared)* are short callers of
 The build, test and release workflows stay in this repository: the shared ones are for Python projects.
 
 A ruleset on GitHub lets changes into `main` only through a pull request, with `static`, `tests`,
-`lint` and `review / Dependency Review` passed. The `e2e` and `ios` jobs don't block a merge.
+`lint`, `e2e` and `review / Dependency Review` passed. The `ios` job doesn't block a merge.

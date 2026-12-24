@@ -2,7 +2,7 @@ name: PR
 
 # Fast feedback on every pull request: style, static analysis, tests, coverage,
 # Android Lint, and a debug build. The jobs run in parallel. The rulesets on main
-# and stage require static, tests and lint by name, so change them when you rename one.
+# and stage require static, tests, lint and e2e by name, so change them when you rename one.
 
 on:
   pull_request:

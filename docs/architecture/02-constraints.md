@@ -21,7 +21,7 @@ last_updated: 2026-12-23
 
 ## Organizational
 
-- One maintainer; work reaches `main` through pull requests, which need the `static`, `tests`, `lint` and `review / Dependency Review` checks but no approval.
+- One maintainer; work reaches `main` through pull requests, which need the `static`, `tests`, `lint`, `e2e` and `review / Dependency Review` checks but no approval.
 - Releases are started by hand from GitHub Actions, which creates the tag (`v*`), and published on GitHub Releases until the Google Play listing is live. After that the Android app is on Google Play only.
 - Secrets (keystore, `secrets.json`, `Signing.local.xcconfig`) are gitignored.
 
