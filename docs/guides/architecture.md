@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Architecture
@@ -17,7 +17,7 @@ Multiplatform (KMP) with Compose Multiplatform, and the same shared code runs on
 
 ### Main features (v1.1.0)
 
-- **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting, volume keys (Android).
+- **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting.
 - **Groups:** a shared target over several counts, an optional date with a daily pace, and links that share a group's definition.
 - **Insights:** daily totals per group and count, with streaks and averages.
 - **Sankalpa:** a vow of up to 10 daily actions for 1 to 365 days.
@@ -123,7 +123,7 @@ Group links never carry counts or progress. Those leave the app only in a backup
 | Responsiveness | Reactive SQLDelight `Flow`s on an IO dispatcher; each screen renders a single `StateFlow` |
 
 Screens follow MVI: a State, Intents, a ViewModel with `onIntent`, and a stateless composable. Navigation
-Compose gives type-safe `@Serializable` routes. The [decision records](architecture.md) have the reasoning.
+Compose gives type-safe `@Serializable` routes. The [decision records](#decisions) have the reasoning.
 
 ## Building blocks
 
@@ -293,7 +293,6 @@ notification permission in `:core:designsystem`, the rest in the feature that ne
 | --- | --- | --- |
 | Reminders | `AndroidReminderController` in `:androidApp` (`AlarmManager`) | `IosReminderController` (`UNUserNotificationCenter`, 64 requests at most) |
 | Recording a crash | `UncaughtExceptionHandler` | `setUnhandledExceptionHook`, Kotlin code only |
-| Volume keys | `MainActivity` passes them on as `LocalVolumeKeys` | None |
 | Widget | `:feature:widget` | None |
 
 ### Logging

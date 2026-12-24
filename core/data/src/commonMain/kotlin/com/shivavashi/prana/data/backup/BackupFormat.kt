@@ -27,6 +27,8 @@ import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.WidgetButtons
 import com.shivavashi.prana.model.isGroupTargetDate
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -131,7 +133,6 @@ internal object BackupFormat {
             sortDescending = settings.sort.descending,
             theme = settings.theme.name,
             keepScreenOn = settings.keepScreenOn,
-            volumeKeys = settings.volumeKeys,
             showShortcuts = settings.showShortcuts,
         ),
         vows = vows.map { it.toFile() },
@@ -202,7 +203,6 @@ internal object BackupFormat {
                 sort = SortOption(SortField.valueOf(settings.sortField), settings.sortDescending),
                 theme = ThemeMode.valueOf(settings.theme),
                 keepScreenOn = settings.keepScreenOn,
-                volumeKeys = settings.volumeKeys,
                 showShortcuts = settings.showShortcuts,
             ),
             vows = vows.map { it.toDomain() },
@@ -406,6 +406,7 @@ internal data class BackupMember(val groupId: Long, val countId: Long)
 @Serializable
 internal data class BackupDay(val countId: Long, val day: String, val amount: Int)
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 internal data class BackupSettings(
     val defaultView: String,
@@ -416,6 +417,8 @@ internal data class BackupSettings(
     val theme: String,
     // Defaults, because files saved before these settings existed don't have them.
     val keepScreenOn: Boolean = true,
+    /** A removed setting. Never written, but accepted so that files that have it still restore. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
     val volumeKeys: Boolean = false,
     val showShortcuts: Boolean = true,
 )

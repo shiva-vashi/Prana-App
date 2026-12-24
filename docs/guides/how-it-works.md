@@ -1,6 +1,6 @@
 ---
 title: How it works
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # How it works
@@ -21,7 +21,7 @@ sequenceDiagram
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
-    User->>UI: Tap (or volume key, if enabled; a gesture with eyes closed)
+    User->>UI: Tap (or a gesture with eyes closed)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
     VM->>UC: invoke(id, +1)

@@ -185,7 +185,7 @@ class PranaDatabaseSchemaTest {
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, 0, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 1, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         val count = db.japaCountQueries.selectAll().executeAsOne()
@@ -200,15 +200,14 @@ class PranaDatabaseSchemaTest {
         exec("INSERT INTO japaCountEntity(title, done, goal, startedAt) VALUES ('Gayatri', 540, 1080, 7);")
         exec(SETTINGS_TABLE)
         exec("ALTER TABLE counterSettingsEntity ADD COLUMN keepScreenOn INTEGER NOT NULL DEFAULT 1;")
-        exec("ALTER TABLE counterSettingsEntity ADD COLUMN volumeKeys INTEGER NOT NULL DEFAULT 0;")
-        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 1);")
+        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0);")
 
         PranaDatabase.Schema.migrate(driver, oldVersion = 9, newVersion = 12)
         PranaDatabase.Schema.migrate(driver, oldVersion = 20, newVersion = 21)
 
         val db = PranaDatabase(driver)
         assertEquals(
-            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, 1, showShortcuts = 1),
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", 0, showShortcuts = 1),
             db.counterSettingsQueries.selectSettings().executeAsOne(),
         )
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
@@ -409,7 +408,7 @@ class PranaDatabaseSchemaTest {
         exec("DELETE FROM japaGroupEntity WHERE id = 9;")
         exec("INSERT INTO dailyCountEntity VALUES (1, '2026-12-22', 108), (77, '2026-12-22', -3);")
         exec("INSERT INTO lastCountedEntity VALUES (0, 2);")
-        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 1, 0);")
+        exec("INSERT INTO counterSettingsEntity VALUES (0, 'CLASSIC', 0, 0, 'TITLE', 0, 'DARK', 0, 0);")
         exec(
             "INSERT INTO sankalpaEntity(id, name, intention, lengthDays, startDay, restartOnMiss) " +
                 "VALUES (4, 'V', '', 9, '2026-12-22', 0);",
@@ -478,6 +477,19 @@ class PranaDatabaseSchemaTest {
         val tables = tableNames(driver) - "sqlite_sequence"
         assertEquals(emptyList(), tables.filter { rows(it, columnsOf(it)).isNotEmpty() })
         assertEquals(1L, idOfANewGroup())
+    }
+
+    /** Test builds of 1.1.0 made this column, and nothing removes it from them. */
+    @Test
+    fun aLeftoverVolumeKeysColumnDoesNoHarm() {
+        PranaDatabase.Schema.create(driver)
+        exec("ALTER TABLE counterSettingsEntity ADD COLUMN volumeKeys INTEGER NOT NULL DEFAULT 0;")
+        val settings = PranaDatabase(driver).counterSettingsQueries
+        settings.upsertSettings("CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, showShortcuts = 1)
+        assertEquals(
+            CounterSettingsEntity(0, "CLASSIC", 0, 0, "TITLE", 0, "DARK", keepScreenOn = 0, showShortcuts = 1),
+            settings.selectSettings().executeAsOne(),
+        )
     }
 
     private fun idOfANewGroup(): Long {

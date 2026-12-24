@@ -53,7 +53,6 @@ class SettingsRepositoryImplTest {
             sort = SortOption(SortField.TITLE, false),
             theme = ThemeMode.DARK,
             keepScreenOn = false,
-            volumeKeys = true,
             showShortcuts = false,
         )
         repository.update { custom }

@@ -1,6 +1,6 @@
 ---
 title: Setup on Windows
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Setup on Windows
@@ -199,6 +199,24 @@ Build and install again. Name the emulator, so the debug app can't land on a con
 ```powershell
 $env:ANDROID_SERIAL = "emulator-5554"; .\gradlew.bat :androidApp:installDebug
 ```
+
+### 3.5 Start the emulator
+
+Once `prana_pixel` exists (step 3.2), this starts it. Use the full path: the setup doesn't put `emulator` or `adb` on the PATH.
+
+```powershell
+Start-Process "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList "-avd","prana_pixel"
+```
+
+Wait until this prints `1`. If a phone or another emulator is connected too, `& $adb devices` shows which serial is which:
+
+```powershell
+$adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
+& $adb -s emulator-5554 shell getprop sys.boot_completed
+```
+
+If it is slow or stuck, close it and start it afresh by adding `"-no-snapshot-load"` to the arguments. The app's data stays.
+The [smoke test](testing.md#emulator-smoke-test) always does that itself.
 
 ## 4. Verification checklist
 

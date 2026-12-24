@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Testing guide
@@ -37,7 +37,7 @@ mistakes before pushing (linking and the Swift app still need macOS):
 
 ## Emulator smoke test
 
-`deployments/emulator/smoke-test.ps1` starts the `prana_pixel` emulator if needed, builds and installs the debug app, taps
+`deployments/emulator/smoke-test.ps1` starts the `prana_pixel` emulator afresh, builds and installs the debug app, taps
 through it and checks the texts on screen after each step. It talks only to the emulator, never to a phone.
 
 ```powershell
@@ -52,7 +52,7 @@ through it and checks the texts on screen after each step. It talks only to the 
 
 | Part | Covers |
 | --- | --- |
-| `Core` | Home, the Japa list, its row and sort menus, the counter, malas, Insights, reset with Undo, volume keys, screen kept on, eyes-closed counting, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
+| `Core` | Home, the Japa list, its row and sort menus, the counter, malas, Insights, reset with Undo, screen kept on, eyes-closed counting, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |
 | `Breathe` | Lengths, pause and resume, leaving the app, an Om, a box breath, a session that ends by itself, choices kept, also through a backup |
 | `Silence` | Lengths, a tapped thought, ending early, the form (it survives the system closing the app), deleting a sitting |
@@ -68,14 +68,15 @@ an alarm at the chosen time, aren't checked at all.
 
 ### What to know
 
+- **A fresh emulator every time:** the script closes `prana_pixel` if it is running and starts it with `-no-snapshot-load`,
+  because one that has run for a while gets slow and steps then fail for no reason. The app's data stays.
 - **Your data is safe:** the script puts the app's data aside and back, also after a failure or Ctrl+C. If a run was killed,
   the next one puts it back; until then the app holds test data, and what you add to it is lost.
 - **Animations** are off during a run. A killed run leaves them off: check them in Developer options.
 - **Widget** needs the debug app's widget on the launcher's first page. Add it by hand once.
 - **Backup** steps need Android's file picker to show Downloads. It opens in the folder last used.
 - **Reminders** briefly run adb as root. That works on the `google_apis` image the setup scripts install, not on a Play Store image.
-- **Slow steps** usually mean a tired emulator: start it again with `emulator -avd prana_pixel -no-snapshot-load`, and run
-  nothing heavy beside the test. On a slow emulator a Back right after a dialog closed can have no effect.
+- **Slow steps** usually mean a busy computer: run nothing heavy beside the test. On a slow emulator a Back right after a dialog closed can have no effect.
 - **A failure** lists the missing texts and what is on screen, saves a screenshot to `deployments/emulator/out/` (gitignored),
   skips the rest and exits 1. The crash log must be empty at the end.
 
@@ -91,7 +92,7 @@ seconds. `steps/shared.ps1` has what several parts use; the other files in `smok
 `androidApp/src/androidTest/kotlin/com/shivavashi/prana/AppEndToEndTest.kt`
 drives the real debug app through its main flows, one for each test, starting from Home.
 
-Start the `prana_pixel` emulator, then run them against it only. Set
+[Start the `prana_pixel` emulator](setup-windows.md#35-start-the-emulator), then run them against it only. Set
 `ANDROID_SERIAL` so a paired phone is never used:
 
 ```powershell

@@ -40,7 +40,6 @@ import com.shivavashi.prana.feature.counter.common.CountSettingsDialog
 import com.shivavashi.prana.feature.counter.common.EditDoneDialog
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.common.UndoEffect
-import com.shivavashi.prana.feature.counter.common.VolumeKeysEffect
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.counter_locked
@@ -97,7 +96,6 @@ fun CounterScreen(
         }
         CountingPulses(count, state)
         KeepScreenOn(state.keepsScreenOn)
-        VolumeKeysEffect(enabled = state.countsWithVolumeKeys, onUp = onAdd, onDown = onUndo)
         if (state.isEyesClosed) {
             EyesClosedCounter(
                 count = count,

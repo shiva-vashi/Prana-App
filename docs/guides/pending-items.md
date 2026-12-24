@@ -1,6 +1,6 @@
 ---
 title: Pending items
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Pending items
@@ -38,7 +38,7 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   - Lotus: how the pond and its summary look, pinching and dragging, a section clearing, and Reduce Motion
 - [ ] **On an Android phone, with the release build.** Everything so far ran on
   emulators. Install over the current release and check that the counts are still
-  there, then try the volume keys, vibration and reminders overnight,
+  there, then try vibration and reminders overnight,
   including a repeating one: see how late they come, and that none comes at night.
   Make a backup first if the installed version has one.
   - Eyes-closed counting: how the pulse at 27, 54 and 81 feels next to the tap and
@@ -51,6 +51,9 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
 
 - [ ] **Decide whether `ios` blocks a merge.** `e2e` now does; the `ios` job isn't
   required yet.
+- [ ] **Build the release again.** The `v1.1.0` draft on GitHub was built before counting with the volume keys was removed,
+  so its `.aab` and notes still have it. Don't upload it. Merge `stage` into `main`, delete the draft and run App Release.
+- [ ] **Check the live privacy policy** after that merge: it should say 24 December 2026 and not name the volume keys.
 - [ ] **Publish on Google Play.** Follow the
   [guide](../release/google-play/publish-to-google-play.md), and settle two things first: the signing key, and whether
   Google wants an organization account (Step 1). **Don't release to users before the listing is live**: Share Prana and

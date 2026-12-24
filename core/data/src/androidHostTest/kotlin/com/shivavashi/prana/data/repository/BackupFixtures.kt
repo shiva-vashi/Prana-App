@@ -63,7 +63,6 @@ internal val fullBackup = BackupData(
         sort = SortOption(SortField.TITLE, descending = false),
         theme = ThemeMode.DARK,
         keepScreenOn = false,
-        volumeKeys = true,
         showShortcuts = false,
     ),
     vows = listOf(

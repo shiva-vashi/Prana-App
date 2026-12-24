@@ -46,10 +46,6 @@ data class CounterState(
     /** Eyes-closed counting needs a count that can be counted: not locked, and not Big Minus without a goal. */
     val canCountEyesClosed: Boolean get() = count?.isCompleted == false && !needsGoal
 
-    /** Whether the volume keys count now, rather than change the volume. */
-    val countsWithVolumeKeys: Boolean
-        get() = settings.volumeKeys && count?.isCompleted == false && !needsGoal && dialog == null
-
     val memberGroups: List<GroupProgress>
         get() = count?.let { c -> groups.filter { p -> p.counts.any { it.id == c.id } } }.orEmpty()
 }

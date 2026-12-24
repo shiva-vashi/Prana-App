@@ -36,28 +36,20 @@ $core = @(
     @{ Name = 'Close sort menu'; Do = 'back'; Expect = '=Japa'; Absent = '=Japa count' }
     @{ Name = 'Global settings'; Do = 'tap'; Arg = 'Settings'; Expect = "=Defaults for every count that doesn't set its own.", '=Theme', '=Phone setting', '=Light', '=Night'; Absent = "doesn\'t" }
     @{ Name = 'Back from settings'; Do = 'back'; Expect = '=Japa', '=Add' }
-    @{ Name = 'Settings for counting'; Do = 'tap'; Arg = 'Settings'; Expect = '=Keep screen on while counting', '=Count with volume keys' }
+    @{ Name = 'Settings for counting'; Do = 'tap'; Arg = 'Settings'; Expect = '=Keep screen on while counting'; Absent = '=Count with volume keys' }
     @{ Name = 'Keep screen on'; Do = 'switch'; Arg = 'Keep screen on while counting', $true }
-    @{ Name = 'Volume keys on'; Do = 'switch'; Arg = 'Count with volume keys', $true }
-    @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Count with volume keys' }
+    @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Keep screen on while counting' }
     @{ Name = 'Open the count'; Do = 'tap'; Arg = $count; Expect = '=Add one', '=108' }
     @{ Name = 'Screen is kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
-    @{ Name = 'Volume up adds one'; Do = 'key'; Arg = 24; Expect = '=109', '=1 mala · 1 / 108' }
-    @{ Name = 'Volume down undoes one'; Do = 'key'; Arg = 25; Expect = '=108', '=1 mala · 0 / 108' }
     @{ Name = 'Count with eyes closed'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done."; Absent = '=Add one' }
     @{ Name = 'Tap near a corner adds one'; Do = 'run'; Arg = { Adb shell input tap 200 500 }; Expect = "$eyes 109 done." }
-    @{ Name = 'Volume up adds one there too'; Do = 'key'; Arg = 24; Expect = "$eyes 110 done." }
     @{ Name = 'Screen is still kept on'; Do = 'run'; Arg = { $null = Wait-For 'the app to keep the screen on' { Test-ScreenKeptOn } } }
-    @{ Name = 'Swipe left undoes one'; Do = 'run'; Arg = { Adb shell input swipe 800 1200 300 1200 200 }; Expect = "$eyes 109 done." }
-    @{ Name = 'Press and hold leaves'; Do = 'run'; Arg = { Adb shell input swipe 500 1200 500 1200 1500 }; Expect = '=109', '=Add one'; Absent = $eyes }
-    @{ Name = 'Eyes closed again'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 109 done." }
-    @{ Name = 'Swipe left again'; Do = 'run'; Arg = { Adb shell input swipe 800 1200 300 1200 200 }; Expect = "$eyes 108 done." }
+    @{ Name = 'Swipe left undoes one'; Do = 'run'; Arg = { Adb shell input swipe 800 1200 300 1200 200 }; Expect = "$eyes 108 done." }
+    @{ Name = 'Press and hold leaves'; Do = 'run'; Arg = { Adb shell input swipe 500 1200 500 1200 1500 }; Expect = '=108', '=Add one'; Absent = $eyes }
+    @{ Name = 'Eyes closed again'; Do = 'tap'; Arg = 'Count with eyes closed'; Expect = "$eyes 108 done." }
     @{ Name = 'Back leaves only that mode'; Do = 'back'; Expect = '=108', '=Add one'; Absent = $eyes }
     @{ Name = 'Back to list'; Do = 'back'; Expect = "=$count", '=Japa' }
     @{ Name = 'Screen may turn off again'; Do = 'run'; Arg = { $null = Wait-For 'the app to let the screen turn off' { -not (Test-ScreenKeptOn) } } }
-    @{ Name = 'Settings again'; Do = 'tap'; Arg = 'Settings'; Expect = '=Count with volume keys' }
-    @{ Name = 'Volume keys off'; Do = 'switch'; Arg = 'Count with volume keys', $false }
-    @{ Name = 'Save settings'; Do = 'tap'; Arg = 'Save'; Expect = "=$count"; Absent = '=Count with volume keys' }
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Send feedback', '=Check for updates', '=Share Prana', '=Edit shortcuts', '=Reminders', '=Privacy policy', '=About', '=Open-source licences' }
     @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'a little late'; Absent = '=Remove' }
     @{ Name = 'Add a reminder'; Do = 'tap'; Arg = 'Add a reminder'; Expect = '=Reminder time', '=OK' }

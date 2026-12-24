@@ -2,11 +2,12 @@
 
 All notable changes to Prana are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
-[Semantic Versioning](https://semver.org/). Release notes are generated from
-[Conventional Commits](https://www.conventionalcommits.org/) by the release
-workflow.
+[Semantic Versioning](https://semver.org/). The App Release
+workflow copies a version's section into its release notes.
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-24
 
 ### Added
 - **Undo for a reset:** after a count is reset to 0, a message offers to bring its number back, without counting it as
@@ -38,130 +39,6 @@ workflow.
 - **Hindi and Telugu:** the whole app, with its dates and notifications, follows the phone's language. On Android 13
   or newer, Settings → Language chooses one for Prana alone. The privacy policy stays in English.
 - Google Play: the store listing in Hindi and Telugu.
-
-### Changed
-- The VS Code test tasks (`.vscode/tasks.json`) run the tests of every module again.
-- **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
-  where to look. The first design plans are deleted; they stay in the git history.
-- **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
-  the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
-  three instead of `verify`, and now the emulator tests (`e2e`) too.
-- **New look:** the whole app has a cleaner look, the same on every phone. Pages are light grey with white cards, or black
-  with dark grey cards at night, instead of sand and lilac. Buttons, links and progress are blue instead of orange, and
-  what can't be taken back is red. Home, Japa, More and Settings have a large title, the other pages theirs in the
-  middle. Settings are grouped in cards, with green switches and grey bars to choose from; ticks replace radio
-  buttons and checkboxes, and dialogs have their buttons below a line. On the Japa list, + is at the top instead
-  of floating at the bottom. The widget has the new background. The icons, the lotus pond and the dark pages for closed
-  eyes stay as they were, and the font is still the phone's own.
-- **Icons:** the buttons for back, reset, settings, menus, adding, removing and moving have drawn icons instead of
-  characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
-  buttons of the silence form.
-- **Colourful icons:** Home's tiles and shortcuts, the More and Settings pages, the widget and the buttons that open
-  insights have drawn icons in colour instead of emoji, such as a pink lotus, a string of prayer beads and, for
-  Silence, someone sitting still. They look the same on every phone. The Breathe page shows each rhythm's icon. The
-  counter's large − and +, and the Japa list's sort and section arrows, are drawn too. Screen readers now say whether
-  the list is in ascending or descending order, and whether a section is open.
-- The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
-- **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
-  Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
-- **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
-  the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
-  next ones you add. Backup files are now version 9. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
-- Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
-  after a sitting.
-- Build: Detekt's check for magic numbers now covers the app's code. Before, it skipped `commonMain` and `androidMain`,
-  where nearly all of it is. Layout and drawing code and tests stay out.
-- Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
-  system closed the app.
-- Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
-  comes back at the end, also after a failed step or Ctrl+C.
-- Build: the startup profile covers Home, on which the app opens, instead of only the counter. On the emulator the app starts
-  no clearly faster for it.
-- Testing: the emulator smoke test is split into files by what they do, with one file of steps for each part, in
-  `deployments/emulator/smoke/`. It runs as before, with the same steps.
-- Docs: the first design documents and the iOS plan are marked as history. The other pages were checked against the code and
-  corrected, among them the decisions, the library versions, the pull request checks and the Mac setup, whose manual steps put
-  the Android SDK in the wrong folder.
-- Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
-  app or in backup files.
-- Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
-  parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
-  It leaves the app before a reminder's alarm, because Prana shows none while it is open.
-- **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
-  exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
-- **Lotus pond:** the pond and its summary name only the four colours, without the chakras and what they stand for. In
-  the summary, what one flower is worth is now under the colour, and how far the next one is under its bar.
-- **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
-- **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
-  "Growing: 19 of 108 japa".
-- **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
-  the water is turquoise. Touch
-  the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.
-- **Lotus pond:** some of the water grass has a new picture and always stands upright.
-- **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
-  below it, where they left the pond only a strip.
-- The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
-- **Screenshots:** those of the README and of the Google Play listing show the new look, and are now together in
-  `docs/screenshots/`, in a folder for each feature. The phone ones have the size of a real phone (1080 × 2400), and the
-  README also shows the widget at three sizes.
-- Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
-  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
-  the package name to enter when you create the app. The store name is now just Prana, in all three languages.
-- Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
-  reports, and no longer says that data never leaves the phone, since you can share it or back it up.
-- The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
-  each picture. The publishing guide no longer recommends a new signing key against its own advice.
-
-### Removed
-- **The APK on GitHub:** App Release no longer builds or publishes `Prana.apk`, and the README and the page of shared group
-  links no longer offer it. The Android app will come from Google Play; App Release still makes the `.aab` for it.
-  The 1.0.0 releases and their tags are deleted from GitHub.
-- Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
-  groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
-  the id of a deleted one. New backup files leave both out, and older ones still restore.
-- Code only: the `:core:analytics` module, whose crash reporter did nothing. Crash reports, sent only by you, stay as
-  they are.
-
-### Fixed
-- A tap that completes a mala always vibrates for it, also when you correct or reset the count right after it. Before, the
-  vibration could be lost.
-- Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
-  corrections of a count could end with the older one.
-- A backup finishes saving when you leave the page meanwhile. Before, half a file could be left.
-- The screen stays on when a page that keeps it on follows another one. Before, the page that closed let it turn off.
-- **Silence:** tapping a thought no longer sets the bell's alarm again. On iPhone, music that the bell interrupted can go on
-  after it.
-- The widget keeps following Home's shortcuts after an error. Before, it stood still until the app was started again.
-- **Android:** a stuck database call no longer holds up a reminder's or a silence's broadcast for more than 8 seconds.
-  Before, Android could report the app as not responding.
-- **Crash report:** its shortcut also works from the widget right after the app starts, and a full phone no longer closes the
-  app when you answer the question.
-- A quick double tap no longer opens a page twice.
-- The insights, the sankalpas and the reminders move on to the new day at midnight while they are open. Before, they
-  waited until you came back or changed something.
-- A completed count is active again when its goal is raised or removed. Before, it stayed locked below its new goal.
-- Restoring an older backup keeps this phone's shortcuts on Home, apart from those to a count, group or sankalpa. Before, it
-  brought the first ones back.
-- Correcting **Japa done** to 0 now takes the japa out of today's total, the insights and the lotus pond, as any other
-  correction does. Before, a number typed by mistake stayed there.
-- The privacy policy's website no longer shows the internal guides, architecture and reference pages.
-- The setup scripts install only on the `prana_pixel` emulator, never on a phone that is connected, and install the
-  current app instead of an old file. They also repair an emulator recorded as `android-0`, whose graphics crash.
-- `phone.ps1 install` and the phone guide put the release build on a phone, not the debug build. Its counts are separate:
-  to bring them over from the debug app, make a backup there and restore it in Prana, which
-  replaces what Prana already holds.
-- `setup.ps1` asks for PowerShell 7 instead of failing in Windows PowerShell 5.1, and stops when the app can't be
-  installed or launched.
-
-### Security
-- App Release and Code Release now release the branch you choose under GitHub's **Use workflow
-  from**, instead of a separate branch field. A run on `stage` can no longer write to the build
-  cache that `main` uses (CodeQL `actions/cache-poisoning/poisonable-step`). Other branches are
-  refused, and stable releases still come only from `main`.
-
-## [1.1.0] - 2026-12-22
-
-### Added
 - **Silence** (a new Home tile, new `:feature:silence` module): choose 5, 10, 20 or any number of
   minutes from 0.1 (6 seconds) to 180, and sit quietly until a bell rings. Then a short form asks how many
   thoughts came, how many times you tried to regain calm, and for a note if you like.
@@ -265,8 +142,7 @@ workflow.
   - A new, stronger pulse at 27, 54 and 81 beads marks each quarter of a mala,
     besides the usual click per bead and long pulse at 108. It plays only in this
     mode and only when counting up.
-  - The count's own sound and haptics, the screen staying on and the volume keys
-    work as on the normal counter.
+  - The count's own sound and haptics, and the screen staying on, work as on the normal counter.
   - TalkBack and VoiceOver get the total and "Add one", "Undo one" and "Leave"
     as actions.
   - A locked count, or Big Minus without a goal, doesn't offer it. If the count
@@ -302,13 +178,8 @@ workflow.
   vibration plays.
 - **Keep screen on while counting** (Settings, on by default): the screen stays
   awake while a counter is open, unless the count is locked.
-- **Count with volume keys** (Settings, Android only, off by default): on the
-  counter, volume up adds one and volume down undoes one, with the count's own
-  sound and haptics. Holding a key counts once. Elsewhere, in dialogs, and on a
-  locked count the keys change the volume as usual.
-- Both settings are stored in two new `counterSettingsEntity` columns
-  (migration `8.sqm`, schema version 9) and in backup files. Backups made before
-  them still restore, with the defaults.
+  Stored in a new `counterSettingsEntity` column (migration `8.sqm`, schema version 9) and in backup files. Backups made
+  before it still restore, with the default.
 - Back up and restore (More → Back up and restore): save all counts, groups,
   daily totals and settings to a JSON file you choose, and restore it later or
   on another phone. The file is checked completely first, you confirm before it
@@ -323,7 +194,7 @@ workflow.
   the list, counter, menus, settings, More, group and Insights screens,
   checks the texts on each with `uiautomator dump`, and fails on any crash.
   It also adds a reminder, fires its alarm, opens its notification and removes it.
-  It covers malas, count Insights, the volume keys, keeping the screen on,
+  It covers malas, count Insights, keeping the screen on,
   backup and restore through the system file picker, and a group reset
   unlocking a finished count.
   It covers the Settings page, Breathe, Sankalpa, Lotus and the reminders' choices too,
@@ -340,6 +211,86 @@ workflow.
   `androidx.test:orchestrator` and `androidx.compose.ui:ui-test-junit4`.
 
 ### Changed
+- Docs: the Windows setup guide has a short section on starting the emulator, and the testing guide links to it. The
+  release guides say when to build a draft release again, and name the rules of `stage`.
+- Testing: the smoke test always closes the emulator and starts it again without its snapshot, in a window you can see,
+  because one that has run for a while made steps fail.
+- The VS Code test tasks (`.vscode/tasks.json`) run the tests of every module again.
+- **Simpler docs:** the pages of `docs/` are merged into ten in `docs/guides/`, shorter than before, and `docs/README.md` says
+  where to look. The first design plans are deleted; they stay in the git history.
+- **Faster pull request checks:** the `verify` job is split into `static`, `tests` and `lint`, which run in parallel, and
+  the modules with screenshots no longer run their tests twice. The rulesets on `main` and `stage` require the
+  three instead of `verify`, and now the emulator tests (`e2e`) too.
+- **New look:** the whole app has a cleaner look, the same on every phone. Pages are light grey with white cards, or black
+  with dark grey cards at night, instead of sand and lilac. Buttons, links and progress are blue instead of orange, and
+  what can't be taken back is red. Home, Japa, More and Settings have a large title, the other pages theirs in the
+  middle. Settings are grouped in cards, with green switches and grey bars to choose from; ticks replace radio
+  buttons and checkboxes, and dialogs have their buttons below a line. On the Japa list, + is at the top instead
+  of floating at the bottom. The widget has the new background. The icons, the lotus pond and the dark pages for closed
+  eyes stay as they were, and the font is still the phone's own.
+- **Icons:** the buttons for back, reset, settings, menus, adding, removing and moving have drawn icons instead of
+  characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
+  buttons of the silence form.
+- **Colourful icons:** Home's tiles and shortcuts, the More and Settings pages, the widget and the buttons that open
+  insights have drawn icons in colour instead of emoji, such as a pink lotus, a string of prayer beads and, for
+  Silence, someone sitting still. They look the same on every phone. The Breathe page shows each rhythm's icon. The
+  counter's large − and +, and the Japa list's sort and section arrows, are drawn too. Screen readers now say whether
+  the list is in ascending or descending order, and whether a section is open.
+- The insights of a count and of silence share one row for their numbers, and every page the same text for a number of days.
+- **Edit shortcuts:** the choices are in groups that open and close with a tap and start closed, so the page is short.
+  Each heading says how many of its shortcuts are chosen, such as "Japa · 2 chosen".
+- **Backups hold more:** the last choices on the Breathe page, the last count, Home's shortcuts and
+  the buttons of your widgets. A restore gives those to the widgets on your home screen, and what is left over to the
+  next ones you add. Backup files are now version 9. Older backups still restore; an older app refuses the new files. Reminders are still not in them.
+- Code only: the counter and the silence page have two ViewModels each, one of them for the count's groups and for the form
+  after a sitting.
+- Build: Detekt's check for magic numbers now covers the app's code. Before, it skipped `commonMain` and `androidMain`,
+  where nearly all of it is. Layout and drawing code and tests stay out.
+- Testing: the emulator smoke test covers silence (`-Part Silence`) and making a group from the counter, both also after the
+  system closed the app.
+- Testing: the emulator smoke test sets up its own data. Every part starts with an empty app, and the emulator's own data
+  comes back at the end, also after a failed step or Ctrl+C.
+- Build: the startup profile covers Home, on which the app opens, instead of only the counter. On the emulator the app starts
+  no clearly faster for it.
+- Testing: the emulator smoke test is split into files by what they do, with one file of steps for each part, in
+  `deployments/emulator/smoke/`. It runs as before, with the same steps.
+- Docs: the first design documents and the iOS plan are marked as history. The other pages were checked against the code and
+  corrected, among them the decisions, the library versions, the pull request checks and the Mac setup, whose manual steps put
+  the Android SDK in the wrong folder.
+- Back up and restore is its own module, `:feature:backup`, instead of a part of `:feature:settings`. Nothing changes in the
+  app or in backup files.
+- Testing: the emulator smoke test checks that these come back after a restore, and finds Home on a day with japa. It has
+  parts for Home's shortcuts and the widget (`-Part Shortcuts, Widget`), which also drag them into another order, and no longer depends on the shortcuts chosen on the emulator.
+  It leaves the app before a reminder's alarm, because Prana shows none while it is open.
+- **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
+  exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
+- **Lotus pond:** the pond and its summary name only the four colours, without the chakras and what they stand for. In
+  the summary, what one flower is worth is now under the colour, and how far the next one is under its bar.
+- **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
+- **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
+  "Growing: 19 of 108 japa".
+- **Lotus pond:** sunlight now moves over the stones on the bottom, a new picture without moss, and
+  the water is turquoise. Touch
+  the water and the ripples push the light along. With "Remove animations" (Reduce Motion on iOS) it stands still.
+- **Lotus pond:** some of the water grass has a new picture and always stands upright.
+- **Lotus pond:** on a phone on its side, a tablet or an open foldable, the numbers are now beside the pond instead of
+  below it, where they left the pond only a strip.
+- The app says that it is in English, Hindi and Telugu only. Before, the libraries' own translations made it look like 80 languages.
+- **Screenshots:** those of the README and of the Google Play listing show the new look, and are now together in
+  `docs/screenshots/`, in a folder for each feature. The phone ones have the size of a real phone (1080 × 2400), and the
+  README also shows the widget at three sizes.
+- Google Play: foldable screenshots are ready. The publishing guide says that Google may want an organization account
+  for an app with breathing and meditation, asks for the trader status, and lists Google's next deadlines. It also gives
+  the package name to enter when you create the app. The store name is now just Prana, in all three languages.
+- Google Play: the store text also names malas, the screen staying on, and tablets and foldables, in all
+  three languages.
+- Google Play: the store text now covers Home's shortcuts, today's practice, the widget, box breath, backups and crash
+  reports, and no longer says that data never leaves the phone, since you can share it or back it up.
+- Google Play: the release notes are written for a first release on Google Play, and the Hindi and Telugu texts name
+  everything the English one does. The store text says that the phone's own backup can include your data, and that undo is
+  for a deleted or reset count.
+- The Google Play screenshots have a clean status bar, as Google asks, and the store text has an alt text for
+  each picture. The publishing guide no longer recommends a new signing key against its own advice.
 - The privacy policy in the app also says that the moments of tapped thoughts are stored, like the one online.
 - The privacy policy, in the app and online, says how long data is kept and how it is protected. Google Play asks for both.
 - The **About** page and the Google Play text say that Prana is not a medical device, and to consult a healthcare
@@ -417,6 +368,14 @@ workflow.
   `:core:designsystem`.
 
 ### Removed
+- **The APK on GitHub:** App Release no longer builds or publishes `Prana.apk`, and the README and the page of shared group
+  links no longer offer it. The Android app will come from Google Play; App Release still makes the `.aab` for it.
+  The 1.0.0 releases and their tags are deleted from GitHub.
+- Code only: `groupMemberEntity.baseline` (always 0) and `japaGroupEntity.collapsed` (never set), from an earlier design of
+  groups (migration `21.sqm`, schema version 22). Groups and their totals stay the same, and a new group still never gets
+  the id of a deleted one. New backup files leave both out, and older ones still restore.
+- Code only: the `:core:analytics` module, whose crash reporter did nothing. Crash reports, sent only by you, stay as
+  they are.
 - Code only: the analytics tracker and its events, which nothing used. Prana still has no analytics.
 - `feature/counter/screenshots/counter_light.png`, `counter_dark.png` and
   `counter_settings_dialog.png`: no test records them anymore and nothing
@@ -427,11 +386,38 @@ workflow.
   `docs/operations/deployment.md` and `docs/ci/branch-protection.md`). The release workflows are unchanged, and
   the Code Release steps are now in `docs/release/code-release.md`.
 
-### Security
-- Tapping a group link asks before it adds the group. Before, any web page could add groups.
-- CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
-
 ### Fixed
+- **Typing on a page:** the field you tap stays above the keyboard. Before, on Android, the note of a silence with thoughts
+  could be hidden while you typed it, with an empty gap above the keyboard.
+- A tap that completes a mala always vibrates for it, also when you correct or reset the count right after it. Before, the
+  vibration could be lost.
+- Changes are saved in the order you made them, and go on being saved when you leave the page. Before, two quick
+  corrections of a count could end with the older one.
+- A backup finishes saving when you leave the page meanwhile. Before, half a file could be left.
+- The screen stays on when a page that keeps it on follows another one. Before, the page that closed let it turn off.
+- **Silence:** tapping a thought no longer sets the bell's alarm again. On iPhone, music that the bell interrupted can go on
+  after it.
+- The widget keeps following Home's shortcuts after an error. Before, it stood still until the app was started again.
+- **Android:** a stuck database call no longer holds up a reminder's or a silence's broadcast for more than 8 seconds.
+  Before, Android could report the app as not responding.
+- **Crash report:** its shortcut also works from the widget right after the app starts, and a full phone no longer closes the
+  app when you answer the question.
+- A quick double tap no longer opens a page twice.
+- The insights, the sankalpas and the reminders move on to the new day at midnight while they are open. Before, they
+  waited until you came back or changed something.
+- A completed count is active again when its goal is raised or removed. Before, it stayed locked below its new goal.
+- Restoring an older backup keeps this phone's shortcuts on Home, apart from those to a count, group or sankalpa. Before, it
+  brought the first ones back.
+- Correcting **Japa done** to 0 now takes the japa out of today's total, the insights and the lotus pond, as any other
+  correction does. Before, a number typed by mistake stayed there.
+- The privacy policy's website no longer shows the internal guides, architecture and reference pages.
+- The setup scripts install only on the `prana_pixel` emulator, never on a phone that is connected, and install the
+  current app instead of an old file. They also repair an emulator recorded as `android-0`, whose graphics crash.
+- `phone.ps1 install` and the phone guide put the release build on a phone, not the debug build. Its counts are separate:
+  to bring them over from the debug app, make a backup there and restore it in Prana, which
+  replaces what Prana already holds.
+- `setup.ps1` asks for PowerShell 7 instead of failing in Windows PowerShell 5.1, and stops when the app can't be
+  installed or launched.
 - Android no longer shows a reminder's notification while Prana is on screen. The next one comes as usual.
 - A reminder that Android holds back is no longer skipped when the app updates or the clock changes meanwhile.
 - "Choose a time after…" on a repeating reminder goes away when you change its first time.
@@ -496,6 +482,14 @@ workflow.
   It also waits for the keyboard before clearing the field, and retries the
   clear-and-type if the field doesn't hold exactly the typed text: a lost first
   key used to leave part of the old title behind ("Smoke Count26-12-15T04:54").
+
+### Security
+- App Release and Code Release now release the branch you choose under GitHub's **Use workflow
+  from**, instead of a separate branch field. A run on `stage` can no longer write to the build
+  cache that `main` uses (CodeQL `actions/cache-poisoning/poisonable-step`). Other branches are
+  refused, and stable releases still come only from `main`.
+- Tapping a group link asks before it adds the group. Before, any web page could add groups.
+- CI: the third-party actions are pinned to exact commits, because the release job holds the signing key.
 
 ## [1.0.0] - 2026-12-11
 

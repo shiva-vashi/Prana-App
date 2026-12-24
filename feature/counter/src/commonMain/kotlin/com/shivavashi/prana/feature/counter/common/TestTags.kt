@@ -21,7 +21,6 @@ object TestTags {
     const val SOUND_SWITCH = "switch_sound"
     const val HAPTICS_SWITCH = "switch_haptics"
     const val KEEP_SCREEN_ON_SWITCH = "switch_keep_screen_on"
-    const val VOLUME_KEYS_SWITCH = "switch_volume_keys"
     const val CONFIRM = "dialog_confirm"
     const val COUNT = "counter_count"
     const val COUNTER_TITLE = "counter_title"
