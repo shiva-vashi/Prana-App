@@ -275,8 +275,8 @@ private fun ClearedMessage(section: PondSection, modifier: Modifier) {
         Text(
             stringResource(
                 Res.string.pond_cleared,
-                stringResource(section.texts.name),
-                stringResource(next.texts.name),
+                stringResource(section.label),
+                stringResource(next.label),
             ),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

@@ -66,7 +66,7 @@ class LotusScreensTest {
         val red = onNodeWithContentDescription("Red, flowers in bloom: 0")
         red.performClick()
         red.assertIsSelected()
-        onNodeWithText("Red · Muladhara (root)").assertExists()
+        onNodeWithText("Red").assertExists()
         onNodeWithText("Next flower: 58 japa to go").assertExists()
         onNodeWithText("1 flower = 108 japa").assertExists()
         onNodeWithText("All flowers").performClick()
@@ -84,7 +84,7 @@ class LotusScreensTest {
         setContent { PondScreen(LotusState(Lotus(LotusGrowth(50), seen = 50)), sent::add, { opened++ }, {}) }
         onNodeWithText("50 japa").performClick()
         onNodeWithTag(LotusTags.section(PondSection.RED)).performClick()
-        onNodeWithText("Grounding and stability").performClick()
+        onNodeWithText("1 flower = 108 japa").performClick()
         assertEquals(2, opened)
     }
 
@@ -122,14 +122,14 @@ class LotusScreensTest {
     fun aTapInThePond_onlyTouchesTheWater() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(50), seen = 50))
         onNodeWithTag(LotusTags.POND).performTouchInput { click(percentOffset(0.7f, 0.7f)) }
-        onNodeWithText("Violet · Sahasrara (crown)").assertDoesNotExist()
+        onNodeWithText("Violet").assertDoesNotExist()
         onNodeWithText("All flowers").assertDoesNotExist()
     }
 
     @Test
     fun aSectionPickedInTheSummary_isShownFirst() = runComposeUiTest {
         showPond(Lotus(LotusGrowth(50), seen = 50), open = PondSection.BLUE)
-        onNodeWithText("Expression and truth").assertExists()
+        onNodeWithText("1 flower = 1,080,000 japa").assertExists()
     }
 
     @Test
@@ -180,6 +180,8 @@ class LotusScreensTest {
             .forEach { onNodeWithText("Next flower: $it japa to go", useUnmergedTree = true).assertExists() }
         listOf("108,000,000", "1,080,000", "10,800", "108")
             .forEach { onNodeWithText("1 flower = $it japa", useUnmergedTree = true).assertExists() }
+        listOf("Red", "Yellow", "Blue", "Violet")
+            .forEach { onNodeWithText(it, useUnmergedTree = true).assertExists() }
         onNodeWithText("Completed sankalpas: 2").assertExists()
         onNodeWithText("by you", substring = true).assertDoesNotExist()
         onNodeWithTag(LotusTags.section(PondSection.YELLOW)).performScrollTo().performClick()

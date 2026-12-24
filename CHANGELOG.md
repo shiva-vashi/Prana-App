@@ -86,6 +86,8 @@ workflow.
   It leaves the app before a reminder's alarm, because Prana shows none while it is open.
 - **Reminders on time (Android):** once you allow "Alarms & reminders" in the phone's settings, reminders come at their
   exact time. The Reminders page has a button for it. Without it they can still be up to an hour late.
+- **Lotus pond:** the pond and its summary name only the four colours, without the chakras and what they stand for. In
+  the summary, what one flower is worth is now under the colour, and how far the next one is under its bar.
 - **Lotus pond:** the words under the four cards open the summary, instead of a button at the top.
 - **Lotus pond:** each colour now says how many japa its next flower still needs and what one flower is worth, instead of
   "Growing: 19 of 108 japa".
@@ -198,7 +200,6 @@ workflow.
     or out, double-tap to zoom in on a spot, or tap
     "Whole pond" to see all of it. Screen readers get "Zoom in" and "Zoom out" as actions.
   - Tap a colour's card to see only its flowers, and again, or "All flowers", to see all of them.
-    The colours stand for four chakras.
   - Each colour's card has a bar for its next flower. Its flower is faint until the first
     one has bloomed.
   - What grew since the last look is shown once. A tap skips it, and with "Remove

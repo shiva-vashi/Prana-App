@@ -129,7 +129,7 @@ The files in `smoke/` do nothing by themselves; the script loads them before it 
   checks that the choices and Home's shortcut to the last count come back.
 - **Sankalpa:** one with two actions, one of them removed and added again: the lengths it accepts, a reminder for it, a day ticked
   and unticked, a backup, ending it and restoring it.
-- **Lotus:** it looks at a section up close, and 108 japa grow the pond. Correcting them to 0 takes them
+- **Lotus:** it looks at a section up close, checks that the summary names only the colours, and 108 japa grow the pond. Correcting them to 0 takes them
   out again. It edits the total to
   10,692 and then 10,800, which clears the red section into a yellow flower, told only once.
   Then it goes back to the recorded japa, which stays when the count is deleted.

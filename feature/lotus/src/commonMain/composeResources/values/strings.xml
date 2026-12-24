@@ -9,14 +9,6 @@
     <string name="section_yellow">Yellow</string>
     <string name="section_blue">Blue</string>
     <string name="section_violet">Violet</string>
-    <string name="section_red_title">Red · Muladhara (root)</string>
-    <string name="section_yellow_title">Yellow · Manipura (solar plexus)</string>
-    <string name="section_blue_title">Blue · Vishuddha (throat)</string>
-    <string name="section_violet_title">Violet · Sahasrara (crown)</string>
-    <string name="section_red_meaning">Grounding and stability</string>
-    <string name="section_yellow_meaning">Power and will</string>
-    <string name="section_blue_meaning">Expression and truth</string>
-    <string name="section_violet_meaning">Consciousness and clarity</string>
 
     <!-- The pond -->
     <string name="pond_description">A pond with lotuses in four colours. Flowers in bloom: red %1$s, yellow %2$s, blue %3$s, violet %4$s. Lamps: %5$s.</string>
