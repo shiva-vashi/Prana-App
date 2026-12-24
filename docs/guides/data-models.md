@@ -143,7 +143,11 @@ erDiagram
 - `shortcutsEntity`: without a row Home has the default shortcuts; an empty text means none. An id is fixed, such as
   `silence.insights` or `breathe:OM`, or a `ShortcutTarget` with a row's id, such as `count:7`. Ids never change, and one
   that nothing offers is not shown, so new pages need no migration.
-- `sankalpaActionEntity` of a vow with a `target` has one row, what is counted, such as "verses".
+- `sankalpaActionEntity` of a vow with a `target` has one row, what is counted, such as "verses", or "japa" if it counts
+  japa. Backup files have it the same way. In the app it is `VowTarget.unit`, and `Vow.actions` is empty
+  (`Vow.storedActions`).
+- `keptDays` and `missedDays` of `sankalpaEntity` and of backup files count turns, which can be weeks or months. In the
+  app they are `Vow.keptTurns` and `missedTurns`.
 - `sankalpaAmountEntity` of an active vow that counts japa has only what a backup brought from deleted counts; the rest is
   read from `dailyCountEntity`. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
 - `lotusEntity`: see [Growing the lotus](how-it-works.md#growing-the-lotus).

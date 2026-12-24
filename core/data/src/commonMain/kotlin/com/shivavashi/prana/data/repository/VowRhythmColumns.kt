@@ -1,5 +1,6 @@
 package com.shivavashi.prana.data.repository
 
+import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowTarget
 import kotlinx.datetime.DayOfWeek
@@ -15,12 +16,13 @@ internal data class RhythmColumns(
     val target: Int? = null,
     val countsJapa: Boolean = false,
 ) {
-    fun toRhythm(): VowRhythm = when (name) {
+    /** [actions] are the stored ones, where a target has its unit. */
+    fun toRhythm(actions: List<String>): VowRhythm = when (name) {
         RhythmName.DAILY -> VowRhythm.Daily
         // It can't be without a day; every day is the nearest to that.
         RhythmName.WEEKLY -> if (weekdays.isEmpty()) VowRhythm.Daily else VowRhythm.Weekly(weekdays)
         RhythmName.MONTHLY -> VowRhythm.Monthly(monthDay)
-        RhythmName.ONCE -> VowRhythm.Once(target?.let { VowTarget(it, countsJapa) })
+        RhythmName.ONCE -> VowRhythm.Once(target?.let { VowTarget(it, if (countsJapa) null else actions.first()) })
     }
 }
 
@@ -31,6 +33,16 @@ internal fun VowRhythm.toColumns(): RhythmColumns = when (this) {
     is VowRhythm.Once ->
         RhythmColumns(RhythmName.ONCE, target = target?.amount, countsJapa = target?.countsJapa == true)
 }
+
+/** The actions as tables and files have them. A target has none, so its unit is there as the only one. */
+internal val Vow.storedActions: List<String> get() = target?.let { listOf(it.unit ?: JAPA) } ?: actions
+
+/** What is to be ticked of the [stored] actions. */
+internal fun VowRhythm.actionsFrom(stored: List<String>): List<String> =
+    if (this is VowRhythm.Once && target != null) emptyList() else stored
+
+/** Stands for the unit of a target that counts japa. Files must have one action, so it can't be left out. */
+private const val JAPA = "japa"
 
 /** Days of the week as one number, with a bit for each. */
 internal fun Set<DayOfWeek>.toBits(): Long = sumOf { it.bit }.toLong()

@@ -69,7 +69,7 @@ class ObserveTodayUseCaseTest {
             vow(1).copy(rhythm = VowRhythm.Weekly(setOf(DayOfWeek.THURSDAY))),
             vow(2).copy(rhythm = VowRhythm.Monthly(day = null)),
             vow(3).copy(rhythm = VowRhythm.Once()),
-            vow(4, length = 1).copy(rhythm = VowRhythm.Once(VowTarget(5, countsJapa = false))),
+            vow(4, length = 1).copy(rhythm = VowRhythm.Once(VowTarget(5, "verses"))),
             vow(5, start = LocalDate(2026, 12, 24)),
         )
         vows.vows.value = waiting

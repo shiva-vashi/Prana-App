@@ -47,17 +47,17 @@ class SankalpaKindsTest {
     private val verses = once.copy(
         id = 2,
         name = "Gita",
-        actions = listOf("verses"),
+        actions = emptyList(),
         length = 50,
-        rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false)),
+        rhythm = VowRhythm.Once(VowTarget(700, "verses")),
         amounts = mapOf(start to 200, yesterday to 20, today to 12),
     )
     private val japa = once.copy(
         id = 3,
         name = "Lakh",
-        actions = listOf("japa"),
+        actions = emptyList(),
         length = 84,
-        rhythm = VowRhythm.Once(VowTarget(100_000, countsJapa = true)),
+        rhythm = VowRhythm.Once(VowTarget(100_000, unit = null)),
         japa = mapOf(start to 27_000L),
     )
 
@@ -108,6 +108,30 @@ class SankalpaKindsTest {
         assertListShows("Nothing to tick today.")
         onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.SANKALPAS).performClick()
         assertListShows("Starts 1 Jan 2027")
+    }
+
+    @Test
+    fun aVowThatStartsLater_isRemovedAndNotEnded() = runComposeUiTest {
+        show(once.copy(startDay = LocalDate(2027, 1, 1)), shownVowId = 1)
+        scrollTo(SankalpaTags.REMOVE_PREFIX + 1)
+        onNodeWithTag(SankalpaTags.END_PREFIX + 1).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.REMOVE_PREFIX + 1).performClick()
+        assertEquals(listOf<Any>(SankalpaIntent.Remove(1)), sent)
+    }
+
+    @Test
+    fun thePercentage_isNeverOneTooLow() = runComposeUiTest {
+        // As decimals these three come out just below.
+        val vows = listOf(29, 57, 58).map {
+            verses.copy(
+                id = it.toLong(),
+                rhythm = VowRhythm.Once(VowTarget(100, "verses")),
+                amounts = mapOf(start to it),
+            )
+        }
+        show(*vows.toTypedArray())
+        onNodeWithTag(SankalpaTags.TAB_PREFIX + SankalpaTab.SANKALPAS).performClick()
+        assertListShows("29%", "57%", "58%")
     }
 
     @Test
@@ -264,6 +288,28 @@ class SankalpaKindsTest {
         tap(SankalpaTags.COUNTS_JAPA)
         onNodeWithTag(SankalpaTags.UNIT).assertDoesNotExist()
         assertEquals(listOf("695", "verses", "true"), terms().run { listOf(amount, unit, countsJapa.toString()) })
+    }
+
+    @Test
+    fun form_saysWhenItsLastDayIsNoGoodAnyMore() = runComposeUiTest {
+        // It was open since a day before the last one.
+        var state by mutableStateOf(
+            NewVowState("Name", listOf("Fast"), terms = VowTerms(RhythmChoice.DATE, lastDay = yesterday)),
+        )
+        setContent { NewVowScreen(state, {}, {}, today) }
+        onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+        onNodeWithText("Not filled in yet").assertExists()
+        tap(SankalpaTags.RHYTHM)
+        val error = "Choose a last day on or after the first day, within 3,650 days."
+        onNodeWithText(error).assertExists()
+        // The calendar has nothing chosen, because that day can't be.
+        tap(SankalpaTags.LAST_DAY)
+        onNodeWithText("OK").assertIsNotEnabled()
+        onNodeWithText("Cancel").performClick()
+        listOf(LocalDate(2036, 12, 8) to false, LocalDate(2036, 12, 9) to true).forEach { (lastDay, isTooFar) ->
+            state = state.copy(terms = state.terms.copy(lastDay = lastDay))
+            if (isTooFar) onNodeWithText(error).assertExists() else onNodeWithText(error).assertDoesNotExist()
+        }
     }
 
     @Test

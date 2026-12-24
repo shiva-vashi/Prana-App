@@ -59,7 +59,6 @@
     <string name="vow_amount">%2$s में से %1$s %3$s</string>
     <string name="vow_amount_left">%1$s बाकी · रोज़ लगभग %2$s</string>
     <string name="vow_pace">रोज़ लगभग %1$s</string>
-    <string name="vow_percent">%1$s%</string>
     <string name="vow_japa">जप</string>
     <string name="vow_restart_rule_other">एक बार छूटने पर यह फिर शुरू से चलता है।</string>
     <string name="vow_done_on">%1$s को पूरा हुआ</string>
@@ -103,6 +102,7 @@
     <string name="new_length_months">महीने</string>
     <string name="new_first_day">पहला दिन</string>
     <string name="new_last_day">आख़िरी दिन</string>
+    <string name="new_last_day_error">ऐसा आख़िरी दिन चुनें जो पहले दिन या उसके बाद, %1$s दिनों के भीतर हो।</string>
     <string name="new_choose_day">चुनें</string>
     <string name="new_restart_other">एक बार छूटने पर फिर से शुरू करें</string>
     <string name="new_restart_sub_other">पारंपरिक तरीका: एक बार छूटे तो फिर शुरू से। नहीं तो उस पर निशान लगता है और संकल्प चलता रहता है।</string>

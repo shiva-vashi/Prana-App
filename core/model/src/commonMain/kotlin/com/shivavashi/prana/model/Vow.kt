@@ -31,8 +31,7 @@ data class Vow(
     /** The user's own words; can be empty. */
     val intention: String,
     /**
-     * What to do each time, in the user's order; never empty and never changed. With a [VowTarget] it is only what is
-     * counted, such as "verses".
+     * What to do each time, in the user's order; never changed. Empty only with a [target], which has nothing to tick.
      */
     val actions: List<String>,
     /** In days, weeks or months, whichever [rhythm] goes by. For [VowRhythm.Once] the days up to its date. */
@@ -43,9 +42,9 @@ data class Vow(
     val status: VowStatus = VowStatus.ACTIVE,
     /** The last day of a vow that isn't active any more; null while it is. */
     val closedDay: LocalDate? = null,
-    /** The result of a vow that isn't active any more; see [VowProgress]. */
-    val keptDays: Int = 0,
-    val missedDays: Int = 0,
+    /** The result of a vow that isn't active any more, in turns: days, weekdays, months. See [VowProgress]. */
+    val keptTurns: Int = 0,
+    val missedTurns: Int = 0,
     /** The ticked actions of each day, as positions in [actions]. */
     val done: Map<LocalDate, Set<Int>> = emptyMap(),
     val rhythm: VowRhythm = VowRhythm.Daily,
@@ -59,6 +58,9 @@ data class Vow(
 
     /** What there is towards the target. Japa can be corrected down, but it never counts as less than nothing. */
     val total: Long get() = (amounts.values.sumOf { it.toLong() } + japa.values.sum()).coerceAtLeast(0)
+
+    /** Before its first day it asks for nothing, and there is nothing to end. */
+    fun hasStarted(today: LocalDate): Boolean = today >= startDay
 
     /** The actions ticked on any day of [turn]. */
     fun doneIn(turn: VowTurn): Set<Int> = if (turn.first ==
@@ -91,7 +93,7 @@ data class VowProgress(
     /** Settled turns in order, true for a kept one. Only since the last restart, if misses restart the vow. */
     val marks: List<Boolean>,
     /** Every missed turn; with [Vow.restartOnMiss], how often the vow started again. */
-    val missedDays: Int,
+    val missedTurns: Int,
     val isTodayKept: Boolean,
     /** The day, week or month that the vow is in, 1 to its length. */
     val number: Int,
@@ -106,7 +108,7 @@ data class VowProgress(
     /** It is finished, and no tick could still make it better. */
     val isSettled: Boolean,
 ) {
-    val keptDays: Int get() = marks.count { it }
+    val keptTurns: Int get() = marks.count { it }
 }
 
 /**
@@ -147,7 +149,7 @@ fun vowProgress(vow: Vow, today: LocalDate): VowProgress {
     val isTodayKept = todayTurn != null && vow.isKept(todayTurn)
     return VowProgress(
         marks = marks,
-        missedDays = missed,
+        missedTurns = missed,
         isTodayKept = isTodayKept,
         number = vow.numberOf(if (isTodayKept || isFinished) marks.size.coerceAtLeast(1) else marks.size + 1),
         lastDay = vow.turnAt(count - 1, runStart).last,

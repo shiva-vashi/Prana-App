@@ -76,13 +76,13 @@ private fun Summary(summary: String?) {
     if (summary != null) {
         SmallHint(summary)
     } else {
-        Text(
-            stringResource(Res.string.form_unfinished),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+        ErrorText(stringResource(Res.string.form_unfinished))
     }
 }
+
+@Composable
+internal fun ErrorText(text: String) =
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
 /** The actions so far, or null without any. */
 internal fun actionsSummary(actions: List<String>): String? =

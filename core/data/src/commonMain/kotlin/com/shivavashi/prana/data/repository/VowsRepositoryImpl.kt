@@ -11,9 +11,13 @@ import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTurn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -23,16 +27,19 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
 
     private val vows = database.sankalpaQueries
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeVows(): Flow<List<Vow>> = storage.guarded(
         combine(
             storage.observeList(vows.selectVows()) { it },
             storage.observeList(vows.selectActions()) { it },
             storage.observeList(vows.selectTicks()) { it },
             storage.observeList(vows.selectAmounts()) { it },
-            storage.observeList(vows.japaOfDays()) { it },
-            ::toVows,
-            // Counting japa changes only a vow that counts it.
-        ).distinctUntilChanged(),
+            ::VowRows,
+        ).flatMapLatest { rows ->
+            // Every tap of a counter changes the japa, so it is read only for a vow that counts it.
+            val firstDay = rows.firstJapaDay ?: return@flatMapLatest flowOf(rows.toVows(emptyList()))
+            storage.observeList(vows.japaOfDays(firstDay)) { it }.map(rows::toVows)
+        }.distinctUntilChanged(),
     )
 
     override suspend fun create(vow: Vow): Outcome<Long> = storage.catching {
@@ -76,8 +83,8 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
             vows.closeVow(
                 status = vow.status.name,
                 closedDay = vow.closedDay?.toString(),
-                keptDays = vow.keptDays.toLong(),
-                missedDays = vow.missedDays.toLong(),
+                keptDays = vow.keptTurns.toLong(),
+                missedDays = vow.missedTurns.toLong(),
                 id = vow.id,
             )
         }
@@ -106,50 +113,57 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 }
 
-/**
- * Puts the rows of the four tables together, with the japa of each day for the active vows that count it. While a new
- * vow is being written its row can be here before its actions; it is left out until they are, because a vow without
- * actions would count as kept every day.
- */
-internal fun toVows(
-    rows: List<SankalpaEntity>,
-    actions: List<SankalpaActionEntity>,
-    ticks: List<SankalpaTickEntity>,
-    amounts: List<SankalpaAmountEntity>,
-    japa: List<JapaOfDays>,
-): List<Vow> {
-    val actionsOf = actions.groupBy({ it.vowId }, { it.title })
-    val ticksOf = ticks.groupBy { it.vowId }
-    val amountsOf = amounts.filter { it.amount != 0L }.groupBy { it.vowId }
-    return rows.mapNotNull { row ->
-        val titles = actionsOf[row.id] ?: return@mapNotNull null
-        Vow(
-            id = row.id,
-            name = row.name,
-            intention = row.intention,
-            actions = titles,
-            length = row.lengthDays.toInt(),
-            startDay = LocalDate.parse(row.startDay),
-            restartOnMiss = row.restartOnMiss != 0L,
-            status = enumOrNull<VowStatus>(row.status) ?: statusFrom(row.closedDay),
-            closedDay = row.closedDay?.let(LocalDate::parse),
-            keptDays = row.keptDays.toInt(),
-            missedDays = row.missedDays.toInt(),
-            done = ticksOf[row.id].orEmpty().groupBy({ LocalDate.parse(it.day) }, { it.position.toInt() })
-                .mapValues { (_, positions) -> positions.toSet() },
-            rhythm = row.rhythm(),
-            amounts = amountsOf[row.id].orEmpty().associate { LocalDate.parse(it.day) to it.amount.toInt() },
-        ).withJapa(japa)
+/** The rows of the four tables. */
+internal class VowRows(
+    private val rows: List<SankalpaEntity>,
+    private val actions: List<SankalpaActionEntity>,
+    private val ticks: List<SankalpaTickEntity>,
+    private val amounts: List<SankalpaAmountEntity>,
+) {
+    /** The first day whose japa an active vow counts, or null if none counts any. */
+    val firstJapaDay: String?
+        get() = rows.filter { it.countsJapa != 0L && it.vowStatus == VowStatus.ACTIVE }.minOfOrNull { it.startDay }
+
+    /**
+     * Puts the rows together, with the [japa] of each day since [firstJapaDay] for the active vows that count it. While
+     * a new vow is being written its row can be here before its actions; it is left out until they are, because a vow
+     * without actions would count as kept every day.
+     */
+    fun toVows(japa: List<JapaOfDays>): List<Vow> {
+        val actionsOf = actions.groupBy({ it.vowId }, { it.title })
+        val ticksOf = ticks.groupBy { it.vowId }
+        val amountsOf = amounts.filter { it.amount != 0L }.groupBy { it.vowId }
+        return rows.mapNotNull { row ->
+            val titles = actionsOf[row.id] ?: return@mapNotNull null
+            val rhythm = row.rhythm(titles)
+            Vow(
+                id = row.id,
+                name = row.name,
+                intention = row.intention,
+                actions = rhythm.actionsFrom(titles),
+                length = row.lengthDays.toInt(),
+                startDay = LocalDate.parse(row.startDay),
+                restartOnMiss = row.restartOnMiss != 0L,
+                status = row.vowStatus,
+                closedDay = row.closedDay?.let(LocalDate::parse),
+                keptTurns = row.keptDays.toInt(),
+                missedTurns = row.missedDays.toInt(),
+                done = ticksOf[row.id].orEmpty().groupBy({ LocalDate.parse(it.day) }, { it.position.toInt() })
+                    .mapValues { (_, positions) -> positions.toSet() },
+                rhythm = rhythm,
+                amounts = amountsOf[row.id].orEmpty().associate { LocalDate.parse(it.day) to it.amount.toInt() },
+            ).withJapa(japa)
+        }
     }
 }
 
-private fun SankalpaEntity.rhythm() = RhythmColumns(
+private fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
     name = enumOrNull<RhythmName>(rhythm) ?: RhythmName.DAILY,
     weekdays = weekdaysOf(weekdays),
     monthDay = monthDay?.toInt(),
     target = target?.toInt(),
     countsJapa = countsJapa != 0L,
-).toRhythm()
+).toRhythm(actions)
 
 /** A closed vow has its japa in its amounts. */
 private fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
@@ -160,8 +174,9 @@ private fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
     )
 }
 
-/** For a status this version doesn't know. Only an active vow has no closed day, and a backup insists on that. */
-private fun statusFrom(closedDay: String?) = if (closedDay == null) VowStatus.ACTIVE else VowStatus.ENDED
+/** Only an active vow has no closed day, and a backup insists on that, also for a status this version doesn't know. */
+private val SankalpaEntity.vowStatus: VowStatus
+    get() = enumOrNull<VowStatus>(status) ?: if (closedDay == null) VowStatus.ACTIVE else VowStatus.ENDED
 
 internal fun Vow.toEntity(columns: RhythmColumns = rhythm.toColumns()) = SankalpaEntity(
     id = id,
@@ -172,8 +187,8 @@ internal fun Vow.toEntity(columns: RhythmColumns = rhythm.toColumns()) = Sankalp
     restartOnMiss = restartOnMiss.toLong(),
     status = status.name,
     closedDay = closedDay?.toString(),
-    keptDays = keptDays.toLong(),
-    missedDays = missedDays.toLong(),
+    keptDays = keptTurns.toLong(),
+    missedDays = missedTurns.toLong(),
     rhythm = columns.name.name,
     weekdays = columns.weekdays.toBits(),
     monthDay = columns.monthDay?.toLong(),
@@ -182,7 +197,7 @@ internal fun Vow.toEntity(columns: RhythmColumns = rhythm.toColumns()) = Sankalp
 )
 
 internal fun Vow.actionEntities() =
-    actions.mapIndexed { position, title -> SankalpaActionEntity(id, position.toLong(), title) }
+    storedActions.mapIndexed { position, title -> SankalpaActionEntity(id, position.toLong(), title) }
 
 internal fun Vow.tickEntities() = done.flatMap { (day, positions) ->
     positions.map { SankalpaTickEntity(id, day.toString(), it.toLong()) }

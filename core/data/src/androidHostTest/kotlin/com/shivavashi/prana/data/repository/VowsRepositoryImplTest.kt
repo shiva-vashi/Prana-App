@@ -1,5 +1,9 @@
 package com.shivavashi.prana.data.repository
 
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlCursor
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlPreparedStatement
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
@@ -7,7 +11,10 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTarget
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -17,6 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /** Vows against the real queries. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class VowsRepositoryImplTest {
 
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { PranaDatabase.Schema.create(it) }
@@ -51,11 +59,11 @@ class VowsRepositoryImplTest {
             id = 1,
             status = VowStatus.COMPLETED,
             closedDay = LocalDate(2027, 1, 9),
-            keptDays = 39,
-            missedDays = 1,
+            keptTurns = 39,
+            missedTurns = 1,
         )
         vows.close(done)
-        vows.close(done.copy(status = VowStatus.ENDED, keptDays = 0))
+        vows.close(done.copy(status = VowStatus.ENDED, keptTurns = 0))
         assertEquals(listOf(done), all())
     }
 
@@ -117,7 +125,7 @@ class VowsRepositoryImplTest {
         val before = all()
         val active = before.single { it.id == 2L }
 
-        vows.close(active.copy(status = VowStatus.ENDED, closedDay = today, missedDays = 1))
+        vows.close(active.copy(status = VowStatus.ENDED, closedDay = today, missedTurns = 1))
         val ended = all()
         assertEquals(Outcome.Success(Unit), vows.restore(active))
         assertEquals(before, all())
@@ -129,10 +137,10 @@ class VowsRepositoryImplTest {
     }
 
     private val japaVow = vow.copy(
-        actions = listOf("japa"),
+        actions = emptyList(),
         length = 10,
         restartOnMiss = false,
-        rhythm = VowRhythm.Once(VowTarget(1_000, countsJapa = true)),
+        rhythm = VowRhythm.Once(VowTarget(1_000, unit = null)),
     )
 
     private fun japaOn(countId: Long, day: LocalDate, amount: Long) =
@@ -145,16 +153,30 @@ class VowsRepositoryImplTest {
             VowRhythm.Monthly(15),
             VowRhythm.Monthly(null),
             VowRhythm.Once(),
-            VowRhythm.Once(VowTarget(700, countsJapa = false)),
-            VowRhythm.Once(VowTarget(99_999_999, countsJapa = true)),
+            VowRhythm.Once(VowTarget(700, "verses")),
+            VowRhythm.Once(VowTarget(99_999_999, unit = null)),
         )
         rhythms.forEach { vows.create(vow.copy(rhythm = it)) }
         assertEquals(rhythms.reversed(), all().map { it.rhythm })
     }
 
+    /** Phones and backup files already have it so. */
+    @Test
+    fun aTarget_isStoredWithItsUnitAsTheOnlyAction() = runTest {
+        val targets = listOf(VowTarget(700, "verses"), VowTarget(1_000, unit = null))
+        val expected = targets.map { vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(it)) }
+        expected.forEach { vows.create(it) }
+        val rows = PranaDatabase(driver).sankalpaQueries.selectActions().executeAsList()
+        assertEquals(listOf("verses", "japa"), rows.map { it.title })
+        assertEquals(expected, all().reversed().map { it.copy(id = 0) })
+        // Undo writes it again.
+        all().forEach { vows.restore(it) }
+        assertEquals(expected, all().reversed().map { it.copy(id = 0) })
+    }
+
     @Test
     fun setAmount_replacesTheDaysAmountUntilTheVowIsClosed() = runTest {
-        vows.create(vow.copy(rhythm = VowRhythm.Once(VowTarget(700, countsJapa = false))))
+        vows.create(vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(VowTarget(700, "verses"))))
         vows.setAmount(1, today, 12)
         vows.setAmount(1, today, 30)
         assertEquals(mapOf(today to 30), all().single().amounts)
@@ -179,6 +201,40 @@ class VowsRepositoryImplTest {
         japaOn(1, LocalDate(2026, 12, 10), 20)
         japaOn(1, LocalDate(2026, 12, 11), 5_000)
         assertEquals(listOf(0L, 128L), all().map { it.total })
+    }
+
+    /** Counting runs this on every tap, so without such a target it must cost nothing. */
+    @Test
+    fun japaIsReadOnlyWhileAnActiveVowCountsIt() = runTest(UnconfinedTestDispatcher()) {
+        val reads = mutableListOf<String>()
+        val recording = object : SqlDriver by driver {
+            override fun <R> executeQuery(
+                identifier: Int?,
+                sql: String,
+                mapper: (SqlCursor) -> QueryResult<R>,
+                parameters: Int,
+                binders: (SqlPreparedStatement.() -> Unit)?,
+            ): QueryResult<R> {
+                if ("dailyCountEntity" in sql) reads += sql
+                return driver.executeQuery(identifier, sql, mapper, parameters, binders)
+            }
+        }
+        val watched = VowsRepositoryImpl(PranaDatabase(recording), testStorage())
+        var shown = emptyList<Vow>()
+        backgroundScope.launch { watched.observeVows().collect { shown = it } }
+        watched.create(vow)
+        japaOn(1, today, 100)
+        assertEquals(1, shown.size)
+        assertEquals(emptyList(), reads)
+
+        watched.create(japaVow)
+        japaOn(2, today, 8)
+        assertEquals(108L, shown.first().total)
+
+        watched.close(shown.first().copy(status = VowStatus.ENDED, closedDay = today))
+        reads.clear()
+        japaOn(3, today, 5)
+        assertEquals(emptyList(), reads)
     }
 
     @Test

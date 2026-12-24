@@ -125,7 +125,7 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
                 isOpen -> Unit
                 isOnce -> SmallHint(lastDay)
                 vow.target != null -> ShareBar(vow.share.toFloat())
-                today >= vow.startDay -> ShareBar(progress.number / vow.length.toFloat())
+                vow.hasStarted(today) -> ShareBar(progress.number / vow.length.toFloat())
             }
             if (progress.isSettled) SmallHint(stringResource(Res.string.vow_finished))
         },
@@ -139,7 +139,7 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
         if (vow.rhythm !is VowRhythm.Once) {
             HorizontalDivider()
             DayMarks(progress, vow.turnCount, Modifier.fillMaxWidth())
-            SmallHint(resultText(vow.restartOnMiss, progress.keptDays, progress.missedDays))
+            SmallHint(resultText(vow.restartOnMiss, progress.keptTurns, progress.missedTurns))
             if (vow.restartOnMiss) {
                 val isDaily = vow.rhythm is VowRhythm.Daily
                 SmallHint(
@@ -149,11 +149,22 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
         }
         SmallHint(lastDay)
         HorizontalDivider()
+        EndButton(active, onIntent)
+    }
+}
+
+/** Before its first day there is nothing to end, so it is removed. */
+@Composable
+private fun EndButton(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit) {
+    val (vow, _, today) = active
+    if (vow.hasStarted(today)) {
         RedButton(
             stringResource(Res.string.vow_end),
             onClick = { onIntent(SankalpaIntent.End(vow.id)) },
             modifier = Modifier.testTag(SankalpaTags.END_PREFIX + vow.id),
         )
+    } else {
+        RemoveButton(vow) { onIntent(SankalpaIntent.Remove(vow.id)) }
     }
 }
 
@@ -190,16 +201,11 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
     ) {
         Text(termsText(vow))
         if (vow.target == null) vow.actions.forEach { Text("• $it") } else Text("• ${targetText(vow)}")
-        if (vow.rhythm !is VowRhythm.Once) SmallHint(resultText(vow.restartOnMiss, vow.keptDays, vow.missedDays))
+        if (vow.rhythm !is VowRhythm.Once) SmallHint(resultText(vow.restartOnMiss, vow.keptTurns, vow.missedTurns))
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (isCompleted) ShareButton(vow)
-            RedButton(
-                stringResource(Res.string.vow_remove),
-                onClick = onRemove,
-                modifier = Modifier.testTag(SankalpaTags.REMOVE_PREFIX + vow.id),
-                hasBin = true,
-            )
+            RemoveButton(vow, onRemove)
         }
     }
 }
@@ -212,6 +218,14 @@ private fun ShareButton(vow: Vow) {
         Text(stringResource(Res.string.vow_share))
     }
 }
+
+@Composable
+private fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
+    stringResource(Res.string.vow_remove),
+    onClick = onRemove,
+    modifier = Modifier.testTag(SankalpaTags.REMOVE_PREFIX + vow.id),
+    hasBin = true,
+)
 
 @Composable
 private fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, hasBin: Boolean = false) {

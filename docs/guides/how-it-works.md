@@ -113,11 +113,15 @@ flowchart TD
 
 - Only turns that today or yesterday belongs to can be ticked, so a turn can still be put right on the day after it.
   In a longer turn the ticks can be on different days, and unticking takes the action away from all of them.
-- `Once` can have a `VowTarget`, a number to reach instead of actions. The user adds to today and can correct today and
-  yesterday (`sankalpaAmountEntity`). With `countsJapa` it is all japa of its days instead, over all counts, read from
-  `dailyCountEntity` while the vow is active; closing it saves the japa of each day with it, so later corrections of a
-  count don't change it. It is completed on the day the number was reached, and ended if it wasn't.
-- A vow can start on a later day. Until then it asks for nothing.
+- `Once` can have a `VowTarget`, a number to reach instead of actions, so `actions` is empty. The user adds to today and
+  can correct today and yesterday (`sankalpaAmountEntity`). It is completed on the day the number was reached, and ended
+  if it wasn't.
+- A target without a `unit` (`countsJapa`) is all japa of the vow's days instead, over all counts. It is added up from
+  `dailyCountEntity`, which changes with every tap of a counter. So it is read only while such a vow is active, and only
+  from the first day of the earliest one. Closing the vow saves the japa of each day with it, so later corrections of a
+  count don't change it.
+- A vow can start on a later day. Until then it asks for nothing, and it can be removed but not ended: ending it would
+  give it a last day before its first.
 - Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days
   that it doesn't ask for, and once a turn is kept.
 - `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
@@ -128,7 +132,8 @@ flowchart TD
   without any vow there are no tabs.
 - The form of a new one asks for the name, the intention, the actions and how often. The actions and how often are rows
   that open a page each (`ActionsPage` and `TermsPage`, in the same screen). Each row says what is chosen, or that
-  something is missing. What is typed is kept however the page is left.
+  something is missing. What is typed is kept however the page is left. `NewVowState.canBegin(today)` follows
+  `CurrentDay`, so **Begin today** turns off when the last day passes while the form is open.
 - Ending and removing are saved at once. `SankalpaState.undo` holds the vow as it was, and Undo writes it back with
   `VowsRepository.restore` under the same id, so its reminder and shortcut still belong to it. The chance ends with the
   message or when the page is left.

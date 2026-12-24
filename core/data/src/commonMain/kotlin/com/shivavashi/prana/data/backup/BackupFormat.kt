@@ -2,6 +2,8 @@ package com.shivavashi.prana.data.backup
 
 import com.shivavashi.prana.data.repository.RhythmColumns
 import com.shivavashi.prana.data.repository.RhythmName
+import com.shivavashi.prana.data.repository.actionsFrom
+import com.shivavashi.prana.data.repository.storedActions
 import com.shivavashi.prana.data.repository.toColumns
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
@@ -172,14 +174,14 @@ internal object BackupFormat {
         id = id,
         name = name,
         intention = intention,
-        actions = actions,
+        actions = storedActions,
         lengthDays = length,
         startDay = startDay.toString(),
         restartOnMiss = restartOnMiss,
         status = status.name,
         closedDay = closedDay?.toString(),
-        keptDays = keptDays,
-        missedDays = missedDays,
+        keptDays = keptTurns,
+        missedDays = missedTurns,
         done = done.map { (day, positions) -> BackupVowDay(day.toString(), positions.toList()) },
         rhythm = columns.name.name,
         weekdays = columns.weekdays.map { it.isoDayNumber },
@@ -280,20 +282,21 @@ internal object BackupFormat {
         require(done.all { it.actions.isNotEmpty() && it.actions.requireUnique().all(actions.indices::contains) })
         val vowStatus = VowStatus.valueOf(status)
         require((vowStatus == VowStatus.ACTIVE) == (closedDay == null))
+        val rhythm = rhythm()
         val vow = Vow(
             id = id,
             name = name,
             intention = intention,
-            actions = actions,
+            actions = rhythm.actionsFrom(actions),
             length = lengthDays,
             startDay = date(startDay),
             restartOnMiss = restartOnMiss,
             status = vowStatus,
             closedDay = closedDay?.let(::date),
-            keptDays = keptDays,
-            missedDays = missedDays,
+            keptTurns = keptDays,
+            missedTurns = missedDays,
             done = done.associate { date(it.day) to it.actions.toSet() },
-            rhythm = rhythm(),
+            rhythm = rhythm,
             amounts = amounts(),
         )
         require(lengthDays in 1..vow.rhythm.maxLength && keptDays in 0..vow.turnCount && missedDays >= 0)
@@ -489,7 +492,7 @@ private fun BackupVow.rhythm(): VowRhythm {
     require(monthDay == null || name == RhythmName.MONTHLY && monthDay in 1..MAX_MONTH_DAY)
     require(target == null || name == RhythmName.ONCE && target in 1..MAX_GROUP_TARGET && actions.size == 1)
     require(!countsJapa || target != null)
-    return RhythmColumns(name, weekdays.map(::DayOfWeek).toSet(), monthDay, target, countsJapa).toRhythm()
+    return RhythmColumns(name, weekdays.map(::DayOfWeek).toSet(), monthDay, target, countsJapa).toRhythm(actions)
 }
 
 private const val MAX_MONTH_DAY = 31

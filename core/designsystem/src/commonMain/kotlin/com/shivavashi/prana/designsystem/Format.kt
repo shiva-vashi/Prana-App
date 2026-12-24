@@ -37,6 +37,10 @@ fun formatCount(value: Long): String {
     return if (value < 0) "−$grouped" else grouped
 }
 
+/** [part] of [whole] as "53%", rounded down so that 100% means done. A Float would turn some into one less. */
+fun formatPercent(part: Long, whole: Int): String =
+    "${(part * PERCENT / whole.coerceAtLeast(1)).coerceAtMost(PERCENT)}%"
+
 /** "1 day" or "1,080 days", in the app's language. */
 @Composable
 fun formatDays(count: Int): String = pluralStringResource(Res.plurals.days_count, count, formatCount(count))
@@ -81,5 +85,6 @@ private val months = listOf(
 )
 
 private const val GROUP = 3
+private const val PERCENT = 100L
 private const val SECONDS = 60
 private const val HALF_DAY = 12

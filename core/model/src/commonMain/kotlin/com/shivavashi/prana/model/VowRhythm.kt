@@ -31,12 +31,15 @@ sealed interface VowRhythm {
     }
 }
 
-/** A number to reach: at most [MAX_GROUP_TARGET] of the vow's only action, such as verses. */
+/** A number to reach, at most [MAX_GROUP_TARGET]. */
 data class VowTarget(
     val amount: Int,
-    /** All japa of its days counts for it; otherwise the user adds the number. */
-    val countsJapa: Boolean,
-)
+    /** What the user adds, in their own word, such as "verses". Null is japa, which counts by itself. */
+    val unit: String?,
+) {
+    /** All japa of the vow's days counts for it; otherwise the user adds the number. */
+    val countsJapa: Boolean get() = unit == null
+}
 
 /** The longest a weekly vow can be, in weeks. */
 const val MAX_VOW_WEEKS = 52

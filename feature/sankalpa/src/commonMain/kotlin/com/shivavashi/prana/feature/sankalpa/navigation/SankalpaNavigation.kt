@@ -37,7 +37,8 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
     composable<NewVowRoute> {
         val viewModel: NewVowViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
+        val today by viewModel.today.collectAsStateWithLifecycle()
         LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
-        NewVowScreen(state, viewModel::onIntent, onBack = onBack, today = viewModel.today())
+        NewVowScreen(state, viewModel::onIntent, onBack = onBack, today = today)
     }
 }

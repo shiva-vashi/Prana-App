@@ -3,6 +3,7 @@ package com.shivavashi.prana.feature.sankalpa
 import androidx.compose.runtime.Composable
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDay
+import com.shivavashi.prana.designsystem.formatPercent
 import com.shivavashi.prana.designsystem.formatWeekdays
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_amount
@@ -11,7 +12,6 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_japa
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_last_day
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_left
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_month
-import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_percent
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share_kept
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share_once
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_share_text
@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun statusText(active: ActiveVow): String {
     val (vow, progress, today) = active
-    if (today < vow.startDay) return stringResource(Res.string.vow_starts, formatDay(vow.startDay))
+    if (!vow.hasStarted(today)) return stringResource(Res.string.vow_starts, formatDay(vow.startDay))
     val number = progress.number.toString()
     val length = vow.length.toString()
     return when (vow.rhythm) {
@@ -44,7 +44,7 @@ internal fun statusText(active: ActiveVow): String {
         is VowRhythm.Weekly -> stringResource(Res.string.vow_week, number, length)
         is VowRhythm.Monthly -> stringResource(Res.string.vow_month, number, length)
         is VowRhythm.Once -> when {
-            vow.target != null -> stringResource(Res.string.vow_percent, (vow.share * PERCENT).toInt().toString())
+            vow.target != null -> formatPercent(vow.total, vow.target?.amount ?: 0)
             else -> daysLeftText(today, progress.lastDay)
         }
     }
@@ -75,8 +75,7 @@ internal fun targetText(vow: Vow): String = "${formatCount(vow.target?.amount ?:
 
 /** What is counted for the target: the user's word, or japa in the app's language. */
 @Composable
-internal fun unitText(vow: Vow): String =
-    if (vow.target?.countsJapa == true) stringResource(Res.string.vow_japa) else vow.actions.first()
+internal fun unitText(vow: Vow): String = vow.target?.unit ?: stringResource(Res.string.vow_japa)
 
 /** What is still to do each day to reach [amount] in that many [days], rounded up. */
 internal fun perDay(amount: Long, days: Int): Long = (amount + days - 1) / days
@@ -103,10 +102,8 @@ internal fun termsText(vow: Vow): String {
 @Composable
 internal fun shareText(vow: Vow): String = when (vow.rhythm) {
     VowRhythm.Daily ->
-        stringResource(Res.string.vow_share_text, vow.name, vow.length.toString(), vow.keptDays.toString())
+        stringResource(Res.string.vow_share_text, vow.name, vow.length.toString(), vow.keptTurns.toString())
     is VowRhythm.Once -> stringResource(Res.string.vow_share_once, vow.name)
     else ->
-        stringResource(Res.string.vow_share_kept, vow.name, vow.keptDays.toString(), vow.turnCount.toString())
+        stringResource(Res.string.vow_share_kept, vow.name, vow.keptTurns.toString(), vow.turnCount.toString())
 }
-
-private const val PERCENT = 100

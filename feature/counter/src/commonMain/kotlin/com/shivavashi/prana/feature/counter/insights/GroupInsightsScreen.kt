@@ -49,6 +49,7 @@ import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.designsystem.formatMonth
+import com.shivavashi.prana.designsystem.formatPercent
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.count_row_amount_goal
@@ -106,7 +107,12 @@ private fun Summary(progress: GroupProgress) {
                 fontWeight = FontWeight.Bold,
             )
             val parts = buildList {
-                add(stringResource(Res.string.insights_percent_done, percent(progress.done, progress.group.target)))
+                add(
+                    stringResource(
+                        Res.string.insights_percent_done,
+                        formatPercent(progress.done.toLong(), progress.group.target),
+                    ),
+                )
                 if (!progress.isCompleted) {
                     add(
                         stringResource(Res.string.insights_to_go, formatCount(progress.remaining)),
@@ -272,7 +278,7 @@ private fun ShareBar(count: Count, total: Int) {
                 stringResource(
                     Res.string.insights_share_value,
                     formatCount(count.done),
-                    percent(count.done, total),
+                    formatPercent(count.done.toLong(), total),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -308,10 +314,6 @@ internal fun ChartCard(title: String, content: @Composable () -> Unit) {
 @Composable
 internal fun InsightsHint(text: String) = SmallHint(text, Modifier.padding(top = 8.dp))
 
-/** [part] of [whole] as "53%", rounded down so that 100% means done. A Float would turn some into one less. */
-private fun percent(part: Int, whole: Int): String =
-    "${(part * PERCENT / whole.coerceAtLeast(1)).coerceAtMost(PERCENT)}%"
-
 /** 1234 → "1.2k", so labels fit above a narrow bar. */
 private fun compact(value: Int): String = when {
     value >= MILLION -> "${oneDecimal(value, MILLION)}m"
@@ -323,7 +325,6 @@ private fun compact(value: Int): String = when {
 private fun oneDecimal(value: Int, unit: Int) = "${value / unit}.${value % unit / (unit / TENTHS)}"
 
 private const val TENTHS = 10
-private const val PERCENT = 100L
 private const val THOUSAND = 1_000
 private const val MILLION = 1_000_000
 private const val BAR_THICKNESS = 12
