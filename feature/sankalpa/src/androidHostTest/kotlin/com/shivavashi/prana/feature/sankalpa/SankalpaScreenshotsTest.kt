@@ -52,13 +52,17 @@ class SankalpaScreenshotsTest {
 
     private val kept = vow.copy(id = 3, name = "Evening silence", done = vow.done + (today to setOf(0, 1, 2)))
 
+    private val state get() =
+        SankalpaState(listOf(active(), active(kept)), listOf(completed), isLoading = false)
+
     private fun active(vow: Vow = this.vow, today: LocalDate = this.today) =
         ActiveVow(vow, vowProgress(vow, today), today)
 
     @Test
-    fun list() = shot("sankalpa_list") {
-        SankalpaScreen(SankalpaState(listOf(active(), active(kept)), listOf(completed), isLoading = false), {}, {}, {})
-    }
+    fun today() = shot("sankalpa_list") { SankalpaScreen(state, {}, {}, {}) }
+
+    @Test
+    fun oneOpened() = shot("sankalpa_opened") { SankalpaScreen(state, {}, {}, {}, shownVowId = 1) }
 
     @Test
     fun form() = shot("sankalpa_new", dark = true) {

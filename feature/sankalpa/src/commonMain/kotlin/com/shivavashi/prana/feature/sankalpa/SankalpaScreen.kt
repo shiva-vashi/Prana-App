@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,24 +23,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.PrimaryButton
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
+import com.shivavashi.prana.feature.sankalpa.generated.resources.history_empty
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_empty
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
-import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_past
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_title
+import com.shivavashi.prana.feature.sankalpa.generated.resources.tab_history
+import com.shivavashi.prana.feature.sankalpa.generated.resources.tab_sankalpas
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_today
+import com.shivavashi.prana.model.Vow
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,11 +54,14 @@ object SankalpaTags {
     const val LIST = "sankalpa_list"
     const val NEW = "sankalpa_new"
     const val NEW_FIRST = "sankalpa_new_first"
+    const val YESTERDAY = "sankalpa_yesterday"
+
+    /** Followed by the name of a [SankalpaTab]. */
+    const val TAB_PREFIX = "sankalpa_tab_"
 
     // Followed by the vow's id.
     const val VOW_PREFIX = "sankalpa_vow_"
     const val HEADER_PREFIX = "sankalpa_header_"
-    const val YESTERDAY_PREFIX = "sankalpa_yesterday_"
     const val END_PREFIX = "sankalpa_end_"
     const val SHARE_PREFIX = "sankalpa_share_"
     const val REMOVE_PREFIX = "sankalpa_remove_"
@@ -75,55 +83,103 @@ object SankalpaTags {
     const val BEGIN = "sankalpa_begin"
 }
 
-/** Active vows first, then completed and ended ones. */
+/** The parts of the page. */
+enum class SankalpaTab { TODAY, SANKALPAS, HISTORY }
+
+/** What to do today, the active vows, and the completed and ended ones, each in a tab. */
 @Composable
 fun SankalpaScreen(
     state: SankalpaState,
     onIntent: (SankalpaIntent) -> Unit,
     onNewVow: () -> Unit,
     onBack: () -> Unit,
-    /** The vow to scroll to at first. */
+    /** The vow to show opened at first. */
     shownVowId: Long? = null,
 ) {
-    val list = rememberLazyListState()
-    ScrollOnce(list, state.active.indexOfFirst { it.vow.id == shownVowId })
+    val isForOne = shownVowId != null && shownVowId > 0
+    var tab by rememberSaveable { mutableStateOf(if (isForOne) SankalpaTab.SANKALPAS else SankalpaTab.TODAY) }
     val snackbar = remember { SnackbarHostState() }
     SankalpaMessages(state, snackbar, onIntent)
+    // A new vow begins with today's actions.
+    val onNew = {
+        tab = SankalpaTab.TODAY
+        onNewVow()
+    }
     PageScaffold(
         title = stringResource(Res.string.sankalpa_title),
         onBack = onBack,
         snackbar = snackbar,
-        actions = { NewButton(onNewVow) },
+        actions = { NewButton(onNew) },
     ) {
-        LazyColumn(
-            state = list,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            modifier = Modifier.fillMaxSize().testTag(SankalpaTags.LIST),
-        ) {
-            if (!state.isLoading && state.active.isEmpty()) {
-                item {
-                    if (state.closed.isEmpty()) {
-                        NoVows(onNewVow)
+        if (state.active.isEmpty() && state.closed.isEmpty()) {
+            TabList { if (!state.isLoading) item { NoVows(onNew) } }
+        } else {
+            ChoiceBar(
+                options = SankalpaTab.entries,
+                selected = tab,
+                onSelect = { tab = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                tag = { SankalpaTags.TAB_PREFIX + it.name },
+            ) { stringResource(it.title()) }
+            // Each tab keeps its place and its open cards.
+            rememberSaveableStateHolder().SaveableStateProvider(tab) {
+                when (tab) {
+                    SankalpaTab.TODAY -> if (state.active.isEmpty()) {
+                        TabList { item { NoVows(onNew) } }
                     } else {
-                        Text(stringResource(Res.string.sankalpa_empty), Modifier.padding(vertical = 16.dp))
+                        TodayTab(state.active, onIntent)
                     }
+                    SankalpaTab.SANKALPAS -> ActiveVows(state.active, onIntent, onNew, shownVowId)
+                    SankalpaTab.HISTORY -> History(state.closed, onIntent)
                 }
-            }
-            items(state.active, key = { it.vow.id }) { ActiveVowCard(it, onIntent) }
-            if (state.closed.isNotEmpty()) {
-                item {
-                    Text(
-                        stringResource(Res.string.sankalpa_past),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                    )
-                }
-            }
-            items(state.closed, key = { it.id }) { vow ->
-                ClosedVowCard(vow, onRemove = { onIntent(SankalpaIntent.Remove(vow.id)) })
             }
         }
+    }
+}
+
+private fun SankalpaTab.title() = when (this) {
+    SankalpaTab.TODAY -> Res.string.vow_today
+    SankalpaTab.SANKALPAS -> Res.string.tab_sankalpas
+    SankalpaTab.HISTORY -> Res.string.tab_history
+}
+
+@Composable
+internal fun TabList(list: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) = LazyColumn(
+    state = list,
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxSize().testTag(SankalpaTags.LIST),
+    content = content,
+)
+
+@Composable
+private fun ActiveVows(
+    active: List<ActiveVow>,
+    onIntent: (SankalpaIntent) -> Unit,
+    onNewVow: () -> Unit,
+    shownVowId: Long?,
+) {
+    val list = rememberLazyListState()
+    ScrollOnce(list, active.indexOfFirst { it.vow.id == shownVowId })
+    TabList(list) {
+        if (active.isEmpty()) item { NoVows(onNewVow) }
+        items(active, key = { it.vow.id }) {
+            ActiveVowCard(
+                it,
+                isOpenAtFirst = it.vow.id == shownVowId,
+                onEnd = { onIntent(SankalpaIntent.End(it.vow.id)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = TabList {
+    if (closed.isEmpty()) {
+        item { Text(stringResource(Res.string.history_empty), Modifier.padding(vertical = 16.dp)) }
+    }
+    items(closed, key = { it.id }) { vow ->
+        ClosedVowCard(vow, onRemove = { onIntent(SankalpaIntent.Remove(vow.id)) })
     }
 }
 

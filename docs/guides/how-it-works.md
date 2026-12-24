@@ -104,8 +104,10 @@ flowchart TD
 - Only today and yesterday can be ticked. Ticking a missed yesterday late puts it right.
 - `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
   `COMPLETED`, or `ENDED` if no day was kept, once no missed day can still be ticked. A closed vow never changes again, except by Undo.
-- Each vow is a short card. Tapping its name opens the details; which ones are open isn't stored. Today's actions fold
-  away once they are all ticked, and "Yesterday isn't finished" shows as long as yesterday can still be put right.
+- The page has three tabs. **Today** lists the actions of every active vow that has today, those left first, with
+  yesterday's behind a button. **Sankalpas** has a card per active vow and **History** one per closed vow; tapping a
+  name opens its details. The open tab and cards aren't stored. A vow's shortcut shows it opened in Sankalpas, and
+  without any vow there are no tabs.
 - Ending and removing are saved at once. `SankalpaState.undo` holds the vow as it was, and Undo writes it back with
   `VowsRepository.restore` under the same id, so its reminder and shortcut still belong to it. The chance ends with the
   message or when the page is left.

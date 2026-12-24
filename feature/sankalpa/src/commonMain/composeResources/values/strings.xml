@@ -7,20 +7,28 @@
     <!-- The list -->
     <string name="sankalpa_empty">A sankalpa is a vow: things you do every day, for as many days as you choose. Tick them here each day. 21, 40 and 108 are traditional.</string>
     <string name="sankalpa_new">New sankalpa</string>
-    <string name="sankalpa_past">Past</string>
+    <!-- The tabs. The first one is vow_today. -->
+    <string name="tab_sankalpas">Sankalpas</string>
+    <string name="tab_history">History</string>
+    <!-- Above the actions that are already ticked. -->
+    <string name="today_done">Done</string>
+    <string name="today_none">Nothing to tick today.</string>
+    <string name="history_empty">Completed and ended sankalpas are kept here.</string>
 
     <!-- An active vow. %1$s is a day number, %2$s the length. -->
     <string name="vow_day">Day %1$s of %2$s</string>
     <!-- Above the day's actions, each with a checkbox. -->
     <string name="vow_today">Today</string>
     <string name="vow_today_kept">Today: kept ✓</string>
+    <!-- How many of today's actions are ticked, of how many. -->
+    <string name="vow_today_done">%1$s of %2$s done</string>
     <string name="vow_yesterday">Yesterday</string>
     <string name="vow_yesterday_kept">Yesterday: kept ✓</string>
     <string name="vow_yesterday_show">Show yesterday</string>
     <string name="vow_yesterday_hide">Hide yesterday</string>
     <!-- Instead of "Show yesterday" while an action of yesterday is not ticked. -->
     <string name="vow_yesterday_unfinished">Yesterday isn't finished</string>
-    <string name="vow_finished">Every day is done 🙏 This moves to Past the next time you open this page.</string>
+    <string name="vow_finished">Every day is done 🙏 This moves to History the next time you open this page.</string>
     <!-- Two numbers of days. -->
     <string name="vow_kept_missed">Kept: %1$s · Missed: %2$s</string>
     <!-- How often a vow with the restart rule began again. -->
@@ -30,7 +38,7 @@
     <string name="vow_end">End early</string>
 
     <!-- A closed vow -->
-    <string name="vow_completed">Sankalpa complete 🙏</string>
+    <string name="vow_completed">Complete ✓</string>
     <string name="vow_ended">Ended</string>
     <!-- Above the list of its actions. -->
     <string name="vow_terms">Every day for %1$s days:</string>

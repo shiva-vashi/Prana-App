@@ -23,9 +23,10 @@ workflow copies a version's section into its release notes.
 - **Reminders page:** each reminder is one short row with its time, its days and a switch. Tapping it opens the choices,
   and **Save** or **Cancel** ends them; until now every tap was saved at once. A + at the top adds one, as on the Japa
   page. The note that reminders can be late shows only when one is on.
-- **Sankalpa page:** each sankalpa is a short card with its day and today's actions. Tapping its name opens the rest: the
-  intention, the days so far and **End early**. Once the day is kept, the card is one row. Past ones are a row each. A + at
-  the top makes a new one, and a missed yesterday that can still be ticked says "Yesterday isn't finished".
+- **Sankalpa page:** three tabs. **Today** is one checklist for all your sankalpas, with what is left on top, and
+  "Yesterday isn't finished" while a missed yesterday can still be ticked. **Sankalpas** has a row for each with its day;
+  tapping it opens the intention, the actions, the days so far and **End early**. **History** has the completed and ended
+  ones. A + at the top makes a new one. A shortcut to a sankalpa shows it opened.
 - The button to count with eyes closed is now a closed eye at the top of the counter, next to the − (in Classic, in the
   corner). Under the big + it was easy to tap by mistake.
 - A completed group says "Goal completed" without how many days early. That number was counted from today, so it shrank
