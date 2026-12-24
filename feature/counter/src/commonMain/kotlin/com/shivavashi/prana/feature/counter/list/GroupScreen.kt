@@ -19,7 +19,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,11 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
+import com.shivavashi.prana.designsystem.PageTopBar
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -71,9 +69,9 @@ fun GroupScreen(
     Scaffold(
         topBar = {
             val insightsLabel = stringResource(Res.string.group_action_insights)
-            TopAppBar(
-                title = { Text(progress?.group?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onBack) },
+            PageTopBar(
+                title = progress?.group?.name.orEmpty(),
+                onBack = onBack,
                 actions = {
                     if (progress != null) {
                         IconButton(

@@ -16,9 +16,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,7 +24,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,9 +39,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
 import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PageTopBar
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.RoundCheck
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.designsystem.formatDay
@@ -136,10 +135,10 @@ fun SankalpaScreen(
         onIntent(SankalpaIntent.DismissError)
     }
     Scaffold(
-        topBar = { SankalpaTopBar(stringResource(Res.string.sankalpa_title), onBack) },
+        topBar = { PageTopBar(stringResource(Res.string.sankalpa_title), onBack) },
         snackbarHost = { SnackbarHost(snackbars) },
         bottomBar = {
-            Button(
+            PrimaryButton(
                 onClick = onNewVow,
                 modifier = Modifier
                     .navigationBarsPadding()
@@ -189,6 +188,7 @@ fun SankalpaScreen(
             body = stringResource(Res.string.vow_end_body),
             confirm = stringResource(Res.string.vow_end),
             confirmTag = SankalpaTags.CONFIRM,
+            isDestructive = true,
             onConfirm = {
                 onIntent(SankalpaIntent.End(vow))
                 ending = null
@@ -208,6 +208,7 @@ fun SankalpaScreen(
             ),
             confirm = stringResource(Res.string.vow_remove),
             confirmTag = SankalpaTags.CONFIRM,
+            isDestructive = true,
             onConfirm = {
                 onIntent(SankalpaIntent.Remove(vow.id))
                 removing = null
@@ -226,14 +227,6 @@ private fun ScrollOnce(list: LazyListState, index: Int) {
         list.scrollToItem(index)
         isDone = true
     }
-}
-
-@Composable
-internal fun SankalpaTopBar(title: String, onBack: () -> Unit) {
-    TopAppBar(
-        title = { Text(title) },
-        navigationIcon = { BackButton(onBack) },
-    )
 }
 
 @Composable
@@ -323,7 +316,7 @@ private fun DayActions(
                 .padding(vertical = 12.dp)
                 .testTag(SankalpaTags.tick(vow.id, day, position)),
         ) {
-            Checkbox(checked = isDone, onCheckedChange = null)
+            RoundCheck(isDone)
             Text(action, style = MaterialTheme.typography.bodyLarge)
         }
     }
@@ -353,7 +346,7 @@ private fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
                     vow.lengthDays.toString(),
                     vow.keptDays.toString(),
                 )
-                Button(
+                PrimaryButton(
                     onClick = { share(text) },
                     modifier = Modifier.testTag(SankalpaTags.SHARE_PREFIX + vow.id),
                 ) { Text(stringResource(Res.string.vow_share)) }

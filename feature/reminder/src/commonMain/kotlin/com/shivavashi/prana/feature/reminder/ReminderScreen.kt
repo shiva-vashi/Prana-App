@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +32,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.SecondaryButton
 import com.shivavashi.prana.designsystem.device.rememberNotificationPermission
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
 import com.shivavashi.prana.feature.reminder.generated.resources.action_cancel
@@ -101,7 +101,7 @@ internal fun ReminderContent(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.testTag(ReminderTags.WARNING),
                 )
-                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.testTag(ReminderTags.OPEN_SETTINGS)) {
+                SecondaryButton(onClick = onOpenSettings, modifier = Modifier.testTag(ReminderTags.OPEN_SETTINGS)) {
                     Text(stringResource(Res.string.reminder_open_settings))
                 }
             } else if (!state.isExact) {
@@ -131,7 +131,7 @@ private fun LateNote(onOpen: () -> Unit) {
 private fun AddReminder(canAdd: Boolean, onIntent: (ReminderIntent) -> Unit) {
     var isPickingTime by rememberSaveable { mutableStateOf(false) }
     if (canAdd) {
-        Button(
+        PrimaryButton(
             onClick = { isPickingTime = true },
             modifier = Modifier.fillMaxWidth().testTag(ReminderTags.ADD),
         ) { Text(stringResource(Res.string.reminder_add)) }
@@ -158,7 +158,7 @@ internal fun ReminderTimePicker(initial: LocalTime, onPick: (LocalTime) -> Unit,
         title = {
             Text(
                 stringResource(Res.string.reminder_time_title),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
         },

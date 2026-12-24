@@ -4,10 +4,8 @@ package com.shivavashi.prana.feature.counter.groups
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.ProgressBar
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDays
 import com.shivavashi.prana.feature.counter.generated.resources.Res
@@ -80,10 +79,9 @@ internal fun GroupHeaderContent(progress: GroupProgress, modifier: Modifier = Mo
         Spacer(Modifier.height(4.dp))
         Text(progress.japaLine(), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(6.dp))
-        LinearProgressIndicator(
+        ProgressBar(
             progress = { progress.progress },
             color = if (progress.isCompleted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth(),
         )
         progress.statusLine()?.let {
             Spacer(Modifier.height(6.dp))

@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -37,6 +37,8 @@ import com.shivavashi.prana.designsystem.OrderList
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageScaffold
 import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.RoundCheck
+import com.shivavashi.prana.designsystem.RowGroup
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.text
@@ -69,6 +71,7 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
         if (state.isLoading) return@PageScaffold
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize().testTag(ShortcutsTags.LIST),
         ) {
             item { Hint(stringResource(Res.string.shortcuts_hint, MAX_SHORTCUTS.toString())) }
@@ -80,21 +83,22 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
                     onMove = { id, to -> onIntent(ShortcutsIntent.Move(id, to)) },
                 )
             }
-            state.groups.forEach { group ->
+            items(state.groups, key = { it.key }) { group ->
                 val isOpen = group.key in open
-                item {
+                val header: @Composable () -> Unit = {
                     GroupHeader(group, group.shortcuts.count { it in state.chosen }, isOpen) {
                         open = if (isOpen) open - group.key else open + group.key
                     }
                 }
-                if (isOpen) {
-                    items(group.shortcuts) { shortcut ->
+                val choices = group.shortcuts.takeIf { isOpen }.orEmpty().map<_, @Composable () -> Unit> { shortcut ->
+                    {
                         val isChosen = state.chosen.any { it.id == shortcut.id }
                         ChoiceRow(shortcut, isChosen, isEnabled = isChosen || !state.isFull) {
                             onIntent(ShortcutsIntent.Choose(shortcut.id, it))
                         }
                     }
                 }
+                RowGroup(listOf(header) + choices)
             }
         }
     }
@@ -115,8 +119,9 @@ private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onTo
                 heading()
                 stateDescription = state
             }
+            .testTag(ShortcutsTags.GROUP_PREFIX + group.key)
             .heightIn(min = 48.dp)
-            .testTag(ShortcutsTags.GROUP_PREFIX + group.key),
+            .padding(horizontal = 16.dp),
     ) {
         Icon(if (isOpen) PranaIcons.ChevronDown else PranaIcons.ChevronRight, contentDescription = null)
         Text(
@@ -125,8 +130,7 @@ private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onTo
             } else {
                 stringResource(Res.string.shortcuts_group_chosen, title, chosen.toString())
             },
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }
@@ -140,11 +144,12 @@ private fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boole
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(isChosen, enabled = isEnabled, role = Role.Checkbox, onValueChange = onChange)
+            .testTag(ShortcutsTags.CHOICE_PREFIX + shortcut.id)
             .heightIn(min = 48.dp)
-            .testTag(ShortcutsTags.CHOICE_PREFIX + shortcut.id),
+            .padding(horizontal = 16.dp),
     ) {
         PageIcon(shortcut.icon)
         Text(shortcut.name.text(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Checkbox(checked = isChosen, onCheckedChange = null, enabled = isEnabled)
+        RoundCheck(isChosen, isEnabled = isEnabled)
     }
 }

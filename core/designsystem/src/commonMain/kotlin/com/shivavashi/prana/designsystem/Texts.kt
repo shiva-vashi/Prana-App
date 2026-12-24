@@ -14,9 +14,9 @@ import androidx.compose.ui.unit.dp
 fun SectionHeader(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp).semantics { heading() },
     )
 }
 

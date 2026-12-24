@@ -17,7 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,12 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.LargePageTopBar
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.rememberShareText
@@ -93,18 +94,17 @@ fun CountListScreen(
         onIntent(CountListIntent.NewCount(it))
     }
 
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             val settingsLabel = stringResource(Res.string.settings_title)
             val moreLabel = stringResource(Res.string.list_more)
-            TopAppBar(
-                title = { Text(stringResource(Res.string.list_title)) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        BackButton(onBack, Modifier.testTag(TestTags.BACK))
-                    }
-                },
+            LargePageTopBar(
+                title = stringResource(Res.string.list_title),
+                scroll = scroll,
+                onBack = onBack,
+                backTag = TestTags.BACK,
                 actions = {
                     SortMenu(sort = state.settings.sort, onSort = { onIntent(CountListIntent.SetSort(it)) })
                     IconButton(
@@ -119,13 +119,11 @@ fun CountListScreen(
                         },
                         modifier = Modifier.testTag(TestTags.MORE).semantics { contentDescription = moreLabel },
                     ) { Icon(PranaIcons.Bars, contentDescription = null) }
+                    AddMenu(
+                        onNewCount = { onIntent(CountListIntent.NewCount()) },
+                        onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup())) },
+                    )
                 },
-            )
-        },
-        floatingActionButton = {
-            AddMenuFab(
-                onNewCount = { onIntent(CountListIntent.NewCount()) },
-                onNewGroup = { onIntent(CountListIntent.OpenDialog(ListDialog.NewGroup())) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -134,7 +132,7 @@ fun CountListScreen(
             EmptyState(Modifier.padding(padding))
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.LIST),
             ) {

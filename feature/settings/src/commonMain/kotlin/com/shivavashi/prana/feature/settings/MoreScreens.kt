@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.RowGroup
+import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.TileIcons
 import com.shivavashi.prana.feature.settings.generated.resources.Res
 import com.shivavashi.prana.feature.settings.generated.resources.about_description
@@ -98,124 +101,129 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
             stringResource(Res.string.about_tagline),
             actions.downloadUrl,
         )
-    PageScaffold(title = stringResource(Res.string.more_title), onBack = onBack, snackbar = snackbar) {
-        LazyColumn(Modifier.fillMaxSize().testTag(MoreTags.LIST)) {
+    PageScaffold(title = stringResource(Res.string.more_title), onBack = onBack, snackbar = snackbar, isMain = true) {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.fillMaxSize().testTag(MoreTags.LIST),
+        ) {
             item {
-                MoreRow(
-                    PageIcons.Feedback,
-                    stringResource(Res.string.more_feedback),
-                    stringResource(Res.string.more_feedback_sub),
-                    MoreTags.FEEDBACK,
-                ) {
-                    val sent = actions.sendEmail(
-                        to = AppInfo.SUPPORT_EMAIL,
-                        subject = feedbackSubject,
-                        body = feedbackBody(feedbackDetails),
-                    )
-                    if (!sent) {
-                        scope.launch {
-                            snackbar.showSnackbar(getString(Res.string.more_no_email, AppInfo.SUPPORT_EMAIL))
+                RowGroup(
+                    {
+                        MoreRow(
+                            PageIcons.Feedback,
+                            stringResource(Res.string.more_feedback),
+                            stringResource(Res.string.more_feedback_sub),
+                            MoreTags.FEEDBACK,
+                            leadsToPage = false,
+                        ) {
+                            val sent = actions.sendEmail(
+                                to = AppInfo.SUPPORT_EMAIL,
+                                subject = feedbackSubject,
+                                body = feedbackBody(feedbackDetails),
+                            )
+                            if (!sent) {
+                                scope.launch {
+                                    snackbar.showSnackbar(getString(Res.string.more_no_email, AppInfo.SUPPORT_EMAIL))
+                                }
+                            }
                         }
-                    }
-                }
+                    },
+                    crashReportRow(onOpen).takeIf { hasCrashReport },
+                    {
+                        MoreRow(
+                            PageIcons.Updates,
+                            stringResource(Res.string.more_updates),
+                            stringResource(Res.string.more_updates_sub),
+                            leadsToPage = false,
+                        ) { actions.openStoreListing() }
+                    },
+                    {
+                        MoreRow(
+                            PageIcons.Share,
+                            stringResource(Res.string.more_share, appName),
+                            stringResource(Res.string.more_share_sub),
+                            leadsToPage = false,
+                        ) { actions.shareText(shareText) }
+                    },
+                )
             }
-            if (hasCrashReport) {
-                item {
-                    MoreRow(
-                        PageIcons.CrashReport,
-                        stringResource(Res.string.more_crash),
-                        stringResource(Res.string.more_crash_sub),
-                        MoreTags.CRASH_REPORT,
-                    ) {
-                        onOpen(MoreDestination.CrashReport)
-                    }
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Updates,
-                    stringResource(Res.string.more_updates),
-                    stringResource(Res.string.more_updates_sub),
-                ) {
-                    actions.openStoreListing()
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Share,
-                    stringResource(Res.string.more_share, appName),
-                    stringResource(Res.string.more_share_sub),
-                ) {
-                    actions.shareText(shareText)
-                }
-            }
-            item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
-            item {
-                MoreRow(
-                    PageIcons.Settings,
-                    stringResource(Res.string.settings_title),
-                    stringResource(Res.string.more_settings_sub),
-                    MoreTags.SETTINGS,
-                ) {
-                    onOpen(MoreDestination.Settings)
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Shortcuts,
-                    stringResource(Res.string.more_shortcuts),
-                    stringResource(Res.string.more_shortcuts_sub),
-                    MoreTags.SHORTCUTS,
-                ) {
-                    onOpen(MoreDestination.Shortcuts)
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Reminder,
-                    stringResource(Res.string.reminder_title),
-                    stringResource(Res.string.more_reminder_sub),
-                    MoreTags.REMINDER,
-                ) {
-                    onOpen(MoreDestination.Reminder)
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Backup,
-                    stringResource(Res.string.more_backup),
-                    stringResource(Res.string.more_backup_sub),
-                    MoreTags.BACKUP,
-                ) {
-                    onOpen(MoreDestination.Backup)
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.Privacy,
-                    stringResource(Res.string.more_privacy),
-                    stringResource(Res.string.more_privacy_sub),
-                    MoreTags.PRIVACY,
-                ) {
-                    onOpen(MoreDestination.Privacy)
-                }
-            }
-            item {
-                MoreRow(
-                    PageIcons.About,
-                    stringResource(Res.string.more_about),
-                    stringResource(Res.string.more_version, actions.appVersion),
-                    MoreTags.ABOUT,
-                ) { onOpen(MoreDestination.About) }
-            }
-            item {
-                MoreRow(PageIcons.Licences, stringResource(Res.string.more_licences), null) {
-                    onOpen(MoreDestination.Licenses)
-                }
-            }
+            item { OwnThings(onOpen) }
+            item { AboutTheApp(actions.appVersion, onOpen) }
         }
     }
 }
+
+private fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () -> Unit = {
+    MoreRow(
+        PageIcons.CrashReport,
+        stringResource(Res.string.more_crash),
+        stringResource(Res.string.more_crash_sub),
+        MoreTags.CRASH_REPORT,
+    ) { onOpen(MoreDestination.CrashReport) }
+}
+
+/** Settings, and what the user has set up or saved. */
+@Composable
+private fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
+    {
+        MoreRow(
+            PageIcons.Settings,
+            stringResource(Res.string.settings_title),
+            stringResource(Res.string.more_settings_sub),
+            MoreTags.SETTINGS,
+        ) { onOpen(MoreDestination.Settings) }
+    },
+    {
+        MoreRow(
+            PageIcons.Shortcuts,
+            stringResource(Res.string.more_shortcuts),
+            stringResource(Res.string.more_shortcuts_sub),
+            MoreTags.SHORTCUTS,
+        ) { onOpen(MoreDestination.Shortcuts) }
+    },
+    {
+        MoreRow(
+            PageIcons.Reminder,
+            stringResource(Res.string.reminder_title),
+            stringResource(Res.string.more_reminder_sub),
+            MoreTags.REMINDER,
+        ) { onOpen(MoreDestination.Reminder) }
+    },
+    {
+        MoreRow(
+            PageIcons.Backup,
+            stringResource(Res.string.more_backup),
+            stringResource(Res.string.more_backup_sub),
+            MoreTags.BACKUP,
+        ) { onOpen(MoreDestination.Backup) }
+    },
+)
+
+@Composable
+private fun AboutTheApp(version: String, onOpen: (MoreDestination) -> Unit) = RowGroup(
+    {
+        MoreRow(
+            PageIcons.Privacy,
+            stringResource(Res.string.more_privacy),
+            stringResource(Res.string.more_privacy_sub),
+            MoreTags.PRIVACY,
+        ) { onOpen(MoreDestination.Privacy) }
+    },
+    {
+        MoreRow(
+            PageIcons.About,
+            stringResource(Res.string.more_about),
+            stringResource(Res.string.more_version, version),
+            MoreTags.ABOUT,
+        ) { onOpen(MoreDestination.About) }
+    },
+    {
+        MoreRow(PageIcons.Licences, stringResource(Res.string.more_licences), null) {
+            onOpen(MoreDestination.Licenses)
+        }
+    },
+)
 
 /** Blank lines to write in, then the app/device [details] (the `feedback_details` string). */
 internal fun feedbackBody(details: String): String = "\n\n\n—\n$details"
@@ -332,20 +340,34 @@ fun LicensesScreen(onBack: () -> Unit) {
     }
 }
 
+/** One row of a [RowGroup]. An arrow at its end shows that it [leadsToPage]. */
 @Composable
-internal fun MoreRow(icon: ImageVector, title: String, subtitle: String?, tag: String = "", onClick: () -> Unit) {
+internal fun MoreRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    tag: String = "",
+    leadsToPage: Boolean = true,
+    onClick: () -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp)
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag(tag),
     ) {
         PageIcon(icon, Modifier.size(28.dp))
         Spacer(Modifier.width(16.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            subtitle?.let { SmallHint(it) }
+        }
+        if (leadsToPage) {
+            Icon(
+                PranaIcons.ChevronRight,
+                contentDescription = null,
+                Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.outline,
+            )
         }
     }
 }

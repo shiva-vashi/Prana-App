@@ -9,9 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,9 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.shivavashi.prana.designsystem.PranaDialog
+import com.shivavashi.prana.designsystem.Tick
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.feature.reminder.generated.resources.Res
-import com.shivavashi.prana.feature.reminder.generated.resources.action_cancel
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_for
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_for_any
 import com.shivavashi.prana.feature.reminder.generated.resources.reminder_for_ended
@@ -64,22 +63,17 @@ internal fun PurposeChoice(item: ReminderItem, state: ReminderState, onIntent: (
 @Composable
 private fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) -> Unit, onDismiss: () -> Unit) {
     val note = if (state.skipsKeptDays) Res.string.reminder_vow_skips else Res.string.reminder_vow_repeats
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.reminder_for_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Column(Modifier.selectableGroup()) {
-                    PurposeRow(stringResource(Res.string.reminder_for_any), vowId == null) { onChoose(null) }
-                    state.vows.forEach { vow ->
-                        PurposeRow(vow.name, vowId == vow.id) { onChoose(vow.id) }
-                    }
+    PranaDialog(stringResource(Res.string.reminder_for_title), onDismiss, confirm = null) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.selectableGroup()) {
+                PurposeRow(stringResource(Res.string.reminder_for_any), vowId == null) { onChoose(null) }
+                state.vows.forEach { vow ->
+                    PurposeRow(vow.name, vowId == vow.id) { onChoose(vow.id) }
                 }
-                Text(stringResource(note), style = MaterialTheme.typography.bodySmall)
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+            Text(stringResource(note), style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }
 
 @Composable
@@ -92,7 +86,7 @@ private fun PurposeRow(label: String, isSelected: Boolean, onSelect: () -> Unit)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
             .padding(vertical = 12.dp),
     ) {
-        RadioButton(selected = isSelected, onClick = null)
-        Text(label)
+        Text(label, Modifier.weight(1f))
+        Tick(isSelected)
     }
 }

@@ -14,7 +14,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -118,11 +117,11 @@ internal fun SectionToggle(label: String, expanded: Boolean, onToggle: () -> Uni
 }
 
 @Composable
-internal fun AddMenuFab(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
+internal fun AddMenu(onNewCount: () -> Unit, onNewGroup: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val addLabel = stringResource(Res.string.list_add)
     Box {
-        FloatingActionButton(
+        IconButton(
             onClick = { open = true },
             modifier = Modifier.testTag(TestTags.NEW_COUNT).semantics { contentDescription = addLabel },
         ) { Icon(PranaIcons.Add, contentDescription = null) }

@@ -118,7 +118,8 @@ The files in `smoke/` do nothing by themselves; the script loads them before it 
   one japa, restores the backup and checks that the old count is back. It then
   damages the file and checks that it is refused. The run deletes the file it made and no other.
   - The picker must be showing Downloads. It opens in the folder last used.
-- **Settings page:** it changes the click sound and the theme, starts the app again, and
+- **Settings page:** it changes the click sound and the theme, checks in a screenshot that the page, the cards and the
+  switches have their colours in the light theme and at night, starts the app again, and
   checks that the ⚙ on the Japa page shows the same. Then it puts the defaults back and
   opens each link.
 - **Breathe:** it checks the lengths it accepts, pauses and resumes, leaves the app and
@@ -235,7 +236,7 @@ debug variant only, since its Compose UI tests need the debug test manifest.
 | Use cases | Use `FakeCountsRepository`, `FakeGroupsRepository` and the other fakes from `:core:testing` |
 | Repositories | Real SQLDelight schema on an in-memory JDBC SQLite driver |
 | ViewModels | Fakes + a test dispatcher; collect `state` as an open page does (`launchIn`), then assert on it after each intent. `Readers` from `:core:testing` tells whether a closed page still reads. For what comes back after the system closed the app, make a second ViewModel with the same `SavedStateHandle`, or use `StateRestorationTester` for a composable |
-| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `PranaIconsTest`, `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
+| Screens and dialogs | Robolectric Compose tests (`CounterScreensTest`, `ListDialogsTest`, `CounterDialogsTest`, `GroupInsightsTest`, `CountInsightsTest`, `MoreScreensTest`, `ReminderTest`, `SettingsScreenTest`, `DesignSystemTest`, `PranaIconsTest`, `ControlsTest`, `ColorTest` (easy to read in both themes), `BreathScreenTest`, `SankalpaScreensTest`, `LotusScreensTest`, `SilenceScreensTest`) |
 | A page with two ViewModels | The page's host with both ViewModels over fakes, for what they do together: closing a dialog and saving, one message for the errors of both (`CounterPageTest`, `SilencePageTest`) |
 | Whole app | `AppNavigationTest`: real Koin graph and SQLite, driven through navigation from Home |
 | Look | Roborazzi screenshots (`CounterScreenshotsTest`, `BreathScreenshotsTest`, `SankalpaScreenshotsTest`, `LotusScreenshotsTest`, `SilenceScreenshotsTest`) |

@@ -370,14 +370,23 @@ Android binds `AndroidSilenceAlarm` (`androidSilenceModule`), iOS `IosSilenceAla
 | --- | --- |
 | `PranaIcons` | The icons on controls, such as `PranaIcons.Settings`. Draw them with Material's `Icon`, which gives them the colour of the text around them, and `contentDescription = null`: the control says its name. `Back` and `ChevronRight` turn around in right-to-left layouts |
 | `PageIcons`, `TileIcons`, `PageIcon(icon, modifier)` | The colourful icons for the app's pages: `PageIcons` on Home's shortcuts, the widget, the More and Breathe pages and the buttons that open insights, `TileIcons` larger on Home's tiles. `PageIcon` draws one in its own colours; screen readers skip it. The widget saves their names, so a renamed icon shows as a star there until the app next starts |
+| `PranaTheme` | The app's look: its greys, blue, green and red, text sizes and rounded corners, light and dark. `ColorTest` keeps text easy to read. The font is the phone's own |
+| `PageTopBar(title, onBack, …)`, `LargePageTopBar(title, scroll, …)` | A page's top bar with its title in the middle, or, on a main page, large until the page scrolls |
+| `RowGroup(rows, modifier)` | Rows in one rounded card with thin lines between them; a null row is left out |
+| `PrimaryButton`, `SecondaryButton` | The main thing to do on a page, in blue, and something else, in grey |
+| `ChoiceBar(options, selected, onSelect, …)` | A grey bar for one of a few choices |
+| `PranaSwitch`, `Tick(isShown)`, `RoundCheck(isChecked)` | A green switch, the tick of the one chosen row, and the round check where any number can be chosen |
+| `PranaTextField(value, onValueChange, label, …)` | A rounded grey text field, one line high unless it gets `minLines` |
+| `ProgressBar(progress, modifier, color)` | A plain bar, 0..1 |
+| `PranaDialog(title, onDismiss, confirm, others, content)` | A dialog whose `DialogAction` buttons are below a line: two next to each other, more below each other. "Cancel" is there unless `others` is given |
 | `BackButton(onClick, modifier)` | The back arrow of a page's top bar, read out as "Back" |
 | `ConfirmDialog(title, body, confirm, confirmTag, onConfirm, onDismiss, isDestructive = false)` | Asks before something that can't be taken back. It doesn't close itself |
-| `PageScaffold(title, onBack, snackbar = null, content)` | A simple page: top bar with a back button, content below it, messages at the bottom |
+| `PageScaffold(title, onBack, snackbar = null, isMain = false, content)` | A simple page: top bar with a back button, a large title when `isMain`, content below it, messages at the bottom |
 | `SwitchRow(label, checked, tag, onChange)` | A setting that is on or off; the whole row is the switch, so screen readers say its label |
 | `NumberField(value, onValueChange, label, …)` | A field for a number, with its error text |
 | `MessageEffect(message, snackbar, onShown)` | Shows a message in the snackbar, then says that it is gone |
 | `StatRow(label, value)` | One number of an insights page with its name; screen readers say both at once |
-| `OrderList(items, onMove, modifier)` | A short list to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
+| `OrderList(items, onMove, modifier)` | A short list in a card to put in order, by dragging a row's handle or with its arrows. `onMove` gets an id and its new index; `withMoved` makes the new list |
 | `formatCount`, `formatDays`, `formatDay`, `formatTime`, `formatClock` | "1,080", "12 days", "3 Nov 2026", "18:05" or "6:05 PM", and "4:05" |
 
 ## Phone controls for features (`:core:designsystem`, `device/`)

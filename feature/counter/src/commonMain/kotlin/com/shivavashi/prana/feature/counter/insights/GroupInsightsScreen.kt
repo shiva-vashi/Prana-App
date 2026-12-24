@@ -27,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.PageTopBar
 import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.formatDays
@@ -77,16 +76,7 @@ import org.jetbrains.compose.resources.stringResource
 fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        state.progress?.group?.name ?: stringResource(Res.string.group_action_insights),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = { BackButton(onBack) },
-            )
+            PageTopBar(state.progress?.group?.name ?: stringResource(Res.string.group_action_insights), onBack)
         },
     ) { padding ->
         val progress = state.progress ?: return@Scaffold
@@ -284,7 +274,7 @@ private fun ShareBar(count: Count, total: Int) {
                     formatCount(count.done),
                     "${(fraction * PERCENT).toInt()}%",
                 ),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End,
             )

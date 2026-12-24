@@ -8,7 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.PranaIcons
+import com.shivavashi.prana.designsystem.PranaTextField
 import com.shivavashi.prana.feature.silence.generated.resources.Res
 import com.shivavashi.prana.feature.silence.generated.resources.silence_attempts
 import com.shivavashi.prana.feature.silence.generated.resources.silence_count_error
@@ -59,10 +60,10 @@ internal fun SilenceFormFields(form: SilenceForm, onChange: (SilenceForm) -> Uni
             form.typedAttempts,
             SilenceTags.ATTEMPTS,
         ) { onChange(form.copy(typedAttempts = it)) }
-        OutlinedTextField(
+        PranaTextField(
             value = form.note,
             onValueChange = { onChange(form.copy(note = it.take(MAX_SILENCE_NOTE))) },
-            label = { Text(stringResource(Res.string.silence_note)) },
+            label = stringResource(Res.string.silence_note),
             minLines = 2,
             modifier = Modifier.fillMaxWidth().testTag(SilenceTags.NOTE),
         )
@@ -81,15 +82,16 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
                 tag + SilenceTags.LESS,
                 value != 0,
             ) { onChange(((value ?: 0) - 1).coerceAtLeast(0).toString()) }
-            OutlinedTextField(
-                value = typed,
-                onValueChange = { text -> onChange(typedDigits(text, COUNT_DIGITS)) },
-                isError = value == null,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f).semantics { contentDescription = question }.testTag(tag),
-            )
+            ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center)) {
+                PranaTextField(
+                    value = typed,
+                    label = null,
+                    onValueChange = { text -> onChange(typedDigits(text, COUNT_DIGITS)) },
+                    isError = value == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f).semantics { contentDescription = question }.testTag(tag),
+                )
+            }
             StepButton(
                 PranaIcons.Add,
                 stringResource(Res.string.silence_more, question),

@@ -2,7 +2,6 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="lotus_title">కమలాల కొలను</string>
-    <string name="action_cancel">రద్దు చేయండి</string>
     <string name="action_save">సేవ్ చేయండి</string>
     <string name="error_storage">సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="section_red">ఎరుపు</string>

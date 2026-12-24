@@ -4,11 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,9 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shivavashi.prana.designsystem.DialogAction
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PranaDialog
+import com.shivavashi.prana.designsystem.PrimaryButton
 import com.shivavashi.prana.feature.crash.generated.resources.Res
 import com.shivavashi.prana.feature.crash.generated.resources.app_name
 import com.shivavashi.prana.feature.crash.generated.resources.crash_ask_body
@@ -42,32 +45,21 @@ fun CrashReportQuestion(supportEmail: String, onView: () -> Unit, viewModel: Cra
     if (report?.isAsked != false) return
     val send = rememberSend(supportEmail)
     val asked = { viewModel.onIntent(CrashReportIntent.ASKED) }
-    AlertDialog(
-        onDismissRequest = asked,
-        title = { Text(stringResource(Res.string.crash_ask_title, stringResource(Res.string.app_name))) },
-        text = { Text(stringResource(Res.string.crash_ask_body)) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    asked()
-                    send()
-                },
-                modifier = Modifier.testTag(CrashTags.ASK_SEND),
-            ) { Text(stringResource(Res.string.crash_send)) }
+    PranaDialog(
+        title = stringResource(Res.string.crash_ask_title, stringResource(Res.string.app_name)),
+        onDismiss = asked,
+        confirm = DialogAction(stringResource(Res.string.crash_send), CrashTags.ASK_SEND) {
+            asked()
+            send()
         },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    asked()
-                    onView()
-                },
-                modifier = Modifier.testTag(CrashTags.ASK_VIEW),
-            ) { Text(stringResource(Res.string.crash_view)) }
-            TextButton(onClick = asked, modifier = Modifier.testTag(CrashTags.ASK_NOT_NOW)) {
-                Text(stringResource(Res.string.crash_not_now))
-            }
-        },
-    )
+        others = listOf(
+            DialogAction(stringResource(Res.string.crash_view), CrashTags.ASK_VIEW) {
+                asked()
+                onView()
+            },
+            DialogAction(stringResource(Res.string.crash_not_now), CrashTags.ASK_NOT_NOW, onClick = asked),
+        ),
+    ) { Text(stringResource(Res.string.crash_ask_body), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
 }
 
 /** The whole report, to read, send or delete. */
@@ -82,7 +74,7 @@ fun CrashReportScreen(supportEmail: String, onBack: () -> Unit, viewModel: Crash
         ) {
             Text(stringResource(Res.string.crash_intro), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = send, modifier = Modifier.testTag(CrashTags.SEND)) {
+                PrimaryButton(onClick = send, modifier = Modifier.testTag(CrashTags.SEND)) {
                     Text(stringResource(Res.string.crash_send))
                 }
                 TextButton(

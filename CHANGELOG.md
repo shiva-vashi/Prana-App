@@ -40,6 +40,13 @@ workflow.
 - Google Play: the store listing in Hindi and Telugu.
 
 ### Changed
+- **New look:** the whole app has a cleaner look, the same on every phone. Pages are light grey with white cards, or black
+  with dark grey cards at night, instead of sand and lilac. Buttons, links and progress are blue instead of orange, and
+  what can't be taken back is red. Home, Japa, More and Settings have a large title, the other pages theirs in the
+  middle. Settings are grouped in cards, with green switches and grey bars to choose from; ticks replace radio
+  buttons and checkboxes, and dialogs have their buttons below a line. On the Japa list, + is at the top instead
+  of floating at the bottom. The widget has the new background. The icons, the lotus pond and the dark pages for closed
+  eyes stay as they were, and the font is still the phone's own.
 - **Icons:** the buttons for back, reset, settings, menus, adding, removing and moving have drawn icons instead of
   characters such as "⚙", so they look the same on every phone and follow the light or dark theme. So do the − and +
   buttons of the silence form.

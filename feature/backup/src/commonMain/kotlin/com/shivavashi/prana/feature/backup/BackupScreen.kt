@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.PageScaffold
+import com.shivavashi.prana.designsystem.PrimaryButton
+import com.shivavashi.prana.designsystem.SecondaryButton
 import com.shivavashi.prana.feature.backup.generated.resources.Res
 import com.shivavashi.prana.feature.backup.generated.resources.backup_confirm_body
 import com.shivavashi.prana.feature.backup.generated.resources.backup_confirm_restore
@@ -83,12 +83,12 @@ internal fun BackupContent(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         ) {
             Text(stringResource(Res.string.backup_intro), style = MaterialTheme.typography.bodyMedium)
-            Button(
+            PrimaryButton(
                 onClick = onBackUp,
                 enabled = !state.isBusy,
                 modifier = Modifier.fillMaxWidth().testTag(BackupTags.SAVE),
             ) { Text(stringResource(Res.string.backup_save)) }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = onRestore,
                 enabled = !state.isBusy,
                 modifier = Modifier.fillMaxWidth().testTag(BackupTags.RESTORE),

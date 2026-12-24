@@ -17,19 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,13 +46,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shivavashi.prana.designsystem.BackButton
+import com.shivavashi.prana.designsystem.ChoiceBar
 import com.shivavashi.prana.designsystem.ConfirmDialog
 import com.shivavashi.prana.designsystem.Hint
 import com.shivavashi.prana.designsystem.MessageEffect
 import com.shivavashi.prana.designsystem.NumberField
 import com.shivavashi.prana.designsystem.PageIcon
 import com.shivavashi.prana.designsystem.PageIcons
+import com.shivavashi.prana.designsystem.PageTopBar
+import com.shivavashi.prana.designsystem.PrimaryButton
 import com.shivavashi.prana.designsystem.SectionHeader
 import com.shivavashi.prana.designsystem.device.KeepScreenOn
 import com.shivavashi.prana.designsystem.device.rememberHaptics
@@ -182,9 +179,9 @@ fun SilenceScreen(
 @Composable
 private fun TopBar(actions: SilenceActions) {
     val insightsLabel = stringResource(Res.string.silence_insights)
-    TopAppBar(
-        title = { Text(stringResource(Res.string.silence_title)) },
-        navigationIcon = { BackButton(actions.onBack) },
+    PageTopBar(
+        title = stringResource(Res.string.silence_title),
+        onBack = actions.onBack,
         actions = {
             IconButton(
                 onClick = actions.onInsights,
@@ -202,16 +199,12 @@ private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> 
     ) {
         Text(stringResource(Res.string.silence_intro), style = MaterialTheme.typography.bodyLarge)
         SectionHeader(stringResource(Res.string.silence_length_header))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SILENCE_MINUTES.forEachIndexed { index, minutes ->
-                SegmentedButton(
-                    selected = minutes * SECONDS_PER_MINUTE == state.seconds,
-                    onClick = { onIntent(SilenceIntent.ChangeMinutes(minutes.toString())) },
-                    shape = SegmentedButtonDefaults.itemShape(index, SILENCE_MINUTES.size),
-                    modifier = Modifier.testTag(SilenceTags.MINUTES_PREFIX + minutes),
-                ) { Text(stringResource(Res.string.silence_minutes, minutes.toString())) }
-            }
-        }
+        ChoiceBar(
+            SILENCE_MINUTES,
+            SILENCE_MINUTES.find { it * SECONDS_PER_MINUTE == state.seconds },
+            onSelect = { onIntent(SilenceIntent.ChangeMinutes(it.toString())) },
+            tag = { SilenceTags.MINUTES_PREFIX + it },
+        ) { stringResource(Res.string.silence_minutes, it.toString()) }
         NumberField(
             value = state.typedMinutes,
             onValueChange = { onIntent(SilenceIntent.ChangeMinutes(it)) },
@@ -234,7 +227,7 @@ private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> 
             ) { onIntent(SilenceIntent.OpenExactSettings) }
         }
     }
-    Button(
+    PrimaryButton(
         onClick = actions.onStart,
         enabled = state.seconds != null,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SilenceTags.START),
@@ -318,7 +311,7 @@ private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Uni
         Spacer(Modifier.weight(1f))
         SnackbarHost(snackbar)
         if (isRinging) {
-            Button(
+            PrimaryButton(
                 onClick = { onIntent(SilenceIntent.End) },
                 modifier = Modifier.fillMaxWidth().testTag(SilenceTags.CLOSE),
             ) { Text(stringResource(Res.string.silence_close)) }
@@ -353,15 +346,15 @@ private fun ColumnScope.Form(session: SilenceSession, form: SilenceForm, onInten
         ThoughtBeads(session)
         SilenceFormFields(form, onChange = { onIntent(SilenceFormIntent.Change(it)) })
     }
-    Button(
+    PrimaryButton(
         onClick = { onIntent(SilenceFormIntent.Save) },
         enabled = form.isValid,
-        modifier = Modifier.fillMaxWidth().testTag(SilenceTags.SAVE),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(SilenceTags.SAVE),
     ) { Text(stringResource(Res.string.action_save)) }
     TextButton(
         onClick = { isDiscarding = true },
         modifier = Modifier.fillMaxWidth().testTag(SilenceTags.DISCARD),
-    ) { Text(stringResource(Res.string.silence_discard)) }
+    ) { Text(stringResource(Res.string.silence_discard), color = MaterialTheme.colorScheme.error) }
     if (isDiscarding) {
         ConfirmDialog(
             title = stringResource(Res.string.silence_discard_title),
@@ -373,6 +366,7 @@ private fun ColumnScope.Form(session: SilenceSession, form: SilenceForm, onInten
                 onIntent(SilenceFormIntent.Discard)
             },
             onDismiss = { isDiscarding = false },
+            isDestructive = true,
         )
     }
 }
