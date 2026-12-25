@@ -50,6 +50,8 @@ workflow copies a version's section into its release notes.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
 - **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
   five new pictures: all of them, the form, how often, a number to reach, and the history.
+- Google Play: the store text says that a sankalpa can be weekly, monthly, by a date or a number to reach, in all three
+  languages.
 
 ### Fixed
 - Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
