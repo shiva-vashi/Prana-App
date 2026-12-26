@@ -3,8 +3,7 @@ package com.shivavashi.prana.silence
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.feature.silence.SilenceKeeper
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.runAsync
@@ -22,8 +21,7 @@ class SilenceAlarmReceiver :
     BroadcastReceiver(),
     KoinComponent {
     private val alarm: AndroidSilenceAlarm by inject()
-    private val observe: ObserveSilenceUseCase by inject()
-    private val end: EndSilenceUseCase by inject()
+    private val silences: SilenceUseCases by inject()
     private val clock: Clock by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -31,7 +29,7 @@ class SilenceAlarmReceiver :
             ACTION_DISMISSED -> runAsync {
                 try {
                     // Closes the sitting too, or the bell would ring again when the app is opened.
-                    running()?.takeIf { it.remaining(clock.now()) == Duration.ZERO }?.let { end(it) }
+                    running()?.takeIf { it.remaining(clock.now()) == Duration.ZERO }?.let { silences.end(it) }
                 } finally {
                     // Only now: a tap opens the app, which would ring a silenced bell again for an open sitting.
                     alarm.silence()
@@ -47,7 +45,7 @@ class SilenceAlarmReceiver :
         }
     }
 
-    private suspend fun running(): SilenceSession? = observe().first().firstOrNull { it.isRunning }
+    private suspend fun running(): SilenceSession? = silences.observe().first().firstOrNull { it.isRunning }
 
     companion object {
         const val ACTION_RING = "com.shivavashi.prana.silence.RING"

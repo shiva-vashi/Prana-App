@@ -6,6 +6,7 @@ import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.database.SankalpaActionEntity
 import com.shivavashi.prana.database.SankalpaAmountEntity
 import com.shivavashi.prana.database.SankalpaEntity
+import com.shivavashi.prana.database.SankalpaQueries
 import com.shivavashi.prana.database.SankalpaTickEntity
 import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.model.Vow
@@ -13,10 +14,8 @@ import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTurn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -28,19 +27,15 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     private val vows = database.sankalpaQueries
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeVows(): Flow<List<Vow>> = storage.guarded(
-        combine(
-            storage.observeList(vows.selectVows()) { it },
-            storage.observeList(vows.selectActions()) { it },
-            storage.observeList(vows.selectTicks()) { it },
-            storage.observeList(vows.selectAmounts()) { it },
-            ::VowRows,
-        ).flatMapLatest { rows ->
-            // Every tap of a counter changes the japa, so it is read only for a vow that counts it.
-            val firstDay = rows.firstJapaDay ?: return@flatMapLatest flowOf(rows.toVows(emptyList()))
-            storage.observeList(vows.japaOfDays(firstDay)) { it }.map(rows::toVows)
-        }.distinctUntilChanged(),
-    )
+    override fun observeVows(): Flow<List<Vow>> = storage.observeList(vows.selectVows()) { it }
+        .map { it.firstJapaDay }
+        .distinctUntilChanged()
+        .flatMapLatest { firstJapaDay ->
+            val tables = listOf(vows.selectVows(), vows.selectActions(), vows.selectTicks(), vows.selectAmounts())
+            // Every tap of a counter changes the japa, so it is followed only for a vow that counts it.
+            storage.observeAll(tables + listOfNotNull(firstJapaDay?.let(vows::japaOfDays))) { vows.readVows() }
+        }
+        .distinctUntilChanged()
 
     override suspend fun create(vow: Vow): Outcome<Long> = storage.catching {
         vows.transactionWithResult {
@@ -113,21 +108,31 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 }
 
+/** All vows, read in one transaction, so that a change is never seen half made. */
+internal fun SankalpaQueries.readVows(): List<Vow> = transactionWithResult {
+    val rows = selectVows().executeAsList()
+    VowRows(
+        rows,
+        selectActions().executeAsList(),
+        selectTicks().executeAsList(),
+        selectAmounts().executeAsList(),
+    ).toVows(rows.firstJapaDay?.let { japaOfDays(it).executeAsList() }.orEmpty())
+}
+
+/** The first day whose japa an active vow counts, or null if none counts any. */
+private val List<SankalpaEntity>.firstJapaDay: String?
+    get() = filter { it.countsJapa != 0L && it.vowStatus == VowStatus.ACTIVE }.minOfOrNull { it.startDay }
+
 /** The rows of the four tables. */
-internal class VowRows(
+private class VowRows(
     private val rows: List<SankalpaEntity>,
     private val actions: List<SankalpaActionEntity>,
     private val ticks: List<SankalpaTickEntity>,
     private val amounts: List<SankalpaAmountEntity>,
 ) {
-    /** The first day whose japa an active vow counts, or null if none counts any. */
-    val firstJapaDay: String?
-        get() = rows.filter { it.countsJapa != 0L && it.vowStatus == VowStatus.ACTIVE }.minOfOrNull { it.startDay }
-
     /**
-     * Puts the rows together, with the [japa] of each day since [firstJapaDay] for the active vows that count it. While
-     * a new vow is being written its row can be here before its actions; it is left out until they are, because a vow
-     * without actions would count as kept every day.
+     * Puts the rows together, with the [japa] of each day since [firstJapaDay] for the active vows that count it. A row
+     * without actions is left out, because such a vow would count as kept every day.
      */
     fun toVows(japa: List<JapaOfDays>): List<Vow> {
         val actionsOf = actions.groupBy({ it.vowId }, { it.title })

@@ -5,12 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.whilePageIsOpen
-import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
-import com.shivavashi.prana.domain.usecase.ResetCountUseCase
-import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
-import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.toUiError
 import com.shivavashi.prana.model.Count
@@ -29,11 +25,7 @@ import kotlinx.coroutines.launch
 class CounterViewModel(
     private val countId: Long,
     observeDetail: ObserveCountDetailUseCase,
-    private val adjust: AdjustCountUseCase,
-    private val setDone: SetDoneUseCase,
-    private val reset: ResetCountUseCase,
-    private val undoReset: UndoResetCountUseCase,
-    private val updateCountSettings: UpdateCountSettingsUseCase,
+    private val counts: CountsUseCases,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
 
@@ -68,7 +60,7 @@ class CounterViewModel(
     fun onIntent(intent: CounterIntent) {
         when (intent) {
             CounterIntent.Increment -> runWrite { countUp() }
-            CounterIntent.Decrement -> runWrite { adjust(countId, -1) }
+            CounterIntent.Decrement -> runWrite { counts.adjust(countId, -1) }
             CounterIntent.OpenEyesClosed -> _state.update { it.copy(isEyesClosed = it.canCountEyesClosed) }
             CounterIntent.CloseEyesClosed -> _state.update { it.copy(isEyesClosed = false) }
             is CounterIntent.OpenDialog -> show(intent.dialog)
@@ -84,14 +76,14 @@ class CounterViewModel(
     }
 
     private fun save(change: CounterChange) = when (change) {
-        is CounterIntent.SaveDone -> runWrite { setDone(countId, change.done) }
+        is CounterIntent.SaveDone -> runWrite { counts.setDone(countId, change.done) }
         CounterIntent.ConfirmReset -> runWrite { resetOffering(_state.value.count) }
-        is CounterIntent.SaveSettings -> runWrite { updateCountSettings(countId, change.settings) }
+        is CounterIntent.SaveSettings -> runWrite { counts.updateSettings(countId, change.settings) }
     }
 
     /** Counts one more. Only this can pulse, by what the tap itself changed: not an edit, an undo or a reset. */
     private suspend fun countUp(): Outcome<CountChange?> {
-        val outcome = adjust(countId, 1)
+        val outcome = counts.adjust(countId, 1)
         if (outcome is Outcome.Success) outcome.value?.let(::pulseFor)
         return outcome
     }
@@ -106,12 +98,12 @@ class CounterViewModel(
     private fun undoLastReset() {
         val count = _state.value.undoable?.count ?: return
         _state.update { it.copy(undoable = null) }
-        runWrite { undoReset(countId, count.done) }
+        runWrite { counts.undoReset(countId, count.done) }
     }
 
     /** Resets the count, and once that is saved offers to undo it back to [before]. */
     private suspend fun resetOffering(before: Count?): Outcome<Unit> {
-        val outcome = reset(countId)
+        val outcome = counts.reset(countId)
         if (outcome is Outcome.Success && before != null && before.done > 0) {
             _state.update { it.copy(undoable = Undoable.Reset(before)) }
         }

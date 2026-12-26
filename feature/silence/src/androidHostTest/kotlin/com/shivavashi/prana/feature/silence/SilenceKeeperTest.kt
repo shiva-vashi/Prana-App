@@ -1,7 +1,6 @@
 package com.shivavashi.prana.feature.silence
 
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeSilenceRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -70,8 +69,7 @@ class SilenceKeeperTest {
     private fun TestScope.keepSittingStarted(ago: Duration) {
         repository.sessions.value = listOf(SilenceSession(1, T0 - ago, LocalDate(2026, 12, 22), plannedSeconds = 600))
         val clock = testClock()
-        val keeper =
-            SilenceKeeper(ObserveSilenceUseCase(repository), EndSilenceUseCase(repository, clock), alarm, clock)
+        val keeper = SilenceKeeper(SilenceUseCases(repository, { LocalDate(2026, 12, 22) }, clock), alarm, clock)
         backgroundScope.launch { keeper.run() }
         runCurrent()
     }

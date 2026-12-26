@@ -156,7 +156,7 @@ class ReminderUseCasesTest {
     /** The state of a reminder for vow [vowId]; every use case takes part. */
     private suspend fun itemFor(vowId: Long?): ReminderItem {
         val repository = FakeReminderRepository()
-        val observe = ObserveRemindersUseCase(repository, ObserveVowsUseCase(vows), currentDay) { today }
+        val observe = ObserveRemindersUseCase(repository, VowUseCases(vows) { today }, currentDay) { today }
         assertEquals(Outcome.Success(1L), SaveReminderUseCase(repository)(Reminder(vowId = vowId)))
         val item = observe().first().single()
         DeleteReminderUseCase(repository)(1)
@@ -201,7 +201,7 @@ class ReminderUseCasesTest {
         val reminders = FakeReminderRepository()
         reminders.save(Reminder(vowId = 1))
         val seen = mutableListOf<Boolean>()
-        val observe = ObserveRemindersUseCase(reminders, ObserveVowsUseCase(vows), currentDay) { today }
+        val observe = ObserveRemindersUseCase(reminders, VowUseCases(vows) { today }, currentDay) { today }
         backgroundScope.launch { observe().collect { seen += it.single().isKeptToday } }
 
         today = LocalDate(2026, 12, 2)

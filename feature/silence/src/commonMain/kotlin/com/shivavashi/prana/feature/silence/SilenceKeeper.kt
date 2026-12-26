@@ -1,8 +1,7 @@
 package com.shivavashi.prana.feature.silence
 
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.model.SilenceSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -18,13 +17,8 @@ import kotlin.time.Duration.Companion.seconds
  * discarding a silence is enough to stop its bell. When the app isn't open, only [SilenceAlarm.schedule]
  * is left to ring it.
  */
-class SilenceKeeper(
-    private val observe: ObserveSilenceUseCase,
-    private val end: EndSilenceUseCase,
-    private val alarm: SilenceAlarm,
-    private val clock: Clock,
-) {
-    suspend fun run() = observe().map { all -> all.firstOrNull { it.isRunning } }
+class SilenceKeeper(private val silences: SilenceUseCases, private val alarm: SilenceAlarm, private val clock: Clock) {
+    suspend fun run() = silences.observe().map { all -> all.firstOrNull { it.isRunning } }
         // A tapped thought changes the session too, but not when its bell rings.
         .distinctUntilChangedBy { session -> session?.let { it.id to it.endsAt } }
         .collectLatest { if (it == null) alarm.stop() else accompany(it) }
@@ -49,7 +43,7 @@ class SilenceKeeper(
             }
         }
         // Nobody closed it. The form waits.
-        if (end(session) is Outcome.Failure) alarm.stop()
+        if (silences.end(session) is Outcome.Failure) alarm.stop()
     }
 
     companion object {

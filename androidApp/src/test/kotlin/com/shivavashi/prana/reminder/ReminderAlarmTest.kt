@@ -24,9 +24,10 @@ import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.domain.usecase.TodayProvider
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.feature.reminder.ReminderIntent
 import com.shivavashi.prana.feature.reminder.ReminderViewModel
 import com.shivavashi.prana.model.Reminder
@@ -124,10 +125,10 @@ class ReminderAlarmTest {
         return AndroidReminderController(context, observe(from), clock, timeZone, recorder, appOnScreen)
     }
 
+    private val today = TodayProvider { now.toLocalDateTime(zone).date }
+
     private fun observe(from: ReminderRepository = repository) =
-        ObserveRemindersUseCase(from, ObserveVowsUseCase(vows), CurrentDay(Clock.System) { zone }) {
-            now.toLocalDateTime(zone).date
-        }
+        ObserveRemindersUseCase(from, VowUseCases(vows, today), CurrentDay(Clock.System) { zone }, today)
 
     @After
     fun tearDown() = stopKoin()
@@ -440,7 +441,7 @@ class ReminderAlarmTest {
 
     private fun viewModel() = ReminderViewModel(
         observe(),
-        ObserveVowsUseCase(vows),
+        VowUseCases(vows, today),
         SaveReminderUseCase(repository),
         DeleteReminderUseCase(repository),
         controller,

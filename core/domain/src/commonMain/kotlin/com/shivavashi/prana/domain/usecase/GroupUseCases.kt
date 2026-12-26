@@ -83,9 +83,11 @@ private fun progressByName(
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.group.name })
 }
 
-class SaveGroupUseCase(private val repository: GroupsRepository) {
+/** What can be done with groups. */
+class GroupUseCases(private val repository: GroupsRepository) {
+
     /** Creates when [id] is null, otherwise updates. Returns the group id. */
-    suspend operator fun invoke(id: Long?, input: GroupInput): Outcome<Long> {
+    suspend fun save(id: Long?, input: GroupInput): Outcome<Long> {
         val cleaned = input.copy(
             name = input.name.trim(),
             description = input.description?.trim()?.takeIf { it.isNotEmpty() },
@@ -100,19 +102,23 @@ class SaveGroupUseCase(private val repository: GroupsRepository) {
             }
         }
     }
-}
 
-class SetGroupsForCountUseCase(private val repository: GroupsRepository) {
-    suspend operator fun invoke(countId: Long, groupIds: Set<Long>): Outcome<Unit> =
+    suspend fun setGroupsForCount(countId: Long, groupIds: Set<Long>): Outcome<Unit> =
         repository.setGroupsForCount(countId, groupIds)
-}
 
-class ResetGroupUseCase(private val repository: GroupsRepository) {
-    suspend operator fun invoke(id: Long): Outcome<Unit> = repository.reset(id)
-}
+    suspend fun reset(id: Long): Outcome<Unit> = repository.reset(id)
 
-class DeleteGroupUseCase(private val repository: GroupsRepository) {
-    suspend operator fun invoke(id: Long, deleteCounts: Boolean): Outcome<Unit> = repository.delete(id, deleteCounts)
+    suspend fun delete(id: Long, deleteCounts: Boolean): Outcome<Unit> = repository.delete(id, deleteCounts)
+
+    /**
+     * Reads the group in a share link, and whether one with the same name (any case) already exists. Adds nothing:
+     * any web page can open such a link, so the user is asked first.
+     */
+    suspend fun readLink(text: String): GroupLinkResult {
+        val shared = GroupShare.parse(text) ?: return GroupLinkResult.NotALink
+        val exists = repository.observeGroups().first().any { it.name.equals(shared.name, ignoreCase = true) }
+        return if (exists) GroupLinkResult.AlreadyExists(shared.name) else GroupLinkResult.New(shared)
+    }
 }
 
 /** One group's progress plus its japa per day; null progress once the group is gone. */
@@ -134,16 +140,4 @@ sealed interface GroupLinkResult {
     data class New(val group: SharedGroup) : GroupLinkResult
     data class AlreadyExists(val name: String) : GroupLinkResult
     data object NotALink : GroupLinkResult
-}
-
-/**
- * Reads the group in a share link, and whether one with the same name (any case) already exists. Adds nothing:
- * any web page can open such a link, so the user is asked first.
- */
-class ReadGroupLinkUseCase(private val repository: GroupsRepository) {
-    suspend operator fun invoke(text: String): GroupLinkResult {
-        val shared = GroupShare.parse(text) ?: return GroupLinkResult.NotALink
-        val exists = repository.observeGroups().first().any { it.name.equals(shared.name, ignoreCase = true) }
-        return if (exists) GroupLinkResult.AlreadyExists(shared.name) else GroupLinkResult.New(shared)
-    }
 }

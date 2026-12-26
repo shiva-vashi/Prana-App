@@ -1,0 +1,225 @@
+{
+  "format": "prana-backup",
+  "version": 12,
+  "createdAt": 1798286400000,
+  "counts": [
+    {
+      "id": 1,
+      "title": "Test Gayatri",
+      "done": 216,
+      "goal": null,
+      "startedAt": 1796104800000,
+      "view": null,
+      "sound": null,
+      "haptics": null,
+      "completedAt": null
+    },
+    {
+      "id": 2,
+      "title": "Test Hanuman",
+      "done": 54,
+      "goal": 1008,
+      "startedAt": 1796191200000,
+      "view": "CLASSIC",
+      "sound": null,
+      "haptics": null,
+      "completedAt": null
+    },
+    {
+      "id": 3,
+      "title": "Test Finished",
+      "done": 108,
+      "goal": 108,
+      "startedAt": 1796277600000,
+      "view": null,
+      "sound": null,
+      "haptics": null,
+      "completedAt": 1796364000000
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Test Family",
+      "description": "For the smoke test",
+      "target": 1000,
+      "targetDate": "2099-12-31",
+      "createdAt": 1796104800000
+    }
+  ],
+  "members": [
+    {
+      "groupId": 1,
+      "countId": 1
+    },
+    {
+      "groupId": 1,
+      "countId": 2
+    }
+  ],
+  "daily": [
+    {
+      "countId": 1,
+      "day": "2026-12-01",
+      "amount": 108
+    },
+    {
+      "countId": 1,
+      "day": "2026-12-02",
+      "amount": 108
+    },
+    {
+      "countId": 2,
+      "day": "2026-12-02",
+      "amount": 54
+    },
+    {
+      "countId": 3,
+      "day": "2026-12-03",
+      "amount": 108
+    }
+  ],
+  "settings": {
+    "defaultView": "BIG_PLUS",
+    "sound": false,
+    "haptics": true,
+    "sortField": "TITLE",
+    "sortDescending": false,
+    "theme": "SYSTEM",
+    "keepScreenOn": true,
+    "showShortcuts": true,
+    "showEyesClosed": true
+  },
+  "vows": [
+    {
+      "id": 3,
+      "name": "Test Verses",
+      "intention": "",
+      "actions": [
+        "verses"
+      ],
+      "lengthDays": 30,
+      "startDay": "2099-01-01",
+      "restartOnMiss": false,
+      "status": "ACTIVE",
+      "closedDay": null,
+      "keptDays": 0,
+      "missedDays": 0,
+      "done": [],
+      "rhythm": "ONCE",
+      "weekdays": [],
+      "monthDay": null,
+      "target": 700,
+      "countsJapa": false,
+      "amounts": []
+    },
+    {
+      "id": 2,
+      "name": "Test Weekly",
+      "intention": "For steadiness",
+      "actions": [
+        "Light the lamp",
+        "Read one shloka"
+      ],
+      "lengthDays": 12,
+      "startDay": "2099-01-01",
+      "restartOnMiss": false,
+      "status": "ACTIVE",
+      "closedDay": null,
+      "keptDays": 0,
+      "missedDays": 0,
+      "done": [],
+      "rhythm": "WEEKLY",
+      "weekdays": [
+        1,
+        4
+      ],
+      "monthDay": null,
+      "target": null,
+      "countsJapa": false,
+      "amounts": []
+    },
+    {
+      "id": 1,
+      "name": "Test Kept",
+      "intention": "For peace",
+      "actions": [
+        "Light the lamp"
+      ],
+      "lengthDays": 3,
+      "startDay": "2026-12-01",
+      "restartOnMiss": false,
+      "status": "COMPLETED",
+      "closedDay": "2026-12-04",
+      "keptDays": 3,
+      "missedDays": 0,
+      "done": [
+        {
+          "day": "2026-12-01",
+          "actions": [
+            0
+          ]
+        },
+        {
+          "day": "2026-12-02",
+          "actions": [
+            0
+          ]
+        },
+        {
+          "day": "2026-12-03",
+          "actions": [
+            0
+          ]
+        }
+      ],
+      "rhythm": "DAILY",
+      "weekdays": [],
+      "monthDay": null,
+      "target": null,
+      "countsJapa": false,
+      "amounts": []
+    }
+  ],
+  "lotusCarried": 500,
+  "lotusAdded": 100,
+  "silence": [
+    {
+      "id": 1,
+      "startedAt": 1796450400000,
+      "day": "2026-12-05",
+      "plannedSeconds": 300,
+      "actualSeconds": 300,
+      "thoughts": 2,
+      "attempts": 1,
+      "note": "Test sitting",
+      "taps": [
+        60,
+        120
+      ]
+    }
+  ],
+  "breath": {
+    "pattern": "BOX",
+    "boxSeconds": 6,
+    "omSeconds": 21,
+    "minutes": 5.0
+  },
+  "lastCountedId": 2,
+  "shortcuts": [
+    "japa.last",
+    "sankalpa:2",
+    "silence.insights",
+    "reminders"
+  ],
+  "widgets": [
+    {
+      "sections": [
+        "LOTUS",
+        "SANKALPA"
+      ],
+      "homeShortcuts": true,
+      "homeShortcutsAt": 1
+    }
+  ]
+}

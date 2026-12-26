@@ -48,8 +48,15 @@ workflow copies a version's section into its release notes.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
+- Testing: the smoke test takes the permission for exact alarms away for `Reminders` and puts it back at the end. The part
+  failed on an emulator where it was allowed.
+- Testing: the smoke test has a new part, `Backups`, that restores two files kept in the repository: one with test data of
+  every kind, and one that clears it. It no longer saves the emulator's own app data and puts it back.
+- Testing: the smoke test ends with when it started and ended, and how long it took.
 - **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
   five new pictures: all of them, the form, how often, a number to reach, and the history.
+- Google Play: the store text says that a sankalpa can be weekly, monthly, by a date or a number to reach, in all three
+  languages.
 
 ### Fixed
 - Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
@@ -65,6 +72,8 @@ workflow copies a version's section into its release notes.
   of the minute, and the app could open on Home, without a button to stop it.
 - A count that reached its goal locks however you leave its counter. Back on a group's page, or on Home from a shortcut
   or the widget, it stayed open until the Japa list was shown.
+- A sankalpa that counts japa no longer shows its total doubled for a moment when it is completed or ended. A change to a
+  sankalpa could be read half made, because its tables were read one by one.
 - A group link is read also with punctuation right after it, such as a full stop or a bracket. It was refused, or lost
   its target date.
 

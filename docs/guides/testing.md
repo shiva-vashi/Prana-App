@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # Testing guide
@@ -52,6 +52,7 @@ through it and checks the texts on screen after each step. It talks only to the 
 
 | Part | Covers |
 | --- | --- |
+| `Backups` | The two files in `smoke/backups/`: `test-data.json` has data of every kind, and `empty.json` clears it all again |
 | `Core` | Home, the Japa list, its row and sort menus, the counter, malas, a number of eight digits, Insights, reset with Undo, Undo going away by itself, screen kept on, eyes-closed counting and that locking the phone ends it, hiding its button, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
 | `Links` | A group from a shared link, asked for once also when the app is reopened from Recents, also with a full stop after it, its percentage in Insights, reaching its target, a count that locks once its counter is left for the group's page |
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |
@@ -70,16 +71,22 @@ an alarm at the chosen time, aren't checked at all.
 ### What to know
 
 - **A fresh emulator every time:** the script closes `prana_pixel` if it is running and starts it with `-no-snapshot-load`,
-  because one that has run for a while gets slow and steps then fail for no reason. The app's data stays.
-- **Your data is safe:** the script puts the app's data aside and back, also after a failure or Ctrl+C. If a run was killed,
-  the next one puts it back; until then the app holds test data, and what you add to it is lost.
+  because one that has run for a while gets slow and steps then fail for no reason.
+- **The debug app's data on the emulator is cleared** and not put back. For something to look at, restore `test-data.json`
+  in the app.
+- **The backup files** in `deployments/emulator/smoke/backups/` must have everything a backup can hold. When the format
+  changes, `SmokeBackupsTest` fails until both are updated. Reminders aren't in backups; each part clears them itself.
 - **Animations** are off during a run. A killed run leaves them off: check them in Developer options.
 - **Widget** needs the debug app's widget on the launcher's first page. Add it by hand once.
-- **Backup** steps need Android's file picker to show Downloads. It opens in the folder last used.
+- **Backups:** these steps need Android's file picker to show Downloads. It opens in the folder last used.
 - **Reminders** briefly run adb as root. That works on the `google_apis` image the setup scripts install, not on a Play Store image.
+  The `Reminders` part takes the "Alarms & reminders" permission away, so the note about late reminders shows, and puts it back at
+  the end. A killed run leaves it off: `adb -s emulator-5554 shell appops set --uid com.shivavashi.prana.dev SCHEDULE_EXACT_ALARM default`.
 - **Slow steps** usually mean a busy computer: run nothing heavy beside the test. On a slow emulator a Back right after a dialog closed can have no effect.
 - **A failure** lists the missing texts and what is on screen, saves a screenshot to `deployments/emulator/out/` (gitignored),
   skips the rest and exits 1. The crash log must be empty at the end.
+- **How long it took:** the last lines have the start, the end and the duration, with the emulator's start and the build, also
+  after a failed step. A run that can't start, such as when the build fails, or that is stopped with Ctrl+C has none.
 
 ### Adding a step
 

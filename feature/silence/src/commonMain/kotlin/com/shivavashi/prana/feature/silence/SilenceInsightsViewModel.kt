@@ -5,13 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilencePoint
 import com.shivavashi.prana.domain.usecase.SilenceRange
 import com.shivavashi.prana.domain.usecase.SilenceStats
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.domain.usecase.silencePoints
 import com.shivavashi.prana.domain.usecase.silenceStats
 import com.shivavashi.prana.model.SilenceSession
@@ -41,12 +39,7 @@ sealed interface SilenceInsightsIntent {
     data object DismissError : SilenceInsightsIntent
 }
 
-class SilenceInsightsViewModel(
-    observe: ObserveSilenceUseCase,
-    private val save: SaveSilenceUseCase,
-    private val delete: DeleteSilenceUseCase,
-    currentDay: CurrentDay,
-) : ViewModel() {
+class SilenceInsightsViewModel(private val silences: SilenceUseCases, currentDay: CurrentDay) : ViewModel() {
 
     private data class Local(
         val metric: SilenceMetric = SilenceMetric.THOUGHTS,
@@ -56,7 +49,11 @@ class SilenceInsightsViewModel(
 
     private val local = MutableStateFlow(Local())
 
-    val state: StateFlow<SilenceInsightsState> = combine(observe(), local, currentDay.day) { sessions, local, today ->
+    val state: StateFlow<SilenceInsightsState> = combine(silences.observe(), local, currentDay.day) {
+            sessions,
+            local,
+            today,
+        ->
         SilenceInsightsState(
             metric = local.metric,
             range = local.range,
@@ -75,9 +72,9 @@ class SilenceInsightsViewModel(
             is SilenceInsightsIntent.Edit -> {
                 val thoughts = intent.form.thoughts ?: return
                 val attempts = intent.form.attempts ?: return
-                write { save(intent.id, thoughts, attempts, intent.form.note) }
+                write { silences.save(intent.id, thoughts, attempts, intent.form.note) }
             }
-            is SilenceInsightsIntent.Delete -> write { delete(intent.id) }
+            is SilenceInsightsIntent.Delete -> write { silences.delete(intent.id) }
             SilenceInsightsIntent.DismissError -> local.update { it.copy(hasError = false) }
         }
     }

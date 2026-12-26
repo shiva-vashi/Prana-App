@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # Architecture
@@ -252,6 +252,8 @@ C4Component
     one that was asked for is finished even if its page is closed.
   - `observeList`, `observeOne` and `guarded` turn queries into flows. A failed read is logged and tried again after 1 to 30
     seconds. Nothing is emitted meanwhile, because an empty list would look like lost data.
+  - `observeAll` follows several tables and reads them again together. The read runs in one transaction, as `readVows` does,
+    so a change to more than one of them is never seen half made.
 - Because such a flow can make `first()` wait, a save that depends on one needs a time limit.
 - Settings are changed with a function, `update { it.copy(sound = false) }`, so quick changes can't undo each other.
 - A saved enum name that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.

@@ -16,9 +16,10 @@ data class CountDetail(
 )
 
 class ObserveCountDetailUseCase(
-    private val count: ObserveCountUseCase,
+    private val counts: CountsUseCases,
     private val settings: ObserveCounterSettingsUseCase,
     private val groups: ObserveGroupProgressUseCase,
 ) {
-    operator fun invoke(countId: Long): Flow<CountDetail> = combine(count(countId), settings(), groups(), ::CountDetail)
+    operator fun invoke(countId: Long): Flow<CountDetail> =
+        combine(counts.observe(countId), settings(), groups(), ::CountDetail)
 }

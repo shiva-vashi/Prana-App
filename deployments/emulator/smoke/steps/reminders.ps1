@@ -3,6 +3,8 @@
 $everyError = 'Choose from 10 minutes to 12 hours.'
 $reminders = @(
     $allow
+    # Before the start, because Android closes the app when this changes.
+    @{ Name = 'Take exact alarms away'; Do = 'run'; Arg = { Disable-ExactAlarms } }
     $start
     @{ Name = 'More screen'; Do = 'tap'; Arg = 'More'; Expect = '=Reminders' }
     @{ Name = 'Reminders, none yet'; Do = 'tap'; Arg = 'Reminders'; Expect = '=Add a reminder', 'Get a gentle reminder'; Absent = '=Remove', 'a little late' }

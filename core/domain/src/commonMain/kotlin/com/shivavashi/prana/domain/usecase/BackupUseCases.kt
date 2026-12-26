@@ -5,14 +5,12 @@ import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 
-class CreateBackupUseCase(private val repository: BackupRepository) {
-    suspend operator fun invoke(): Outcome<ByteArray> = repository.export()
-}
+/** Backing everything up, and restoring it. */
+class BackupUseCases(private val repository: BackupRepository) {
 
-class ReadBackupUseCase(private val repository: BackupRepository) {
-    suspend operator fun invoke(bytes: ByteArray): BackupReadResult = repository.read(bytes)
-}
+    suspend fun create(): Outcome<ByteArray> = repository.export()
 
-class RestoreBackupUseCase(private val repository: BackupRepository) {
-    suspend operator fun invoke(data: BackupData): Outcome<Unit> = repository.restore(data)
+    suspend fun read(bytes: ByteArray): BackupReadResult = repository.read(bytes)
+
+    suspend fun restore(data: BackupData): Outcome<Unit> = repository.restore(data)
 }
