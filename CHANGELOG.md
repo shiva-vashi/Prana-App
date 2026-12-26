@@ -48,6 +48,8 @@ workflow copies a version's section into its release notes.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
+- Testing: the smoke test takes the permission for exact alarms away for `Reminders` and puts it back at the end. The part
+  failed on an emulator where it was allowed.
 - **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
   five new pictures: all of them, the form, how often, a number to reach, and the history.
 - Google Play: the store text says that a sankalpa can be weekly, monthly, by a date or a number to reach, in all three

@@ -145,6 +145,7 @@ $script:backupFile = $null
 $script:madeFiles = @()
 $script:isRoot = $false
 $script:widgetBefore = $null
+$script:exactBefore = $null
 # Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
 $null = Get-Nodes
 Save-AppData
@@ -192,6 +193,8 @@ try {
     foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
     try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
     Restore-Animations
+    # Before the app's data, which sets the reminders' alarms again.
+    Restore-ExactAlarms
     Restore-AppData
     Exit-Root
     Stop-Reader

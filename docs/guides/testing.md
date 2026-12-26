@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # Testing guide
@@ -77,6 +77,8 @@ an alarm at the chosen time, aren't checked at all.
 - **Widget** needs the debug app's widget on the launcher's first page. Add it by hand once.
 - **Backup** steps need Android's file picker to show Downloads. It opens in the folder last used.
 - **Reminders** briefly run adb as root. That works on the `google_apis` image the setup scripts install, not on a Play Store image.
+  The `Reminders` part takes the "Alarms & reminders" permission away, so the note about late reminders shows, and puts it back at
+  the end. A killed run leaves it off: `adb -s emulator-5554 shell appops set --uid com.shivavashi.prana.dev SCHEDULE_EXACT_ALARM default`.
 - **Slow steps** usually mean a busy computer: run nothing heavy beside the test. On a slow emulator a Back right after a dialog closed can have no effect.
 - **A failure** lists the missing texts and what is on screen, saves a screenshot to `deployments/emulator/out/` (gitignored),
   skips the rest and exits 1. The crash log must be empty at the end.
