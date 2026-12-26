@@ -1,16 +1,11 @@
 package com.shivavashi.prana.feature.silence
 
 import androidx.lifecycle.SavedStateHandle
-import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
 import com.shivavashi.prana.domain.usecase.SilenceMetric
 import com.shivavashi.prana.domain.usecase.SilenceRange
-import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
 import com.shivavashi.prana.testing.FakeClock
@@ -34,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -53,17 +49,16 @@ class SilenceViewModelsTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
+    private fun TestScope.silenceUseCases(clock: Clock = testClock()) = SilenceUseCases(repository, { today }, clock)
+
     private fun TestScope.viewModel(
         isWatched: Boolean = true,
         saved: SavedStateHandle = SavedStateHandle(),
     ): SilenceViewModel {
         val clock = testClock()
         val vm = SilenceViewModel(
-            ObserveSilenceUseCase(repository),
+            silenceUseCases(clock),
             ObserveCounterSettingsUseCase(settings),
-            StartSilenceUseCase(repository, { today }, clock),
-            CountThoughtUseCase(repository, clock),
-            EndSilenceUseCase(repository, clock),
             alarm,
             clock,
             saved,
@@ -75,9 +70,7 @@ class SilenceViewModelsTest {
 
     private fun TestScope.formViewModel(saved: SavedStateHandle = SavedStateHandle()): SilenceFormViewModel {
         val vm = SilenceFormViewModel(
-            ObserveSilenceUseCase(repository),
-            SaveSilenceUseCase(repository),
-            DeleteSilenceUseCase(repository),
+            silenceUseCases(),
             saved,
         )
         backgroundScope.launch { vm.state.collect {} }
@@ -336,9 +329,7 @@ class SilenceViewModelsTest {
         repository.end(1, 600)
         repository.save(1, 4, 2, "")
         val vm = SilenceInsightsViewModel(
-            ObserveSilenceUseCase(repository),
-            SaveSilenceUseCase(repository),
-            DeleteSilenceUseCase(repository),
+            silenceUseCases(),
             CurrentDay(FakeClock(today)) { TimeZone.UTC },
         )
         backgroundScope.launch { vm.state.collect {} }

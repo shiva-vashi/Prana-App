@@ -4,8 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
@@ -77,11 +77,8 @@ sealed interface NewVowIntent {
 }
 
 /** Making a vow. What was typed comes back after the system closed the app. */
-class NewVowViewModel(
-    private val create: CreateVowUseCase,
-    currentDay: CurrentDay,
-    private val saved: SavedStateHandle,
-) : ViewModel() {
+class NewVowViewModel(private val vows: VowUseCases, currentDay: CurrentDay, private val saved: SavedStateHandle) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(saved.get<String>(FORM)?.let(Json::decodeFromString) ?: NewVowState())
     val state: StateFlow<NewVowState> = _state.asStateFlow()
@@ -131,7 +128,7 @@ class NewVowViewModel(
         val vow = now.takeIf { it.canBegin(today.value) }?.toVow(today.value) ?: return
         _state.update { it.copy(isSaving = true, hasError = false) }
         viewModelScope.launch {
-            val isSaved = create(vow) is Outcome.Success
+            val isSaved = vows.create(vow) is Outcome.Success
             _state.update { it.copy(isSaving = false, isSaved = isSaved, hasError = !isSaved) }
         }
     }

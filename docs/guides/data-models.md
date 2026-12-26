@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # Data models
@@ -174,7 +174,7 @@ The names of `Shortcut` can never change, because backup files hold them.
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
 | A closed vow never changes | `closeVow`, `tick`, `untick` and `setAmount` change only a vow with status `ACTIVE`; only `restore` (Undo) puts one back as it was |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
-| Taps count only during a silence | `addTap` changes only a session that is still running, `CountThoughtUseCase` stops at 9,999 |
+| Taps count only during a silence | `addTap` changes only a session that is still running, `SilenceUseCases.countThought` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |
 | One settings row | `upsertSettings` writes `id = 0` |
 

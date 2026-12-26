@@ -5,13 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
-import com.shivavashi.prana.domain.usecase.EndVowUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
-import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
-import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowProgress
 import com.shivavashi.prana.model.VowStatus
@@ -64,22 +58,13 @@ sealed interface SankalpaIntent {
     data object DismissError : SankalpaIntent
 }
 
-class SankalpaViewModel(
-    private val observe: ObserveVowsUseCase,
-    private val setDone: SetVowActionDoneUseCase,
-    private val setAmount: SetVowAmountUseCase,
-    private val settle: SettleVowsUseCase,
-    private val end: EndVowUseCase,
-    private val delete: DeleteVowUseCase,
-    private val restore: RestoreVowUseCase,
-    private val currentDay: CurrentDay,
-) : ViewModel() {
+class SankalpaViewModel(private val vows: VowUseCases, private val currentDay: CurrentDay) : ViewModel() {
 
     private val hasError = MutableStateFlow(false)
     private val undo = MutableStateFlow<VowUndo?>(null)
 
     val state: StateFlow<SankalpaState> = combine(
-        observe(),
+        vows.observe(),
         currentDay.day,
         undo,
         hasError,
@@ -96,13 +81,13 @@ class SankalpaViewModel(
 
     fun onIntent(intent: SankalpaIntent) {
         when (intent) {
-            SankalpaIntent.Shown -> viewModelScope.launch { settle() }
+            SankalpaIntent.Shown -> viewModelScope.launch { vows.settle() }
             is SankalpaIntent.SetDone -> write {
-                setDone(intent.vow, intent.day, intent.position, intent.isDone)
+                vows.setActionDone(intent.vow, intent.day, intent.position, intent.isDone)
             }
-            is SankalpaIntent.SetAmount -> write { setAmount(intent.vow, intent.day, intent.amount) }
-            is SankalpaIntent.End -> close(intent.vowId, isRemoved = false) { end(it) }
-            is SankalpaIntent.Remove -> close(intent.vowId, isRemoved = true) { delete(it.id) }
+            is SankalpaIntent.SetAmount -> write { vows.setAmount(intent.vow, intent.day, intent.amount) }
+            is SankalpaIntent.End -> close(intent.vowId, isRemoved = false) { vows.end(it) }
+            is SankalpaIntent.Remove -> close(intent.vowId, isRemoved = true) { vows.delete(it.id) }
             SankalpaIntent.Undo -> bringBack()
             SankalpaIntent.ClearUndo -> undo.value = null
             SankalpaIntent.DismissError -> hasError.value = false
@@ -111,7 +96,7 @@ class SankalpaViewModel(
 
     /** Ends or removes the vow with [action], and keeps how it was for Undo. A second tap finds nothing to do. */
     private fun close(vowId: Long, isRemoved: Boolean, action: suspend (Vow) -> Outcome<Unit>) = write {
-        val before = observe().first().find { it.id == vowId && it.canBeEnded() != isRemoved }
+        val before = vows.observe().first().find { it.id == vowId && it.canBeEnded() != isRemoved }
             ?: return@write Outcome.Success(Unit)
         action(before).also { if (it is Outcome.Success) undo.value = VowUndo(before, isRemoved) }
     }
@@ -121,7 +106,7 @@ class SankalpaViewModel(
     private fun bringBack() {
         val before = undo.value?.before ?: return
         undo.value = null
-        write { restore(before) }
+        write { vows.restore(before) }
     }
 
     private fun write(block: suspend () -> Outcome<Unit>) {

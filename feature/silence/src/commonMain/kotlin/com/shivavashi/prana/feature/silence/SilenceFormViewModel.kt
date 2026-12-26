@@ -5,9 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
-import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.model.SilenceSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,12 +30,7 @@ sealed interface SilenceFormIntent {
 }
 
 /** The form that closes a sitting. What was typed comes back after the system closed the app. */
-class SilenceFormViewModel(
-    observe: ObserveSilenceUseCase,
-    private val save: SaveSilenceUseCase,
-    private val delete: DeleteSilenceUseCase,
-    private val saved: SavedStateHandle,
-) : ViewModel() {
+class SilenceFormViewModel(private val silences: SilenceUseCases, private val saved: SavedStateHandle) : ViewModel() {
 
     /** What isn't stored. */
     private data class Local(
@@ -48,7 +41,7 @@ class SilenceFormViewModel(
 
     private val local = MutableStateFlow(Local(form = saved.get<String>(FORM)?.let(Json::decodeFromString)))
 
-    val state: StateFlow<SilenceFormState> = combine(observe(), local) { sessions, local ->
+    val state: StateFlow<SilenceFormState> = combine(silences.observe(), local) { sessions, local ->
         val ended = sessions.firstOrNull { !it.isSaved && !it.isRunning }
         SilenceFormState(
             session = ended,
@@ -62,7 +55,7 @@ class SilenceFormViewModel(
         when (intent) {
             is SilenceFormIntent.Change -> change(intent.form)
             SilenceFormIntent.Save -> saveForm(now)
-            SilenceFormIntent.Discard -> now.session?.let { close { delete(it.id) } }
+            SilenceFormIntent.Discard -> now.session?.let { close { silences.delete(it.id) } }
             SilenceFormIntent.DismissError -> local.update { it.copy(hasError = false) }
         }
     }
@@ -77,7 +70,7 @@ class SilenceFormViewModel(
         val thoughts = now.form.thoughts
         val attempts = now.form.attempts
         if (session == null || thoughts == null || attempts == null) return
-        close { save(session.id, thoughts, attempts, now.form.note) }
+        close { silences.save(session.id, thoughts, attempts, now.form.note) }
     }
 
     /** Once [write] is done, clears the form, so that the next sitting doesn't start with it. */

@@ -1,16 +1,9 @@
 package com.shivavashi.prana.feature.sankalpa
 
 import androidx.lifecycle.SavedStateHandle
-import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
-import com.shivavashi.prana.domain.usecase.EndVowUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
-import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
-import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
@@ -60,19 +53,8 @@ class SankalpaViewModelsTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun CoroutineScope.listViewModel(): SankalpaViewModel {
-        val observe = ObserveVowsUseCase(vows)
-        return SankalpaViewModel(
-            observe,
-            SetVowActionDoneUseCase(vows, today),
-            SetVowAmountUseCase(vows, today),
-            SettleVowsUseCase(observe, vows, today),
-            EndVowUseCase(vows, today),
-            DeleteVowUseCase(vows),
-            RestoreVowUseCase(vows),
-            currentDay,
-        ).also { it.state.launchIn(this) }
-    }
+    private fun CoroutineScope.listViewModel() =
+        SankalpaViewModel(VowUseCases(vows, today), currentDay).also { it.state.launchIn(this) }
 
     /** That many days later the user returns to the app. */
     private fun TestScope.returnAfter(days: Int) {
@@ -81,7 +63,7 @@ class SankalpaViewModelsTest {
     }
 
     private fun newVowViewModel(saved: SavedStateHandle = SavedStateHandle()) =
-        NewVowViewModel(CreateVowUseCase(vows), currentDay, saved)
+        NewVowViewModel(VowUseCases(vows, today), currentDay, saved)
 
     private fun NewVowViewModel.canBegin() = state.value.canBegin(today.value)
 

@@ -1,9 +1,9 @@
 package com.shivavashi.prana.feature.counter
 
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
-import com.shivavashi.prana.domain.usecase.ObserveLastCountUseCase
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
 import com.shivavashi.prana.model.GroupInput
@@ -26,7 +26,7 @@ class JapaShortcutsTest {
     private val day = CurrentDay(FakeClock(LocalDate(2026, 12, 23))) { TimeZone.UTC }
     private val source = JapaShortcuts(
         ObserveCountListUseCase(counts, groups, FakeSettingsRepository(), day),
-        ObserveLastCountUseCase(counts),
+        CountsUseCases(counts),
     )
 
     private suspend fun offered() = source.observe().first()

@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 class CountsUseCasesTest {
 
     private val repository = FakeCountsRepository()
+    private val counts = CountsUseCases(repository)
     private val groups = FakeGroupsRepository(repository)
     private val settings = FakeSettingsRepository()
     private val observe = ObserveCountListUseCase(
@@ -28,10 +29,9 @@ class CountsUseCasesTest {
     )
 
     private suspend fun seed() {
-        val create = CreateCountUseCase(repository)
-        create("gayatri", null) // id 1, done 5
-        create("Om Namah Shivaya", 108) // id 2, done 50
-        create("Hanuman", null) // id 3, done 1
+        counts.create("gayatri", null) // id 1, done 5
+        counts.create("Om Namah Shivaya", 108) // id 2, done 50
+        counts.create("Hanuman", null) // id 3, done 1
         repository.setDone(1, 5)
         repository.setDone(2, 50)
         repository.setDone(3, 1)
@@ -62,7 +62,7 @@ class CountsUseCasesTest {
 
     @Test
     fun createTrimsTitleAndDropsNonPositiveGoal() = runTest {
-        CreateCountUseCase(repository).invoke("  Japa  ", 0)
+        counts.create("  Japa  ", 0)
         val count = repository.counts.single()
         assertEquals("Japa", count.title)
         assertEquals(null, count.goal)
@@ -70,8 +70,8 @@ class CountsUseCasesTest {
 
     @Test
     fun countSettingsDropANonPositiveGoalAndKeepTheRest() = runTest {
-        CreateCountUseCase(repository).invoke("Japa", 108)
-        UpdateCountSettingsUseCase(repository).invoke(1, CountSettings(0, CounterViewMode.CLASSIC, true, false))
+        counts.create("Japa", 108)
+        counts.updateSettings(1, CountSettings(0, CounterViewMode.CLASSIC, true, false))
         val count = repository.counts.single()
         assertEquals(
             CountSettings(null, CounterViewMode.CLASSIC, true, false),

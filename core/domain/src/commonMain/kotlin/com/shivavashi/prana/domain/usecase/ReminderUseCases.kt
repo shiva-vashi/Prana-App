@@ -33,7 +33,7 @@ data class ReminderItem(val reminder: Reminder, val vow: Vow?, private val progr
 
 class ObserveRemindersUseCase(
     private val reminders: ReminderRepository,
-    private val vows: ObserveVowsUseCase,
+    private val vows: VowUseCases,
     private val currentDay: CurrentDay,
     private val today: TodayProvider,
 ) {
@@ -42,7 +42,7 @@ class ObserveRemindersUseCase(
      * also read in the background, where [CurrentDay] stands still.
      */
     operator fun invoke(): Flow<List<ReminderItem>> =
-        combine(reminders.observe(), vows(), currentDay.day) { list, all, _ -> items(list, all) }
+        combine(reminders.observe(), vows.observe(), currentDay.day) { list, all, _ -> items(list, all) }
 
     private fun items(list: List<Reminder>, all: List<Vow>) = list.map { reminder ->
         val vow = all.find { it.id == reminder.vowId && it.status == VowStatus.ACTIVE }

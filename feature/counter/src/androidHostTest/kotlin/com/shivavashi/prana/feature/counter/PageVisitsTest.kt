@@ -2,7 +2,7 @@ package com.shivavashi.prana.feature.counter
 
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.repository.SettingsRepository
-import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.Undoable
@@ -146,7 +146,7 @@ class PageVisitsTest {
         vm.onIntent(CounterIntent.OpenEyesClosed)
         leave(visit)
         open(vm.state).also { assertTrue(vm.state.value.isEyesClosed) }.let { leave(it) }
-        CompleteReachedCountsUseCase(repository)()
+        CountsUseCases(repository).completeReached()
         open(vm.state)
         assertFalse(vm.state.value.isEyesClosed)
     }

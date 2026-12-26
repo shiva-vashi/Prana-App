@@ -1,6 +1,6 @@
 ---
 title: How it works
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # How it works
@@ -17,14 +17,14 @@ sequenceDiagram
     actor User
     participant UI as CounterScreen
     participant VM as CounterViewModel
-    participant UC as AdjustCountUseCase
+    participant UC as CountsUseCases
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
     User->>UI: Tap (or a gesture with eyes closed)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
-    VM->>UC: invoke(id, +1)
+    VM->>UC: adjust(id, 1)
     UC->>Repo: adjust(id, 1)
     Repo->>DB: BEGIN; adjust (only if not completed); add the change to today's daily row; COMMIT
     DB-->>Repo: Query change notifies Flow
@@ -51,7 +51,7 @@ sequenceDiagram
 ## Completing counts
 
 A count with a goal locks once `done >= goal` **and** the user leaves its counter. The pages it can lead back to, which are
-the list, a group's page and Home, run `CompleteReachedCountsUseCase` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
+the list, a group's page and Home, run `CountsUseCases.completeReached` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
 the count's group unlocks it.
 
 ## Group progress
@@ -124,7 +124,7 @@ flowchart TD
   give it a last day before its first.
 - Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days
   that it doesn't ask for, and once a turn is kept.
-- `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
+- `VowUseCases.settle` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
   `COMPLETED`, or `ENDED` if no turn was kept, once no missed one can still be ticked. A closed vow never changes again, except by Undo.
 - The page has three tabs. **Today** lists the actions that are due today, those left first, then those that can wait,
   the numbers, and yesterday's actions behind a button. **Sankalpas** has a card per active vow and **History** one per closed vow; tapping a
@@ -242,7 +242,7 @@ flowchart TD
     C --> C2[AppNavHost opens the Japa list]
     C2 --> D[CountListHost consumes it]
     B -- Pasted in New group dialog --> E[Dialog reads text]
-    D --> F[OpenGroupLink intent → ReadGroupLinkUseCase]
+    D --> F[OpenGroupLink intent → GroupUseCases.readLink]
     F --> G{GroupShare.parse valid? name + target in range}
     G -- No --> H([Notice: That link isn't a Prana group])
     G -- Yes --> K{Group with same name exists?}

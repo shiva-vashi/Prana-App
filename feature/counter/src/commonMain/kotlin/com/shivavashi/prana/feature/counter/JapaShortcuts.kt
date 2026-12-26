@@ -4,8 +4,8 @@ import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.shortcut.AppShortcut
 import com.shivavashi.prana.designsystem.shortcut.ShortcutName
 import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
-import com.shivavashi.prana.domain.usecase.ObserveLastCountUseCase
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.list_title
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_all_counts
@@ -23,13 +23,13 @@ import kotlinx.coroutines.flow.combine
 import org.jetbrains.compose.resources.StringResource
 
 /** The last count, the list, and the user's own counts and groups with their insights, for Home. */
-class JapaShortcuts(private val overview: ObserveCountListUseCase, private val lastCount: ObserveLastCountUseCase) :
+class JapaShortcuts(private val overview: ObserveCountListUseCase, private val useCases: CountsUseCases) :
     ShortcutSource {
 
     override val title: StringResource? = Res.string.list_title
     override val order = 1
 
-    override fun observe(): Flow<List<AppShortcut>> = combine(overview(), lastCount()) { overview, last ->
+    override fun observe(): Flow<List<AppShortcut>> = combine(overview(), useCases.observeLast()) { overview, last ->
         val counts = overview.all.filterNot { it.isCompleted }
         val groups = overview.groups.map { it.group }
         buildList {

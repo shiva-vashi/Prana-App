@@ -26,7 +26,7 @@ class SilenceTest {
         override fun now() = this@SilenceTest.now
     }
     private val repository = FakeSilenceRepository()
-    private val end = EndSilenceUseCase(repository, clock)
+    private val useCases = SilenceUseCases(repository, { today }, clock)
 
     private fun saved(daysAgo: Int, thoughts: Int, attempts: Int = 0, minutes: Int = 10) = SilenceSession(
         id = 0,
@@ -38,7 +38,7 @@ class SilenceTest {
         attempts = attempts,
     )
 
-    private suspend fun start() = StartSilenceUseCase(repository, { today }, clock)(600)
+    private suspend fun start() = useCases.start(600)
 
     @Test
     fun end_storesTheTimeReallySat() = runTest {
@@ -52,7 +52,7 @@ class SilenceTest {
             now = startedAt
             start()
             now += sat
-            end(repository.sessions.value.single())
+            useCases.end(repository.sessions.value.single())
             assertEquals(expected, repository.sessions.value.single().actualSeconds, "after $sat")
         }
     }
@@ -74,26 +74,23 @@ class SilenceTest {
 
     @Test
     fun impossibleNumbers_areRefused() = runTest {
-        val start = StartSilenceUseCase(repository, { today }, clock)
-        val save = SaveSilenceUseCase(repository)
-        assertFailsWith<IllegalArgumentException> { start(5) }
-        assertFailsWith<IllegalArgumentException> { start(180 * 60 + 1) }
-        assertFailsWith<IllegalArgumentException> { save(1, -1, 0, "") }
-        assertFailsWith<IllegalArgumentException> { save(1, 0, 10_000, "") }
+        assertFailsWith<IllegalArgumentException> { useCases.start(5) }
+        assertFailsWith<IllegalArgumentException> { useCases.start(180 * 60 + 1) }
+        assertFailsWith<IllegalArgumentException> { useCases.save(1, -1, 0, "") }
+        assertFailsWith<IllegalArgumentException> { useCases.save(1, 0, 10_000, "") }
     }
 
     @Test
     fun aThought_isStoredWithItsMoment() = runTest {
         start()
-        val countThought = CountThoughtUseCase(repository, clock)
         // The clock can be set back or forward meanwhile.
         listOf(0.seconds, 95.seconds, (-5).minutes, 20.minutes).forEach {
             now = startedAt + it
-            countThought(repository.sessions.value.single())
+            useCases.countThought(repository.sessions.value.single())
         }
         assertEquals(listOf(0, 95, 0, 600), repository.sessions.value.single().taps)
         val full = repository.sessions.value.single().copy(taps = List(MAX_SILENCE_COUNT) { 0 })
-        countThought(full)
+        useCases.countThought(full)
         assertEquals(4, repository.sessions.value.single().taps.size)
     }
 
@@ -114,8 +111,8 @@ class SilenceTest {
     @Test
     fun save_trimsTheNote() = runTest {
         start()
-        end(repository.sessions.value.single())
-        SaveSilenceUseCase(repository)(1, 4, 2, "  calm \n")
+        useCases.end(repository.sessions.value.single())
+        useCases.save(1, 4, 2, "  calm \n")
         assertEquals("calm", repository.sessions.value.single().note)
     }
 

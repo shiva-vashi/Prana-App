@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
-import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
-import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
+import com.shivavashi.prana.domain.usecase.BackupUseCases
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
@@ -55,9 +53,7 @@ sealed interface BackupIntent {
 
 /** Back up to a file the user picks, and restore from one after they confirm. */
 class BackupViewModel(
-    private val create: CreateBackupUseCase,
-    private val read: ReadBackupUseCase,
-    private val restore: RestoreBackupUseCase,
+    private val backups: BackupUseCases,
     private val dispatchers: DispatcherProvider,
     private val today: TodayProvider,
 ) : ViewModel() {
@@ -75,7 +71,7 @@ class BackupViewModel(
             BackupIntent.ConfirmRestore -> {
                 val data = _state.value.pending ?: return
                 run {
-                    when (restore(data)) {
+                    when (backups.restore(data)) {
                         is Outcome.Success -> BackupMessage.RESTORED
                         is Outcome.Failure -> BackupMessage.RESTORE_FAILED
                     }
@@ -98,7 +94,7 @@ class BackupViewModel(
     }
 
     private suspend fun save(document: BackupDocument): BackupMessage? {
-        val bytes = when (val outcome = create()) {
+        val bytes = when (val outcome = backups.create()) {
             is Outcome.Success -> outcome.value
             is Outcome.Failure -> return BackupMessage.SAVE_FAILED
         }
@@ -106,7 +102,7 @@ class BackupViewModel(
     }
 
     private suspend fun open(document: BackupDocument): BackupMessage? = onFile(BackupMessage.READ_FAILED) {
-        when (val result = read(document.read(MAX_BACKUP_BYTES))) {
+        when (val result = backups.read(document.read(MAX_BACKUP_BYTES))) {
             is BackupReadResult.Ready -> {
                 _state.update { it.copy(pending = result.data) }
                 null

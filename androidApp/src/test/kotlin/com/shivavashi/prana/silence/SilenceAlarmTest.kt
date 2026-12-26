@@ -16,8 +16,7 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.common.logging.DefaultLogger
 import com.shivavashi.prana.domain.repository.SilenceRepository
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
 import com.shivavashi.prana.feature.widget.IncomingShortcuts
 import com.shivavashi.prana.feature.widget.Shortcut
@@ -69,6 +68,8 @@ class SilenceAlarmTest {
         override fun now() = this@SilenceAlarmTest.now
     }
 
+    private fun silences(from: SilenceRepository) = SilenceUseCases(from, { LocalDate(2026, 12, 22) }, clock)
+
     @Before
     fun setUp() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
@@ -80,9 +81,8 @@ class SilenceAlarmTest {
                 module {
                     single<AppLogger> { DefaultLogger() }
                     single { alarm }
-                    single { ObserveSilenceUseCase(repository) }
                     single<Clock> { clock }
-                    single { EndSilenceUseCase(repository, clock) }
+                    single { silences(repository) }
                 },
             )
         }
@@ -214,7 +214,7 @@ class SilenceAlarmTest {
                 return repository.end(id, actualSeconds)
             }
         }
-        loadKoinModules(module { single { EndSilenceUseCase(watched, clock) } })
+        loadKoinModules(module { single { silences(watched) } })
         sittingThatEndsIn((-20).seconds)
         alarm.ring()
         broadcast(SilenceAlarmReceiver.ACTION_DISMISSED)

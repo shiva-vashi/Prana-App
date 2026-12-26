@@ -9,9 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
-import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
-import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
-import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
+import com.shivavashi.prana.domain.usecase.BackupUseCases
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
@@ -82,9 +80,7 @@ class BackupTest {
             override val main = Dispatchers.Unconfined
         }
         return BackupViewModel(
-            CreateBackupUseCase(repository),
-            ReadBackupUseCase(repository),
-            RestoreBackupUseCase(repository),
+            BackupUseCases(repository),
             dispatchers,
             TodayProvider { LocalDate(2026, 12, 21) },
         )

@@ -6,9 +6,9 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
@@ -109,7 +109,7 @@ sealed interface ReminderIntent {
  */
 class ReminderViewModel(
     private val observe: ObserveRemindersUseCase,
-    observeVows: ObserveVowsUseCase,
+    vows: VowUseCases,
     private val save: SaveReminderUseCase,
     private val delete: DeleteReminderUseCase,
     private val controller: ReminderController,
@@ -120,7 +120,7 @@ class ReminderViewModel(
         ReminderState(skipsKeptDays = controller.skipsKeptDays, limitsRepeats = controller.limitsRepeats),
     )
 
-    val state: StateFlow<ReminderState> = combine(observe(), observeVows(), local) { reminders, vows, local ->
+    val state: StateFlow<ReminderState> = combine(observe(), vows.observe(), local) { reminders, vows, local ->
         local.copy(reminders = reminders, vows = vows.filter { it.status == VowStatus.ACTIVE })
     }.stateIn(viewModelScope, WhilePageIsOpen, local.value)
 
