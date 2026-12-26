@@ -2,7 +2,7 @@
 
 $eyes = 'Counting with eyes closed.'
 $core = @(
-    # The runner has just started the empty app.
+    $start
     @{ Name = 'Home screen'; Do = 'none'; Expect = '=Prana', '=Japa', '=Sankalpa', '=Breathe', '=Lotus', '=More' }
     @{ Name = 'Open Japa'; Do = 'tap'; Arg = 'Japa'; Expect = '=Add', '=Settings' }
     @{ Name = 'List screen'; Do = 'none'; Expect = '=Japa', '=Add', '=Settings', '=More' }

@@ -50,6 +50,9 @@ workflow copies a version's section into its release notes.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
 - Testing: the smoke test takes the permission for exact alarms away for `Reminders` and puts it back at the end. The part
   failed on an emulator where it was allowed.
+- Testing: the smoke test has a new part, `Backups`, that restores two files kept in the repository: one with test data of
+  every kind, and one that clears it. It no longer saves the emulator's own app data and puts it back.
+- Testing: the smoke test ends with when it started and ended, and how long it took.
 - **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
   five new pictures: all of them, the form, how often, a number to reach, and the history.
 - Google Play: the store text says that a sankalpa can be weekly, monthly, by a date or a number to reach, in all three

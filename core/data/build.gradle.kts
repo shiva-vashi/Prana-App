@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// SmokeBackupsTest reads them.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.file("deployments/emulator/smoke/backups"))
+        .withPropertyName("smokeBackups").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 kotlin {
     sourceSets {
         commonMain.dependencies {

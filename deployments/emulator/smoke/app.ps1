@@ -66,32 +66,13 @@ function Open-FromRecents {
 # --- The app's data -----------------------------------------------------------
 # All of it: its database, its settings with the widget's buttons, its files, and a waiting crash report.
 $dataDirs = 'databases shared_prefs files cache/crash'
-$savedData = 'before-smoke.tar'
 function Invoke-AsApp([string]$command) {
     Adb shell "run-as $pkg sh -c '$command'"
     if ($LASTEXITCODE -ne 0) { throw "the app's data: '$command' failed" }
 }
 
-# Puts the emulator's own data aside, inside the app's folder. The archive gets its name only once it is complete.
-function Save-AppData {
-    Adb shell am force-stop $pkg
-    Adb shell "run-as $pkg ls $savedData" *> $null
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "The last run was stopped before it put the app's data back. This run keeps that data and puts it back."
-        return
-    }
-    Invoke-AsApp "mkdir -p $dataDirs && tar cf $savedData.new $dataDirs && mv $savedData.new $savedData"
-}
-
 # As after a new install, so that the steps find what they were written for. Stopping the app also removes its alarms.
 function Clear-AppData {
     Adb shell am force-stop $pkg
-    Invoke-AsApp "test -f $savedData && rm -rf $dataDirs"
-}
-
-function Restore-AppData {
-    Clear-AppData
-    Invoke-AsApp "tar xf $savedData && rm $savedData"
-    # It draws the widget and sets the reminders' alarms again.
-    Open-App
+    Invoke-AsApp "rm -rf $dataDirs"
 }

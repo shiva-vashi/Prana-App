@@ -1,0 +1,47 @@
+{
+  "format": "prana-backup",
+  "version": 12,
+  "createdAt": 1798286400000,
+  "counts": [],
+  "groups": [],
+  "members": [],
+  "daily": [],
+  "settings": {
+    "defaultView": "BIG_PLUS",
+    "sound": true,
+    "haptics": true,
+    "sortField": "STARTED",
+    "sortDescending": true,
+    "theme": "SYSTEM",
+    "keepScreenOn": true,
+    "showShortcuts": true,
+    "showEyesClosed": true
+  },
+  "vows": [],
+  "lotusCarried": 0,
+  "lotusAdded": 0,
+  "silence": [],
+  "breath": {
+    "pattern": "EVEN",
+    "boxSeconds": 4,
+    "omSeconds": 14,
+    "minutes": 3.0
+  },
+  "lastCountedId": null,
+  "shortcuts": [
+    "japa.last",
+    "silence.insights",
+    "reminders"
+  ],
+  "widgets": [
+    {
+      "sections": [
+        "JAPA",
+        "BREATHE",
+        "SILENCE"
+      ],
+      "homeShortcuts": false,
+      "homeShortcutsAt": 0
+    }
+  ]
+}

@@ -9,14 +9,14 @@
   description, back, type text) and then waits for its expected texts, read with
   `uiautomator dump`. A failing step prints the missing texts and saves a
   screenshot to deployments/emulator/out/ (gitignored). After the steps the
-  crash log must be empty.
+  crash log must be empty. The last lines say when the run started and ended, and how long it took.
 
   It always closes the emulator first, if it is running, and starts it again
   without its snapshot (-no-snapshot-load), because a tired one makes steps fail.
 
-  It sets up its own data: it puts the app's data aside, starts every part with
-  an empty app, and puts the data back at the end, also after a failed step or
-  Ctrl+C. If the run was killed, the next one puts it back.
+  It clears the debug app's data on the emulator and doesn't put it back: every
+  part starts with an empty app. The first part, Backups, restores the files in
+  smoke/backups: one with test data of every kind, and an empty one.
 
   The steps come in parts that don't need each other, so -Part can run only the
   ones a change touches.
@@ -42,12 +42,13 @@
 param(
     [switch]$SkipBuild,
     [string]$Avd = 'prana_pixel',
-    [ValidateSet('Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
-    [string[]]$Part = @('Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
+    [ValidateSet('Backups', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
+    [string[]]$Part = @('Backups', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
     [int]$TimeoutSeconds = 8
 )
 
 $ErrorActionPreference = 'Stop'
+$runStarted = Get-Date
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $pkg = 'com.shivavashi.prana.dev'
 $outDir = Join-Path $PSScriptRoot 'out'
@@ -68,6 +69,7 @@ $readerSource = Join-Path $PSScriptRoot 'ScreenReader.java'
 . "$PSScriptRoot\smoke\widget.ps1"
 # shared.ps1 first: the others use what is in it.
 . "$PSScriptRoot\smoke\steps\shared.ps1"
+. "$PSScriptRoot\smoke\steps\backups.ps1"
 . "$PSScriptRoot\smoke\steps\core.ps1"
 . "$PSScriptRoot\smoke\steps\links.ps1"
 . "$PSScriptRoot\smoke\steps\settings.ps1"
@@ -132,7 +134,7 @@ $scalesBefore = @{}
 foreach ($a in $animationScales) { $scalesBefore[$a] = "$(Adb shell settings get global $a)".Trim() }
 
 $parts = [ordered]@{
-    Core = $core; Links = $links; Settings = $settingsPage; Breathe = $breathe; Silence = $silence; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
+    Backups = $backups; Core = $core; Links = $links; Settings = $settingsPage; Breathe = $breathe; Silence = $silence; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
     Shortcuts = $shortcuts; Widget = $widget
 }
 # In the order above, whatever order they were asked for in.
@@ -148,7 +150,6 @@ $script:widgetBefore = $null
 $script:exactBefore = $null
 # Before anything is changed: it fails while something else reads the screen, and then nothing would be put back.
 $null = Get-Nodes
-Save-AppData
 try {
     Clear-AppData
     Set-Animations $false
@@ -193,9 +194,7 @@ try {
     foreach ($file in $script:madeFiles) { Adb shell "rm -f '$file'" }
     try { Restore-WidgetSize } catch { Write-Host "Resize the widget by hand: $($_.Exception.Message)." -ForegroundColor Red }
     Restore-Animations
-    # Before the app's data, which sets the reminders' alarms again.
     Restore-ExactAlarms
-    Restore-AppData
     Exit-Root
     Stop-Reader
 }
@@ -211,7 +210,14 @@ if ($crash) {
 
 if ($failed) {
     Write-Host "$failed check(s) failed." -ForegroundColor Red
-    exit 1
+} else {
+    Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green
 }
-Write-Host "All $($steps.Count) steps passed." -ForegroundColor Green
+
+# --- Summary -----------------------------------------------------------------
+$runEnded = Get-Date
+Write-Host ('Started:  {0:yyyy-MM-dd HH:mm:ss}' -f $runStarted)
+Write-Host ('Ended:    {0:yyyy-MM-dd HH:mm:ss}' -f $runEnded)
+Write-Host ('Duration: {0:hh\:mm\:ss}' -f ($runEnded - $runStarted))
+if ($failed) { exit 1 }
 exit 0
