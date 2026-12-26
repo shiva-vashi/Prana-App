@@ -69,6 +69,8 @@ workflow copies a version's section into its release notes.
   of the minute, and the app could open on Home, without a button to stop it.
 - A count that reached its goal locks however you leave its counter. Back on a group's page, or on Home from a shortcut
   or the widget, it stayed open until the Japa list was shown.
+- A sankalpa that counts japa no longer shows its total doubled for a moment when it is completed or ended. A change to a
+  sankalpa could be read half made, because its tables were read one by one.
 - A group link is read also with punctuation right after it, such as a full stop or a bracket. It was refused, or lost
   its target date.
 

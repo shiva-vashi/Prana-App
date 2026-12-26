@@ -78,7 +78,7 @@ class BackupRepositoryImpl(
             members = groups.selectMembers(::GroupMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
-            vows = savedVows().map { it.withCarriedJapa(daily) },
+            vows = vows.readVows().map { it.withCarriedJapa(daily) },
             // Whatever the days above don't cover, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
@@ -88,16 +88,6 @@ class BackupRepositoryImpl(
             shortcuts = shortcuts.chosen(),
             widgets = widgets.placed().take(MAX_BACKUP_WIDGETS),
         )
-    }
-
-    private fun savedVows(): List<Vow> {
-        val rows = VowRows(
-            vows.selectVows().executeAsList(),
-            vows.selectActions().executeAsList(),
-            vows.selectTicks().executeAsList(),
-            vows.selectAmounts().executeAsList(),
-        )
-        return rows.toVows(rows.firstJapaDay?.let { vows.japaOfDays(it).executeAsList() }.orEmpty())
     }
 
     /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
@@ -122,7 +112,7 @@ class BackupRepositoryImpl(
     }
 
     private fun replaceAll(data: BackupData) = counts.transaction {
-        val before = savedVows().associateBy { it.id }
+        val before = vows.readVows().associateBy { it.id }
         counts.deleteAll()
         counts.deleteAllDaily()
         // The same id can be another count in the file.

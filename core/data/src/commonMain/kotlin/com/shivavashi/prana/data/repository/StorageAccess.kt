@@ -12,8 +12,10 @@ import com.shivavashi.prana.common.logging.AppLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -54,6 +56,10 @@ class StorageAccess(private val dispatchers: DispatcherProvider, private val log
     /** The only row of [query], or null without one, turned into a [T]. */
     fun <R : Any, T> observeOne(query: Query<R>, map: (R?) -> T): Flow<T> =
         guarded(query.asFlow().mapToOneOrNull(dispatchers.io).map { map(it) }.flowOn(dispatchers.default))
+
+    /** What [read] gives, now and after every change to a table that one of [queries] uses. */
+    fun <T> observeAll(queries: List<Query<*>>, read: () -> T): Flow<T> =
+        guarded(queries.map { it.asFlow() }.merge().conflate().map { read() }.flowOn(dispatchers.io))
 
     /**
      * Reads again a little later when [flow] fails. Until that works nothing comes, because an empty list
