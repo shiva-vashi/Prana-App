@@ -28,8 +28,8 @@
   It backs up to a file in Downloads, restores it, tries it again damaged, and
   deletes it.
 
-  The Widget part needs the debug app's widget on the launcher's first page: add
-  it by hand once. Its size is put back at the end.
+  The Widget part adds the debug app's widget to the launcher if it isn't there.
+  Its size is put back at the end.
 
 .PARAMETER Part
   The parts to run; all of them if left out.

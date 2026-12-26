@@ -2,6 +2,8 @@
 
 $widget = @(
     $start
+    @{ Name = 'The widget is on the launcher'; Do = 'run'; Arg = { Add-MissingWidget } }
+    $start
     @{ Name = 'A count for Home'; Do = 'run'; Arg = { Add-CountedCount; $null = Wait-Node $script:counted }; Expect = '=Silence insights', '=Reminders' }
     @{ Name = "The widget's page"; Do = 'run'; Arg = { Open-WidgetSettings }; Expect = '=On the widget', '=Add', "=Home's shortcuts", '=Lotus', '=Cancel' }
     @{ Name = 'Nothing ticked'; Do = 'run'; Arg = { Set-WidgetTicks }; Unchecked = "Home's shortcuts", 'Japa', 'Lotus'; Absent = 'can read them'; Disabled = 'Save' }

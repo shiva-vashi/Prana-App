@@ -77,7 +77,7 @@ an alarm at the chosen time, aren't checked at all.
 - **The backup files** in `deployments/emulator/smoke/backups/` must have everything a backup can hold. When the format
   changes, `SmokeBackupsTest` fails until both are updated. Reminders aren't in backups; each part clears them itself.
 - **Animations** are off during a run. A killed run leaves them off: check them in Developer options.
-- **Widget** needs the debug app's widget on the launcher's first page. Add it by hand once.
+- **Widget** adds the debug app's widget to the launcher if it isn't there. The launcher's first page needs room for it.
 - **Backups:** these steps need Android's file picker to show Downloads. It opens in the folder last used.
 - **Reminders** briefly run adb as root. That works on the `google_apis` image the setup scripts install, not on a Play Store image.
   The `Reminders` part takes the "Alarms & reminders" permission away, so the note about late reminders shows, and puts it back at
