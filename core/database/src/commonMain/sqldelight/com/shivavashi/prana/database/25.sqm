@@ -1,0 +1,6 @@
+-- Migration v25 -> v26: vows can be edited, and keep the results they had before. No vow there was edited.
+ALTER TABLE sankalpaEntity ADD COLUMN pastMarks TEXT NOT NULL DEFAULT '';
+ALTER TABLE sankalpaEntity ADD COLUMN pastMissed INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sankalpaEntity ADD COLUMN resumeDay TEXT;
+ALTER TABLE sankalpaEntity ADD COLUMN earlierKept INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sankalpaEntity ADD COLUMN earlierMissed INTEGER NOT NULL DEFAULT 0;

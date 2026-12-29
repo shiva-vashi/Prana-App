@@ -47,6 +47,9 @@ import com.shivavashi.prana.designsystem.SmallHint
 import com.shivavashi.prana.designsystem.SystemBackHandler
 import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.action_save
+import com.shivavashi.prana.feature.sankalpa.generated.resources.edit_again
+import com.shivavashi.prana.feature.sankalpa.generated.resources.edit_again_number
+import com.shivavashi.prana.feature.sankalpa.generated.resources.edit_number_error
 import com.shivavashi.prana.feature.sankalpa.generated.resources.error_storage
 import com.shivavashi.prana.feature.sankalpa.generated.resources.form_done
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_action
@@ -73,11 +76,12 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_restart_sub_other
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_rhythm_header
 import com.shivavashi.prana.feature.sankalpa.generated.resources.new_weeks
+import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_edit
 import com.shivavashi.prana.feature.sankalpa.generated.resources.sankalpa_new
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** Making a vow: its name, why, what to do, and how often and how long. The last two have a page each. */
+/** Making or editing a vow: its name, why, what to do, and how often and how long. The last two have a page each. */
 @Composable
 fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: () -> Unit, today: LocalDate) {
     var part by rememberSaveable { mutableStateOf<FormPart?>(null) }
@@ -101,7 +105,7 @@ fun MainPage(
     onOpen: (FormPart) -> Unit,
 ) {
     FormPage(
-        title = stringResource(Res.string.sankalpa_new),
+        title = stringResource(if (state.isEditing) Res.string.sankalpa_edit else Res.string.sankalpa_new),
         onBack = onBack,
         scroll = scroll,
         bottom = {
@@ -111,11 +115,13 @@ fun MainPage(
                 enabled = state.canBegin(today),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(SankalpaTags.BEGIN),
             ) {
-                val isToday = state.terms.startDay(today) == today
-                Text(stringResource(if (isToday) Res.string.new_begin else Res.string.action_save))
+                val beginsNow = !state.isEditing && state.startDay(today) == today
+                Text(stringResource(if (beginsNow) Res.string.new_begin else Res.string.action_save))
             }
         },
     ) {
+        // Until the vow is read there is nothing to edit.
+        if (state.isEditing && state.original == null) return@FormPage
         NameField(state, onIntent)
         IntentionField(state, onIntent)
         // A number has no actions.
@@ -131,6 +137,7 @@ fun MainPage(
             summary = rhythmSummary(state, today),
             tag = SankalpaTags.RHYTHM,
         ) { onOpen(FormPart.TERMS) }
+        BeginsAgainHint(state, today)
     }
 }
 
@@ -149,10 +156,19 @@ internal fun TermsPage(state: NewVowState, today: LocalDate, onIntent: (NewVowIn
         val onTerms = { terms: VowTerms -> onIntent(NewVowIntent.ChangeTerms(terms)) }
         val hasLength = state.terms.choice != RhythmChoice.DATE
         RhythmFields(state.terms, onTerms)
-        if (hasLength) LengthChoice(state, onIntent)
-        DayRows(state.terms, today, onTerms)
+        if (hasLength) LengthChoice(state, today, onIntent)
+        DayRows(state.terms, today, onTerms, state.startDay(today), state.original?.total ?: 0)
         if (hasLength) RowGroup({ RestartSwitch(state, onIntent) })
+        BeginsAgainHint(state, today)
     }
+
+/** What happens to the result so far, if saving begins the vow again. */
+@Composable
+fun BeginsAgainHint(state: NewVowState, today: LocalDate) {
+    if (!state.beginsAgain(today)) return
+    val isNumber = state.original?.target != null
+    SmallHint(stringResource(if (isNumber) Res.string.edit_again_number else Res.string.edit_again))
+}
 
 /** A part of the form, which goes back to the rest of it. */
 @Composable
@@ -259,7 +275,7 @@ internal val sentences = KeyboardOptions(capitalization = KeyboardCapitalization
 
 /** Any number of days, weeks or months, with a few one tap away. */
 @Composable
-fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+fun LengthChoice(state: NewVowState, today: LocalDate, onIntent: (NewVowIntent) -> Unit) {
     SectionHeader(stringResource(Res.string.new_length_header))
     val choice = state.terms.choice
     val (each, label) = when (choice) {
@@ -277,10 +293,21 @@ fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
         value = state.length,
         onValueChange = { onIntent(NewVowIntent.ChangeLength(it)) },
         label = stringResource(label),
-        error = stringResource(Res.string.new_number_error, choice.maxLength.toString())
-            .takeIf { state.lengthNumber == null },
+        error = lengthError(state, today),
         modifier = Modifier.testTag(SankalpaTags.LENGTH),
     )
+}
+
+/** A vow under way also has a shortest length. */
+@Composable
+fun lengthError(state: NewVowState, today: LocalDate): String? {
+    val shortest = state.shortestLength(today)
+    val longest = state.terms.choice.maxLength.toString()
+    return when {
+        (state.lengthNumber ?: 0) >= shortest -> null
+        shortest == 1 -> stringResource(Res.string.new_number_error, longest)
+        else -> stringResource(Res.string.edit_number_error, shortest.toString(), longest)
+    }
 }
 
 @Composable

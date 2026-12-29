@@ -50,6 +50,7 @@ import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.feature.reminder.ReminderTags
 import com.shivavashi.prana.feature.sankalpa.SankalpaTags
+import com.shivavashi.prana.feature.sankalpa.navigation.EditVowRoute
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.shortcuts.ShortcutsTags
@@ -269,9 +270,14 @@ class AppNavigationTest {
             AppNavHost(navController)
         }
         waitForIdle()
-        // The last two are only reached through a page that says what they do.
-        val leftOut =
-            setOf(HomeRoute::class, EditShortcutsRoute::class, DeletedCountsRoute::class, CleanupRoute::class)
+        // The last three are only reached through a page that says what they do.
+        val leftOut = setOf(
+            HomeRoute::class,
+            EditShortcutsRoute::class,
+            DeletedCountsRoute::class,
+            CleanupRoute::class,
+            EditVowRoute::class,
+        )
         val pages = navController.graph.map { it.route.orEmpty().substringBefore('?').substringBefore('/') }.toSet()
         val covered = (offered.map { it.route::class } + leftOut).map { it.qualifiedName.orEmpty() }.toSet()
         assertEquals(pages, covered)

@@ -6,11 +6,14 @@ import com.shivavashi.prana.model.MAX_VOW_DAYS
 import com.shivavashi.prana.model.MAX_VOW_MONTHS
 import com.shivavashi.prana.model.MAX_VOW_WEEKS
 import com.shivavashi.prana.model.VOW_LENGTHS
+import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowTarget
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import kotlinx.serialization.Serializable
 
 /** How often, on the new sankalpa page, with the [lengths] that are one tap away. */
@@ -47,15 +50,17 @@ data class VowTerms(
     /** It has a number to reach instead of actions. */
     val isNumber: Boolean get() = choice == RhythmChoice.DATE && hasTarget
 
-    fun startDay(today: LocalDate): LocalDate = firstDay?.takeIf { it > today } ?: today
+    /** The first day, which can only have passed if it is [kept], that of a vow that goes on. */
+    fun startDay(today: LocalDate, kept: LocalDate? = null): LocalDate =
+        firstDay?.takeIf { it > today || it == kept } ?: today
 
     /** The days up to the last one, or null without one. */
     fun daysFrom(start: LocalDate): Int? =
         lastDay?.let { start.daysUntil(it) + 1 }?.takeIf { it in 1..MAX_VOW_DATE_DAYS }
 
     /** The chosen last day has passed, or is before the first or too long after it. */
-    fun isLastDayWrong(today: LocalDate): Boolean =
-        choice == RhythmChoice.DATE && lastDay != null && daysFrom(startDay(today)) == null
+    fun isLastDayWrong(today: LocalDate, start: LocalDate = startDay(today)): Boolean =
+        choice == RhythmChoice.DATE && lastDay != null && (daysFrom(start) == null || lastDay < today)
 
     /** Starts on [day]. A last day that doesn't go with it has to be chosen again. */
     fun startingOn(day: LocalDate, today: LocalDate): VowTerms =
@@ -81,6 +86,28 @@ data class VowTerms(
             ownUnit.isEmpty() -> null
             else -> VowTarget(amount, ownUnit)
         }
+    }
+}
+
+/** The terms as the form has them. */
+internal fun Vow.toTerms(): VowTerms {
+    val terms = VowTerms(firstDay = startDay)
+    return when (val rhythm = rhythm) {
+        VowRhythm.Daily -> terms
+        is VowRhythm.Weekly -> terms.copy(choice = RhythmChoice.WEEK, weekdays = rhythm.days)
+        is VowRhythm.Monthly -> terms.copy(
+            choice = RhythmChoice.MONTH,
+            hasMonthDay = rhythm.day != null,
+            monthDay = rhythm.day?.toString().orEmpty(),
+        )
+        is VowRhythm.Once -> terms.copy(
+            choice = RhythmChoice.DATE,
+            hasTarget = rhythm.target != null,
+            amount = rhythm.target?.amount?.toString().orEmpty(),
+            unit = rhythm.target?.unit.orEmpty(),
+            countsJapa = rhythm.target?.countsJapa == true,
+            lastDay = startDay.plus(length - 1, DateTimeUnit.DAY),
+        )
     }
 }
 

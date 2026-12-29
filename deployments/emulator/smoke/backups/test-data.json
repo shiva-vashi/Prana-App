@@ -1,6 +1,6 @@
 {
   "format": "prana-backup",
-  "version": 13,
+  "version": 14,
   "createdAt": 1798286400000,
   "counts": [
     {
@@ -116,7 +116,8 @@
       "monthDay": null,
       "target": 700,
       "countsJapa": false,
-      "amounts": []
+      "amounts": [],
+      "past": null
     },
     {
       "id": 2,
@@ -142,7 +143,14 @@
       "monthDay": null,
       "target": null,
       "countsJapa": false,
-      "amounts": []
+      "amounts": [],
+      "past": {
+        "marks": "",
+        "missed": 0,
+        "resumeDay": null,
+        "earlierKept": 4,
+        "earlierMissed": 1
+      }
     },
     {
       "id": 1,
@@ -183,7 +191,8 @@
       "monthDay": null,
       "target": null,
       "countsJapa": false,
-      "amounts": []
+      "amounts": [],
+      "past": null
     }
   ],
   "lotusCarried": 473,

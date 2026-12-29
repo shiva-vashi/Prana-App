@@ -8,6 +8,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTarget
@@ -52,6 +53,34 @@ class VowsRepositoryImplTest {
         assertEquals(Outcome.Success(1L), vows.create(vow))
         assertEquals(Outcome.Success(2L), vows.create(vow.copy(intention = "")))
         assertEquals(listOf(vow.copy(id = 2, intention = ""), vow.copy(id = 1)), all())
+    }
+
+    @Test
+    fun update_replacesEveryFieldOfOneActiveVow() = runTest {
+        vows.create(vow)
+        vows.create(vow)
+        vows.setDone(1, today, position = 1, isDone = true)
+        val edited = vow.copy(
+            id = 1,
+            name = "Evening",
+            actions = listOf("Walk"),
+            length = 21,
+            startDay = LocalDate(2026, 11, 1),
+            done = mapOf(today to setOf(0)),
+            past = VowPast(listOf(true, false), 1, resumeDay = today, earlierKept = 4, earlierMissed = 2),
+        )
+        assertEquals(Outcome.Success(Unit), vows.update(edited))
+        assertEquals(listOf(vow.copy(id = 2), edited), all())
+    }
+
+    @Test
+    fun update_neverChangesAClosedVowOrBringsARemovedOneBack() = runTest {
+        vows.create(vow)
+        val closed = vow.copy(id = 1, status = VowStatus.ENDED, closedDay = today)
+        vows.close(closed)
+        vows.update(vow.copy(id = 1, name = "Evening"))
+        vows.update(vow.copy(id = 7))
+        assertEquals(listOf(closed), all())
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.shivavashi.prana.data.backup.BackupFormat
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.CounterSettings
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import kotlinx.serialization.json.Json
@@ -61,5 +62,6 @@ class SmokeBackupsTest {
         assertTrue(data.lotusCarried != 0L && data.lotusAdded != 0L)
         assertTrue(data.vows.any { it.status == VowStatus.ACTIVE } && data.vows.any { it.status != VowStatus.ACTIVE })
         assertTrue(data.vows.any { it.rhythm is VowRhythm.Weekly } && data.vows.any { it.target != null })
+        assertTrue(data.vows.any { it.past != VowPast() })
     }
 }

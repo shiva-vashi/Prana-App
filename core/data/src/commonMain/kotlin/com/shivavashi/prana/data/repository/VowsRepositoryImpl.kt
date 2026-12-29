@@ -11,6 +11,7 @@ import com.shivavashi.prana.database.SankalpaQueries
 import com.shivavashi.prana.database.SankalpaTickEntity
 import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTurn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -90,15 +91,21 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
         vows.transaction { deleteRows(id) }
     }
 
+    override suspend fun update(vow: Vow): Outcome<Unit> = storage.catching {
+        vows.transaction { if (vows.isActive(vow.id).executeAsOne()) replaceRows(vow) }
+    }
+
     override suspend fun restore(vow: Vow): Outcome<Unit> = storage.catching {
-        vows.transaction {
-            // A closed vow still has its rows.
-            deleteRows(vow.id)
-            vows.restoreVow(vow.toEntity())
-            vow.actionEntities().forEach(vows::insertAction)
-            vow.tickEntities().forEach(vows::restoreTick)
-            vow.amountEntities().forEach(vows::restoreAmount)
-        }
+        // A closed vow still has its rows.
+        vows.transaction { replaceRows(vow) }
+    }
+
+    fun replaceRows(vow: Vow) {
+        deleteRows(vow.id)
+        vows.restoreVow(vow.toEntity())
+        vow.actionEntities().forEach(vows::insertAction)
+        vow.tickEntities().forEach(vows::restoreTick)
+        vow.amountEntities().forEach(vows::restoreAmount)
     }
 
     fun deleteRows(id: Long) {
@@ -158,10 +165,24 @@ private class VowRows(
                     .mapValues { (_, positions) -> positions.toSet() },
                 rhythm = rhythm,
                 amounts = amountsOf[row.id].orEmpty().associate { LocalDate.parse(it.day) to it.amount.toInt() },
+                past = row.past(),
             ).withJapa(japa)
         }
     }
 }
+
+fun SankalpaEntity.past() = VowPast(
+    marks = marksOf(pastMarks),
+    missedTurns = pastMissed.toInt(),
+    resumeDay = resumeDay?.let(LocalDate::parse),
+    earlierKept = earlierKept.toInt(),
+    earlierMissed = earlierMissed.toInt(),
+)
+
+/** Results as tables and files have them: 1 for a kept turn, 0 for a missed one. */
+internal fun List<Boolean>.toMarks(): String = joinToString("") { if (it) "1" else "0" }
+
+internal fun marksOf(text: String): List<Boolean> = text.map { it == '1' }
 
 fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
     name = enumOrNull<RhythmName>(rhythm) ?: RhythmName.DAILY,
@@ -214,6 +235,11 @@ internal fun Vow.toEntity(columns: RhythmColumns = rhythm.toColumns()) = Sankalp
     monthDay = columns.monthDay?.toLong(),
     target = columns.target?.toLong(),
     countsJapa = columns.countsJapa.toLong(),
+    pastMarks = past.marks.toMarks(),
+    pastMissed = past.missedTurns.toLong(),
+    resumeDay = past.resumeDay?.toString(),
+    earlierKept = past.earlierKept.toLong(),
+    earlierMissed = past.earlierMissed.toLong(),
 )
 
 internal fun Vow.actionEntities() =

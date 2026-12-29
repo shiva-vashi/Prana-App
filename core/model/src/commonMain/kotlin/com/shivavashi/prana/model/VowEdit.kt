@@ -1,0 +1,104 @@
+package com.shivavashi.prana.model
+
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+
+/** The results that a vow had when it was edited. Its new terms never change them. */
+data class VowPast(
+    /** The turns that were over by then, true for a kept one. The current terms go on after them. */
+    val marks: List<Boolean> = emptyList(),
+    val missedTurns: Int = 0,
+    /** The first day of the current terms. Null is the first day of the vow. */
+    val resumeDay: LocalDate? = null,
+    /** The result from before an edit began the vow again, over all such edits. */
+    val earlierKept: Int = 0,
+    val earlierMissed: Int = 0,
+)
+
+/**
+ * Whether a vow under way can go on when its rhythm becomes [other]. Turns of another rhythm can't be counted
+ * together, so it begins again then. A number goes on, unless it starts to count japa: that would add the japa of
+ * days for which the user has added some already.
+ */
+fun VowRhythm.goesOnAs(other: VowRhythm): Boolean {
+    val before = (this as? VowRhythm.Once)?.target
+    val after = (other as? VowRhythm.Once)?.target
+    return this == other || before != null && after != null && (before.countsJapa || !after.countsJapa)
+}
+
+/** The shortest [Vow.length] that doesn't end the vow before [today], if its rhythm and first day stay. */
+fun Vow.shortestLength(today: LocalDate): Int = when {
+    !hasStarted(today) -> 1
+    rhythm is VowRhythm.Once -> startDay.daysUntil(today) + 1
+    else -> {
+        val turnsEach = turnCount / length
+        (vowProgress(this, today).endedMarks.size + turnsEach) / turnsEach
+    }
+}
+
+/**
+ * This vow with the terms of [new], as edited [today]. [origins] has for each action of [new] its position in this
+ * one, or null for an added one, so that what was ticked today stays with its action.
+ *
+ * What was kept and missed before today stays as it is. With another rhythm or first day the vow begins again, and
+ * its result until now is kept as the earlier one.
+ */
+fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate): Vow {
+    val terms = copy(
+        name = new.name,
+        intention = new.intention,
+        actions = new.actions,
+        length = new.length,
+        startDay = new.startDay,
+        restartOnMiss = new.restartOnMiss,
+        rhythm = new.rhythm,
+    )
+    val hasSameActions = origins == actions.indices.toList()
+    val goesOn = startDay == new.startDay && rhythm.goesOnAs(new.rhythm)
+    return when {
+        target != null && new.target != null -> terms.copy(amounts = amountsFor(new))
+        !hasStarted(today) -> terms.copy(done = emptyMap(), amounts = emptyMap())
+        !goesOn -> terms.copy(done = emptyMap(), amounts = emptyMap(), past = pastBeforeANewBeginning(today))
+        hasSameActions && restartOnMiss == new.restartOnMiss -> terms
+        else -> {
+            // The only turn of a vow that is done once is still open.
+            val newPast = if (rhythm is VowRhythm.Once) past else pastUntil(today, new.restartOnMiss)
+            terms.copy(done = doneSince(newPast.resumeDay ?: startDay, origins), past = newPast)
+        }
+    }
+}
+
+/** What was added stays. Japa that [new] doesn't count by itself is added to it, so that the total is the same. */
+fun Vow.amountsFor(new: Vow): Map<LocalDate, Int> {
+    val isCounted = { day: LocalDate -> new.target?.countsJapa == true && day >= new.startDay }
+    return (amounts.keys + japa.keys)
+        .associateWith { day -> (amounts[day] ?: 0) + (if (isCounted(day)) 0 else (japa[day] ?: 0L).toInt()) }
+        // The user can't add less than nothing, but japa can be corrected down.
+        .mapValues { (_, amount) -> if (new.target?.countsJapa == true) amount else amount.coerceAtLeast(0) }
+        .filterValues { it != 0 }
+}
+
+fun Vow.pastBeforeANewBeginning(today: LocalDate): VowPast {
+    // A number has no turns that were kept or missed.
+    if (target != null) return VowPast(earlierKept = past.earlierKept, earlierMissed = past.earlierMissed)
+    val progress = vowProgress(this, today)
+    return VowPast(
+        earlierKept = past.earlierKept + progress.keptTurns,
+        earlierMissed = past.earlierMissed + progress.missedTurns,
+    )
+}
+
+fun Vow.pastUntil(today: LocalDate, willRestartOnMiss: Boolean): VowPast {
+    val progress = vowProgress(this, today)
+    return past.copy(
+        marks = progress.endedMarks,
+        // With the restart rule it is how often the vow started again, which it never did without the rule.
+        missedTurns = if (willRestartOnMiss && !restartOnMiss) 0 else progress.missedTurns,
+        resumeDay = progress.todayTurn?.first ?: today,
+    )
+}
+
+/** The ticks from [day] on, at the new positions of their actions. */
+fun Vow.doneSince(day: LocalDate, origins: List<Int?>): Map<LocalDate, Set<Int>> = done.filterKeys { it >= day }
+    .mapValues { (_, positions) -> origins.indices.filter { origins[it] in positions }.toSet() }
+    .filterValues { it.isNotEmpty() }

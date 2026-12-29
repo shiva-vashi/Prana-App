@@ -3,8 +3,10 @@ package com.shivavashi.prana.data.backup
 import com.shivavashi.prana.data.repository.RhythmColumns
 import com.shivavashi.prana.data.repository.RhythmName
 import com.shivavashi.prana.data.repository.actionsFrom
+import com.shivavashi.prana.data.repository.marksOf
 import com.shivavashi.prana.data.repository.storedActions
 import com.shivavashi.prana.data.repository.toColumns
+import com.shivavashi.prana.data.repository.toMarks
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
 import com.shivavashi.prana.model.BackupRejection
@@ -29,6 +31,7 @@ import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
 import com.shivavashi.prana.model.ThemeMode
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.WidgetButtons
@@ -56,9 +59,10 @@ internal object BackupFormat {
      * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]),
      * 10 added `showEyesClosed` to `settings`, 11 added `homeShortcutsAt` to `widgets`,
      * 12 added the rhythm, target and amounts of a [BackupVow],
-     * 13 added `deletedCounts`, with their days and memberships, and the days of count 0.
+     * 13 added `deletedCounts`, with their days and memberships, and the days of count 0,
+     * 14 added the `past` of a [BackupVow].
      */
-    const val VERSION = 13
+    const val VERSION = 14
     private const val FIRST_WITH_ACTIONS = 4
     private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
@@ -181,6 +185,7 @@ internal object BackupFormat {
         target = columns.target,
         countsJapa = columns.countsJapa,
         amounts = amounts.map { (day, amount) -> BackupVowAmount(day.toString(), amount) },
+        past = past.takeIf { it != VowPast() }?.toFile(),
     )
 
     fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
@@ -292,7 +297,9 @@ internal object BackupFormat {
             done = done.associate { date(it.day) to it.actions.toSet() },
             rhythm = rhythm,
             amounts = amounts(),
+            past = past?.toDomain() ?: VowPast(),
         )
+        require(vow.past.marks.size <= vow.turnCount && vow.past.resumeDay.let { it == null || it >= vow.startDay })
         require(lengthDays in 1..vow.rhythm.maxLength && keptDays in 0..vow.turnCount && missedDays >= 0)
         return vow
     }
@@ -496,7 +503,28 @@ data class BackupVow(
     val countsJapa: Boolean = false,
     /** What was added towards the target. For an active vow that counts japa, only what `daily` doesn't have. */
     val amounts: List<BackupVowAmount> = emptyList(),
+    /** The results from before it was edited. Missing before version 14. */
+    val past: BackupVowPast? = null,
 )
+
+/** [marks] has 1 for each kept turn and 0 for each missed one. See [VowPast]. */
+@Serializable
+data class BackupVowPast(
+    val marks: String,
+    val missed: Int,
+    val resumeDay: String?,
+    val earlierKept: Int,
+    val earlierMissed: Int,
+)
+
+fun VowPast.toFile() = BackupVowPast(marks.toMarks(), missedTurns, resumeDay?.toString(), earlierKept, earlierMissed)
+
+fun BackupVowPast.toDomain(): VowPast {
+    require(marks.all { it == '0' || it == '1' } && missed >= 0 && earlierKept >= 0 && earlierMissed >= 0)
+    // Turns that are over ended before some day.
+    require(marks.isEmpty() || resumeDay != null)
+    return VowPast(marksOf(marks), missed, resumeDay?.let(BackupFormat::date), earlierKept, earlierMissed)
+}
 
 @Serializable
 data class BackupVowAmount(val day: String, val amount: Int)

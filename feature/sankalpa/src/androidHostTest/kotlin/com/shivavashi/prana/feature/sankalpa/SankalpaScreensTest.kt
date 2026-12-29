@@ -24,7 +24,10 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
+import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.VowTarget
 import com.shivavashi.prana.model.vowProgress
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -91,6 +94,61 @@ class SankalpaScreensTest {
         onNodeWithTag(SankalpaTags.HEADER_PREFIX + 11).assertExists()
         onNodeWithTag(SankalpaTags.HEADER_PREFIX + 1).assertDoesNotExist()
         onNodeWithText("For my family's health").assertExists()
+    }
+
+    @Test
+    fun anOpenCard_hasEditAndTheEarlierResult() = runComposeUiTest {
+        val edited = vow.copy(past = VowPast(earlierKept = 4, earlierMissed = 1))
+        setContent {
+            SankalpaScreen(list(active(edited)), sent::add, {}, {}, shownVowId = 1, onEditVow = { sent += it })
+        }
+        assertListShows("Before you changed it: kept 4, missed 1")
+        onNodeWithTag(SankalpaTags.EDIT_PREFIX + 1).performScrollTo().performClick()
+        assertEquals(listOf<Any>(1L), sent)
+    }
+
+    private fun ComposeUiTest.showForm(form: NewVowState) = setContent { NewVowScreen(form, sent::add, {}, today) }
+
+    private fun editing(vow: Vow = this.vow) = vow.toForm().copy(isEditing = true, original = vow)
+
+    @Test
+    fun editing_isFilledInAndSaves() = runComposeUiTest {
+        showForm(editing())
+        onNodeWithText("Edit sankalpa").assertExists()
+        onNodeWithText("Morning practice").assertExists()
+        onNodeWithText("This begins the sankalpa again", substring = true).assertDoesNotExist()
+        onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals(listOf<Any>(NewVowIntent.Begin), sent)
+    }
+
+    @Test
+    fun editing_isEmptyUntilTheVowIsRead() = runComposeUiTest {
+        showForm(NewVowState(isEditing = true))
+        onNodeWithTag(SankalpaTags.NAME).assertDoesNotExist()
+        onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+    }
+
+    @Test
+    fun editing_saysWhenItBeginsAgain() = runComposeUiTest {
+        val form = editing()
+        showForm(form.copy(terms = form.terms.copy(choice = RhythmChoice.MONTH), length = "3"))
+        onNodeWithText("What you kept and missed until now stays on its card.", substring = true).assertExists()
+    }
+
+    @Test
+    fun editing_saysWhenTheNumberGoes() = runComposeUiTest {
+        val number = vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(VowTarget(700, "verses")))
+        val form = editing(number)
+        showForm(form.copy(actions = listOf("Read"), terms = form.terms.copy(hasTarget = false)))
+        onNodeWithText("without the number you have so far", substring = true).assertExists()
+    }
+
+    @Test
+    fun editing_saysTheShortestLength() = runComposeUiTest {
+        showForm(editing().copy(length = "11"))
+        onNodeWithTag(SankalpaTags.BEGIN).assertIsNotEnabled()
+        onNodeWithTag(SankalpaTags.RHYTHM).performScrollTo().performClick()
+        onNodeWithText("Enter a number from 12 to 365.").assertExists()
     }
 
     private fun ComposeUiTest.open(tab: SankalpaTab) = onNodeWithTag(SankalpaTags.TAB_PREFIX + tab).performClick()

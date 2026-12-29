@@ -32,6 +32,14 @@ workflow copies a version's section into its release notes.
     each, and their rows say what is chosen.
   - Stored in new `sankalpaEntity` columns and `sankalpaAmountEntity` (migration `23.sqm`, schema version 24), and in
     backup files, now version 12. Older files still restore, and the sankalpas you have stay daily.
+- **Sankalpas can be edited:** the opened card of an active one has **Edit**, for everything it was made with.
+  - What was kept and missed before today stays as it is, also with other actions or another restart rule. With those,
+    yesterday can't be ticked any more.
+  - Another rhythm or first day begins it again, and the card keeps the result from before. The form says so. A number keeps
+    what there is of it, unless it becomes something else.
+  - One under way can't be made to end before today. Completed and ended ones can't be edited.
+  - Stored in new `sankalpaEntity` columns (migration `25.sqm`, schema version 26) and in backup files, now version 14.
+    Older files still restore; older versions of the app refuse the new ones.
 - **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed

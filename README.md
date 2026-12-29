@@ -59,7 +59,7 @@
   and your best day
 - **Deleted counts** can be restored, with their insights
 - **Sankalpa:** choose what to do and tick it off: every day for 21, 40, 108 or any number of days up to a year, on
-  days of the week, every month, or once by a date; or reach a number by a date, such as 100,000 japa
+  days of the week, every month, or once by a date; or reach a number by a date, such as 100,000 japa. Change any of it later; the days you kept stay
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
 - **Breath and Om timer** with a guiding circle: even, box or Om breathing for
   3, 5, 10 or your own number of minutes

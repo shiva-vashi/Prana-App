@@ -62,6 +62,7 @@ object SankalpaTags {
     // Followed by the vow's id.
     const val VOW_PREFIX = "sankalpa_vow_"
     const val HEADER_PREFIX = "sankalpa_header_"
+    const val EDIT_PREFIX = "sankalpa_edit_"
     const val END_PREFIX = "sankalpa_end_"
     const val SHARE_PREFIX = "sankalpa_share_"
     const val REMOVE_PREFIX = "sankalpa_remove_"
@@ -123,6 +124,7 @@ fun SankalpaScreen(
     onBack: () -> Unit,
     /** The vow to show opened at first. */
     shownVowId: Long? = null,
+    onEditVow: (Long) -> Unit = {},
 ) {
     val isForOne = shownVowId != null && shownVowId > 0
     var tab by rememberSaveable { mutableStateOf(if (isForOne) SankalpaTab.SANKALPAS else SankalpaTab.TODAY) }
@@ -157,7 +159,7 @@ fun SankalpaScreen(
                     } else {
                         TodayTab(state.active, onIntent)
                     }
-                    SankalpaTab.SANKALPAS -> ActiveVows(state.active, onIntent, onNew, shownVowId)
+                    SankalpaTab.SANKALPAS -> ActiveVows(state.active, onIntent, onNew, shownVowId, onEditVow)
                     SankalpaTab.HISTORY -> History(state.closed, onIntent)
                 }
             }
@@ -181,7 +183,13 @@ internal fun TabList(list: LazyListState = rememberLazyListState(), content: Laz
 )
 
 @Composable
-fun ActiveVows(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Unit, onNewVow: () -> Unit, shownVowId: Long?) {
+fun ActiveVows(
+    active: List<ActiveVow>,
+    onIntent: (SankalpaIntent) -> Unit,
+    onNewVow: () -> Unit,
+    shownVowId: Long?,
+    onEditVow: (Long) -> Unit,
+) {
     val list = rememberLazyListState()
     ScrollOnce(list, active.indexOfFirst { it.vow.id == shownVowId })
     TabList(list) {
@@ -191,6 +199,7 @@ fun ActiveVows(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Unit, onNe
                 it,
                 isOpenAtFirst = it.vow.id == shownVowId,
                 onIntent = onIntent,
+                onEdit = { onEditVow(it.vow.id) },
             )
         }
     }

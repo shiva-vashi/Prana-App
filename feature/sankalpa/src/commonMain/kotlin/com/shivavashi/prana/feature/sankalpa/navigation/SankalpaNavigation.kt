@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.sankalpa.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -23,8 +24,12 @@ data class SankalpaRoute(val vowId: Long = 0)
 @Serializable
 data object NewVowRoute
 
+/** Editing the vow with [vowId]. The ViewModel reads it from its `SavedStateHandle`. */
+@Serializable
+data class EditVowRoute(val vowId: Long)
+
 /** The feature's navigation entry point. */
-fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
+fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit, onEditVow: (Long) -> Unit) {
     composable<SankalpaRoute> { entry ->
         val viewModel: SankalpaViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -32,13 +37,24 @@ fun NavGraphBuilder.sankalpaSection(onBack: () -> Unit, onNewVow: () -> Unit) {
             viewModel.onIntent(SankalpaIntent.Shown)
             onPauseOrDispose {}
         }
-        SankalpaScreen(state, viewModel::onIntent, onNewVow, onBack, shownVowId = entry.toRoute<SankalpaRoute>().vowId)
+        SankalpaScreen(
+            state,
+            viewModel::onIntent,
+            onNewVow,
+            onBack,
+            shownVowId = entry.toRoute<SankalpaRoute>().vowId,
+            onEditVow = onEditVow,
+        )
     }
-    composable<NewVowRoute> {
-        val viewModel: NewVowViewModel = koinViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val today by viewModel.today.collectAsStateWithLifecycle()
-        LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
-        NewVowScreen(state, viewModel::onIntent, onBack = onBack, today = today)
-    }
+    composable<NewVowRoute> { VowForm(onBack) }
+    composable<EditVowRoute> { VowForm(onBack) }
+}
+
+@Composable
+fun VowForm(onBack: () -> Unit) {
+    val viewModel: NewVowViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val today by viewModel.today.collectAsStateWithLifecycle()
+    LaunchedEffect(state.isSaved) { if (state.isSaved) onBack() }
+    NewVowScreen(state, viewModel::onIntent, onBack = onBack, today = today)
 }

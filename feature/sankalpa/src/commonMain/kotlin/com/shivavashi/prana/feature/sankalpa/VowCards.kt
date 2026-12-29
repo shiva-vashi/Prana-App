@@ -43,6 +43,8 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_completed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_dates
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_done_on
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_earlier
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_edit
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_ended
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_finished
@@ -112,7 +114,12 @@ fun VowCard(
 
 /** One row with how far the vow is. The open card has the terms and the result so far; ticking is in Today. */
 @Composable
-internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: (SankalpaIntent) -> Unit) {
+internal fun ActiveVowCard(
+    active: ActiveVow,
+    isOpenAtFirst: Boolean,
+    onIntent: (SankalpaIntent) -> Unit,
+    onEdit: () -> Unit,
+) {
     val (vow, progress, today) = active
     val lastDay = stringResource(Res.string.vow_last_day, formatDay(progress.lastDay))
     val isOnce = vow.rhythm is VowRhythm.Once && vow.target == null
@@ -147,10 +154,27 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
                 )
             }
         }
+        EarlierResult(vow)
         SmallHint(lastDay)
         HorizontalDivider()
-        EndButton(active, onIntent)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            EditButton(vow, onEdit)
+            EndButton(active, onIntent)
+        }
     }
+}
+
+@Composable
+fun EditButton(vow: Vow, onEdit: () -> Unit) = PrimaryButton(
+    onClick = onEdit,
+    modifier = Modifier.testTag(SankalpaTags.EDIT_PREFIX + vow.id),
+) { Text(stringResource(Res.string.vow_edit)) }
+
+/** What was kept and missed before an edit began the vow again. */
+@Composable
+fun EarlierResult(vow: Vow) {
+    val (kept, missed) = vow.past.earlierKept to vow.past.earlierMissed
+    if (kept + missed > 0) SmallHint(stringResource(Res.string.vow_earlier, kept.toString(), missed.toString()))
 }
 
 /** Before its first day there is nothing to end, so it is removed. */
@@ -202,6 +226,7 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
         Text(termsText(vow))
         if (vow.target == null) vow.actions.forEach { Text("• $it") } else Text("• ${targetText(vow)}")
         if (vow.rhythm !is VowRhythm.Once) SmallHint(resultText(vow.restartOnMiss, vow.keptTurns, vow.missedTurns))
+        EarlierResult(vow)
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (isCompleted) ShareButton(vow)

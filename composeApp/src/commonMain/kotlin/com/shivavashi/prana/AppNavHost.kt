@@ -33,6 +33,7 @@ import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
 import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.reminder.navigation.ReminderRoute
 import com.shivavashi.prana.feature.reminder.navigation.reminderSection
+import com.shivavashi.prana.feature.sankalpa.navigation.EditVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
@@ -132,7 +133,11 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             )
         }
         counterSection(navController, onOpenMore = { navController.navigateOnce(MoreRoute) }, onBackFromList = back)
-        sankalpaSection(onBack = back, onNewVow = { navController.navigateOnce(NewVowRoute) })
+        sankalpaSection(
+            onBack = back,
+            onNewVow = { navController.navigateOnce(NewVowRoute) },
+            onEditVow = { navController.navigateOnce(EditVowRoute(it)) },
+        )
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
         silenceSection(navController, onBack = back)

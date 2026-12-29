@@ -97,6 +97,11 @@ erDiagram
         INTEGER monthDay "1 to 31, null for any day"
         INTEGER target "the number to reach, null for actions"
         INTEGER countsJapa "japa counts towards the target"
+        TEXT pastMarks "1 kept, 0 missed; empty if not edited"
+        INTEGER pastMissed
+        TEXT resumeDay "null if not edited"
+        INTEGER earlierKept
+        INTEGER earlierMissed
     }
     sankalpaActionEntity {
         INTEGER vowId PK
@@ -163,6 +168,8 @@ erDiagram
   (`Vow.storedActions`).
 - `keptDays` and `missedDays` of `sankalpaEntity` and of backup files count turns, which can be weeks or months. In the
   app they are `Vow.keptTurns` and `missedTurns`.
+- `pastMarks` to `earlierMissed` of `sankalpaEntity` are `Vow.past`, the results from before an edit. `pastMarks` has a 1 for each
+  kept turn and a 0 for each missed one. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
 - `sankalpaAmountEntity` of an active vow that counts japa has only what no daily row holds: what an older backup brought from
   deleted counts, and what was counted before Japa insights were erased. The rest is read from `dailyCountEntity`. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
 - `lotusEntity`: see [Growing the lotus](how-it-works.md#growing-the-lotus).
@@ -187,7 +194,7 @@ The names of `Shortcut` can never change, because backup files hold them.
 | A goal above `done`, or none, unlocks | `updateCountSettings` clears `completedAt` unless `done >= goal` |
 | Group reset unlocks | `resetCountsOfGroup` sets `done = 0` and `completedAt = NULL` |
 | Daily history | `ensureDaily` + `addDaily` record net change per local day, in the time zone current at the write; an edit of the number is a correction and is recorded too, down to 0; `reset` and `undoReset` aren't |
-| A closed vow never changes | `closeVow`, `tick`, `untick` and `setAmount` change only a vow with status `ACTIVE`; only `restore` (Undo) puts one back as it was |
+| A closed vow never changes | `closeVow`, `tick`, `untick` and `setAmount` change only a vow with status `ACTIVE`, and an edit asks `isActive` first; only `restore` (Undo) puts one back as it was |
 | One open silence | `startSession` does nothing while a session has no form; `endSession` sets the length once |
 | Taps count only during a silence | `addTap` changes only a session that is still running, `SilenceUseCases.countThought` stops at 9,999 |
 | One count's history | `dailyForCount` returns its rows in day order |
@@ -218,7 +225,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `13` |
+| `format`, `version` | `"prana-backup"`, `14` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
@@ -226,7 +233,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 | `members` | `groupId`, `countId`, also of deleted counts |
 | `daily` | `countId` (0 for counts that are gone for good), `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts`, `showEyesClosed` |
-| `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0), `rhythm`, `weekdays` (1 is Monday), `monthDay`, `target`, `countsJapa`, `amounts` (each a `day` and its `amount`) |
+| `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0), `rhythm`, `weekdays` (1 is Monday), `monthDay`, `target`, `countsJapa`, `amounts` (each a `day` and its `amount`), `past` (`marks`, `missed`, `resumeDay`, `earlierKept`, `earlierMissed`: the results from before an edit) or `null` |
 | `lotusCarried` | Japa without days, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 | `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
@@ -256,6 +263,7 @@ and widget choices that still wait for a widget.
 | 11 | `homeShortcutsAt` in `widgets` | 0: Home's shortcuts come first |
 | 12 | `rhythm` to `amounts` of a vow | Every vow is daily |
 | 13 | `deletedCounts`, with their `members` and `daily` rows, and `daily` rows of count 0 | None; `lotusCarried` has their sum |
+| 14 | `past` of a vow | It was never edited |
 
 `taps`, `homeShortcutsAt`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to
 `true`. Files saved before the

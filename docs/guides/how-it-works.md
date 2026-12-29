@@ -147,6 +147,17 @@ flowchart TD
   count don't change it.
 - A vow can start on a later day. Until then it asks for nothing, and it can be removed but not ended: ending it would
   give it a last day before its first.
+- An active vow can be edited (`Vow.editedTo`). Its progress is worked out again from the ticks, so `Vow.past` holds the
+  results that new terms must not change:
+
+  | Edit | What happens |
+  | --- | --- |
+  | Name, intention, words of an action, length | Only the terms change |
+  | Actions added or removed, the restart rule | The turns that ended before today are kept as `marks`, and the rest goes on from `resumeDay`. Ticks of the open turn stay with their action |
+  | Another rhythm or first day | It begins again. The result until now is added to `earlierKept` and `earlierMissed` |
+  | A number to another number | The total stays. If it starts to count japa, that counts from today on |
+
+  A vow under way keeps at least the turns up to today (`Vow.shortestLength`). A closed one never changes.
 - Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days
   that it doesn't ask for, and once a turn is kept.
 - `VowUseCases.settle` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as

@@ -24,6 +24,10 @@ class FakeVowsRepository : VowsRepository {
         }
     }
 
+    override suspend fun update(vow: Vow): Outcome<Unit> = write {
+        vows.value = vows.value.map { if (it.id == vow.id && it.status == VowStatus.ACTIVE) vow else it }
+    }
+
     override suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> = write {
         vows.value = vows.value.map { vow ->
             if (vow.id != id || vow.status != VowStatus.ACTIVE) return@map vow

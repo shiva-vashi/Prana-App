@@ -155,10 +155,16 @@ fun TargetFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
 
 /** The first day, and with a date the last one. Tapping one opens a calendar. */
 @Composable
-internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> Unit) {
+internal fun DayRows(
+    terms: VowTerms,
+    today: LocalDate,
+    onChange: (VowTerms) -> Unit,
+    start: LocalDate = terms.startDay(today),
+    /** What there is already of the number, for a vow under way. */
+    total: Long = 0,
+) {
     var isPickingFirst by rememberSaveable { mutableStateOf(false) }
     var isPickingLast by rememberSaveable { mutableStateOf(false) }
-    val start = terms.startDay(today)
     val isByDate = terms.choice == RhythmChoice.DATE
     val first = if (start == today) stringResource(Res.string.vow_today) else formatDay(start)
     val last = terms.lastDay?.let { formatDay(it) } ?: stringResource(Res.string.new_choose_day)
@@ -170,20 +176,22 @@ internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> 
             null
         },
     )
-    val days = if (isByDate) terms.daysFrom(start) else null
+    // The days that are left.
+    val days = if (isByDate) terms.daysFrom(maxOf(start, today)) else null
     if (days != null) {
-        val amount = terms.amountNumber?.takeIf { terms.hasTarget }
+        val amount = terms.amountNumber?.takeIf { terms.hasTarget }?.let { it - total }?.takeIf { it > 0 }
         SmallHint(
-            amount?.let { stringResource(Res.string.vow_pace, formatCount(perDay(it.toLong(), days))) }
+            amount?.let { stringResource(Res.string.vow_pace, formatCount(perDay(it, days))) }
                 ?: formatDays(days),
         )
     }
-    if (terms.isLastDayWrong(today)) {
+    if (terms.isLastDayWrong(today, start)) {
         ErrorText(stringResource(Res.string.new_last_day_error, formatCount(MAX_VOW_DATE_DAYS)))
     }
     if (isPickingFirst) {
         DayPicker(
-            initial = start,
+            // A day that has passed can't be chosen again.
+            initial = start.takeIf { it >= today },
             allowed = today..today.plus(MAX_VOW_DATE_DAYS, DateTimeUnit.DAY),
             onPick = {
                 onChange(terms.startingOn(it, today))
@@ -194,8 +202,8 @@ internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> 
     }
     if (isPickingLast) {
         DayPicker(
-            initial = terms.lastDay.takeIf { !terms.isLastDayWrong(today) },
-            allowed = start..start.plus(MAX_VOW_DATE_DAYS - 1, DateTimeUnit.DAY),
+            initial = terms.lastDay.takeIf { !terms.isLastDayWrong(today, start) },
+            allowed = maxOf(start, today)..start.plus(MAX_VOW_DATE_DAYS - 1, DateTimeUnit.DAY),
             onPick = {
                 onChange(terms.copy(lastDay = it))
                 isPickingLast = false

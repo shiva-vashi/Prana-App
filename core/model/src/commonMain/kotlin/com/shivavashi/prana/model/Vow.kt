@@ -31,7 +31,7 @@ data class Vow(
     /** The user's own words; can be empty. */
     val intention: String,
     /**
-     * What to do each time, in the user's order; never changed. Empty only with a [target], which has nothing to tick.
+     * What to do each time, in the user's order. Empty only with a [target], which has nothing to tick.
      */
     val actions: List<String>,
     /** In days, weeks or months, whichever [rhythm] goes by. For [VowRhythm.Once] the days up to its date. */
@@ -52,6 +52,8 @@ data class Vow(
     val amounts: Map<LocalDate, Int> = emptyMap(),
     /** The japa of each of its days, while it is active and its target counts them. Never saved with the vow. */
     val japa: Map<LocalDate, Long> = emptyMap(),
+    /** The results from before it was edited. */
+    val past: VowPast = VowPast(),
 ) {
     /** The number to reach, for a vow that has one. */
     val target: VowTarget? get() = (rhythm as? VowRhythm.Once)?.target
@@ -99,6 +101,8 @@ data class VowProgress(
     val number: Int,
     /** The day the vow ends if no more restarts come. */
     val lastDay: LocalDate,
+    /** The [marks] without today's turn, which can still change. */
+    val endedMarks: List<Boolean>,
     /** Every turn has passed or been kept. */
     val isFinished: Boolean,
     /** The turns whose actions can still be ticked, newest first: those that today or yesterday belongs to. */
@@ -112,7 +116,7 @@ data class VowProgress(
 }
 
 /**
- * Works out [vow]'s progress from its ticks.
+ * Works out [vow]'s progress from its ticks, after the turns that an edit left as they were ([Vow.past]).
  *
  * A turn counts as kept as soon as everything is ticked, and as missed only once it is over. One that ended
  * yesterday counts as missed too, but can still be ticked, which puts it right again. "Today" is wherever the user
@@ -121,10 +125,12 @@ data class VowProgress(
  */
 fun vowProgress(vow: Vow, today: LocalDate): VowProgress {
     val count = vow.turnCount
-    val marks = mutableListOf<Boolean>()
+    val marks = vow.past.marks.toMutableList()
+    // The turns that aren't worked out any more.
+    var fixed = marks.size
     val passed = mutableListOf<VowTurn>()
-    var runStart = vow.startDay
-    var missed = 0
+    var runStart = vow.past.resumeDay ?: vow.startDay
+    var missed = vow.past.missedTurns
     var turn = vow.turnAt(0, runStart)
     while (marks.size < count && vow.isSettled(turn, today)) {
         passed += turn
@@ -134,14 +140,15 @@ fun vowProgress(vow: Vow, today: LocalDate): VowProgress {
             missed++
             if (vow.restartOnMiss) {
                 marks.clear()
+                fixed = 0
                 runStart = turn.last.plus(1, DateTimeUnit.DAY)
             } else {
                 marks += false
             }
         }
-        turn = vow.turnAt(marks.size, runStart)
+        turn = vow.turnAt(marks.size - fixed, runStart)
     }
-    val isFinished = marks.size == count
+    val isFinished = marks.size >= count
     val yesterday = today.minus(1, DateTimeUnit.DAY)
     val openTurns = (if (isFinished) passed else passed + turn).takeLast(OPEN_TURNS + 1).reversed()
         .filter { it.first <= today && (today in it || yesterday in it) }
@@ -152,7 +159,8 @@ fun vowProgress(vow: Vow, today: LocalDate): VowProgress {
         missedTurns = missed,
         isTodayKept = isTodayKept,
         number = vow.numberOf(if (isTodayKept || isFinished) marks.size.coerceAtLeast(1) else marks.size + 1),
-        lastDay = vow.turnAt(count - 1, runStart).last,
+        lastDay = vow.turnAt((count - 1 - fixed).coerceAtLeast(0), runStart).last,
+        endedMarks = if (isTodayKept) marks.dropLast(1) else marks,
         isFinished = isFinished,
         openTurns = openTurns,
         todayTurn = todayTurn,

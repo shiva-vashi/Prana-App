@@ -7,6 +7,7 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTurn
+import com.shivavashi.prana.model.editedTo
 import com.shivavashi.prana.model.vowProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -19,13 +20,18 @@ class VowUseCases(private val vows: VowsRepository, private val today: TodayProv
     fun observe(): Flow<List<Vow>> = vows.observeVows()
 
     /** Leaves out empty actions. */
-    suspend fun create(vow: Vow): Outcome<Long> = vows.create(
-        vow.copy(
-            name = vow.name.trim(),
-            intention = vow.intention.trim(),
-            actions = vow.actions.map { it.trim() }.filter { it.isNotEmpty() },
-        ),
-    )
+    suspend fun create(vow: Vow): Outcome<Long> = vows.create(vow.trimmed())
+
+    /**
+     * Gives the active vow with the id of [vow] its terms, and leaves out empty actions. [origins] has for each action
+     * its position before, or null for an added one. See [editedTo] for what stays.
+     */
+    suspend fun edit(vow: Vow, origins: List<Int?>): Outcome<Unit> {
+        // Read again, for what was ticked or counted since the form opened.
+        val before = observe().first().find { it.id == vow.id } ?: return Outcome.Success(Unit)
+        val filledIn = vow.actions.zip(origins).filter { (action) -> action.isNotBlank() }.map { it.second }
+        return vows.update(before.editedTo(vow.trimmed(), filledIn, today.today()))
+    }
 
     /**
      * Ticks one action on a day, or unticks it for the whole [VowTurn] of that day. Changes nothing on a day that
@@ -80,6 +86,12 @@ class VowUseCases(private val vows: VowsRepository, private val today: TodayProv
      */
     suspend fun restore(vow: Vow): Outcome<Unit> = vows.restore(vow)
 }
+
+fun Vow.trimmed() = copy(
+    name = name.trim(),
+    intention = intention.trim(),
+    actions = actions.map { it.trim() }.filter { it.isNotEmpty() },
+)
 
 /** The turn of [day] if it can still be changed. */
 fun Vow.openTurn(day: LocalDate, today: LocalDate): VowTurn? =

@@ -115,4 +115,12 @@
         <item quantity="one">%1$s दिन बाकी</item>
         <item quantity="other">%1$s दिन बाकी</item>
     </plurals>
+
+    <!-- Editing one -->
+    <string name="sankalpa_edit">संकल्प बदलें</string>
+    <string name="vow_edit">बदलें</string>
+    <string name="vow_earlier">बदलने से पहले: निभाए %1$s, छूटे %2$s</string>
+    <string name="edit_again">इससे संकल्प फिर से शुरू होगा। अब तक जो निभाया और छूटा, वह इसके कार्ड पर रहेगा।</string>
+    <string name="edit_again_number">इससे संकल्प फिर से शुरू होगा और अब तक की संख्या नहीं रहेगी।</string>
+    <string name="edit_number_error">%1$s से %2$s तक कोई संख्या लिखें।</string>
 </resources>
