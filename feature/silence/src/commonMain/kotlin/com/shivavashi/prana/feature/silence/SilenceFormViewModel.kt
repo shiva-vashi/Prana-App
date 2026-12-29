@@ -60,12 +60,12 @@ class SilenceFormViewModel(private val silences: SilenceUseCases, private val sa
         }
     }
 
-    private fun change(form: SilenceForm?) {
+    fun change(form: SilenceForm?) {
         saved[FORM] = form?.let(Json::encodeToString)
         local.update { it.copy(form = form) }
     }
 
-    private fun saveForm(now: SilenceFormState) {
+    fun saveForm(now: SilenceFormState) {
         val session = now.session
         val thoughts = now.form.thoughts
         val attempts = now.form.attempts
@@ -74,7 +74,7 @@ class SilenceFormViewModel(private val silences: SilenceUseCases, private val sa
     }
 
     /** Once [write] is done, clears the form, so that the next sitting doesn't start with it. */
-    private fun close(write: suspend () -> Outcome<Unit>) {
+    fun close(write: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             val hasFailed = write() is Outcome.Failure
             local.update { it.copy(hasError = hasFailed) }

@@ -44,7 +44,7 @@ class ObserveRemindersUseCase(
     operator fun invoke(): Flow<List<ReminderItem>> =
         combine(reminders.observe(), vows.observe(), currentDay.day) { list, all, _ -> items(list, all) }
 
-    private fun items(list: List<Reminder>, all: List<Vow>) = list.map { reminder ->
+    fun items(list: List<Reminder>, all: List<Vow>) = list.map { reminder ->
         val vow = all.find { it.id == reminder.vowId && it.status == VowStatus.ACTIVE }
         ReminderItem(reminder, vow, vow?.let { vowProgress(it, today.today()) })
     }
@@ -85,7 +85,7 @@ fun isPastItsHours(reminder: Reminder, now: Instant, zone: TimeZone): Boolean {
     return time < reminder.time || late > GRACE_MINUTES * SECONDS_PER_MINUTE
 }
 
-private fun LocalDate.atMinute(minute: Int, zone: TimeZone): Instant =
+fun LocalDate.atMinute(minute: Int, zone: TimeZone): Instant =
     atTime(LocalTime.fromSecondOfDay(minute * SECONDS_PER_MINUTE)).toInstant(zone)
 
 /** Android delivers no alarm more exactly than this. */

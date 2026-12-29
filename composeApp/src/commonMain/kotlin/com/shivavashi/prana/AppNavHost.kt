@@ -155,7 +155,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
  * Opens the section of [shortcut], from which Back leads to Home. The Breathe page is kept, below the new one if
  * need be, because a paused session would end with it. A silence goes on without its page.
  */
-private fun NavController.open(shortcut: Shortcut) {
+fun NavController.open(shortcut: Shortcut) {
     val (route, type) = when (shortcut) {
         Shortcut.JAPA -> CountListRoute to CountListRoute::class
         Shortcut.SANKALPA -> SankalpaRoute() to SankalpaRoute::class
@@ -172,7 +172,7 @@ private fun NavController.open(shortcut: Shortcut) {
  * Opens the page of one of Home's shortcuts, from which Back leads to Home. A Breathe page is kept as in [open]; one
  * with another rhythm stays below the new one.
  */
-private fun NavController.openShortcut(route: Any) {
+fun NavController.openShortcut(route: Any) {
     val existing = entryOrNull { getBackStackEntry(route) }
     if (existing != null && existing == currentBackStackEntry) return
     val isOpenBelow = route is BreathRoute && breathPage()?.toRoute<BreathRoute>() == route
@@ -180,15 +180,15 @@ private fun NavController.openShortcut(route: Any) {
     openAboveHome(route)
 }
 
-private fun NavController.openAboveHome(route: Any) {
+fun NavController.openAboveHome(route: Any) {
     val isBreathing = breathPage() != null
     navigate(route) { if (isBreathing) popUpTo<BreathRoute>() else popUpTo(HomeRoute) }
 }
 
 /** The latest one, with any rhythm chosen. */
-private fun NavController.breathPage(): NavBackStackEntry? = entryOrNull { getBackStackEntry<BreathRoute>() }
+fun NavController.breathPage(): NavBackStackEntry? = entryOrNull { getBackStackEntry<BreathRoute>() }
 
-private fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try {
+fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try {
     find()
 } catch (_: IllegalArgumentException) {
     null
@@ -196,7 +196,7 @@ private fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try
 
 /** "324 today · 3 malas"; null before the day's first japa. */
 @Composable
-private fun japaStatus(japa: Long): String? {
+fun japaStatus(japa: Long): String? {
     val malas = (japa / MALA_BEADS).toInt()
     return when {
         japa == 0L -> null
@@ -207,14 +207,14 @@ private fun japaStatus(japa: Long): String? {
 
 /** "2 actions left today"; null when no sankalpa asks for anything today. */
 @Composable
-private fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
+fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
     null -> null
     0 -> stringResource(Res.string.home_sankalpa_done)
     else -> pluralStringResource(Res.plurals.home_sankalpa_left, actionsLeft, formatCount(actionsLeft))
 }
 
 /** Home's tiles, in order. New sections add a tile here. */
-private fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
+fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
     add(
         HomeTile("japa", TileIcons.Japa, Res.string.home_japa, Res.string.home_japa_sub, japa) {
             navController.navigateOnce(CountListRoute)

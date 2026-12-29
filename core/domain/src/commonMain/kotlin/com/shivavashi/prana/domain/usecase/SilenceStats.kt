@@ -75,7 +75,7 @@ fun silenceStats(sessions: List<SilenceSession>, today: LocalDate): SilenceStats
     )
 }
 
-private fun List<SilenceSession>.average(metric: SilenceMetric, days: Int): Double {
+fun List<SilenceSession>.average(metric: SilenceMetric, days: Int): Double {
     val seconds = sumOf { it.actualSeconds ?: 0 }.coerceAtLeast(1)
     return when (metric) {
         SilenceMetric.THOUGHTS -> sumOf { it.thoughts ?: 0 } * TEN_MINUTES / seconds

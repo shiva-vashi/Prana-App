@@ -76,7 +76,7 @@ internal fun purposeText(reminder: Reminder, item: ReminderItem, state: Reminder
 }
 
 @Composable
-private fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) -> Unit, onDismiss: () -> Unit) {
+fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) -> Unit, onDismiss: () -> Unit) {
     val note = if (state.skipsKeptDays) Res.string.reminder_vow_skips else Res.string.reminder_vow_repeats
     PranaDialog(stringResource(Res.string.reminder_for_title), onDismiss, confirm = null) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -92,7 +92,7 @@ private fun PurposeDialog(vowId: Long?, state: ReminderState, onChoose: (Long?) 
 }
 
 @Composable
-private fun PurposeRow(label: String, isSelected: Boolean, onSelect: () -> Unit) {
+fun PurposeRow(label: String, isSelected: Boolean, onSelect: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

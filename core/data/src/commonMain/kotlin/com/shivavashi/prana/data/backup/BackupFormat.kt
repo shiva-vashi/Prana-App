@@ -99,15 +99,15 @@ internal object BackupFormat {
         }
     }
 
-    private fun <V> currentGroups(vows: KSerializer<V>) =
+    fun <V> currentGroups(vows: KSerializer<V>) =
         BackupFile.serializer(vows, BackupGroup.serializer(), BackupMember.serializer())
 
-    private fun <V> collapsibleGroups(vows: KSerializer<V>) =
+    fun <V> collapsibleGroups(vows: KSerializer<V>) =
         BackupFile.serializer(vows, BackupCollapsibleGroup.serializer(), BackupBaselineMember.serializer())
 
-    private fun rejected(reason: BackupRejection) = BackupReadResult.Rejected(reason)
+    fun rejected(reason: BackupRejection) = BackupReadResult.Rejected(reason)
 
-    private fun BackupData.toFile() = BackupFile(
+    fun BackupData.toFile() = BackupFile(
         format = MARKER,
         version = VERSION,
         createdAt = createdAt.toEpochMilliseconds(),
@@ -158,7 +158,7 @@ internal object BackupFormat {
     )
 
     /** Only for saved sessions, which have every answer. */
-    private fun SilenceSession.toFile() = BackupSilence(
+    fun SilenceSession.toFile() = BackupSilence(
         id = id,
         startedAt = startedAt.toEpochMilliseconds(),
         day = day.toString(),
@@ -170,7 +170,7 @@ internal object BackupFormat {
         taps = taps,
     )
 
-    private fun Vow.toFile(columns: RhythmColumns = rhythm.toColumns()) = BackupVow(
+    fun Vow.toFile(columns: RhythmColumns = rhythm.toColumns()) = BackupVow(
         id = id,
         name = name,
         intention = intention,
@@ -191,7 +191,7 @@ internal object BackupFormat {
         amounts = amounts.map { (day, amount) -> BackupVowAmount(day.toString(), amount) },
     )
 
-    private fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
+    fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
         val countIds = counts.map { it.id }.requireUnique()
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
@@ -236,7 +236,7 @@ internal object BackupFormat {
     }
 
     /** A new count, group or vow could get the id of a deleted one, and its shortcut with it. */
-    private fun List<String>.withoutDeleted(counts: Set<Long>, groups: Set<Long>, vows: Set<Long>) = filter { id ->
+    fun List<String>.withoutDeleted(counts: Set<Long>, groups: Set<Long>, vows: Set<Long>) = filter { id ->
         ShortcutTarget.entries.all { target ->
             val existing = when (target) {
                 ShortcutTarget.COUNT, ShortcutTarget.COUNT_INSIGHTS -> counts
@@ -247,7 +247,7 @@ internal object BackupFormat {
         }
     }
 
-    private fun BackupCount.toDomain(): Count {
+    fun BackupCount.toDomain(): Count {
         require(id in 1..MAX_ID && title.length <= MAX_TEXT && done >= 0 && (goal == null || goal >= 0))
         return Count(
             id = id,
@@ -262,7 +262,7 @@ internal object BackupFormat {
         )
     }
 
-    private fun BackupGroup.toDomain(): CountGroup {
+    fun BackupGroup.toDomain(): CountGroup {
         require(id in 1..MAX_ID && name.length <= MAX_TEXT && (description?.length ?: 0) <= MAX_TEXT && target >= 0)
         return CountGroup(
             id = id,
@@ -275,7 +275,7 @@ internal object BackupFormat {
         )
     }
 
-    private fun BackupVow.toDomain(): Vow {
+    fun BackupVow.toDomain(): Vow {
         require(id in 1..MAX_ID && name.length <= MAX_TEXT && intention.length <= MAX_TEXT)
         require(actions.size in 1..MAX_VOW_ACTIONS && actions.all { it.isNotBlank() && it.length <= MAX_TEXT })
         done.map { it.day }.requireUnique()
@@ -304,14 +304,14 @@ internal object BackupFormat {
     }
 
     /** Those of japa are net changes, so they can be negative. */
-    private fun BackupVow.amounts(): Map<LocalDate, Int> {
+    fun BackupVow.amounts(): Map<LocalDate, Int> {
         amounts.map { it.day }.requireUnique()
         require(amounts.isEmpty() || target != null)
         require(countsJapa || amounts.all { it.amount in 0..MAX_GROUP_TARGET })
         return amounts.associate { date(it.day) to it.amount }
     }
 
-    private fun BackupSilence.toDomain(): SilenceSession {
+    fun BackupSilence.toDomain(): SilenceSession {
         require(id in 1..MAX_ID && note.length <= MAX_TEXT)
         require(plannedSeconds in 1..MAX_SILENCE_MINUTES * SECONDS_PER_MINUTE && actualSeconds in 1..plannedSeconds)
         require(thoughts in 0..MAX_SILENCE_COUNT && attempts in 0..MAX_SILENCE_COUNT)
@@ -330,28 +330,28 @@ internal object BackupFormat {
     }
 
     /** The Breathe page knows the rhythms and falls back to its usual one, so any name is fine here. */
-    private fun BackupBreath.toDomain(): BreathChoices {
+    fun BackupBreath.toDomain(): BreathChoices {
         require(pattern.length <= MAX_TEXT && boxSeconds in 1..MAX_BREATH && omSeconds in 1..MAX_BREATH)
         require(minutes > 0 && minutes <= MAX_BREATH)
         return BreathChoices(pattern, boxSeconds, omSeconds, minutes)
     }
 
     /** The widget leaves out a name that it doesn't know, so any will do, like the ids of Home's shortcuts. */
-    private fun BackupWidget.toDomain(): WidgetButtons {
+    fun BackupWidget.toDomain(): WidgetButtons {
         require(homeShortcuts || sections.isNotEmpty())
         require(sections.size <= MAX_SECTIONS && sections.requireUnique().all(SHORTCUT_NAME::matches))
         require(homeShortcutsAt in 0..(if (homeShortcuts) sections.size else 0))
         return WidgetButtons(sections, homeShortcuts, homeShortcutsAt)
     }
 
-    private fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
+    fun <T> List<T>.requireUnique(): Set<T> = toSet().also { require(it.size == size) }
 
-    private fun instant(millis: Long): Instant {
+    fun instant(millis: Long): Instant {
         require(millis in 0..MAX_MILLIS)
         return Instant.fromEpochMilliseconds(millis)
     }
 
-    private fun date(text: String): LocalDate {
+    fun date(text: String): LocalDate {
         require(text.length == DATE_LENGTH)
         return LocalDate.parse(text)
     }
@@ -386,7 +386,7 @@ private data class BackupHeader(val format: String, val version: Int)
 
 /** Vows, groups and memberships had another shape in older files, so [V], [G] and [M] are what a version has. */
 @Serializable
-internal data class BackupFile<V, G, M>(
+data class BackupFile<V, G, M>(
     val format: String,
     val version: Int,
     val createdAt: Long,
@@ -407,10 +407,10 @@ internal data class BackupFile<V, G, M>(
 )
 
 /** A file with the groups and memberships of today. */
-internal typealias CurrentGroupsFile<V> = BackupFile<V, BackupGroup, BackupMember>
+typealias CurrentGroupsFile<V> = BackupFile<V, BackupGroup, BackupMember>
 
 @Serializable
-internal data class BackupCount(
+data class BackupCount(
     val id: Long,
     val title: String,
     val done: Int,
@@ -423,7 +423,7 @@ internal data class BackupCount(
 )
 
 @Serializable
-internal data class BackupGroup(
+data class BackupGroup(
     val id: Long,
     val name: String,
     val description: String?,
@@ -433,14 +433,14 @@ internal data class BackupGroup(
 )
 
 @Serializable
-internal data class BackupMember(val groupId: Long, val countId: Long)
+data class BackupMember(val groupId: Long, val countId: Long)
 
 @Serializable
-internal data class BackupDay(val countId: Long, val day: String, val amount: Int)
+data class BackupDay(val countId: Long, val day: String, val amount: Int)
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
-internal data class BackupSettings(
+data class BackupSettings(
     val defaultView: String,
     val sound: Boolean,
     val haptics: Boolean,
@@ -457,7 +457,7 @@ internal data class BackupSettings(
 )
 
 @Serializable
-internal data class BackupVow(
+data class BackupVow(
     val id: Long,
     val name: String,
     val intention: String,
@@ -483,9 +483,9 @@ internal data class BackupVow(
 )
 
 @Serializable
-internal data class BackupVowAmount(val day: String, val amount: Int)
+data class BackupVowAmount(val day: String, val amount: Int)
 
-private fun BackupVow.rhythm(): VowRhythm {
+fun BackupVow.rhythm(): VowRhythm {
     val name = RhythmName.valueOf(rhythm)
     require(weekdays.toSet().size == weekdays.size && weekdays.all { it in 1..DayOfWeek.entries.size })
     require((name == RhythmName.WEEKLY) == weekdays.isNotEmpty())
@@ -499,10 +499,10 @@ private const val MAX_MONTH_DAY = 31
 
 /** The [actions] ticked on [day], as positions in the vow's list from 0. */
 @Serializable
-internal data class BackupVowDay(val day: String, val actions: List<Int>)
+data class BackupVowDay(val day: String, val actions: List<Int>)
 
 @Serializable
-internal data class BackupSilence(
+data class BackupSilence(
     val id: Long,
     val startedAt: Long,
     val day: String,
@@ -516,10 +516,10 @@ internal data class BackupSilence(
 )
 
 @Serializable
-internal data class BackupBreath(val pattern: String, val boxSeconds: Int, val omSeconds: Int, val minutes: Double)
+data class BackupBreath(val pattern: String, val boxSeconds: Int, val omSeconds: Int, val minutes: Double)
 
 @Serializable
-internal data class BackupWidget(
+data class BackupWidget(
     val sections: List<String>,
     val homeShortcuts: Boolean,
     /** Missing in files before version 11, where Home's shortcuts always came first. */

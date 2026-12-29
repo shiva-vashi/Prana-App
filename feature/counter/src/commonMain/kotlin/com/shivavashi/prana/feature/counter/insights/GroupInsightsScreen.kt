@@ -94,7 +94,7 @@ fun GroupInsightsScreen(state: GroupInsightsState, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Summary(progress: GroupProgress) {
+fun Summary(progress: GroupProgress) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(
@@ -188,7 +188,7 @@ internal fun DailyChart(days: List<DayTotal>, today: LocalDate?, pace: Int?, sho
 }
 
 @Composable
-private fun DayColumn(
+fun DayColumn(
     width: Dp,
     day: DayTotal,
     max: Int,
@@ -251,7 +251,7 @@ private fun DayColumn(
 }
 
 @Composable
-private fun ShareByCount(progress: GroupProgress) {
+fun ShareByCount(progress: GroupProgress) {
     ChartCard(stringResource(Res.string.insights_share)) {
         if (progress.counts.isEmpty()) {
             InsightsHint(stringResource(Res.string.insights_no_counts))
@@ -263,7 +263,7 @@ private fun ShareByCount(progress: GroupProgress) {
 }
 
 @Composable
-private fun ShareBar(count: Count, total: Int) {
+fun ShareBar(count: Count, total: Int) {
     val fraction = count.done.toFloat() / total
     Column(Modifier.padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -315,14 +315,14 @@ internal fun ChartCard(title: String, content: @Composable () -> Unit) {
 internal fun InsightsHint(text: String) = SmallHint(text, Modifier.padding(top = 8.dp))
 
 /** 1234 → "1.2k", so labels fit above a narrow bar. */
-private fun compact(value: Int): String = when {
+fun compact(value: Int): String = when {
     value >= MILLION -> "${oneDecimal(value, MILLION)}m"
     value >= THOUSAND -> "${oneDecimal(value, THOUSAND)}k"
     else -> value.toString()
 }
 
 /** [value] in [unit]s, cut off after one decimal. */
-private fun oneDecimal(value: Int, unit: Int) = "${value / unit}.${value % unit / (unit / TENTHS)}"
+fun oneDecimal(value: Int, unit: Int) = "${value / unit}.${value % unit / (unit / TENTHS)}"
 
 private const val TENTHS = 10
 private const val THOUSAND = 1_000

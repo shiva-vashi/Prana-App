@@ -65,14 +65,14 @@ internal class PageChanges(
     }
 
     /** Offers Undo only once it is saved: undoing a delete that failed would bring back an older copy of the count. */
-    private suspend fun delete(count: Count): Outcome<Unit> {
+    suspend fun delete(count: Count): Outcome<Unit> {
         val outcome = counts.delete(count)
         if (outcome is Outcome.Success) _state.update { it.copy(undoable = Undoable.Deleted(count)) }
         return outcome
     }
 
     /** Offers Undo only once it is saved: undoing a reset that failed would add the japa a second time. */
-    private suspend fun reset(count: Count): Outcome<Unit> {
+    suspend fun reset(count: Count): Outcome<Unit> {
         val outcome = counts.reset(count)
         if (outcome is Outcome.Success && count.done > 0) {
             _state.update { it.copy(undoable = Undoable.Reset(count)) }
@@ -94,12 +94,11 @@ internal class PageChanges(
 }
 
 /** A group's form that was open when the system closed the app. What was typed comes back with it. */
-private fun SavedStateHandle.groupForm(): ListDialog? =
-    get<LongArray>(NEW_GROUP)?.let { ListDialog.NewGroup(it.toSet()) }
-        ?: get<Long>(EDITED_GROUP)?.let(ListDialog::EditGroup)
+fun SavedStateHandle.groupForm(): ListDialog? = get<LongArray>(NEW_GROUP)?.let { ListDialog.NewGroup(it.toSet()) }
+    ?: get<Long>(EDITED_GROUP)?.let(ListDialog::EditGroup)
 
 /** Remembers [dialog] if it is a group's form. The others ask little and hold whole counts, so they aren't kept. */
-private fun SavedStateHandle.setGroupForm(dialog: ListDialog?) {
+fun SavedStateHandle.setGroupForm(dialog: ListDialog?) {
     this[NEW_GROUP] = (dialog as? ListDialog.NewGroup)?.countIds?.toLongArray()
     this[EDITED_GROUP] = (dialog as? ListDialog.EditGroup)?.groupId
 }

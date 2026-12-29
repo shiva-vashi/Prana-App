@@ -83,12 +83,7 @@ internal fun ReminderCard(item: ReminderItem, state: ReminderState, onIntent: (R
 
 /** What is saved, also while there are changes below it. */
 @Composable
-private fun ReminderHeader(
-    item: ReminderItem,
-    state: ReminderState,
-    isOpen: Boolean,
-    onIntent: (ReminderIntent) -> Unit,
-) {
+fun ReminderHeader(item: ReminderItem, state: ReminderState, isOpen: Boolean, onIntent: (ReminderIntent) -> Unit) {
     val reminder = item.reminder
     val time = timeText(reminder.time)
     val switchLabel = stringResource(Res.string.reminder_switch, time)
@@ -128,12 +123,7 @@ private fun ReminderHeader(
 }
 
 @Composable
-private fun ReminderChoices(
-    draft: Reminder,
-    item: ReminderItem,
-    state: ReminderState,
-    onIntent: (ReminderIntent) -> Unit,
-) {
+fun ReminderChoices(draft: Reminder, item: ReminderItem, state: ReminderState, onIntent: (ReminderIntent) -> Unit) {
     var isValid by remember { mutableStateOf(true) }
     val inset = Modifier.padding(horizontal = 16.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
@@ -173,7 +163,7 @@ private fun ReminderChoices(
 }
 
 @Composable
-private fun TimeRow(reminder: Reminder, onPick: (LocalTime) -> Unit) {
+fun TimeRow(reminder: Reminder, onPick: (LocalTime) -> Unit) {
     var isPickingTime by rememberSaveable { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -205,11 +195,11 @@ private fun TimeRow(reminder: Reminder, onPick: (LocalTime) -> Unit) {
 
 /** The picker follows the phone's 12 or 24-hour setting, so the card does too. */
 @Composable
-private fun timeText(time: LocalTime): String = formatTime(time, rememberTimePickerState().is24hour)
+fun timeText(time: LocalTime): String = formatTime(time, rememberTimePickerState().is24hour)
 
 /** "Every day", "Weekdays", "Weekends" or "Mon, Wed". */
 @Composable
-private fun daysText(days: Set<DayOfWeek>): String = when (days) {
+fun daysText(days: Set<DayOfWeek>): String = when (days) {
     DayOfWeek.entries.toSet() -> stringResource(Res.string.reminder_every_day)
     weekend -> stringResource(Res.string.reminder_weekends)
     DayOfWeek.entries.toSet() - weekend -> stringResource(Res.string.reminder_weekdays)

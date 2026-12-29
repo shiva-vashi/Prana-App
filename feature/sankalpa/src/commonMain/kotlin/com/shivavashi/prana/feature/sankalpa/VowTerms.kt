@@ -73,7 +73,7 @@ data class VowTerms(
         }
     }
 
-    private fun toTarget(): VowTarget? {
+    fun toTarget(): VowTarget? {
         val amount = amountNumber ?: return null
         val ownUnit = unit.trim()
         return when {

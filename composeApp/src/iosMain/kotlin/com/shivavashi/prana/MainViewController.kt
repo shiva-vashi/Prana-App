@@ -22,7 +22,7 @@ private var startedKoin: Koin? = null
  * The app's Koin graph, started by the first call only: SwiftUI may build the view controller more than
  * once, and a link can be opened before it is built.
  */
-private fun koin(): Koin = startedKoin
+fun koin(): Koin = startedKoin
     ?: startKoin { modules(appModules + iosReminderModule + iosSilenceModule) }.koin.also { koin ->
         startedKoin = koin
         koin.get<CrashReports>().recordCrashes()

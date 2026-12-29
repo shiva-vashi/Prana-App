@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * What one widget shows: a button for each of [sections], in their order, and Home's shortcuts if it
  * [hasHomeShortcuts], after the first [homeShortcutsAt] of them.
  */
-internal data class WidgetChoice(
+data class WidgetChoice(
     val sections: List<Shortcut>,
     val hasHomeShortcuts: Boolean = false,
     val homeShortcutsAt: Int = 0,
@@ -83,7 +83,7 @@ internal class WidgetChoices(context: Context) {
     }
 
     /** In one edit, so that no choice is lost or used twice. */
-    private fun give(choices: List<String>, ids: List<Int>) = preferences.edit {
+    fun give(choices: List<String>, ids: List<Int>) = preferences.edit {
         ids.zip(choices).forEach { (id, choice) -> putString(id.toString(), choice) }
         val rest = choices.drop(ids.size)
         if (rest.isEmpty()) remove(REST) else putString(REST, rest.joinToString("\n"))
@@ -99,9 +99,9 @@ internal class WidgetChoices(context: Context) {
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().distinctUntilChanged()
 
-    private fun WidgetChoice.names(): String = names(sections.map { it.name }, hasHomeShortcuts, homeShortcutsAt)
+    fun WidgetChoice.names(): String = names(sections.map { it.name }, hasHomeShortcuts, homeShortcutsAt)
 
-    private fun names(sections: List<String>, hasHomeShortcuts: Boolean, at: Int): String = if (hasHomeShortcuts) {
+    fun names(sections: List<String>, hasHomeShortcuts: Boolean, at: Int): String = if (hasHomeShortcuts) {
         (sections.take(at) + HOME_HERE + sections.drop(at)).joinToString(" ")
     } else {
         sections.joinToString(" ")
@@ -111,7 +111,7 @@ internal class WidgetChoices(context: Context) {
      * The names in a [saved] value, with [HOME_HERE] in the place of Home's shortcuts. Before the sections had an
      * order it was a set, shown in the order of Home.
      */
-    private fun namesIn(saved: Any?): List<String> {
+    fun namesIn(saved: Any?): List<String> {
         val names = when (saved) {
             is String -> saved.split(' ').filter { it.isNotEmpty() }
             is Set<*> -> (Shortcut.entries.map { it.name } + HOME_FIRST).filter { it in saved }

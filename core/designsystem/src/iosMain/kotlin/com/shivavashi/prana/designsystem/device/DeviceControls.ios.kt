@@ -18,7 +18,7 @@ actual fun KeepScreenOn(enabled: Boolean) {
 /** How many pages keep the screen on: the next page opens before the last one is gone. */
 private var screenHolders = 0
 
-private fun changeScreenHolders(by: Int) {
+fun changeScreenHolders(by: Int) {
     screenHolders += by
     UIApplication.sharedApplication.idleTimerDisabled = screenHolders > 0
 }

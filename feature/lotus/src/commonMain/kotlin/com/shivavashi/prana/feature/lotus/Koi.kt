@@ -54,10 +54,10 @@ internal class Koi(place: Offset, heading: Float, val length: Float, val coat: C
     }
 
     /** Often a clump of weed, else anywhere. */
-    private fun next() = if (random.nextFloat() < TO_WEED) weeds.random(random).place else somewhere(random)
+    fun next() = if (random.nextFloat() < TO_WEED) weeds.random(random).place else somewhere(random)
 
     /** The nearest weed that is not where the [danger] is. */
-    private fun hidingPlace(danger: Offset) =
+    fun hidingPlace(danger: Offset) =
         weeds.filterNot { it.hides(danger) }.minBy { (it.place - place).getDistance() }.place
 
     private val Ripple.isFresh get() = age < FRESH
@@ -73,11 +73,10 @@ internal fun koi(): List<Koi> {
     }
 }
 
-private fun somewhere(random: Random) =
-    Offset(random.nextFloat() * POND_SIZE.width, random.nextFloat() * POND_SIZE.height)
+fun somewhere(random: Random) = Offset(random.nextFloat() * POND_SIZE.width, random.nextFloat() * POND_SIZE.height)
 
 /** The same direction, between half a turn to the left and half a turn to the right. */
-private fun around(angle: Float): Float {
+fun around(angle: Float): Float {
     val turned = (angle + PI.toFloat()).mod(TWO_PI)
     return turned - PI.toFloat()
 }

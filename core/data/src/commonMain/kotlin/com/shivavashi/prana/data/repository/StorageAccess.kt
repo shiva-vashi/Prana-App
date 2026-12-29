@@ -37,7 +37,7 @@ class StorageAccess(private val dispatchers: DispatcherProvider, private val log
         turns.withLock { withContext(dispatchers.io) { attempt(block) } }
     }
 
-    private fun <T> attempt(block: () -> T): Outcome<T> {
+    fun <T> attempt(block: () -> T): Outcome<T> {
         @Suppress("TooGenericExceptionCaught")
         return try {
             Outcome.Success(block())

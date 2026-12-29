@@ -36,7 +36,7 @@ class ReminderRepositoryImpl(private val database: PranaDatabase, private val st
 
     override suspend fun delete(id: Long): Outcome<Unit> = storage.catching { reminders.deleteReminder(id) }
 
-    private fun Reminder.toEntity() = ReminderEntity(
+    fun Reminder.toEntity() = ReminderEntity(
         id = id,
         isOn = isOn.toLong(),
         minuteOfDay = time.minuteOfDay,
@@ -46,7 +46,7 @@ class ReminderRepositoryImpl(private val database: PranaDatabase, private val st
         untilMinuteOfDay = repeat?.until?.minuteOfDay,
     )
 
-    private fun ReminderEntity.toDomain(): Reminder {
+    fun ReminderEntity.toDomain(): Reminder {
         val every = everyMinutes
         val until = untilMinuteOfDay
         return Reminder(
@@ -61,7 +61,7 @@ class ReminderRepositoryImpl(private val database: PranaDatabase, private val st
 
     private val LocalTime.minuteOfDay: Long get() = (hour * MINUTES_PER_HOUR + minute).toLong()
 
-    private fun Long.toTime() = LocalTime(toInt() / MINUTES_PER_HOUR, toInt() % MINUTES_PER_HOUR)
+    fun Long.toTime() = LocalTime(toInt() / MINUTES_PER_HOUR, toInt() % MINUTES_PER_HOUR)
 
     private companion object {
         const val MINUTES_PER_HOUR = 60

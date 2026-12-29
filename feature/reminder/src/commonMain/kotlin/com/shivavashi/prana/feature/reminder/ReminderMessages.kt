@@ -40,7 +40,7 @@ internal fun ReminderMessages(state: ReminderState, snackbar: SnackbarHostState,
     }
 }
 
-private suspend fun ReminderMessage.text(): String = when (this) {
+suspend fun ReminderMessage.text(): String = when (this) {
     ReminderMessage.SAVE_FAILED -> getString(Res.string.error_storage)
     ReminderMessage.LIMIT -> getString(Res.string.reminder_max, MAX_REMINDERS.toString())
     ReminderMessage.UNSAVED -> getString(Res.string.reminder_unsaved)

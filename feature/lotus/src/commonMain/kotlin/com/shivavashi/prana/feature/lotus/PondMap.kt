@@ -10,7 +10,7 @@ import kotlin.math.min
 internal val POND_SIZE = Size(3_400f, 4_340f)
 
 /** The part of the pond in view: [center] is a point in the pond, and at [zoom] 1 all of it fits. */
-internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_SIZE.center) {
+data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_SIZE.center) {
 
     /** Pixels per pond unit. */
     fun scale(view: Size): Float = zoom * min(view.width / POND_SIZE.width, view.height / POND_SIZE.height)
@@ -42,7 +42,7 @@ internal data class PondCamera(val zoom: Float = 1f, val center: Offset = POND_S
     )
 
     /** Never looks past the pond's edge, as far as the pond is larger than the view. */
-    private fun within(view: Size): PondCamera {
+    fun within(view: Size): PondCamera {
         val halfWidth = min(view.width / scale(view), POND_SIZE.width) / 2
         val halfHeight = min(view.height / scale(view), POND_SIZE.height) / 2
         return copy(

@@ -93,7 +93,7 @@ fun SummaryScreen(
 }
 
 @Composable
-private fun Total(lotus: Lotus, onIntent: (LotusIntent) -> Unit) {
+fun Total(lotus: Lotus, onIntent: (LotusIntent) -> Unit) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     Column {
         Text(
@@ -120,7 +120,7 @@ private fun Total(lotus: Lotus, onIntent: (LotusIntent) -> Unit) {
 }
 
 @Composable
-private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: () -> Unit) {
+fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -150,7 +150,7 @@ private fun SectionSummary(section: PondSection, growth: LotusGrowth, onOpen: ()
 }
 
 @Composable
-private fun EditTotalDialog(lotus: Lotus, onSet: (Long?) -> Unit, onDismiss: () -> Unit) {
+fun EditTotalDialog(lotus: Lotus, onSet: (Long?) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(lotus.growth.japa.coerceAtLeast(0).toString()) }
     val total = text.toLongOrNull()?.takeIf { it in 0..MAX_POND_JAPA }
     PranaDialog(

@@ -26,7 +26,7 @@ class CountGroupsViewModel(private val countId: Long, private val groups: GroupU
         }
     }
 
-    private fun runWrite(action: suspend () -> Outcome<*>) {
+    fun runWrite(action: suspend () -> Outcome<*>) {
         viewModelScope.launch {
             val outcome = action()
             if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }

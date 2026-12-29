@@ -102,13 +102,13 @@ fun NavGraphBuilder.counterSection(
     }
 }
 
-private fun NavController.openInsights() = OpenInsights(
+fun NavController.openInsights() = OpenInsights(
     group = { navigateOnce(GroupInsightsRoute(it)) },
     count = { navigateOnce(CountInsightsRoute(it)) },
 )
 
 @Composable
-private fun CountListHost(
+fun CountListHost(
     onOpenCount: (Long) -> Unit,
     onOpenMore: () -> Unit,
     onOpenInsights: OpenInsights,
@@ -137,7 +137,7 @@ private fun CountListHost(
 }
 
 @Composable
-private fun GroupInsightsHost(
+fun GroupInsightsHost(
     groupId: Long,
     onBack: () -> Unit,
     viewModel: GroupInsightsViewModel = koinViewModel(key = "insights-$groupId") { parametersOf(groupId) },
@@ -174,7 +174,7 @@ internal fun CounterHost(
 }
 
 @Composable
-private fun CountInsightsHost(
+fun CountInsightsHost(
     countId: Long,
     onBack: () -> Unit,
     viewModel: CountInsightsViewModel = koinViewModel(key = "count-insights-$countId") { parametersOf(countId) },

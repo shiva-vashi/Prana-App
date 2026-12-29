@@ -38,7 +38,7 @@ class CounterViewModel(
     val state: StateFlow<CounterState> = _state.whilePageIsOpen(viewModelScope, flow<Nothing> { showStored() })
 
     /** Keeps [_state] at what is stored. */
-    private suspend fun showStored() {
+    suspend fun showStored() {
         var isFirst = true
         stored.collect { (count, settings, groups) ->
             _state.update {
@@ -75,34 +75,34 @@ class CounterViewModel(
         }
     }
 
-    private fun save(change: CounterChange) = when (change) {
+    fun save(change: CounterChange) = when (change) {
         is CounterIntent.SaveDone -> runWrite { counts.setDone(countId, change.done) }
         CounterIntent.ConfirmReset -> runWrite { resetOffering(_state.value.count) }
         is CounterIntent.SaveSettings -> runWrite { counts.updateSettings(countId, change.settings) }
     }
 
     /** Counts one more. Only this can pulse, by what the tap itself changed: not an edit, an undo or a reset. */
-    private suspend fun countUp(): Outcome<CountChange?> {
+    suspend fun countUp(): Outcome<CountChange?> {
         val outcome = counts.adjust(countId, 1)
         if (outcome is Outcome.Success) outcome.value?.let(::pulseFor)
         return outcome
     }
 
-    private fun pulseFor(tap: CountChange) = _state.update {
+    fun pulseFor(tap: CountChange) = _state.update {
         it.copy(
             malaPulses = it.malaPulses + if (tap.completesMala(countId, it.groups)) 1 else 0,
             quarterPulses = it.quarterPulses + if (tap.completesQuarter(countId, it.groups)) 1 else 0,
         )
     }
 
-    private fun undoLastReset() {
+    fun undoLastReset() {
         val count = _state.value.undoable?.count ?: return
         _state.update { it.copy(undoable = null) }
         runWrite { counts.undoReset(countId, count.done) }
     }
 
     /** Resets the count, and once that is saved offers to undo it back to [before]. */
-    private suspend fun resetOffering(before: Count?): Outcome<Unit> {
+    suspend fun resetOffering(before: Count?): Outcome<Unit> {
         val outcome = counts.reset(countId)
         if (outcome is Outcome.Success && before != null && before.done > 0) {
             _state.update { it.copy(undoable = Undoable.Reset(before)) }
@@ -110,14 +110,14 @@ class CounterViewModel(
         return outcome
     }
 
-    private fun closeDialog() = show(null)
+    fun closeDialog() = show(null)
 
-    private fun show(dialog: CounterDialog?) {
+    fun show(dialog: CounterDialog?) {
         saved[DIALOG] = dialog?.name
         _state.update { it.copy(dialog = dialog) }
     }
 
-    private fun runWrite(action: suspend () -> Outcome<*>) {
+    fun runWrite(action: suspend () -> Outcome<*>) {
         viewModelScope.launch {
             val outcome = action()
             if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }

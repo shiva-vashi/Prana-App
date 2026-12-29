@@ -46,7 +46,7 @@ internal fun DrawScope.drawLotus(photos: LotusPhotos, center: Offset, radius: Fl
     }
 }
 
-private fun smooth(share: Float) = share * share * (3 - 2 * share)
+fun smooth(share: Float) = share * share * (3 - 2 * share)
 
 private const val HALF = 0.5f
 

@@ -73,7 +73,7 @@ class ShortcutsWidget : AppWidgetProvider() {
         internal fun placedIds(context: Context): IntArray = context.getSystemService(AppWidgetManager::class.java)
             ?.getAppWidgetIds(ComponentName(context, ShortcutsWidget::class.java)) ?: intArrayOf()
 
-        private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val choices = WidgetChoices(context)
             val home = WidgetHomeShortcuts(context).buttons
             ids.forEach { id ->
@@ -109,7 +109,7 @@ class ShortcutsWidget : AppWidgetProvider() {
             return RemoteViews(sizes.associateWith { grid(context, buttons, it) })
         }
 
-        private fun grid(context: Context, buttons: List<WidgetButton>, size: SizeF): RemoteViews {
+        fun grid(context: Context, buttons: List<WidgetButton>, size: SizeF): RemoteViews {
             val grid = widgetGrid(
                 buttons.size,
                 size.width - 2 * WIDGET_PADDING,
@@ -124,12 +124,12 @@ class ShortcutsWidget : AppWidgetProvider() {
             return RemoteViews(context.packageName, R.layout.widget_shortcuts).fill(android.R.id.background, rows)
         }
 
-        private fun RemoteViews.fill(parent: Int, children: List<RemoteViews>) = apply {
+        fun RemoteViews.fill(parent: Int, children: List<RemoteViews>) = apply {
             removeAllViews(parent)
             children.forEach { addView(parent, it) }
         }
 
-        private fun button(context: Context, button: WidgetButton, grid: WidgetGrid): RemoteViews {
+        fun button(context: Context, button: WidgetButton, grid: WidgetGrid): RemoteViews {
             val isRoomy = grid.look == ButtonLook.ROOMY
             val layout = if (isRoomy) R.layout.widget_shortcut else R.layout.widget_shortcut_small
             return RemoteViews(context.packageName, layout).apply {
@@ -147,7 +147,7 @@ class ShortcutsWidget : AppWidgetProvider() {
             }
         }
 
-        private fun openIntent(context: Context, target: WidgetTarget) = PendingIntent.getActivity(
+        fun openIntent(context: Context, target: WidgetTarget): PendingIntent = PendingIntent.getActivity(
             context,
             0,
             // The action tells the pending intents apart; extras wouldn't.
@@ -159,7 +159,7 @@ class ShortcutsWidget : AppWidgetProvider() {
     }
 }
 
-private class WidgetButton(val picture: Bitmap, val name: String, val target: WidgetTarget)
+class WidgetButton(val picture: Bitmap, val name: String, val target: WidgetTarget)
 
 /** The sizes in dp that the launcher gives the widget, such as one upright and one on its side. Never empty. */
 internal fun widgetSizes(options: Bundle): List<SizeF> {

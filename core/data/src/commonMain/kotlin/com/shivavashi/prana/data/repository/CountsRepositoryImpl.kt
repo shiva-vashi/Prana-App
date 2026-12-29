@@ -72,7 +72,7 @@ class CountsRepositoryImpl(
         storage.catching { counts.undoReset(done.toLong(), id) }
 
     /** Runs [write], adds the change in done to today's total for the count and returns it; null without the count. */
-    private fun recordingDaily(id: Long, write: () -> Unit): CountChange? = counts.transactionWithResult {
+    fun recordingDaily(id: Long, write: () -> Unit): CountChange? = counts.transactionWithResult {
         val before = counts.selectById(id).executeAsOneOrNull()
         write()
         if (before == null) return@transactionWithResult null

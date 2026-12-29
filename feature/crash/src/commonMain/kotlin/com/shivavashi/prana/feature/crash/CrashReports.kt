@@ -66,7 +66,7 @@ class CrashReports(
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun logged(work: () -> Unit) = try {
+    fun logged(work: () -> Unit) = try {
         work()
     } catch (error: Exception) {
         logger.error("CrashReports", "Reading or writing the crash report failed", error)

@@ -28,12 +28,12 @@ private class VibratorHaptics(private val vibrator: Vibrator?) : Haptics {
 
     override fun celebrate() = play(VibrationEffect.createWaveform(CELEBRATE_PATTERN, -1))
 
-    private fun play(effect: VibrationEffect) {
+    fun play(effect: VibrationEffect) {
         vibrator?.takeIf { it.hasVibrator() }?.vibrate(effect)
     }
 }
 
-private fun Context.vibrator(): Vibrator? =
+fun Context.vibrator(): Vibrator? =
     (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
 
 private const val SHORT_MS = 70L

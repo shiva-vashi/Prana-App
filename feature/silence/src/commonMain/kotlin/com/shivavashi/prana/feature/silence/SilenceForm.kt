@@ -71,7 +71,7 @@ internal fun SilenceFormFields(form: SilenceForm, onChange: (SilenceForm) -> Uni
 }
 
 @Composable
-private fun CountField(question: String, typed: String, tag: String, onChange: (String) -> Unit) {
+fun CountField(question: String, typed: String, tag: String, onChange: (String) -> Unit) {
     val value = typed.toIntOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(question, style = MaterialTheme.typography.titleMedium)
@@ -110,7 +110,7 @@ private fun CountField(question: String, typed: String, tag: String, onChange: (
 }
 
 @Composable
-private fun StepButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+fun StepButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,

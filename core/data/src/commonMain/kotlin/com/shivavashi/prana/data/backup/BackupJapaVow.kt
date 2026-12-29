@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** A vow in a file before version 4: at least [dailyAmount] japa of one count or group every day. */
 @Serializable
-internal data class BackupJapaVow(
+data class BackupJapaVow(
     val id: Long,
     val countId: Long,
     val countTitle: String,
@@ -52,7 +52,7 @@ internal fun CurrentGroupsFile<BackupJapaVow>.withActions(): CurrentGroupsFile<B
     )
 }
 
-private fun BackupJapaVow.withAction(file: CurrentGroupsFile<BackupJapaVow>) = BackupVow(
+fun BackupJapaVow.withAction(file: CurrentGroupsFile<BackupJapaVow>) = BackupVow(
     id = id,
     name = file.groups.find { it.id == groupId }?.name ?: file.counts.find { it.id == countId }?.title ?: countTitle,
     intention = intention,
@@ -68,7 +68,7 @@ private fun BackupJapaVow.withAction(file: CurrentGroupsFile<BackupJapaVow>) = B
 )
 
 /** The days on which its japa reached the daily amount. Days are yyyy-MM-dd, so their text sorts by date. */
-private fun BackupJapaVow.keptDaysIn(file: CurrentGroupsFile<BackupJapaVow>): List<String> {
+fun BackupJapaVow.keptDaysIn(file: CurrentGroupsFile<BackupJapaVow>): List<String> {
     val followed = file.members.filter { it.groupId == groupId }.map { it.countId }.toSet() + countId
     return file.daily.filter { it.countId in followed && it.day >= startDay }
         .groupBy { it.day }

@@ -19,7 +19,7 @@ internal val Project.defaultNamespace: String
     }
 
 /** Compose 1.13 needs API 37.1 (a minor SDK release) to compile against. */
-private fun CompileSdkSpec.useCatalogSdk(project: Project) {
+fun CompileSdkSpec.useCatalogSdk(project: Project) {
     val minor = project.libs.int("androidCompileSdkMinor")
     version = release(project.libs.int("androidCompileSdk")) { minorApiLevel = minor }
 }

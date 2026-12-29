@@ -184,7 +184,7 @@ internal fun ClassicLayout(count: Count, state: CounterState, onIntent: (Counter
 
 /** Opens eyes-closed counting. At the top, away from the + that is tapped without looking. */
 @Composable
-private fun EyesClosedButton(onIntent: (CounterIntent) -> Unit, modifier: Modifier = Modifier) {
+fun EyesClosedButton(onIntent: (CounterIntent) -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.eyes_closed_open)
     CounterButton(
         onClick = { onIntent(CounterIntent.OpenEyesClosed) },
@@ -198,7 +198,7 @@ private fun EyesClosedButton(onIntent: (CounterIntent) -> Unit, modifier: Modifi
 
 /** The −, + and eyes-closed buttons: a card with the sign in the main colour. */
 @Composable
-private fun CounterButton(
+fun CounterButton(
     onClick: () -> Unit,
     enabled: Boolean,
     modifier: Modifier,
@@ -219,7 +219,7 @@ private fun CounterButton(
 
 /** The big number (tap to edit) plus its goal and mala lines. */
 @Composable
-private fun CountHeader(
+fun CountHeader(
     count: Count,
     countDown: Boolean,
     onEdit: () -> Unit,
@@ -280,7 +280,7 @@ private fun CountHeader(
 }
 
 @Composable
-private fun subline(count: Count, countDown: Boolean): String {
+fun subline(count: Count, countDown: Boolean): String {
     val goal = count.goal ?: return stringResource(Res.string.counter_japa_done)
     val done = formatCount(count.done)
     val over = count.done - goal
@@ -297,7 +297,7 @@ private const val NIGHT_LUMINANCE = 0.5f
 private const val DISABLED_ALPHA = 0.35f
 
 @Composable
-private fun BigPad(
+fun BigPad(
     icon: ImageVector,
     description: String,
     reached: Boolean,

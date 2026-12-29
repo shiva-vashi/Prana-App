@@ -69,7 +69,7 @@ class ShortcutsViewModel(
     }
 
     /** Leaves out the stored ids that nothing answers to any more, so that they don't take up a place unseen. */
-    private fun update(change: (List<String>) -> List<String>) {
+    fun update(change: (List<String>) -> List<String>) {
         val now = state.value
         if (now.isLoading) return
         val offered = now.groups.flatMap { it.shortcuts }

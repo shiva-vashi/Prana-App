@@ -161,11 +161,10 @@ fun vowProgress(vow: Vow, today: LocalDate): VowProgress {
 }
 
 /** [turn] is over, or already kept. */
-private fun Vow.isSettled(turn: VowTurn, today: LocalDate): Boolean =
-    turn.last < today || turn.first <= today && isKept(turn)
+fun Vow.isSettled(turn: VowTurn, today: LocalDate): Boolean = turn.last < today || turn.first <= today && isKept(turn)
 
 /** The day, week or month of the turn at [position], from 1. A week has a turn for each of its days. */
-private fun Vow.numberOf(position: Int): Int =
+fun Vow.numberOf(position: Int): Int =
     if (rhythm is VowRhythm.Weekly) (position - 1) / rhythm.days.size + 1 else position
 
 /** Today's and yesterday's. */

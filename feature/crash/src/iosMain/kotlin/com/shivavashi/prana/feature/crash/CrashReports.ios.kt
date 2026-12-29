@@ -25,14 +25,14 @@ internal actual fun Throwable.typeName(): String = this::class.qualifiedName ?: 
 internal actual fun Throwable.frames(): List<String> = getStackTrace().toList()
 
 /** e.g. "1.0.0 (1)". */
-private fun appVersion(): String {
+fun appVersion(): String {
     val info = NSBundle.mainBundle.infoDictionary.orEmpty()
     return "${info["CFBundleShortVersionString"]} (${info["CFBundleVersion"]})"
 }
 
 /** e.g. "iOS 26.0 · iPhone17,1"; "arm64" on the simulator. */
 @OptIn(ExperimentalForeignApi::class)
-private fun deviceInfo(): String = memScoped {
+fun deviceInfo(): String = memScoped {
     val info = alloc<utsname>()
     uname(info.ptr)
     "iOS ${UIDevice.currentDevice.systemVersion} · ${info.machine.toKString()}"
@@ -41,7 +41,7 @@ private fun deviceInfo(): String = memScoped {
 /** The report's file, for the share sheet. */
 internal fun crashReportPath(): String = path(REPORT)
 
-private fun path(name: String) =
+fun path(name: String) =
     "${NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first()}/$name"
 
 @OptIn(ExperimentalForeignApi::class)

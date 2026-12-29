@@ -68,7 +68,7 @@ fun CountInsightsScreen(state: CountInsightsState, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Total(count: Count) {
+fun Total(count: Count) {
     ChartCard(stringResource(Res.string.insights_total)) {
         val goal = count.goal
         Text(
@@ -95,7 +95,7 @@ private fun Total(count: Count) {
 }
 
 @Composable
-private fun Stats(stats: CountStats) {
+fun Stats(stats: CountStats) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatRow(stringResource(Res.string.insights_japa_today), formatCount(stats.today))

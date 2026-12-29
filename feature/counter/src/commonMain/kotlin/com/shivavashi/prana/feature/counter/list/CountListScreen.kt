@@ -196,7 +196,7 @@ internal fun PageEffects(
 }
 
 @Composable
-private fun EmptyState(modifier: Modifier = Modifier) {
+fun EmptyState(modifier: Modifier = Modifier) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize().padding(32.dp)) {
         Text(
             stringResource(Res.string.list_empty),
@@ -207,7 +207,7 @@ private fun EmptyState(modifier: Modifier = Modifier) {
     }
 }
 
-private suspend fun ListNotice.text(): String = when (this) {
+suspend fun ListNotice.text(): String = when (this) {
     is ListNotice.GroupAdded -> getString(Res.string.notice_group_added, name)
     is ListNotice.GroupExists -> getString(Res.string.notice_group_exists, name)
     ListNotice.NotALink -> getString(Res.string.notice_not_a_link)

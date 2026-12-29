@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
      * A widget button opens its section, and the bell's notification the silence page. A tapped group share link opens
      * the app; the list screen imports it.
      */
-    private fun offer(intent: Intent?) {
+    fun offer(intent: Intent?) {
         intent?.shortcut()?.let(shortcuts::offer)
         if (intent?.action == ACTION_OPEN_BELL) {
             // Android tells the app of a notification that is swiped away, but not of one that a tap takes away.

@@ -155,12 +155,12 @@ class SilenceViewModel(
     }
 
     /** Once the bell rings, a tap is no thought. */
-    private fun tapThought(now: SilenceState) {
+    fun tapThought(now: SilenceState) {
         val session = now.session?.takeIf { now.status == SilenceStatus.RUNNING } ?: return
         write { silences.countThought(session) }
     }
 
-    private fun write(block: suspend () -> Outcome<Unit>) {
+    fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             val hasFailed = block() is Outcome.Failure
             local.update { it.copy(hasError = hasFailed) }
@@ -179,7 +179,7 @@ private const val HUNDRED = 100
 private const val MINUTES_DIGITS = 3
 
 /** [seconds] as the user would type it: 600 is "10", 90 is "1.5" and 6 is "0.1". */
-private fun minutesText(seconds: Int): String {
+fun minutesText(seconds: Int): String {
     val hundredths = (seconds * HUNDRED / SECONDS_PER_MINUTE.toDouble()).roundToInt()
     val decimals = (hundredths % HUNDRED).toString().padStart(2, '0').trimEnd('0')
     return (hundredths / HUNDRED).toString() + if (decimals.isEmpty()) "" else ".$decimals"

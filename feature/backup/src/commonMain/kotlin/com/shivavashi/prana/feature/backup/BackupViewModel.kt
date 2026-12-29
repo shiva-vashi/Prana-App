@@ -84,7 +84,7 @@ class BackupViewModel(
     }
 
     /** Shows the app as busy while [work] runs, then its message. One piece of work at a time. */
-    private fun run(work: suspend () -> BackupMessage?) {
+    fun run(work: suspend () -> BackupMessage?) {
         if (_state.value.isBusy) return
         _state.update { it.copy(isBusy = true, pending = null, message = null) }
         viewModelScope.launch {
@@ -93,7 +93,7 @@ class BackupViewModel(
         }
     }
 
-    private suspend fun save(document: BackupDocument): BackupMessage? {
+    suspend fun save(document: BackupDocument): BackupMessage? {
         val bytes = when (val outcome = backups.create()) {
             is Outcome.Success -> outcome.value
             is Outcome.Failure -> return BackupMessage.SAVE_FAILED
@@ -101,7 +101,7 @@ class BackupViewModel(
         return onFile(BackupMessage.SAVE_FAILED) { if (document.write(bytes)) BackupMessage.SAVED else null }
     }
 
-    private suspend fun open(document: BackupDocument): BackupMessage? = onFile(BackupMessage.READ_FAILED) {
+    suspend fun open(document: BackupDocument): BackupMessage? = onFile(BackupMessage.READ_FAILED) {
         when (val result = backups.read(document.read(MAX_BACKUP_BYTES))) {
             is BackupReadResult.Ready -> {
                 _state.update { it.copy(pending = result.data) }
@@ -116,7 +116,7 @@ class BackupViewModel(
     }
 
     /** File providers throw all sorts of exceptions; each becomes [failed]. */
-    private suspend fun onFile(failed: BackupMessage, work: suspend () -> BackupMessage?): BackupMessage? =
+    suspend fun onFile(failed: BackupMessage, work: suspend () -> BackupMessage?): BackupMessage? =
         withContext(dispatchers.io) {
             @Suppress("TooGenericExceptionCaught", "SwallowedException")
             try {

@@ -15,12 +15,7 @@ import kotlin.math.sin
  * Waves that spread in circles from [center], as after a touch or a drop. [age] is 0 when they start and 1 when they
  * are gone; [strength] is how high they are at first, and [form] how long and how far they go.
  */
-internal data class Ripple(
-    val center: Offset,
-    val age: Float,
-    val strength: Float = 1f,
-    val form: WaveForm = WaveForm.Ring,
-) {
+data class Ripple(val center: Offset, val age: Float, val strength: Float = 1f, val form: WaveForm = WaveForm.Ring) {
 
     /** How far the waves have come. They travel as a group of a few rings around it. */
     val front = form.start + form.reach * age
@@ -59,7 +54,7 @@ internal data class Ripple(
  * In pond units: how far from their center waves [start] and how much further they [reach], how wide their [group] is
  * and how long one [wave] is. If one [fades], it is gone where it ends.
  */
-internal class WaveForm(val start: Float, val reach: Float, val group: Float, val wave: Float, val fades: Boolean) {
+class WaveForm(val start: Float, val reach: Float, val group: Float, val wave: Float, val fades: Boolean) {
     companion object {
         val Ring = WaveForm(start = 0f, reach = 900f, group = 66f, wave = 60f, fades = true)
     }
@@ -80,7 +75,7 @@ internal fun DrawScope.drawRipple(ripple: Ripple) {
     drawWaves(ripple, Shine, SHINE, toLight)
 }
 
-private fun DrawScope.drawWaves(ripple: Ripple, color: Color, alpha: Float, aside: Offset) {
+fun DrawScope.drawWaves(ripple: Ripple, color: Color, alpha: Float, aside: Offset) {
     val center = ripple.center + aside
     val inner = (ripple.outer - ripple.form.group * 4).coerceAtLeast(0f)
     val distances = List(STEPS + 1) { inner + (ripple.outer - inner) * it / STEPS }

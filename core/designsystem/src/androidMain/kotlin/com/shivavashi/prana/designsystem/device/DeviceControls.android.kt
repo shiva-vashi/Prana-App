@@ -24,7 +24,7 @@ actual fun KeepScreenOn(enabled: Boolean) {
 /** How many pages keep the screen on, by the view they share: the next page opens before the last one is gone. */
 private val screenHolders = WeakHashMap<View, Int>()
 
-private fun View.changeHolders(by: Int) {
+fun View.changeHolders(by: Int) {
     val holders = (screenHolders[this] ?: 0) + by
     screenHolders[this] = holders
     keepScreenOn = holders > 0

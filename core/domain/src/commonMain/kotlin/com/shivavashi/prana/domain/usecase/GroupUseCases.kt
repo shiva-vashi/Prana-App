@@ -72,7 +72,7 @@ class ObserveGroupProgressUseCase(
     ) { allCounts, allGroups, members, date -> progressByName(allGroups, members, allCounts, date) }
 }
 
-private fun progressByName(
+fun progressByName(
     groups: List<CountGroup>,
     members: List<GroupMember>,
     counts: List<Count>,

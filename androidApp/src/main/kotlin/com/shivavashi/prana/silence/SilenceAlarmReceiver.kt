@@ -45,7 +45,7 @@ class SilenceAlarmReceiver :
         }
     }
 
-    private suspend fun running(): SilenceSession? = silences.observe().first().firstOrNull { it.isRunning }
+    suspend fun running(): SilenceSession? = silences.observe().first().firstOrNull { it.isRunning }
 
     companion object {
         const val ACTION_RING = "com.shivavashi.prana.silence.RING"

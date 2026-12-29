@@ -39,7 +39,7 @@ internal fun DayMarks(progress: VowProgress, count: Int, modifier: Modifier) {
     }
 }
 
-private fun DrawScope.drawCross(color: Color, arm: Float, width: Float, center: Offset) {
+fun DrawScope.drawCross(color: Color, arm: Float, width: Float, center: Offset) {
     drawLine(color, center + Offset(-arm, -arm), center + Offset(arm, arm), width)
     drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), width)
 }

@@ -95,21 +95,21 @@ class SankalpaViewModel(private val vows: VowUseCases, private val currentDay: C
     }
 
     /** Ends or removes the vow with [action], and keeps how it was for Undo. A second tap finds nothing to do. */
-    private fun close(vowId: Long, isRemoved: Boolean, action: suspend (Vow) -> Outcome<Unit>) = write {
+    fun close(vowId: Long, isRemoved: Boolean, action: suspend (Vow) -> Outcome<Unit>) = write {
         val before = vows.observe().first().find { it.id == vowId && it.canBeEnded() != isRemoved }
             ?: return@write Outcome.Success(Unit)
         action(before).also { if (it is Outcome.Success) undo.value = VowUndo(before, isRemoved) }
     }
 
-    private fun Vow.canBeEnded() = status == VowStatus.ACTIVE && hasStarted(currentDay.day.value)
+    fun Vow.canBeEnded() = status == VowStatus.ACTIVE && hasStarted(currentDay.day.value)
 
-    private fun bringBack() {
+    fun bringBack() {
         val before = undo.value?.before ?: return
         undo.value = null
         write { vows.restore(before) }
     }
 
-    private fun write(block: suspend () -> Outcome<Unit>) {
+    fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch { if (block() is Outcome.Failure) hasError.value = true }
     }
 }

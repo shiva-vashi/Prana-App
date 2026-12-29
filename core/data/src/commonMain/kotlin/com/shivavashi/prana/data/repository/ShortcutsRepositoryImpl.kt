@@ -25,4 +25,4 @@ internal fun ShortcutsQueries.save(ids: List<String>) {
     saveChosen(ids.joinToString(" "))
 }
 
-private fun String.toIds(): List<String> = split(' ').filter { it.isNotEmpty() }
+fun String.toIds(): List<String> = split(' ').filter { it.isNotEmpty() }

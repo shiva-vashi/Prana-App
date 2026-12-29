@@ -53,21 +53,21 @@ class PranaApplication : Application() {
      * force-stops it. `keepInStep` logs its own failures and goes on; anything beyond that is logged here, because
      * it must not close the app each time it opens.
      */
-    private fun keepRemindersInStep(koin: Koin) {
+    fun keepRemindersInStep(koin: Koin) {
         launchLogged(koin, "Reminders", "Keeping the alarms in step failed") {
             koin.get<AndroidReminderController>().keepInStep()
         }
     }
 
     /** A widget can show Home's shortcuts, which change with the user's counts, groups and sankalpas. */
-    private fun keepWidgetInStep(koin: Koin) {
+    fun keepWidgetInStep(koin: Koin) {
         launchLogged(koin, "Widget", "Keeping the widget in step failed") {
             ShortcutsWidget.followHomeShortcuts(this, koin.get<ChosenShortcuts>().observe(), koin.get())
         }
     }
 
     /** For as long as the process lives. */
-    private fun launchLogged(koin: Koin, tag: String, failure: String, block: suspend () -> Unit) {
+    fun launchLogged(koin: Koin, tag: String, failure: String, block: suspend () -> Unit) {
         val logger = koin.get<AppLogger>()
         val logFailure = CoroutineExceptionHandler { _, error -> logger.error(tag, failure, error) }
         CoroutineScope(koin.get<DispatcherProvider>().main + logFailure).launch { block() }

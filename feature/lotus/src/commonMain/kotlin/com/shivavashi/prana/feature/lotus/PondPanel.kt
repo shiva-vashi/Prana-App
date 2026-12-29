@@ -63,7 +63,7 @@ internal fun SectionRow(growth: LotusGrowth, view: PondView) {
 }
 
 @Composable
-private fun SectionCard(
+fun SectionCard(
     section: PondSection,
     growth: LotusGrowth,
     isChosen: Boolean,
@@ -164,7 +164,7 @@ internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -
 
 /** With an arrow, which hints that a tap leads somewhere. */
 @Composable
-private fun LinkTitle(text: String, style: TextStyle) {
+fun LinkTitle(text: String, style: TextStyle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = style)
         // As large as the text, also with a large phone font size. Its own margin keeps it off the text.
@@ -180,7 +180,7 @@ private fun LinkTitle(text: String, style: TextStyle) {
 
 /** "Next flower: 89 japa to go" and, below it, "1 flower = 108 japa". */
 @Composable
-private fun NextFlower(section: PondSection, growth: LotusGrowth) {
+fun NextFlower(section: PondSection, growth: LotusGrowth) {
     Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
     Hint(stringResource(Res.string.pond_flower_worth, formatCount(section.japaPerFlower)))
 }

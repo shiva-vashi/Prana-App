@@ -135,7 +135,7 @@ fun SilenceInsightsScreen(state: SilenceInsightsState, onIntent: (SilenceInsight
 }
 
 @Composable
-private fun Stats(stats: SilenceStats) {
+fun Stats(stats: SilenceStats) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatRow(stringResource(Res.string.silence_stat_sessions), formatCount(stats.sessions))
@@ -149,7 +149,7 @@ private fun Stats(stats: SilenceStats) {
 }
 
 @Composable
-private fun SessionRow(session: SilenceSession, onClick: () -> Unit) {
+fun SessionRow(session: SilenceSession, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag(SilenceTags.ROW_PREFIX + session.id)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth()) {
@@ -181,7 +181,7 @@ private fun SessionRow(session: SilenceSession, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EditDialog(session: SilenceSession, onIntent: (SilenceInsightsIntent) -> Unit, onClose: () -> Unit) {
+fun EditDialog(session: SilenceSession, onIntent: (SilenceInsightsIntent) -> Unit, onClose: () -> Unit) {
     var form by remember(session.id) { mutableStateOf(session.toForm()) }
     var isDeleting by remember(session.id) { mutableStateOf(false) }
     if (isDeleting) {

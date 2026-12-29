@@ -101,12 +101,12 @@ private const val EVEN_SECONDS = 4
 private const val OM_INHALE_SECONDS = 4
 private const val OM_REST_SECONDS = 4
 
-private fun inhale(seconds: Int) = BreathStep(BreathPhase.INHALE, seconds.seconds, from = 0f, to = 1f)
+fun inhale(seconds: Int) = BreathStep(BreathPhase.INHALE, seconds.seconds, from = 0f, to = 1f)
 
-private fun out(phase: BreathPhase, seconds: Int) = BreathStep(phase, seconds.seconds, from = 1f, to = 0f)
+fun out(phase: BreathPhase, seconds: Int) = BreathStep(phase, seconds.seconds, from = 1f, to = 0f)
 
 /** [seconds] divided over A, U and M on one out-breath, each twice as long as the one before. */
-private fun chant(seconds: Int): List<BreathStep> {
+fun chant(seconds: Int): List<BreathStep> {
     val a = seconds.seconds / 7
     val u = a * 2
     val m = u * 2

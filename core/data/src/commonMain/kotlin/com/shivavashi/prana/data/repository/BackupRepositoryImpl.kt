@@ -59,7 +59,7 @@ class BackupRepositoryImpl(
     }
 
     /** Never throws: the data is restored by now, and a failure would say that nothing changed. */
-    private fun restoreWidgets(saved: List<WidgetButtons>) {
+    fun restoreWidgets(saved: List<WidgetButtons>) {
         @Suppress("TooGenericExceptionCaught")
         try {
             widgets.restore(saved)
@@ -69,7 +69,7 @@ class BackupRepositoryImpl(
     }
 
     /** One transaction, so the tables are read at the same moment. */
-    private fun snapshot(): BackupData = counts.transactionWithResult {
+    fun snapshot(): BackupData = counts.transactionWithResult {
         val daily = counts.selectDaily().executeAsList()
         BackupData(
             createdAt = clock.now(),
@@ -91,7 +91,7 @@ class BackupRepositoryImpl(
     }
 
     /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
-    private fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
+    fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
         if (japa.isEmpty()) return this
         val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
         val carried = (amounts.keys + japa.keys)
@@ -111,7 +111,7 @@ class BackupRepositoryImpl(
         return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
     }
 
-    private fun replaceAll(data: BackupData) = counts.transaction {
+    fun replaceAll(data: BackupData) = counts.transaction {
         val before = vows.readVows().associateBy { it.id }
         counts.deleteAll()
         counts.deleteAllDaily()
@@ -149,14 +149,14 @@ class BackupRepositoryImpl(
     }
 
     /** Leaves out those to a count, group or vow, since the same id can be another one in the file. */
-    private fun shortcutsThatStay(): List<String>? {
+    fun shortcutsThatStay(): List<String>? {
         val chosen = shortcuts.chosen() ?: return null
         val staying = chosen.filter { id -> ShortcutTarget.entries.none { it.thingIn(id) != null } }
         // Null brings the first ones back, unless the user wanted none.
         return staying.takeIf { it.isNotEmpty() || chosen.isEmpty() }
     }
 
-    private fun Vow.isSameVowAs(other: Vow) = name == other.name &&
+    fun Vow.isSameVowAs(other: Vow) = name == other.name &&
         startDay == other.startDay &&
         length == other.length &&
         rhythm == other.rhythm

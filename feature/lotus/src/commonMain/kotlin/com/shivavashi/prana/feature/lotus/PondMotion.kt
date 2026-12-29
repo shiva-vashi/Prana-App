@@ -42,7 +42,7 @@ internal class PondClock(val isStill: Boolean) {
         return touchRipples() + listOfNotNull(dropAt(seconds), swellAt(seconds))
     }
 
-    private fun touchRipples() = touches.map { Ripple(it.point, (seconds - it.at) / RIPPLE_SECONDS) }
+    fun touchRipples() = touches.map { Ripple(it.point, (seconds - it.at) / RIPPLE_SECONDS) }
 
     private class Touch(val point: Offset, val at: Float)
 }
@@ -80,7 +80,7 @@ private val Sideways = swell(POND_SIZE.width)
 private val Downward = swell(POND_SIZE.height)
 
 /** Starts and ends out of sight. */
-private fun swell(way: Float) = WaveForm(
+fun swell(way: Float) = WaveForm(
     start = SWELL_FAR - SWELL_OUTSIDE,
     reach = way + 3 * SWELL_OUTSIDE,
     group = 190f,

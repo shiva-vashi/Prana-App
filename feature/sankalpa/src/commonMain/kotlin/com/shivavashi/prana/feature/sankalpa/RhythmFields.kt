@@ -88,7 +88,7 @@ internal fun RhythmFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
     }
 }
 
-private fun RhythmChoice.label() = when (this) {
+fun RhythmChoice.label() = when (this) {
     RhythmChoice.DAY -> Res.string.new_rhythm_day
     RhythmChoice.WEEK -> Res.string.new_rhythm_week
     RhythmChoice.MONTH -> Res.string.new_rhythm_month
@@ -96,7 +96,7 @@ private fun RhythmChoice.label() = when (this) {
 }
 
 @Composable
-private fun MonthFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
+fun MonthFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
     SectionHeader(stringResource(Res.string.new_month_header))
     ChoiceBar(
         listOf(false, true),
@@ -118,7 +118,7 @@ private fun MonthFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
 }
 
 @Composable
-private fun TargetFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
+fun TargetFields(terms: VowTerms, onChange: (VowTerms) -> Unit) {
     SectionHeader(stringResource(Res.string.new_target_header))
     ChoiceBar(
         listOf(false, true),
@@ -206,7 +206,7 @@ internal fun DayRows(terms: VowTerms, today: LocalDate, onChange: (VowTerms) -> 
 }
 
 @Composable
-private fun DayRow(label: String, value: String, tag: String, onClick: () -> Unit) = Row(
+fun DayRow(label: String, value: String, tag: String, onClick: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     modifier = Modifier

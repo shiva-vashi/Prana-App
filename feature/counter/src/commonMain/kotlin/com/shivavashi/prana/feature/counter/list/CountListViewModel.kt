@@ -76,7 +76,7 @@ class CountListViewModel(
     }
 
     /** Creates the count, in the group it was made from, and opens it. Asked for on the page, so [state] is current. */
-    private suspend fun createCount(groupId: Long?): Outcome<*> {
+    suspend fun createCount(groupId: Long?): Outcome<*> {
         val current = state.value
         val now = clock.now().toLocalDateTime(timeZone.current())
         val created = counts.create(now, current.counts, groupId?.let(current::group))
@@ -84,7 +84,7 @@ class CountListViewModel(
         return created
     }
 
-    private suspend fun openLink(text: String) {
+    suspend fun openLink(text: String) {
         when (val link = groups.readLink(text)) {
             is GroupLinkResult.New -> page.show(ListDialog.AddSharedGroup(link.group))
             is GroupLinkResult.AlreadyExists -> local.update { it.copy(notice = ListNotice.GroupExists(link.name)) }
@@ -92,7 +92,7 @@ class CountListViewModel(
         }
     }
 
-    private suspend fun addShared(group: SharedGroup): Outcome<*> {
+    suspend fun addShared(group: SharedGroup): Outcome<*> {
         val saved = groups.addShared(group)
         if (saved is Outcome.Success) local.update { it.copy(notice = ListNotice.GroupAdded(group.name)) }
         return saved

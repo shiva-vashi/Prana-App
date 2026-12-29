@@ -61,7 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The name of a vow, [status] beside it and [below] under it. Tapping them opens or closes [content]. */
 @Composable
-private fun VowCard(
+fun VowCard(
     vow: Vow,
     status: String,
     isOpenAtFirst: Boolean = false,
@@ -155,7 +155,7 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
 
 /** Before its first day there is nothing to end, so it is removed. */
 @Composable
-private fun EndButton(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit) {
+fun EndButton(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit) {
     val (vow, _, today) = active
     if (vow.hasStarted(today)) {
         RedButton(
@@ -211,7 +211,7 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun ShareButton(vow: Vow) {
+fun ShareButton(vow: Vow) {
     val share = rememberShareText()
     val text = shareText(vow)
     PrimaryButton(onClick = { share(text) }, modifier = Modifier.testTag(SankalpaTags.SHARE_PREFIX + vow.id)) {
@@ -220,7 +220,7 @@ private fun ShareButton(vow: Vow) {
 }
 
 @Composable
-private fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
+fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
     stringResource(Res.string.vow_remove),
     onClick = onRemove,
     modifier = Modifier.testTag(SankalpaTags.REMOVE_PREFIX + vow.id),
@@ -228,7 +228,7 @@ private fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
 )
 
 @Composable
-private fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, hasBin: Boolean = false) {
+fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, hasBin: Boolean = false) {
     TextButton(
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -242,7 +242,7 @@ private fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = M
 
 /** Days kept, with days missed or, if a miss restarts the vow, how often it did. */
 @Composable
-private fun resultText(restartOnMiss: Boolean, kept: Int, missed: Int): String = if (restartOnMiss) {
+fun resultText(restartOnMiss: Boolean, kept: Int, missed: Int): String = if (restartOnMiss) {
     stringResource(Res.string.vow_restarts, missed.toString())
 } else {
     stringResource(Res.string.vow_kept_missed, kept.toString(), missed.toString())

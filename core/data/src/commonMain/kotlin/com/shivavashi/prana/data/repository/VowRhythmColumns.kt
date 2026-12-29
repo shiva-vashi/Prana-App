@@ -6,10 +6,10 @@ import com.shivavashi.prana.model.VowTarget
 import kotlinx.datetime.DayOfWeek
 
 /** The names of the rhythms in the database and in backup files. They can never change. */
-internal enum class RhythmName { DAILY, WEEKLY, MONTHLY, ONCE }
+enum class RhythmName { DAILY, WEEKLY, MONTHLY, ONCE }
 
 /** A [VowRhythm] in separate values, as tables and files have it. Those that another rhythm uses are empty. */
-internal data class RhythmColumns(
+data class RhythmColumns(
     val name: RhythmName,
     val weekdays: Set<DayOfWeek> = emptySet(),
     val monthDay: Int? = null,

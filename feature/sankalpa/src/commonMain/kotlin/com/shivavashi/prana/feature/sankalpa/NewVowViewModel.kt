@@ -94,7 +94,7 @@ class NewVowViewModel(private val vows: VowUseCases, currentDay: CurrentDay, pri
         }
     }
 
-    private fun NewVowState.changedBy(intent: NewVowIntent): NewVowState = when (intent) {
+    fun NewVowState.changedBy(intent: NewVowIntent): NewVowState = when (intent) {
         is NewVowIntent.ChangeName -> copy(name = intent.text.take(MAX_NAME))
         is NewVowIntent.ChangeAction ->
             copy(actions = actions.mapIndexed { i, old -> if (i == intent.index) intent.text.take(MAX_NAME) else old })
@@ -108,7 +108,7 @@ class NewVowViewModel(private val vows: VowUseCases, currentDay: CurrentDay, pri
         NewVowIntent.Begin -> this
     }
 
-    private fun NewVowState.withTerms(new: VowTerms): NewVowState {
+    fun NewVowState.withTerms(new: VowTerms): NewVowState {
         val needsDay = new.choice == RhythmChoice.WEEK && new.weekdays.isEmpty()
         val isOtherChoice = new.choice != terms.choice
         return copy(
@@ -123,7 +123,7 @@ class NewVowViewModel(private val vows: VowUseCases, currentDay: CurrentDay, pri
         )
     }
 
-    private fun begin() {
+    fun begin() {
         val now = _state.value
         val vow = now.takeIf { it.canBegin(today.value) }?.toVow(today.value) ?: return
         _state.update { it.copy(isSaving = true, hasError = false) }

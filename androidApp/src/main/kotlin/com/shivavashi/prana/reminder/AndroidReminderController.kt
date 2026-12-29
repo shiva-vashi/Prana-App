@@ -86,10 +86,10 @@ class AndroidReminderController(
         scheduled -= id
     }
 
-    private fun next(reminder: Reminder): Instant = nextReminder(clock.now(), reminder, timeZone.current())
+    fun next(reminder: Reminder): Instant = nextReminder(clock.now(), reminder, timeZone.current())
 
     /** It still arrives while the phone sleeps in the early morning. */
-    private fun setAlarm(id: Long, at: Instant) {
+    fun setAlarm(id: Long, at: Instant) {
         alarms.setWakingAlarm(at, alarmIntent(id))
         alarmTimes.edit { putLong(id.toString(), at.toEpochMilliseconds()) }
     }
@@ -120,7 +120,7 @@ class AndroidReminderController(
     }
 
     /** The alarm that must come before the next one: Android holds it back, or it is the second try of [onAlarm]. */
-    private fun waitingAlarm(reminder: Reminder): Instant? =
+    fun waitingAlarm(reminder: Reminder): Instant? =
         alarmTimes.getLong(reminder.id.toString(), 0).let(Instant::fromEpochMilliseconds)
             .takeIf { it > clock.now() - LONGEST_HOLD && it < next(reminder) }
 
@@ -153,7 +153,7 @@ class AndroidReminderController(
     }
 
     @Suppress("MissingPermission") // only called when isAllowed
-    private fun show(isForVow: Boolean) {
+    fun show(isForVow: Boolean) {
         notifications.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                 .setName(context.getString(R.string.reminder_channel_name))
@@ -174,7 +174,7 @@ class AndroidReminderController(
     }
 
     /** The request code keeps the alarms apart: Android ignores extras when it compares intents. */
-    private fun alarmIntent(id: Long): PendingIntent = PendingIntent.getBroadcast(
+    fun alarmIntent(id: Long): PendingIntent = PendingIntent.getBroadcast(
         context,
         id.toInt(),
         Intent(context, ReminderReceiver::class.java).putExtra(EXTRA_ID, id),

@@ -132,7 +132,7 @@ fun GlobalSettingsFields(settings: CounterSettings, onChange: ((CounterSettings)
 }
 
 @Composable
-private fun themeLabel(theme: ThemeMode) = stringResource(
+fun themeLabel(theme: ThemeMode) = stringResource(
     when (theme) {
         ThemeMode.SYSTEM -> Res.string.theme_system
         ThemeMode.LIGHT -> Res.string.theme_light
@@ -225,7 +225,7 @@ internal fun CountSettingsDialog(
 }
 
 @Composable
-private fun <T> ChoiceRow(label: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+fun <T> ChoiceRow(label: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     Text(label, style = MaterialTheme.typography.titleSmall)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),

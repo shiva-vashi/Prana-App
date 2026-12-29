@@ -81,10 +81,10 @@ class IosReminderController(
 
     override fun openExactSettings() = Unit
 
-    private fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
+    fun List<ReminderItem>.active() = filter { it.isActive }.map { it.reminder }
 
     /** All of them, because they share the limit: a change to one can change what is left for the others. */
-    private suspend fun sync() = syncs.withLock {
+    suspend fun sync() = syncs.withLock {
         val (repeating, daily) = observe().first().active().partition { it.repeat != null }
         val fixed = daily.flatMap { reminder -> reminder.triggers().map { reminder to it } }
         val upcoming = repeating.flatMap { reminder -> reminder.nextTimes().map { reminder to it } }
@@ -99,7 +99,7 @@ class IosReminderController(
         requests.forEach { center.addNotificationRequest(it, withCompletionHandler = null) }
     }
 
-    private suspend fun content(reminder: Reminder): UNMutableNotificationContent {
+    suspend fun content(reminder: Reminder): UNMutableNotificationContent {
         val isForVow = reminder.vowId != null
         val title = if (isForVow) Res.string.reminder_notification_vow_title else Res.string.reminder_notification_title
         val text = if (isForVow) Res.string.reminder_notification_vow_text else Res.string.reminder_notification_text
@@ -110,7 +110,7 @@ class IosReminderController(
         }
     }
 
-    private fun Reminder.triggers(): List<UNCalendarNotificationTrigger> {
+    fun Reminder.triggers(): List<UNCalendarNotificationTrigger> {
         // Null is every day, which takes one notification instead of seven.
         val each: List<DayOfWeek?> = if (days.size == DayOfWeek.entries.size) listOf(null) else days.toList()
         return each.map { day ->
@@ -124,14 +124,14 @@ class IosReminderController(
         }
     }
 
-    private fun Reminder.nextTimes(): List<Instant> {
+    fun Reminder.nextTimes(): List<Instant> {
         val zone = timeZone.current()
         return generateSequence(nextReminder(clock.now(), this, zone)) { nextReminder(it, this, zone) }
             .take(MAX_PENDING)
             .toList()
     }
 
-    private fun Instant.trigger(): UNCalendarNotificationTrigger {
+    fun Instant.trigger(): UNCalendarNotificationTrigger {
         val local = toLocalDateTime(timeZone.current())
         val at = NSDateComponents().apply {
             year = local.year.toLong()

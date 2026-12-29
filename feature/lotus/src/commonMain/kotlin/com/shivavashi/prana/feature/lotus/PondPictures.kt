@@ -75,7 +75,7 @@ internal class Photo(image: ImageBitmap) {
     /** The best one for something that is [pixels] wide. */
     fun forWidth(pixels: Float): ImageBitmap = sizes.firstOrNull { pixels <= it.width } ?: sizes.last()
 
-    private fun half(image: ImageBitmap): ImageBitmap {
+    fun half(image: ImageBitmap): ImageBitmap {
         val width = image.width / 2
         val size = Size(width.toFloat(), width.toFloat())
         return ImageBitmap(width, width).also { half ->

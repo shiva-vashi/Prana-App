@@ -177,7 +177,7 @@ fun SilenceScreen(
 }
 
 @Composable
-private fun TopBar(actions: SilenceActions) {
+fun TopBar(actions: SilenceActions) {
     val insightsLabel = stringResource(Res.string.silence_insights)
     PageTopBar(
         title = stringResource(Res.string.silence_title),
@@ -192,7 +192,7 @@ private fun TopBar(actions: SilenceActions) {
 }
 
 @Composable
-private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> Unit, actions: SilenceActions) {
+fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> Unit, actions: SilenceActions) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -235,7 +235,7 @@ private fun ColumnScope.Setup(state: SilenceState, onIntent: (SilenceIntent) -> 
 }
 
 @Composable
-private fun PermissionNote(text: String, tag: String, onOpen: () -> Unit) {
+fun PermissionNote(text: String, tag: String, onOpen: () -> Unit) {
     Column(Modifier.testTag(tag)) {
         Hint(text)
         TextButton(onClick = onOpen) { Text(stringResource(Res.string.silence_allow)) }
@@ -244,7 +244,7 @@ private fun PermissionNote(text: String, tag: String, onOpen: () -> Unit) {
 
 /** The countdown and its bell: near-black in every theme, so it doesn't light up a dark room. */
 @Composable
-private fun Sitting(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
+fun Sitting(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
     Box(Modifier.fillMaxSize().background(DarkRoom)) {
         // Behind the rest, so that End early keeps its own taps.
         if (state.status == SilenceStatus.RUNNING) ThoughtTaps(state, onIntent)
@@ -254,7 +254,7 @@ private fun Sitting(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snac
 
 /** The whole screen counts a thought when tapped, with a short pulse for closed eyes if Haptics is on. */
 @Composable
-private fun ThoughtTaps(state: SilenceState, onIntent: (SilenceIntent) -> Unit) {
+fun ThoughtTaps(state: SilenceState, onIntent: (SilenceIntent) -> Unit) {
     val taps = state.session?.taps?.size ?: 0
     val haptics = rememberHaptics()
     var previous by remember { mutableIntStateOf(taps) }
@@ -276,7 +276,7 @@ private fun ThoughtTaps(state: SilenceState, onIntent: (SilenceIntent) -> Unit) 
 }
 
 @Composable
-private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
+fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Unit, snackbar: SnackbarHostState) {
     val isRinging = state.status == SilenceStatus.RINGING
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -331,7 +331,7 @@ private fun SittingContent(state: SilenceState, onIntent: (SilenceIntent) -> Uni
 }
 
 @Composable
-private fun ColumnScope.Form(session: SilenceSession, form: SilenceForm, onIntent: (SilenceFormIntent) -> Unit) {
+fun ColumnScope.Form(session: SilenceSession, form: SilenceForm, onIntent: (SilenceFormIntent) -> Unit) {
     var isDiscarding by rememberSaveable { mutableStateOf(false) }
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),

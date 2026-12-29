@@ -82,14 +82,14 @@ class VowUseCases(private val vows: VowsRepository, private val today: TodayProv
 }
 
 /** The turn of [day] if it can still be changed. */
-private fun Vow.openTurn(day: LocalDate, today: LocalDate): VowTurn? =
+fun Vow.openTurn(day: LocalDate, today: LocalDate): VowTurn? =
     vowProgress(this, today).openTurns.find { day in it && day <= today }
 
 /**
  * The vow with its result: complete if its last day is settled and it was ever kept, otherwise ended [today].
  * From then on more japa doesn't change it.
  */
-private fun Vow.closedOn(today: LocalDate): Vow {
+fun Vow.closedOn(today: LocalDate): Vow {
     val progress = vowProgress(this, today)
     return copy(
         status = if (progress.isFinished && progress.keptTurns > 0) VowStatus.COMPLETED else VowStatus.ENDED,
@@ -101,4 +101,4 @@ private fun Vow.closedOn(today: LocalDate): Vow {
     )
 }
 
-private fun Vow.reachedDayOfOnce(): LocalDate? = if (rhythm is VowRhythm.Once) reachedDay else null
+fun Vow.reachedDayOfOnce(): LocalDate? = if (rhythm is VowRhythm.Once) reachedDay else null

@@ -100,7 +100,7 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
         }
     }
 
-    private fun deleteRows(id: Long) {
+    fun deleteRows(id: Long) {
         vows.deleteVow(id)
         vows.deleteActionsOfVow(id)
         vows.deleteTicksOfVow(id)
@@ -162,7 +162,7 @@ private class VowRows(
     }
 }
 
-private fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
+fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
     name = enumOrNull<RhythmName>(rhythm) ?: RhythmName.DAILY,
     weekdays = weekdaysOf(weekdays),
     monthDay = monthDay?.toInt(),
@@ -171,7 +171,7 @@ private fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
 ).toRhythm(actions)
 
 /** A closed vow has its japa in its amounts. */
-private fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
+fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
     if (target?.countsJapa != true || status != VowStatus.ACTIVE) return this
     val days = VowTurn(startDay, startDay.plus(length - 1, DateTimeUnit.DAY))
     return copy(

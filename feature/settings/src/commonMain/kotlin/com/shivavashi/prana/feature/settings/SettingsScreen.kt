@@ -94,7 +94,7 @@ fun SettingsScreen(
     }
 }
 
-private fun languageRow(onOpen: () -> Unit): @Composable () -> Unit = {
+fun languageRow(onOpen: () -> Unit): @Composable () -> Unit = {
     MoreRow(
         PageIcons.Language,
         stringResource(Res.string.more_language),

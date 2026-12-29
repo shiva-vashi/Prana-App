@@ -54,14 +54,14 @@ private class IosPlatformActions : PlatformActions {
 
     override fun shareText(text: String) = presentShareSheet(text)
 
-    private fun open(url: NSURL) {
+    fun open(url: NSURL) {
         UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
     }
 }
 
 /** e.g. "iPhone17,1"; "arm64" on the simulator. */
 @OptIn(ExperimentalForeignApi::class)
-private fun machineName(): String = memScoped {
+fun machineName(): String = memScoped {
     val info = alloc<utsname>()
     uname(info.ptr)
     info.machine.toKString()
@@ -73,5 +73,5 @@ private val unreserved = NSCharacterSet.characterSetWithCharactersInString(
 )
 
 @Suppress("CAST_NEVER_SUCCEEDS")
-private fun String.percentEncoded(): String =
+fun String.percentEncoded(): String =
     (this as NSString).stringByAddingPercentEncodingWithAllowedCharacters(unreserved).orEmpty()

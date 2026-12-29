@@ -86,7 +86,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         isRinging = false
     }
 
-    private fun vibrate() {
+    fun vibrate() {
         // Long enough for the whole ringing, so it needs no running app. Android lets an app in the
         // background vibrate only for something like an alarm.
         val pairs = (SilenceKeeper.RING_TIME.inWholeMilliseconds / (PULSE_MS + PAUSE_MS)).toInt()
@@ -102,7 +102,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
     }
 
     @Suppress("MissingPermission") // only called when isAllowed
-    private fun show() {
+    fun show() {
         notifications.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(context.getString(R.string.silence_channel_name))
@@ -131,7 +131,7 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
      * Plays the bell again and again for its minute. It isn't set to loop: Android can pause the app in the
      * background, and a looping sound would then go on until the app is opened.
      */
-    private fun playInApp() {
+    fun playInApp() {
         val ringtone = RingtoneManager.getRingtone(context, bell) ?: return
         ringtone.audioAttributes = soundAttributes
         ringing = scope.launch {
@@ -148,9 +148,9 @@ class AndroidSilenceAlarm(context: Context) : SilenceAlarm {
         }
     }
 
-    private fun alarmIntent() = receiverIntent(SilenceAlarmReceiver.ACTION_RING)
+    fun alarmIntent() = receiverIntent(SilenceAlarmReceiver.ACTION_RING)
 
-    private fun receiverIntent(action: String): PendingIntent = PendingIntent.getBroadcast(
+    fun receiverIntent(action: String): PendingIntent = PendingIntent.getBroadcast(
         context,
         0,
         Intent(context, SilenceAlarmReceiver::class.java).setAction(action),

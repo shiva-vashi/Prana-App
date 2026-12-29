@@ -23,5 +23,5 @@ internal val PranaTypography = Typography().run {
     )
 }
 
-private fun TextStyle.sized(size: Int, lineHeight: Int, weight: FontWeight) =
+fun TextStyle.sized(size: Int, lineHeight: Int, weight: FontWeight) =
     copy(fontSize = size.sp, lineHeight = lineHeight.sp, fontWeight = weight, letterSpacing = 0.sp)

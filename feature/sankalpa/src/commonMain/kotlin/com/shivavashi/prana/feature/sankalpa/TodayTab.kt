@@ -46,10 +46,10 @@ import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
 /** The action at [position] of [vow], to be done by [lastDay]. */
-private data class DayAction(val vow: Vow, val position: Int, val isDone: Boolean, val lastDay: LocalDate)
+data class DayAction(val vow: Vow, val position: Int, val isDone: Boolean, val lastDay: LocalDate)
 
 /** Every action whose turn can still be ticked and is one of [turns], in the order of the vows. */
-private fun List<ActiveVow>.actionsIn(turns: (VowTurn) -> Boolean): List<DayAction> =
+fun List<ActiveVow>.actionsIn(turns: (VowTurn) -> Boolean): List<DayAction> =
     filter { it.vow.target == null }.flatMap { (vow, progress) ->
         progress.openTurns.filter(turns).flatMap { turn ->
             val done = vow.doneIn(turn)
@@ -99,7 +99,7 @@ internal fun TodayTab(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Uni
 
 /** For actions that were done but not ticked. */
 @Composable
-private fun Yesterday(actions: List<DayAction>, yesterday: LocalDate, onIntent: (SankalpaIntent) -> Unit) = Column {
+fun Yesterday(actions: List<DayAction>, yesterday: LocalDate, onIntent: (SankalpaIntent) -> Unit) = Column {
     var isShown by rememberSaveable { mutableStateOf(false) }
     val isKept = actions.all { it.isDone }
     val label = when {
@@ -122,11 +122,11 @@ private fun Yesterday(actions: List<DayAction>, yesterday: LocalDate, onIntent: 
 }
 
 @Composable
-private fun Heading(text: String, modifier: Modifier = Modifier) =
+fun Heading(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
 
 @Composable
-private fun DayActions(actions: List<DayAction>, day: LocalDate, onIntent: (SankalpaIntent) -> Unit) =
+fun DayActions(actions: List<DayAction>, day: LocalDate, onIntent: (SankalpaIntent) -> Unit) =
     Card(Modifier.fillMaxWidth()) {
         actions.forEachIndexed { index, (vow, position, isDone, lastDay) ->
             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))

@@ -39,7 +39,7 @@ fun SecondaryButton(
 )
 
 @Composable
-private fun FilledButton(
+fun FilledButton(
     onClick: () -> Unit,
     modifier: Modifier,
     enabled: Boolean,

@@ -154,7 +154,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
     }
 }
 
-private fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () -> Unit = {
+fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () -> Unit = {
     MoreRow(
         PageIcons.CrashReport,
         stringResource(Res.string.more_crash),
@@ -165,7 +165,7 @@ private fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () ->
 
 /** Settings, and what the user has set up or saved. */
 @Composable
-private fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
+fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
     {
         MoreRow(
             PageIcons.Settings,
@@ -201,7 +201,7 @@ private fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
 )
 
 @Composable
-private fun AboutTheApp(version: String, onOpen: (MoreDestination) -> Unit) = RowGroup(
+fun AboutTheApp(version: String, onOpen: (MoreDestination) -> Unit) = RowGroup(
     {
         MoreRow(
             PageIcons.Privacy,
@@ -373,7 +373,7 @@ internal fun MoreRow(
 }
 
 @Composable
-private fun Section(title: String, body: String) {
+fun Section(title: String, body: String) {
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))

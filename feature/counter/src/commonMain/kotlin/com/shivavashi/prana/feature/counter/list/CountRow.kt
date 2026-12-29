@@ -58,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val COMPLETED_ALPHA = 0.6f
 
-private enum class RowAction(val label: StringResource) {
+enum class RowAction(val label: StringResource) {
     Rename(Res.string.row_action_rename),
     Groups(Res.string.row_action_groups),
     Settings(Res.string.row_action_settings),
@@ -68,7 +68,7 @@ private enum class RowAction(val label: StringResource) {
 }
 
 /** Null for Insights, which opens a page instead of asking the ViewModel. */
-private fun RowAction.toIntent(count: Count): PageIntent? = when (this) {
+fun RowAction.toIntent(count: Count): PageIntent? = when (this) {
     RowAction.Insights -> null
     RowAction.Rename -> CountListIntent.OpenDialog(ListDialog.Rename(count))
     RowAction.Groups -> CountListIntent.OpenDialog(ListDialog.CountGroups(count))
@@ -96,7 +96,7 @@ internal fun CountItem(
 }
 
 @Composable
-private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
+fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
     SwipeToDismissBox(
@@ -120,7 +120,7 @@ private fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Un
 }
 
 @Composable
-private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Unit) {
+fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Unit) {
     // The card stays opaque (a see-through card shows the red swipe-to-delete layer); only its contents fade.
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -159,7 +159,7 @@ private fun CountRow(count: Count, onOpen: () -> Unit, onMenu: (RowAction) -> Un
 }
 
 @Composable
-private fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
+fun RowMenu(locked: Boolean, onMenu: (RowAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val menuLabel = stringResource(Res.string.count_row_menu)
     Box {

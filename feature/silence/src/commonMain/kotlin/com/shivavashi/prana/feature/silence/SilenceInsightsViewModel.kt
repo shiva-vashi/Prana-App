@@ -79,7 +79,7 @@ class SilenceInsightsViewModel(private val silences: SilenceUseCases, currentDay
         }
     }
 
-    private fun write(block: suspend () -> Outcome<Unit>) {
+    fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch { if (block() is Outcome.Failure) local.update { it.copy(hasError = true) } }
     }
 }

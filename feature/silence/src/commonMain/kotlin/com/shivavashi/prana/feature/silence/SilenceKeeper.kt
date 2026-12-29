@@ -23,7 +23,7 @@ class SilenceKeeper(private val silences: SilenceUseCases, private val alarm: Si
         .distinctUntilChangedBy { session -> session?.let { it.id to it.endsAt } }
         .collectLatest { if (it == null) alarm.stop() else accompany(it) }
 
-    private suspend fun accompany(session: SilenceSession) {
+    suspend fun accompany(session: SilenceSession) {
         if (session.remaining(clock.now()) > Duration.ZERO) {
             alarm.schedule(session.endsAt)
             // In small steps: a sleeping phone stops the delay, but not the clock.

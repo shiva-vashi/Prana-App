@@ -28,7 +28,7 @@ internal fun DrawScope.drawDiyas(count: Int, seconds: Float, ripples: List<Rippl
 }
 
 /** One lamp. [flicker] (-1..1) makes its flame higher and its light wider. */
-private fun DrawScope.drawDiya(at: Offset, flicker: Float) {
+fun DrawScope.drawDiya(at: Offset, flicker: Float) {
     val light = DIYA * (LIGHT + flicker * LIGHT_FLICKER)
     val tip = at.y - DIYA * (FLAME + flicker * FLAME_FLICKER)
     drawCircle(Brush.radialGradient(listOf(Glow, Glow.copy(alpha = 0f)), at, light), light, at)

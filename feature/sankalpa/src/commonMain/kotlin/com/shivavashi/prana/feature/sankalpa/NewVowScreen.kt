@@ -89,10 +89,10 @@ fun NewVowScreen(state: NewVowState, onIntent: (NewVowIntent) -> Unit, onBack: (
     }
 }
 
-private enum class FormPart { ACTIONS, TERMS }
+enum class FormPart { ACTIONS, TERMS }
 
 @Composable
-private fun MainPage(
+fun MainPage(
     state: NewVowState,
     today: LocalDate,
     onIntent: (NewVowIntent) -> Unit,
@@ -156,7 +156,7 @@ internal fun TermsPage(state: NewVowState, today: LocalDate, onIntent: (NewVowIn
 
 /** A part of the form, which goes back to the rest of it. */
 @Composable
-private fun PartPage(
+fun PartPage(
     title: String,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
@@ -179,7 +179,7 @@ private fun PartPage(
 
 /** Fields that scroll, over a [bottom] that doesn't. */
 @Composable
-private fun FormPage(
+fun FormPage(
     title: String,
     onBack: () -> Unit,
     bottom: @Composable () -> Unit,
@@ -207,7 +207,7 @@ private fun FormPage(
 }
 
 @Composable
-private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = PranaTextField(
+fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = PranaTextField(
     value = state.name,
     onValueChange = { onIntent(NewVowIntent.ChangeName(it)) },
     label = stringResource(Res.string.new_name),
@@ -217,7 +217,7 @@ private fun NameField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) = Pr
 )
 
 @Composable
-private fun AddActionButton(onClick: () -> Unit) {
+fun AddActionButton(onClick: () -> Unit) {
     val label = stringResource(Res.string.new_action_add)
     IconButton(
         onClick = onClick,
@@ -227,7 +227,7 @@ private fun AddActionButton(onClick: () -> Unit) {
 
 /** One field for each action. */
 @Composable
-private fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+fun ActionFields(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     val isDaily = state.terms.choice == RhythmChoice.DAY
     state.actions.forEachIndexed { index, action ->
         val number = (index + 1).toString()
@@ -259,7 +259,7 @@ internal val sentences = KeyboardOptions(capitalization = KeyboardCapitalization
 
 /** Any number of days, weeks or months, with a few one tap away. */
 @Composable
-private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     SectionHeader(stringResource(Res.string.new_length_header))
     val choice = state.terms.choice
     val (each, label) = when (choice) {
@@ -284,7 +284,7 @@ private fun LengthChoice(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
 }
 
 @Composable
-private fun IntentionField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+fun IntentionField(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     PranaTextField(
         value = state.intention,
         onValueChange = { onIntent(NewVowIntent.ChangeIntention(it)) },
@@ -296,7 +296,7 @@ private fun IntentionField(state: NewVowState, onIntent: (NewVowIntent) -> Unit)
 }
 
 @Composable
-private fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
+fun RestartSwitch(state: NewVowState, onIntent: (NewVowIntent) -> Unit) {
     val isDaily = state.terms.choice == RhythmChoice.DAY
     ExplainedSwitch(
         label = stringResource(if (isDaily) Res.string.new_restart else Res.string.new_restart_other),
@@ -333,7 +333,7 @@ internal fun ExplainedSwitch(
 }
 
 @Composable
-private fun SaveError() = Text(
+fun SaveError() = Text(
     stringResource(Res.string.error_storage),
     color = MaterialTheme.colorScheme.error,
     modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },

@@ -185,7 +185,7 @@ private class OrderListState(private val scope: CoroutineScope) {
 
 /** The handle, and the rest of the row, which is the checkbox. Screen readers move it with its actions instead. */
 @Composable
-private fun OrderRow(
+fun OrderRow(
     item: OrderItem,
     isFirst: Boolean,
     isLast: Boolean,
@@ -229,7 +229,7 @@ private fun OrderRow(
     }
 }
 
-private fun moveAction(label: String, move: () -> Unit) = CustomAccessibilityAction(label) {
+fun moveAction(label: String, move: () -> Unit) = CustomAccessibilityAction(label) {
     move()
     true
 }

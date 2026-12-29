@@ -61,7 +61,7 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val u
     }
 
     /** Follows the count last added to. Without one it opens the list, so that it never goes away. */
-    private fun lastCountShortcut(last: Count?): AppShortcut {
+    fun lastCountShortcut(last: Count?): AppShortcut {
         val name = ShortcutName.Text(Res.string.shortcut_last_count)
         return AppShortcut(
             id = "japa.last",
@@ -73,6 +73,6 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val u
         )
     }
 
-    private fun insights(id: String, about: String, route: Any) =
+    fun insights(id: String, about: String, route: Any) =
         AppShortcut(id, PageIcons.Insights, ShortcutName.Text(Res.string.shortcut_insights, about), route)
 }

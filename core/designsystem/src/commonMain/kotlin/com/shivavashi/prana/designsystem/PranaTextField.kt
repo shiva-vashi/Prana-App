@@ -66,7 +66,7 @@ fun PranaTextField(
 
 /** A page only follows a field that was fully visible before the keyboard opened, so ask again as it moves. */
 @Composable
-private fun KeepAboveKeyboard(requester: BringIntoViewRequester, isFocused: Boolean) {
+fun KeepAboveKeyboard(requester: BringIntoViewRequester, isFocused: Boolean) {
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     LaunchedEffect(requester, isFocused, ime, density) {

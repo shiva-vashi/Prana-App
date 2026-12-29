@@ -111,7 +111,7 @@ private class KoiBody(private val koi: Koi) {
         }
     }
 
-    private fun spine(along: Float): Offset {
+    fun spine(along: Float): Offset {
         val wave = sin(koi.beat - along * WAVES) * swing * (STIFF + along * along)
         // The tail follows where the head came from.
         val bend = -koi.turning * BEND * along * along
@@ -119,11 +119,11 @@ private class KoiBody(private val koi: Koi) {
     }
 
     /** Half as wide as the body is there: a blunt head, widest behind it, and thin before the tail. */
-    private fun width(along: Float) = WIDEST * along.coerceAtLeast(0f).pow(BLUNT) * (1 - along * SLIM).pow(TAPER)
+    fun width(along: Float) = WIDEST * along.coerceAtLeast(0f).pow(BLUNT) * (1 - along * SLIM).pow(TAPER)
 }
 
 /** A smooth closed line: down one side of the body and back up the other. */
-private fun outline(place: (share: Float, isRight: Boolean) -> Offset): Path {
+fun outline(place: (share: Float, isRight: Boolean) -> Offset): Path {
     // Closer together at the ends, where it turns.
     val shares = List(POINTS + 1) { (1 - cos(it * PI.toFloat() / POINTS)) / 2 }
     val points = shares.map { place(it, false) } + shares.asReversed().map { place(it, true) }
@@ -134,9 +134,9 @@ private fun outline(place: (share: Float, isRight: Boolean) -> Offset): Path {
     }
 }
 
-private fun Path.moveTo(place: Offset) = moveTo(place.x, place.y)
+fun Path.moveTo(place: Offset) = moveTo(place.x, place.y)
 
-private fun Path.curveTo(towards: Offset, place: Offset) = quadraticTo(towards.x, towards.y, place.x, place.y)
+fun Path.curveTo(towards: Offset, place: Offset) = quadraticTo(towards.x, towards.y, place.x, place.y)
 
 private val Ivory = Color(0xFFE9EEE6)
 private val Red = Color(0xFFDB4A2B)

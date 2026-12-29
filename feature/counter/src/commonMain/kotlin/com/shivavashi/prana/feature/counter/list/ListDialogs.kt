@@ -97,7 +97,7 @@ internal fun PageDialogs(
 }
 
 @Composable
-private fun GroupDialogs(
+fun GroupDialogs(
     dialog: GroupListDialog,
     counts: List<Count>,
     groups: List<GroupProgress>,

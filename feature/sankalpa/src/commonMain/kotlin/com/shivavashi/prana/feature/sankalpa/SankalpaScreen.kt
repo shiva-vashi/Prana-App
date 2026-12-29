@@ -165,7 +165,7 @@ fun SankalpaScreen(
     }
 }
 
-private fun SankalpaTab.title() = when (this) {
+fun SankalpaTab.title() = when (this) {
     SankalpaTab.TODAY -> Res.string.vow_today
     SankalpaTab.SANKALPAS -> Res.string.tab_sankalpas
     SankalpaTab.HISTORY -> Res.string.tab_history
@@ -181,12 +181,7 @@ internal fun TabList(list: LazyListState = rememberLazyListState(), content: Laz
 )
 
 @Composable
-private fun ActiveVows(
-    active: List<ActiveVow>,
-    onIntent: (SankalpaIntent) -> Unit,
-    onNewVow: () -> Unit,
-    shownVowId: Long?,
-) {
+fun ActiveVows(active: List<ActiveVow>, onIntent: (SankalpaIntent) -> Unit, onNewVow: () -> Unit, shownVowId: Long?) {
     val list = rememberLazyListState()
     ScrollOnce(list, active.indexOfFirst { it.vow.id == shownVowId })
     TabList(list) {
@@ -202,7 +197,7 @@ private fun ActiveVows(
 }
 
 @Composable
-private fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = TabList {
+fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = TabList {
     if (closed.isEmpty()) {
         item { Text(stringResource(Res.string.history_empty), Modifier.padding(vertical = 16.dp)) }
     }
@@ -212,7 +207,7 @@ private fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = Tab
 }
 
 @Composable
-private fun NewButton(onNewVow: () -> Unit) {
+fun NewButton(onNewVow: () -> Unit) {
     val label = stringResource(Res.string.sankalpa_new)
     IconButton(
         onClick = onNewVow,
@@ -222,7 +217,7 @@ private fun NewButton(onNewVow: () -> Unit) {
 
 /** What a sankalpa is, and a large button for the first one. */
 @Composable
-private fun NoVows(onNewVow: () -> Unit) {
+fun NoVows(onNewVow: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -238,7 +233,7 @@ private fun NoVows(onNewVow: () -> Unit) {
 
 /** Goes to the item at [index] when there is one, but never again after that. */
 @Composable
-private fun ScrollOnce(list: LazyListState, index: Int) {
+fun ScrollOnce(list: LazyListState, index: Int) {
     var isDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(index) {
         if (isDone || index < 0) return@LaunchedEffect

@@ -18,11 +18,11 @@ data class CountChange(val before: Int, val after: Int, val goal: Int?) {
         after / QUARTER_BEADS > before / QUARTER_BEADS &&
         !reachesTarget(id, groups)
 
-    private fun reachesTarget(id: Long, groups: List<GroupProgress>): Boolean =
+    fun reachesTarget(id: Long, groups: List<GroupProgress>): Boolean =
         (goal != null && before < goal && after >= goal) || groups.any { completes(it, id) }
 
     /** [progress] can be older or newer than this change, so both totals are worked out from the other members'. */
-    private fun completes(progress: GroupProgress, id: Long): Boolean {
+    fun completes(progress: GroupProgress, id: Long): Boolean {
         val member = progress.counts.firstOrNull { it.id == id } ?: return false
         val others = progress.done - member.done
         return others + before < progress.group.target && others + after >= progress.group.target

@@ -58,7 +58,7 @@ private class AndroidPlatformActions(private val context: Context) : PlatformAct
 
     override fun shareText(text: String) = shareText(context, text)
 
-    private fun start(intent: Intent): Boolean = try {
+    fun start(intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (_: ActivityNotFoundException) {

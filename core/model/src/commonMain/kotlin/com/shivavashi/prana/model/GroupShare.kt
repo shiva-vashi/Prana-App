@@ -46,9 +46,9 @@ object GroupShare {
     }
 
     /** A link at the end of a sentence or in brackets takes what follows it along, such as "108." or "108)". */
-    private fun String.withoutPunctuation(): String = trimEnd { !it.isLetterOrDigit() }
+    fun String.withoutPunctuation(): String = trimEnd { !it.isLetterOrDigit() }
 
-    private fun query(group: SharedGroup): String = buildList {
+    fun query(group: SharedGroup): String = buildList {
         add("n=${encode(group.name)}")
         add("t=${group.target}")
         group.targetDate?.let { add("d=$it") }
