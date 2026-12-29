@@ -8,6 +8,7 @@ import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.feature.counter.generated.resources.Res
 import com.shivavashi.prana.feature.counter.generated.resources.all_insights_title
+import com.shivavashi.prana.feature.counter.generated.resources.deleted_title
 import com.shivavashi.prana.feature.counter.generated.resources.list_title
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_all_counts
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_insights
@@ -16,6 +17,7 @@ import com.shivavashi.prana.feature.counter.navigation.AllInsightsRoute
 import com.shivavashi.prana.feature.counter.navigation.CountInsightsRoute
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
+import com.shivavashi.prana.feature.counter.navigation.DeletedCountsRoute
 import com.shivavashi.prana.feature.counter.navigation.GroupInsightsRoute
 import com.shivavashi.prana.feature.counter.navigation.GroupRoute
 import com.shivavashi.prana.model.Count
@@ -24,7 +26,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import org.jetbrains.compose.resources.StringResource
 
-/** The last count, the list, the insights of all japa, and the user's own counts and groups with theirs, for Home. */
+/**
+ * The last count, the list, the insights of all japa, the deleted counts, and the user's own counts and groups with
+ * their insights, for Home.
+ */
 class JapaShortcuts(private val overview: ObserveCountListUseCase, private val useCases: CountsUseCases) :
     ShortcutSource {
 
@@ -43,6 +48,14 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val u
                     PageIcons.Insights,
                     ShortcutName.Text(Res.string.all_insights_title),
                     AllInsightsRoute,
+                ),
+            )
+            add(
+                AppShortcut(
+                    "japa.deleted",
+                    PageIcons.Japa,
+                    ShortcutName.Text(Res.string.deleted_title),
+                    DeletedCountsRoute,
                 ),
             )
             counts.mapTo(this) {

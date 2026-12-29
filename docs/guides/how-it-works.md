@@ -296,7 +296,8 @@ Any web page can open a `prana://group` link, so nothing is added before the use
 ## Opening a section from the widget
 
 - A button starts `MainActivity`, which offers its `WidgetTarget` to `IncomingShortcuts`. `AppNavHost` opens the page right
-  above Home. An open Breathe page stays below the new one, because its session would end with it.
+  above Home. An open Breathe page stays below the new one, because its session would end with it. Home's shortcut to
+  Breathe without a rhythm goes back to that page, as the section does.
 - A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. A copy is
   kept in `WidgetHomeShortcuts` while one does, because Android can ask for the widget at any time.
 - Home's shortcuts have one place in the order of the sections, and keep the order they have on Home.

@@ -180,14 +180,14 @@ fun NavController.open(shortcut: Shortcut) {
 
 /**
  * Opens the page of one of Home's shortcuts, from which Back leads to Home. A Breathe page is kept as in [open]; one
- * with another rhythm stays below the new one.
+ * with another rhythm stays below the new one. The Breathe page without a rhythm is the section itself.
  */
 fun NavController.openShortcut(route: Any) {
+    if (route == BreathRoute()) return open(Shortcut.BREATHE)
     val existing = entryOrNull { getBackStackEntry(route) }
     if (existing != null && existing == currentBackStackEntry) return
     val isOpenBelow = route is BreathRoute && breathPage()?.toRoute<BreathRoute>() == route
-    if (isOpenBelow && popBackStack<BreathRoute>(inclusive = false)) return
-    openAboveHome(route)
+    if (!isOpenBelow || !popBackStack<BreathRoute>(inclusive = false)) openAboveHome(route)
 }
 
 fun NavController.openAboveHome(route: Any) {

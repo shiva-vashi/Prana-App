@@ -40,6 +40,8 @@ workflow copies a version's section into its release notes.
   - One under way can't be made to end before today. Completed and ended ones can't be edited.
   - Stored in new `sankalpaEntity` columns (migration `25.sqm`, schema version 26) and in backup files, now version 14.
     Older files still restore; older versions of the app refuse the new ones.
+- **More shortcuts for Home:** Deleted counts, Clean up data, and Breathe with your last rhythm. A widget that shows Home's
+  shortcuts leaves out its own Breathe button while that one is among them.
 - **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed

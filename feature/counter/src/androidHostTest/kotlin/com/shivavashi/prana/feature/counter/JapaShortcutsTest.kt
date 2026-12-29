@@ -29,6 +29,9 @@ class JapaShortcutsTest {
         CountsUseCases(counts),
     )
 
+    /** Offered whatever counts and groups there are. */
+    private val pages = listOf("japa.last", "japa", "japa.insights", "japa.deleted")
+
     private suspend fun offered() = source.observe().first()
 
     @Test
@@ -50,16 +53,14 @@ class JapaShortcutsTest {
         counts.create("Gayatri", 1, null)
         groups.create(GroupInput("Family", null, 108, null, emptySet()))
         assertEquals(
-            listOf("japa.last", "japa", "japa.insights", "count:1", "group:1", "count-insights:1", "group-insights:1"),
+            pages + listOf("count:1", "group:1", "count-insights:1", "group-insights:1"),
             offered().map { it.id },
         )
         counts.adjust(1, 1)
         counts.completeReached()
         assertEquals(
-            listOf("japa.last", "japa", "japa.insights", "group:1", "group-insights:1"),
-            offered().map {
-                it.id
-            },
+            pages + listOf("group:1", "group-insights:1"),
+            offered().map { it.id },
         )
     }
 }

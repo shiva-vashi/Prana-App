@@ -40,11 +40,9 @@ import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.backup.BackupTags
 import com.shivavashi.prana.feature.backup.cleanup.CleanupTags
-import com.shivavashi.prana.feature.backup.navigation.CleanupRoute
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
-import com.shivavashi.prana.feature.counter.navigation.DeletedCountsRoute
 import com.shivavashi.prana.feature.crash.CrashReports
 import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderController
@@ -270,12 +268,10 @@ class AppNavigationTest {
             AppNavHost(navController)
         }
         waitForIdle()
-        // The last three are only reached through a page that says what they do.
+        // A vow is edited from its opened card, which has a shortcut.
         val leftOut = setOf(
             HomeRoute::class,
             EditShortcutsRoute::class,
-            DeletedCountsRoute::class,
-            CleanupRoute::class,
             EditVowRoute::class,
         )
         val pages = navController.graph.map { it.route.orEmpty().substringBefore('?').substringBefore('/') }.toSet()
@@ -366,10 +362,8 @@ class AppNavigationTest {
                 // An entry is found only by a route with the same arguments.
                 offered.filter { runCatching { navController.getBackStackEntry(it.route) }.getOrNull() == page }
             }
-            assertEquals(listOfNotNull(section.homeShortcutId), samePage.map { it.id }, "$section")
-            // Breathe has a shortcut for each rhythm instead of one for its page.
-            val matching = section.homeShortcutId ?: "breathe:EVEN"
-            assertSame(offered.single { it.id == matching }.icon, section.icon, "$section")
+            assertEquals(listOf(section.homeShortcutId), samePage.map { it.id }, "$section")
+            assertSame(offered.single { it.id == section.homeShortcutId }.icon, section.icon, "$section")
         }
     }
 
@@ -434,6 +428,26 @@ class AppNavigationTest {
         waitUntil(timeoutMillis = 5_000) { !isPaused() && exists(BreathTags.START) }
         onNodeWithContentDescription("Back").performClick()
         waitUntil(timeoutMillis = 5_000) { isPaused() }
+    }
+
+    @Test
+    fun breatheWithoutARhythmFromTheWidget_goesBackToAPausedSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        fun open(id: String) = runOnIdle { shortcuts.offer(HomeShortcut(id)) }
+        shortcuts.offer(HomeShortcut("breathe:OM"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(BreathTags.OM_SECONDS_PREFIX + 14) }
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+
+        open("breathe")
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open("silence")
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open("breathe")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
