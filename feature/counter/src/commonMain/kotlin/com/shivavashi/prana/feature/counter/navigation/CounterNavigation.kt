@@ -12,11 +12,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
+import com.shivavashi.prana.feature.counter.deleted.DeletedCountsScreen
+import com.shivavashi.prana.feature.counter.deleted.DeletedCountsViewModel
 import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterIntent
 import com.shivavashi.prana.feature.counter.detail.CounterScreen
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.insights.AllInsightsScreen
+import com.shivavashi.prana.feature.counter.insights.AllInsightsViewModel
 import com.shivavashi.prana.feature.counter.insights.CountInsightsScreen
 import com.shivavashi.prana.feature.counter.insights.CountInsightsViewModel
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
@@ -51,6 +55,14 @@ data class GroupInsightsRoute(val groupId: Long)
 /** One count's insights (streaks and chart). */
 @Serializable
 data class CountInsightsRoute(val countId: Long)
+
+/** The insights of all counts together. */
+@Serializable
+data object AllInsightsRoute
+
+/** The deleted counts, which can be brought back. */
+@Serializable
+data object DeletedCountsRoute
 
 /**
  * The feature's navigation entry point. The app module calls this inside its
@@ -100,11 +112,26 @@ fun NavGraphBuilder.counterSection(
         val route = entry.toRoute<CountInsightsRoute>()
         CountInsightsHost(countId = route.countId, onBack = { navController.popBackStackSafely() })
     }
+    composable<AllInsightsRoute> {
+        val viewModel: AllInsightsViewModel = koinViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        AllInsightsScreen(
+            state = state,
+            onOpenDeleted = { navController.navigateOnce(DeletedCountsRoute) },
+            onBack = { navController.popBackStackSafely() },
+        )
+    }
+    composable<DeletedCountsRoute> {
+        val viewModel: DeletedCountsViewModel = koinViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        DeletedCountsScreen(state, viewModel::onIntent, onBack = { navController.popBackStackSafely() })
+    }
 }
 
 fun NavController.openInsights() = OpenInsights(
     group = { navigateOnce(GroupInsightsRoute(it)) },
     count = { navigateOnce(CountInsightsRoute(it)) },
+    all = { navigateOnce(AllInsightsRoute) },
 )
 
 @Composable

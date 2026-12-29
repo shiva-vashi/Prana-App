@@ -51,9 +51,9 @@ class SmokeBackupsTest {
     @Test
     fun theTestData_hasSomethingOfEveryKind() {
         val data = read("test-data")
-        listOf(data.counts, data.groups, data.members, data.daily, data.vows, data.silence, data.widgets).forEach {
-            assertTrue(it.isNotEmpty())
-        }
+        listOf(data.counts, data.deletedCounts, data.groups, data.members, data.daily, data.vows, data.silence)
+            .forEach { assertTrue(it.isNotEmpty()) }
+        assertTrue(data.widgets.isNotEmpty())
         assertNotEquals(CounterSettings(), data.settings)
         assertNotEquals(read("empty").breath, data.breath)
         assertNotEquals(read("empty").shortcuts, data.shortcuts)

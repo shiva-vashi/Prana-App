@@ -1,6 +1,6 @@
 ---
 title: Data models
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 ---
 
 # Data models
@@ -48,6 +48,18 @@ erDiagram
         INTEGER countId PK
         TEXT day PK "yyyy-MM-dd local"
         INTEGER amount
+    }
+    deletedCountEntity {
+        INTEGER id PK "the count's own id"
+        TEXT title "empty if deleted before names were kept"
+        INTEGER done
+        INTEGER goal "nullable"
+        INTEGER startedAt "epoch ms"
+        TEXT viewMode "nullable override"
+        INTEGER sound "nullable override"
+        INTEGER haptics "nullable override"
+        INTEGER completedAt "nullable, epoch ms"
+        INTEGER deletedAt "epoch ms, null if deleted before names were kept"
     }
     counterSettingsEntity {
         INTEGER id PK "always 0"
@@ -114,7 +126,7 @@ erDiagram
     }
     lotusEntity {
         INTEGER id PK "always 0"
-        INTEGER carried "japa of deleted counts from a restored backup"
+        INTEGER carried "japa without days, from an older backup"
         INTEGER added "the user's edit of the total, can be negative"
         INTEGER seen "total the pond last showed, null before"
     }
@@ -136,8 +148,11 @@ erDiagram
     }
 ```
 
-- There are no SQL foreign keys. Memberships and daily rows outlive a deleted count on purpose, so Undo restores them;
-  reads join against existing counts.
+- There are no SQL foreign keys. Memberships and daily rows outlive a deleted count on purpose, so Undo and Restore bring
+  them back; reads of groups join against existing counts.
+- `deletedCountEntity` has a deleted count until it is restored or erased. See
+  [Deleting and restoring a count](how-it-works.md#deleting-and-restoring-a-count).
+- `dailyCountEntity` has the days of counts that are gone for good under `countId` 0, added up. No count has that id.
 - `breathEntity`, `lastCountedEntity`, `shortcutsEntity` and `lotusEntity` have no row until there is something to keep.
 - `lastCountedEntity` is for Home's **Last count** shortcut. Undoing, typing a total or resetting doesn't change it.
 - `shortcutsEntity`: without a row Home has the default shortcuts; an empty text means none. An id is fixed, such as
@@ -148,8 +163,8 @@ erDiagram
   (`Vow.storedActions`).
 - `keptDays` and `missedDays` of `sankalpaEntity` and of backup files count turns, which can be weeks or months. In the
   app they are `Vow.keptTurns` and `missedTurns`.
-- `sankalpaAmountEntity` of an active vow that counts japa has only what a backup brought from deleted counts; the rest is
-  read from `dailyCountEntity`. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
+- `sankalpaAmountEntity` of an active vow that counts japa has only what no daily row holds: what an older backup brought from
+  deleted counts, and what was counted before Japa insights were erased. The rest is read from `dailyCountEntity`. See [Keeping a sankalpa](how-it-works.md#keeping-a-sankalpa).
 - `lotusEntity`: see [Growing the lotus](how-it-works.md#growing-the-lotus).
 
 ### Widget buttons
@@ -203,15 +218,16 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 | Key | Content |
 | --- | --- |
-| `format`, `version` | `"prana-backup"`, `12` |
+| `format`, `version` | `"prana-backup"`, `13` |
 | `createdAt` | Epoch ms |
 | `counts` | `id`, `title`, `done`, `goal`, `startedAt`, `view`, `sound`, `haptics`, `completedAt` |
 | `groups` | `id`, `name`, `description`, `target`, `targetDate`, `createdAt` |
-| `members` | `groupId`, `countId` |
-| `daily` | `countId`, `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
+| `deletedCounts` | Each a `count`, with the keys of `counts`, and `deletedAt`: `null` if it was deleted before names were kept |
+| `members` | `groupId`, `countId`, also of deleted counts |
+| `daily` | `countId` (0 for counts that are gone for good), `day` (`yyyy-MM-dd`), `amount` (net, can be negative) |
 | `settings` | `defaultView`, `sound`, `haptics`, `sortField`, `sortDescending`, `theme`, `keepScreenOn`, `showShortcuts`, `showEyesClosed` |
 | `vows` | `id`, `name`, `intention`, `actions` (texts), `lengthDays`, `startDay`, `restartOnMiss`, `status`, `closedDay`, `keptDays`, `missedDays`, `done` (each a `day` and its ticked `actions`, as positions from 0), `rhythm`, `weekdays` (1 is Monday), `monthDay`, `target`, `countsJapa`, `amounts` (each a `day` and its `amount`) |
-| `lotusCarried` | Japa of deleted counts, for the lotus pond (can be negative) |
+| `lotusCarried` | Japa without days, for the lotus pond (can be negative) |
 | `lotusAdded` | What the user added to the pond by editing its total (can be negative) |
 | `silence` | Saved sessions: `id`, `startedAt`, `day`, `plannedSeconds`, `actualSeconds`, `thoughts`, `attempts`, `note`, `taps` (seconds from the start) |
 | `breath` | Last choices on the Breathe page: `pattern`, `boxSeconds`, `omSeconds`, `minutes`; or `null` |
@@ -221,7 +237,7 @@ classes, so a database change doesn't change the file. It is not encrypted.
 
 Times are epoch ms; optional values are `null`. Ids are kept, so links stay intact.
 
-**Not in the file:** reminders, memberships and daily rows of deleted counts, an open silence, what the pond last showed,
+**Not in the file:** reminders, an open silence, what the pond last showed,
 and widget choices that still wait for a widget.
 
 **Older files** are still read. What a version added is missing before it:
@@ -239,6 +255,7 @@ and widget choices that still wait for a widget.
 | 10 | `showEyesClosed` in `settings` | `true` |
 | 11 | `homeShortcutsAt` in `widgets` | 0: Home's shortcuts come first |
 | 12 | `rhythm` to `amounts` of a vow | Every vow is daily |
+| 13 | `deletedCounts`, with their `members` and `daily` rows, and `daily` rows of count 0 | None; `lotusCarried` has their sum |
 
 `taps`, `homeShortcutsAt`, `keepScreenOn`, `showShortcuts` and `showEyesClosed` may be missing; the last three default to
 `true`. Files saved before the

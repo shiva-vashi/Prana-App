@@ -76,7 +76,10 @@ class GroupsRepositoryImpl(database: PranaDatabase, private val storage: Storage
 
     override suspend fun delete(id: Long, deleteCounts: Boolean) = storage.catching {
         queries.transaction {
-            if (deleteCounts) queries.deleteCountsOfGroup(id)
+            if (deleteCounts) {
+                queries.keepDeletedOfGroup(now = clock.now().toEpochMilliseconds(), groupId = id)
+                queries.deleteCountsOfGroup(id)
+            }
             queries.deleteMembersOfGroup(id)
             queries.deleteGroup(id)
         }

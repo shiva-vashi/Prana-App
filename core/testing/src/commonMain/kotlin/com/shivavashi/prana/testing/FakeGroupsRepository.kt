@@ -79,7 +79,9 @@ class FakeGroupsRepository(
 
     override suspend fun reset(id: Long): Outcome<Unit> {
         if (failWrites) return Outcome.Failure(AppError.Storage())
-        membersState.value.filter { it.groupId == id }.forEach { counts.resetAndUnlock(it.countId) }
+        membersState.value.filter { it.groupId == id }.forEach { member ->
+            counts.update(member.countId) { it.copy(done = 0, completedAt = null) }
+        }
         return Outcome.Success(Unit)
     }
 

@@ -36,3 +36,6 @@ unlinkVow:
 UPDATE reminderEntity
 SET vowId = NULL
 WHERE vowId = :vowId;
+
+deleteAllReminders:
+DELETE FROM reminderEntity;

@@ -102,17 +102,18 @@ class BackupOlderFilesTest {
     @Test
     fun aNewFileHasNoneOfTheRemovedFields() = runTest {
         val file = json()
-        assertTrue(file.startsWith("{\"format\":\"prana-backup\",\"version\":12,"), file)
+        assertTrue(file.startsWith("{\"format\":\"prana-backup\",\"version\":13,"), file)
         assertFalse("collapsed" in file, file)
         assertFalse("baseline" in file, file)
         assertFalse("volumeKeys" in file, file)
-        // That, the version, one new setting, the place of Home's shortcuts and the rhythm of a vow are all that
-        // changed.
-        val old = BACKUP_FILE_VERSION_8.replace("\"version\":8", "\"version\":12")
+        // That, the version, one new setting, the place of Home's shortcuts, the rhythm of a vow and the deleted
+        // counts are all that changed.
+        val old = BACKUP_FILE_VERSION_8.replace("\"version\":8", "\"version\":13")
             .replace("\"showShortcuts\":false", "\"showShortcuts\":false,\"showEyesClosed\":true")
             .replace(Regex("\"homeShortcuts\":\\w+"), "$0,\"homeShortcutsAt\":0")
             .replace(Regex(",\"(collapsed|baseline|volumeKeys)\":\\w+"), "")
             .replace(Regex("\"done\":\\[(\\{[^}]*\\},?)*]"), "$0,$dailyRhythm")
+            .dropLast(1) + ",\"deletedCounts\":[]}"
         assertEquals(old, file)
     }
 

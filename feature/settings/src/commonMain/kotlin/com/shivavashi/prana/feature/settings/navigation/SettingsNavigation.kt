@@ -30,27 +30,31 @@ data object AboutRoute
 @Serializable
 data object LicensesRoute
 
-/**
- * The feature's navigation entry point. [settingsFields] are shown on the Settings page.
- * [onEditShortcuts], [onOpenReminders], [onOpenBackup] and [onOpenCrashReport] leave for other features.
- */
+/** Opens the pages of other features that More leads to. */
+class OpenOtherPages(
+    val shortcuts: () -> Unit,
+    val reminders: () -> Unit,
+    val backup: () -> Unit,
+    val cleanup: () -> Unit,
+    val crashReport: () -> Unit,
+)
+
+/** The feature's navigation entry point. [settingsFields] are shown on the Settings page. */
 fun NavGraphBuilder.settingsSection(
     navController: NavController,
     settingsFields: SettingsFields,
-    onEditShortcuts: () -> Unit,
-    onOpenReminders: () -> Unit,
-    onOpenBackup: () -> Unit,
+    others: OpenOtherPages,
     hasCrashReport: @Composable () -> Boolean,
-    onOpenCrashReport: () -> Unit,
     onBack: () -> Unit,
 ) {
     val open: (MoreDestination) -> Unit = { destination ->
         when (destination) {
-            MoreDestination.CrashReport -> onOpenCrashReport()
+            MoreDestination.CrashReport -> others.crashReport()
             MoreDestination.Settings -> navController.navigateOnce(SettingsRoute)
-            MoreDestination.Shortcuts -> onEditShortcuts()
-            MoreDestination.Reminder -> onOpenReminders()
-            MoreDestination.Backup -> onOpenBackup()
+            MoreDestination.Shortcuts -> others.shortcuts()
+            MoreDestination.Reminder -> others.reminders()
+            MoreDestination.Backup -> others.backup()
+            MoreDestination.Cleanup -> others.cleanup()
             MoreDestination.Privacy -> navController.navigateOnce(PrivacyRoute)
             MoreDestination.About -> navController.navigateOnce(AboutRoute)
             MoreDestination.Licenses -> navController.navigateOnce(LicensesRoute)

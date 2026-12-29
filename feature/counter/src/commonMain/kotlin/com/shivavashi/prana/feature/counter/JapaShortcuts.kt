@@ -7,10 +7,12 @@ import com.shivavashi.prana.designsystem.shortcut.ShortcutSource
 import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
 import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.all_insights_title
 import com.shivavashi.prana.feature.counter.generated.resources.list_title
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_all_counts
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_insights
 import com.shivavashi.prana.feature.counter.generated.resources.shortcut_last_count
+import com.shivavashi.prana.feature.counter.navigation.AllInsightsRoute
 import com.shivavashi.prana.feature.counter.navigation.CountInsightsRoute
 import com.shivavashi.prana.feature.counter.navigation.CountListRoute
 import com.shivavashi.prana.feature.counter.navigation.CounterRoute
@@ -22,7 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import org.jetbrains.compose.resources.StringResource
 
-/** The last count, the list, and the user's own counts and groups with their insights, for Home. */
+/** The last count, the list, the insights of all japa, and the user's own counts and groups with theirs, for Home. */
 class JapaShortcuts(private val overview: ObserveCountListUseCase, private val useCases: CountsUseCases) :
     ShortcutSource {
 
@@ -35,6 +37,14 @@ class JapaShortcuts(private val overview: ObserveCountListUseCase, private val u
         buildList {
             add(lastCountShortcut(last))
             add(AppShortcut("japa", PageIcons.Japa, ShortcutName.Text(Res.string.shortcut_all_counts), CountListRoute))
+            add(
+                AppShortcut(
+                    "japa.insights",
+                    PageIcons.Insights,
+                    ShortcutName.Text(Res.string.all_insights_title),
+                    AllInsightsRoute,
+                ),
+            )
             counts.mapTo(this) {
                 AppShortcut(
                     ShortcutTarget.COUNT.idOf(it.id),

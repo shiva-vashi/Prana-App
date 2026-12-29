@@ -32,8 +32,10 @@ function Add-Shortcut([string]$group, [string]$name) {
     Switch-ShortcutGroup $group
     Invoke-Tap (Find-ShortcutBelow "shortcut '$name'" { Find-ShortcutChoice $name })
     $null = Wait-For "'$name' to be ticked" {
-        $choice = Find-ShortcutChoice $name
-        $choice -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $choice.Y1 -and $_.Y2 -ge $choice.Y2 })
+        # The new row on top can push the one under "Add" off the screen.
+        $row = Find-ShortcutChoice $name
+        if (-not $row) { $row = Find-OrderRow $name }
+        $row -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $row.Y1 -and $_.Y2 -ge $row.Y2 })
     }
 }
 

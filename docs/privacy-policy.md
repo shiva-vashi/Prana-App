@@ -5,7 +5,7 @@ permalink: /
 
 # Prana — Privacy Policy
 
-*Last updated 24 December 2026*
+*Last updated 29 December 2026*
 
 Prana is a japa (mantra) counter for Android, made by Shiva Vashi. This policy explains what happens to your information when you use the app. It matches the policy shown inside the app under **More → Privacy policy**.
 
@@ -15,7 +15,7 @@ Prana does **not** collect, send or share any of your data. Everything you enter
 
 ## What the app stores
 
-Your counts, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks, numbers and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, settings (view, sound, haptics, keep screen on, theme), Home's shortcuts and the buttons of your widgets. They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
+Your counts, also those you deleted, groups, goals, target dates, a daily total of japa for each count (used for the Insights charts), sankalpas with their actions, daily ticks, numbers and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, settings (view, sound, haptics, keep screen on, theme), Home's shortcuts and the buttons of your widgets. They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.
 
 ## What the app sends
 
@@ -43,7 +43,7 @@ If the app closes because of an error, it saves a report on your phone with the 
 
 ## How long data is kept
 
-Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, its daily totals stay without its name, so your lotus pond keeps its flowers. They go when you uninstall the app, clear its storage or restore a backup; a backup holds only their sum.
+Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, it is kept with its daily totals, so you can bring it back under Japa insights → Deleted counts. It goes when you erase it under **More → Clean up data**. Its daily totals then stay without its name, until you erase Japa insights there too. Restoring a backup, uninstalling the app or clearing its storage also removes them.
 
 ## How your data is protected
 
@@ -51,13 +51,13 @@ Your data is in the app's private storage, which other apps can't open and which
 
 ## Deleting your data
 
-Delete counts, groups, past sankalpas and silences in the app. To remove everything, uninstall the app or clear its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.
+**More → Clean up data** erases what you tick, or everything, for good. You can also uninstall the app or clear its storage in your phone's settings. None of these can be undone. Backup files you saved stay until you delete them yourself.
 
 ## Backups
 
 If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app.
 
-You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
+You can also save a backup file yourself (**More → Back up and restore**). It holds your counts, also those you deleted, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.
 
 ## Children
 

@@ -135,6 +135,16 @@ class AndroidWidgetButtonsRepositoryTest {
     }
 
     @Test
+    fun afterAReset_everyWidgetHasTheFirstButtons_alsoOneAddedLater() {
+        val placed = addWidget()
+        repository.restore(listOf(lotus, silenceAndLotus))
+        repository.reset()
+        assertEquals(listOf("Japa", "Breathe", "Silence"), labels(placed))
+        assertEquals(listOf("Japa", "Breathe", "Silence"), labels(addWidget()))
+        assertEquals(listOf(default, default), repository.placed())
+    }
+
+    @Test
     fun aNameThisVersionDoesNotKnow_isKeptButNotShown() {
         val (first, second) = List(2) { addWidget() }
         val mixed = WidgetButtons(listOf("LATER_PAGE", "LOTUS"), hasHomeShortcuts = false)

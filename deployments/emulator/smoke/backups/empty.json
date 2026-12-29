@@ -1,6 +1,6 @@
 {
   "format": "prana-backup",
-  "version": 12,
+  "version": 13,
   "createdAt": 1798286400000,
   "counts": [],
   "groups": [],
@@ -43,5 +43,6 @@
       "homeShortcuts": false,
       "homeShortcutsAt": 0
     }
-  ]
+  ],
+  "deletedCounts": []
 }

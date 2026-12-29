@@ -1,6 +1,6 @@
 {
   "format": "prana-backup",
-  "version": 12,
+  "version": 13,
   "createdAt": 1798286400000,
   "counts": [
     {
@@ -77,6 +77,11 @@
       "countId": 3,
       "day": "2026-12-03",
       "amount": 108
+    },
+    {
+      "countId": 4,
+      "day": "2026-12-03",
+      "amount": 27
     }
   ],
   "settings": {
@@ -181,7 +186,7 @@
       "amounts": []
     }
   ],
-  "lotusCarried": 500,
+  "lotusCarried": 473,
   "lotusAdded": 100,
   "silence": [
     {
@@ -220,6 +225,22 @@
       ],
       "homeShortcuts": true,
       "homeShortcutsAt": 1
+    }
+  ],
+  "deletedCounts": [
+    {
+      "count": {
+        "id": 4,
+        "title": "Test Deleted",
+        "done": 27,
+        "goal": 108,
+        "startedAt": 1796277600000,
+        "view": null,
+        "sound": null,
+        "haptics": null,
+        "completedAt": null
+      },
+      "deletedAt": 1796364000000
     }
   ]
 }

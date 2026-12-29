@@ -39,9 +39,12 @@ import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.backup.BackupTags
+import com.shivavashi.prana.feature.backup.cleanup.CleanupTags
+import com.shivavashi.prana.feature.backup.navigation.CleanupRoute
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
+import com.shivavashi.prana.feature.counter.navigation.DeletedCountsRoute
 import com.shivavashi.prana.feature.crash.CrashReports
 import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderController
@@ -266,7 +269,9 @@ class AppNavigationTest {
             AppNavHost(navController)
         }
         waitForIdle()
-        val leftOut = setOf(HomeRoute::class, EditShortcutsRoute::class)
+        // The last two are only reached through a page that says what they do.
+        val leftOut =
+            setOf(HomeRoute::class, EditShortcutsRoute::class, DeletedCountsRoute::class, CleanupRoute::class)
         val pages = navController.graph.map { it.route.orEmpty().substringBefore('?').substringBefore('/') }.toSet()
         val covered = (offered.map { it.route::class } + leftOut).map { it.qualifiedName.orEmpty() }.toSet()
         assertEquals(pages, covered)
@@ -598,6 +603,13 @@ class AppNavigationTest {
 
         onNodeWithTag(MoreTags.BACKUP).performClick()
         onNodeWithTag(BackupTags.SAVE).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.CLEANUP))
+        onNodeWithTag(MoreTags.CLEANUP).performClick()
+        onNodeWithTag(CleanupTags.BACK_UP).performClick()
+        onNodeWithTag(BackupTags.SAVE).assertExists()
+        onNodeWithContentDescription("Back").performClick()
         onNodeWithContentDescription("Back").performClick()
 
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))

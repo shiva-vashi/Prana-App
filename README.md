@@ -55,8 +55,9 @@
 - **Count with eyes closed:** a dark full screen where you tap anywhere, with a
   pulse at each quarter of a mala
 - **Multiple counts and groups** to track different mantras side by side
-- **Insights** on your practice over time: per group, and per count with streaks
+- **Insights** on your practice over time: per group, per count and for all japa together, with streaks
   and your best day
+- **Deleted counts** can be restored, with their insights
 - **Sankalpa:** choose what to do and tick it off: every day for 21, 40, 108 or any number of days up to a year, on
   days of the week, every month, or once by a date; or reach a number by a date, such as 100,000 japa
 - **Lotus pond:** every mala is a red lotus, and 100 lotuses become one of the next colour: yellow, blue and violet; zoom in, or read the summary
@@ -70,6 +71,7 @@
 - **In English, Hindi and Telugu**
 - **Light and dark themes**, and every setting on one page under More
 - **Backup and restore** to a file you choose, with no permission or account
+- **Clean up data:** tick what to erase, or everything
 - **Offline and private:** everything is stored locally with SQLDelight
 
 Coming next: a scripture reader and a regional calendar (panchang).
@@ -126,7 +128,7 @@ Start with the short index: **[docs/README.md](docs/README.md)**.
 | `feature/counter/` | Japa counter: count list, counter, groups, insights |
 | `feature/reminder/` | Reminders page (talks to the phone through `ReminderController`) |
 | `feature/settings/` | More, Settings, About, Privacy and Licences pages |
-| `feature/backup/` | Back up to a file and restore from it |
+| `feature/backup/` | Back up to a file, restore from it, and erase data |
 | `feature/breath/` | Breath and Om timer |
 | `feature/silence/` | Timed silence with its form and insights |
 | `feature/sankalpa/` | Sankalpas: vows of daily actions |

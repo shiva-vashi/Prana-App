@@ -50,6 +50,14 @@ data class Count(
     fun effectiveHaptics(settings: CounterSettings): Boolean = haptics ?: settings.haptics
 }
 
+/**
+ * A count the user deleted, as it was, which can be brought back with its days and groups. Without [deletedAt] it was
+ * deleted before its name and goal were kept: its title is empty, and its number is only what its days add up to.
+ */
+data class DeletedCount(val count: Count, val deletedAt: Instant?) {
+    val hasName: Boolean get() = deletedAt != null
+}
+
 /** What one count sets for itself. A null [goal] is no goal; any other null means "use the global default". */
 data class CountSettings(val goal: Int?, val view: CounterViewMode?, val sound: Boolean?, val haptics: Boolean?)
 

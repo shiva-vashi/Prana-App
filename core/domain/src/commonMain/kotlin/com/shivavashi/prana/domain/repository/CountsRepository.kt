@@ -1,10 +1,12 @@
 package com.shivavashi.prana.domain.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.model.AllJapa
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.DeletedCount
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
@@ -27,6 +29,12 @@ interface CountsRepository {
 
     /** The net japa of [day] over all counts, deleted ones included. */
     fun observeTotalOf(day: LocalDate): Flow<Long>
+
+    /** The net japa of each day over all counts, deleted ones included, oldest first. */
+    fun observeAllJapa(): Flow<AllJapa>
+
+    /** The counts that can be brought back, the last deleted first. */
+    fun observeDeleted(): Flow<List<DeletedCount>>
 
     /** Creates a count starting at 0, in the group [groupId] if given: both or neither. Returns its id. */
     suspend fun create(title: String, goal: Int?, groupId: Long? = null): Outcome<Long>
@@ -54,8 +62,12 @@ interface CountsRepository {
     /** Locks every count whose goal is reached and that isn't locked yet. */
     suspend fun completeReached(): Outcome<Unit>
 
+    /** It can be brought back, with its days and groups. */
     suspend fun delete(id: Long): Outcome<Unit>
 
     /** Re-inserts a deleted count as it was (undo). */
     suspend fun restore(count: Count): Outcome<Unit>
+
+    /** Brings a deleted count back as it was, called [title] if its own name wasn't kept. */
+    suspend fun bringBack(id: Long, title: String): Outcome<Unit>
 }

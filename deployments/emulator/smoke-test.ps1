@@ -42,8 +42,8 @@
 param(
     [switch]$SkipBuild,
     [string]$Avd = 'prana_pixel',
-    [ValidateSet('Backups', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
-    [string[]]$Part = @('Backups', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
+    [ValidateSet('Backups', 'Cleanup', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget')]
+    [string[]]$Part = @('Backups', 'Cleanup', 'Core', 'Links', 'Settings', 'Breathe', 'Silence', 'Sankalpa', 'Lotus', 'Reminders', 'Shortcuts', 'Widget'),
     [int]$TimeoutSeconds = 8
 )
 
@@ -70,6 +70,7 @@ $readerSource = Join-Path $PSScriptRoot 'ScreenReader.java'
 # shared.ps1 first: the others use what is in it.
 . "$PSScriptRoot\smoke\steps\shared.ps1"
 . "$PSScriptRoot\smoke\steps\backups.ps1"
+. "$PSScriptRoot\smoke\steps\cleanup.ps1"
 . "$PSScriptRoot\smoke\steps\core.ps1"
 . "$PSScriptRoot\smoke\steps\links.ps1"
 . "$PSScriptRoot\smoke\steps\settings.ps1"
@@ -134,7 +135,7 @@ $scalesBefore = @{}
 foreach ($a in $animationScales) { $scalesBefore[$a] = "$(Adb shell settings get global $a)".Trim() }
 
 $parts = [ordered]@{
-    Backups = $backups; Core = $core; Links = $links; Settings = $settingsPage; Breathe = $breathe; Silence = $silence; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
+    Backups = $backups; Cleanup = $cleanup; Core = $core; Links = $links; Settings = $settingsPage; Breathe = $breathe; Silence = $silence; Sankalpa = $sankalpa; Lotus = $lotus; Reminders = $reminders
     Shortcuts = $shortcuts; Widget = $widget
 }
 # In the order above, whatever order they were asked for in.

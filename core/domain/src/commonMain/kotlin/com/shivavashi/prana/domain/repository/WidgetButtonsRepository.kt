@@ -12,4 +12,7 @@ interface WidgetButtonsRepository {
      * in place of what an earlier restore left. Placed widgets beyond [saved] keep their buttons.
      */
     fun restore(saved: List<WidgetButtons>)
+
+    /** Gives every placed widget the buttons of a new one, and forgets what an earlier restore left. */
+    fun reset()
 }

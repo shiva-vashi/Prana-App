@@ -54,4 +54,9 @@ internal class FakeWidgetButtons(
         check(!failsToRestore) { "no widgets" }
         restored = saved
     }
+
+    override fun reset() {
+        check(!failsToRestore) { "no widgets" }
+        restored = emptyList()
+    }
 }

@@ -2,15 +2,18 @@ package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.database.DeletedCountEntity
 import com.shivavashi.prana.database.JapaCountEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.model.AllJapa
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.DeletedCount
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
@@ -30,6 +33,7 @@ class CountsRepositoryImpl(
 
     private val counts = database.japaCountQueries
     private val groups = database.japaGroupQueries
+    private val lotus = database.lotusQueries
 
     override fun observeCounts(): Flow<List<Count>> = storage.observeList(counts.selectAll()) { it.toDomain() }
 
@@ -42,6 +46,20 @@ class CountsRepositoryImpl(
 
     override fun observeTotalOf(day: LocalDate): Flow<Long> =
         storage.observeOne(counts.totalOfDay(day.toString())) { it ?: 0L }
+
+    override fun observeAllJapa(): Flow<AllJapa> =
+        storage.observeAll(listOf(counts.dailyForAll(), lotus.recordedJapa())) {
+            counts.transactionWithResult {
+                AllJapa(
+                    total = lotus.recordedJapa().executeAsOne(),
+                    days = counts.dailyForAll().executeAsList()
+                        .map { DayTotal(LocalDate.parse(it.day), it.total.toInt()) },
+                )
+            }
+        }
+
+    override fun observeDeleted(): Flow<List<DeletedCount>> =
+        storage.observeList(counts.selectDeleted()) { it.toDomain() }
 
     override suspend fun create(title: String, goal: Int?, groupId: Long?): Outcome<Long> = storage.catching {
         counts.transactionWithResult {
@@ -99,10 +117,26 @@ class CountsRepositoryImpl(
         counts.completeReached(clock.now().toEpochMilliseconds())
     }
 
-    override suspend fun delete(id: Long): Outcome<Unit> = storage.catching { counts.deleteById(id) }
+    override suspend fun delete(id: Long): Outcome<Unit> = storage.catching {
+        counts.transaction {
+            counts.keepDeleted(now = clock.now().toEpochMilliseconds(), id = id)
+            counts.deleteById(id)
+        }
+    }
 
-    override suspend fun restore(count: Count): Outcome<Unit> =
-        storage.catching { counts.restoreCount(count.toEntity()) }
+    override suspend fun restore(count: Count): Outcome<Unit> = storage.catching {
+        counts.transaction {
+            counts.restoreCount(count.toEntity())
+            counts.forgetDeleted(count.id)
+        }
+    }
+
+    override suspend fun bringBack(id: Long, title: String): Outcome<Unit> = storage.catching {
+        counts.transaction {
+            counts.bringBack(title = title, id = id)
+            counts.forgetDeleted(id)
+        }
+    }
 }
 
 internal fun Boolean.toLong(): Long = if (this) 1L else 0L
@@ -134,3 +168,23 @@ internal fun Count.toEntity() = JapaCountEntity(
     haptics = haptics?.toLong(),
     completedAt = completedAt?.toEpochMilliseconds(),
 )
+
+internal fun DeletedCountEntity.toDomain() = DeletedCount(
+    count = JapaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt).toDomain(),
+    deletedAt = deletedAt?.let(Instant::fromEpochMilliseconds),
+)
+
+internal fun DeletedCount.toEntity() = with(count.toEntity()) {
+    DeletedCountEntity(
+        id,
+        title,
+        done,
+        goal,
+        startedAt,
+        viewMode,
+        sound,
+        haptics,
+        completedAt,
+        deletedAt?.toEpochMilliseconds(),
+    )
+}

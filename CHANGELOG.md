@@ -8,6 +8,15 @@ workflow copies a version's section into its release notes.
 ## [Unreleased]
 
 ### Added
+- **Japa insights:** a chart button at the top of the Japa page opens the insights of all japa together: total, today,
+  streaks, best day, average and the daily chart. Counts you deleted are in it too. It can be a shortcut on Home.
+- **Deleted counts can be restored**, from the end of Japa insights, with their number, goal, settings, groups and insights.
+  They are kept until they are erased under Clean up data. Counts deleted before this version come back without their
+  name and goal. Stored in the new `deletedCountEntity` (migration `24.sqm`, schema version 25) and in backup files, now
+  version 13. Older files still restore; older versions of the app refuse the new ones.
+- **Clean up data** (More) erases what you tick: counts and groups, deleted counts, Japa insights, sankalpas, silences, the
+  lotus pond, reminders, settings and shortcuts, or everything. Each says how much there is and what stays. Nothing is
+  ticked at first, and it asks once more before erasing for good.
 - **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
   Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
   version 10. Older files still restore.
@@ -50,6 +59,7 @@ workflow copies a version's section into its release notes.
   the same number, not to a black screen.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
+- Testing: the smoke test has a new part, `Cleanup`, for Japa insights, restoring a deleted count and Clean up data.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
 - Testing: the smoke test takes the permission for exact alarms away for `Reminders` and puts it back at the end. The part
   failed on an emulator where it was allowed.

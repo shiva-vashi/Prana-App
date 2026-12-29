@@ -53,6 +53,7 @@ through it and checks the texts on screen after each step. It talks only to the 
 | Part | Covers |
 | --- | --- |
 | `Backups` | The two files in `smoke/backups/`: `test-data.json` has data of every kind, and `empty.json` clears it all again |
+| `Cleanup` | Japa insights with a deleted count in them, restoring that count, erasing only the silences, erasing everything |
 | `Core` | Home, the Japa list, its row and sort menus, the counter, malas, a number of eight digits, Insights, reset with Undo, Undo going away by itself, screen kept on, eyes-closed counting and that locking the phone ends it, hiding its button, groups and their reset, a group made from the counter (its form survives the system closing the app), global settings, More, a reminder that fires and is removed, backup and restore, a damaged backup |
 | `Links` | A group from a shared link, asked for once also when the app is reopened from Recents, also with a full stop after it, its percentage in Insights, reaching its target, a count that locks once its counter is left for the group's page |
 | `Settings` | Click sound and theme, colours in light and dark, that the ⚙ on the Japa page shows the same, and each link |

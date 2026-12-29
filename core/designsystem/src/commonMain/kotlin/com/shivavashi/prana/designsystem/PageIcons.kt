@@ -236,6 +236,18 @@ object PageIcons {
         }
     }
 
+    /** A bin. */
+    val Cleanup: ImageVector by lazy {
+        icon("Cleanup", 24f) {
+            fill(
+                Vermilion.over(5.6f, 8.2f, 18.4f, 21.4f),
+                "M5.6 8.2h12.8l-1 11.4a2 2 0 0 1 -2 1.8h-6.8a2 2 0 0 1 -2 -1.8z",
+            )
+            line(Color(0xFFFFF3E0), "M10 11.6l.3 6.2M14 11.6l-.3 6.2", width = 1.6f)
+            line(Color(0xFF5D4037), "M4.4 5.9h15.2M9.6 5.6V3.9a1 1 0 0 1 1 -1h2.8a1 1 0 0 1 1 1v1.7", width = 1.8f)
+        }
+    }
+
     val Privacy: ImageVector by lazy {
         icon("Privacy", 24f) {
             fill(
@@ -359,6 +371,7 @@ object PageIcons {
             Settings,
             Shortcuts,
             Backup,
+            Cleanup,
             Privacy,
             About,
             Licences,

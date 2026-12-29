@@ -2,6 +2,7 @@ package com.shivavashi.prana.data.di
 
 import com.shivavashi.prana.data.repository.BackupRepositoryImpl
 import com.shivavashi.prana.data.repository.BreathRepositoryImpl
+import com.shivavashi.prana.data.repository.CleanupRepositoryImpl
 import com.shivavashi.prana.data.repository.CountsRepositoryImpl
 import com.shivavashi.prana.data.repository.GroupsRepositoryImpl
 import com.shivavashi.prana.data.repository.LotusRepositoryImpl
@@ -13,6 +14,7 @@ import com.shivavashi.prana.data.repository.StorageAccess
 import com.shivavashi.prana.data.repository.VowsRepositoryImpl
 import com.shivavashi.prana.domain.repository.BackupRepository
 import com.shivavashi.prana.domain.repository.BreathRepository
+import com.shivavashi.prana.domain.repository.CleanupRepository
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.LotusRepository
@@ -29,6 +31,7 @@ val dataModule = module {
     single<SettingsRepository> { SettingsRepositoryImpl(get(), get()) }
     single<GroupsRepository> { GroupsRepositoryImpl(get(), get(), get()) }
     single<BackupRepository> { BackupRepositoryImpl(get(), get(), get(), get(), get(), get()) }
+    single<CleanupRepository> { CleanupRepositoryImpl(get(), get(), get(), get(), get()) }
     single<ReminderRepository> { ReminderRepositoryImpl(get(), get()) }
     single<LotusRepository> { LotusRepositoryImpl(get(), get()) }
     single<VowsRepository> { VowsRepositoryImpl(get(), get()) }

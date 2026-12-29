@@ -39,7 +39,7 @@
     <string name="count_reset_done">“%1$s” 0 చేయబడింది</string>
     <string name="action_reset">0 చేయండి</string>
     <string name="count_delete_title">“%1$s”ను తొలగించాలా?</string>
-    <string name="count_delete_body">ఈ లెక్క, దాని మొత్తం తొలగిపోతాయి, దాని సమూహాల నుండి కూడా.</string>
+    <string name="count_delete_body">ఈ లెక్క మీ జాబితా నుండి, దాని సమూహాల నుండి తొలగిపోతుంది. దీన్ని జప గణాంకాలు → తొలగించిన లెక్కలు నుండి తిరిగి తెచ్చుకోవచ్చు.</string>
     <string name="action_delete">తొలగించండి</string>
     <string name="settings_title">సెట్టింగ్‌లు</string>
     <string name="settings_defaults_hint">సొంత సెట్టింగ్ లేని ప్రతి లెక్కకు ఇవి వర్తిస్తాయి.</string>
@@ -152,4 +152,19 @@
     <string name="shortcut_last_count">చివరి జపం</string>
     <string name="shortcut_all_counts">అన్ని జపాలు</string>
     <string name="shortcut_insights">%1$s: గణాంకాలు</string>
+
+    <string name="all_insights_title">జప గణాంకాలు</string>
+    <string name="all_insights_since">రోజువారీ చరిత్ర %1$s నుండి, మీరు తొలగించిన లెక్కల జపంతో సహా.</string>
+    <string name="all_insights_without_days">ఇందులో %1$s పాత బ్యాకప్ నుండి వచ్చింది, రోజుల వివరాలు లేకుండా.</string>
+    <string name="deleted_open">తొలగించిన లెక్కలు (%1$s)</string>
+    <string name="deleted_open_sub">వాటిని చూసి తిరిగి తెచ్చుకోండి</string>
+    <string name="deleted_title">తొలగించిన లెక్కలు</string>
+    <string name="deleted_intro">తిరిగి తెచ్చిన లెక్క దాని సంఖ్య, లక్ష్యం, సమూహాలు, గణాంకాలతో వస్తుంది. వీటిని శాశ్వతంగా తుడిచివేయడానికి మరిన్ని → డేటాను శుభ్రం చేయండి వాడండి.</string>
+    <string name="deleted_none">తొలగించిన లెక్కలు లేవు.</string>
+    <string name="deleted_on">%1$s న తొలగించారు</string>
+    <string name="deleted_unnamed">%1$s నాటి జపం</string>
+    <string name="deleted_unnamed_hint">దీని పేరు భద్రపరచలేదు</string>
+    <string name="deleted_restore">తిరిగి తెండి</string>
+    <string name="deleted_restore_label">“%1$s”ను తిరిగి తెండి</string>
+    <string name="deleted_restored">“%1$s” మీ జాబితాలోకి తిరిగి వచ్చింది</string>
 </resources>

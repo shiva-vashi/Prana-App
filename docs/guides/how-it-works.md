@@ -1,6 +1,6 @@
 ---
 title: How it works
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 ---
 
 # How it works
@@ -53,6 +53,31 @@ sequenceDiagram
 A count with a goal locks once `done >= goal` **and** the user leaves its counter. The pages it can lead back to, which are
 the list, a group's page and Home, run `CountsUseCases.completeReached` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
 the count's group unlocks it.
+
+## Deleting and restoring a count
+
+- Deleting copies the count to `deletedCountEntity`. Its memberships and days stay, so **Undo** and **Restore** (Japa insights →
+  Deleted counts) both bring back all of it, under the same id. A group that was deleted meanwhile doesn't come back.
+- **Japa insights** add up every row of `dailyCountEntity`, whatever became of the count. The total also has `carried`, the
+  japa an older backup brought without its days. Japa from before daily recording began is only in its count's number.
+- Counts deleted before schema version 25 have no name or goal left. They are listed as "Japa from" their first day, with
+  the sum of their days, and get that text as their name when restored.
+
+## Cleaning up data
+
+**More → Clean up data** erases the ticked `CleanupPart`s in one transaction, in the order of the enum, so a failure
+changes nothing. What stays keeps its numbers:
+
+| Erased | What stays right, and how |
+| --- | --- |
+| Counts and groups, or deleted counts | Japa insights and the pond: the days are added up under `countId` 0 |
+| Japa insights | The pond, whose `added` takes over the sum, and active sankalpas that count japa, whose days go to `sankalpaAmountEntity` |
+| Lotus pond | Japa insights: `added` becomes the opposite of the recorded japa, so the total is 0 |
+
+- The alarms of erased reminders go by themselves, because they follow the table.
+- With the settings go Home's shortcuts, the Breathe choices, the widgets' buttons and the crash report. The last two are
+  outside the database, so they follow after the transaction.
+- Backup files, the language and permissions stay. The app can't reach a copy that Android put in the user's Google account.
 
 ## Group progress
 
@@ -149,8 +174,8 @@ flowchart TD
   or skipped. Less japa is never animated.
 - `PondPlaces` gives each of the 396 possible flowers a fixed place, so none cover each other.
 - The pond's motion stops in the background, and never starts with Reduce Motion.
-- A backup leaves out the days of deleted counts and holds their sum as `lotusCarried`, so the total is the same after
-  a restore. A restore forgets `seen`.
+- A backup has the days of deleted counts too, and `carried` as `lotusCarried`, so the total is the same after a restore.
+  A restore forgets `seen`.
 
 ## Breath session
 

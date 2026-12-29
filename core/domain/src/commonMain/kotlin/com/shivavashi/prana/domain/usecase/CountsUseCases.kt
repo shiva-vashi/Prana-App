@@ -2,9 +2,11 @@ package com.shivavashi.prana.domain.usecase
 
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.AllJapa
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
+import com.shivavashi.prana.model.DeletedCount
 import kotlinx.coroutines.flow.Flow
 
 /** What can be done with counts. The pages use this and not the repository, so that its rules always apply. */
@@ -14,6 +16,11 @@ class CountsUseCases(private val repository: CountsRepository) {
 
     /** The count last added to; null once it is deleted or locked. */
     fun observeLast(): Flow<Count?> = repository.observeLastCounted()
+
+    /** The japa of all counts together, deleted ones included. */
+    fun observeAllJapa(): Flow<AllJapa> = repository.observeAllJapa()
+
+    fun observeDeleted(): Flow<List<DeletedCount>> = repository.observeDeleted()
 
     /** With [groupId] the count is in that group from the start. */
     suspend fun create(title: String, goal: Int?, groupId: Long? = null): Outcome<Long> =
@@ -40,4 +47,7 @@ class CountsUseCases(private val repository: CountsRepository) {
     suspend fun delete(id: Long): Outcome<Unit> = repository.delete(id)
 
     suspend fun restore(count: Count): Outcome<Unit> = repository.restore(count)
+
+    /** [title] is for a count whose own name wasn't kept. */
+    suspend fun bringBack(id: Long, title: String): Outcome<Unit> = repository.bringBack(id, title)
 }

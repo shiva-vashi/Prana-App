@@ -50,11 +50,16 @@ class JapaShortcutsTest {
         counts.create("Gayatri", 1, null)
         groups.create(GroupInput("Family", null, 108, null, emptySet()))
         assertEquals(
-            listOf("japa.last", "japa", "count:1", "group:1", "count-insights:1", "group-insights:1"),
+            listOf("japa.last", "japa", "japa.insights", "count:1", "group:1", "count-insights:1", "group-insights:1"),
             offered().map { it.id },
         )
         counts.adjust(1, 1)
         counts.completeReached()
-        assertEquals(listOf("japa.last", "japa", "group:1", "group-insights:1"), offered().map { it.id })
+        assertEquals(
+            listOf("japa.last", "japa", "japa.insights", "group:1", "group-insights:1"),
+            offered().map {
+                it.id
+            },
+        )
     }
 }

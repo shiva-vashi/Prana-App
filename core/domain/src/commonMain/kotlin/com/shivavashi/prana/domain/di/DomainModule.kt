@@ -2,6 +2,7 @@ package com.shivavashi.prana.domain.di
 
 import com.shivavashi.prana.domain.usecase.BackupUseCases
 import com.shivavashi.prana.domain.usecase.ChangeShortcutsUseCase
+import com.shivavashi.prana.domain.usecase.CleanupUseCases
 import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
@@ -51,6 +52,7 @@ val domainModule = module {
     factoryOf(::ObserveGroupInsightsUseCase)
     factoryOf(::ObserveCountInsightsUseCase)
     factoryOf(::BackupUseCases)
+    factoryOf(::CleanupUseCases)
     factoryOf(::ObserveRemindersUseCase)
     factoryOf(::SaveReminderUseCase)
     factoryOf(::DeleteReminderUseCase)

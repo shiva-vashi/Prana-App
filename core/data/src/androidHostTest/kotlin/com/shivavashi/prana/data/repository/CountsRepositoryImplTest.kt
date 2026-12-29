@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
+import com.shivavashi.prana.model.AllJapa
 import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterViewMode
@@ -258,5 +259,51 @@ class CountsRepositoryImplTest {
             listOf(DayTotal(LocalDate(2026, 12, 19), 2), DayTotal(LocalDate(2026, 12, 21), 5)),
             dated.observeDailyTotals(id).first(),
         )
+    }
+
+    @Test
+    fun aDeletedCount_canBeBroughtBackAsItWas() = runTest {
+        val id = newCount(goal = 108)
+        repository.adjust(id, 20)
+        val before = repository.observeCount(id).first()!!
+        repository.delete(id)
+        assertEquals(listOf(before), repository.observeDeleted().first().map { it.count })
+        assertTrue(repository.observeDeleted().first().single().hasName)
+
+        repository.bringBack(id, "unused")
+
+        assertEquals(before, repository.observeCount(id).first())
+        assertEquals(20, recorded(id))
+        assertEquals(emptyList(), repository.observeDeleted().first())
+    }
+
+    @Test
+    fun bringingBackACountThatIsNotDeleted_changesNothing() = runTest {
+        val id = newCount()
+        repository.bringBack(id, "Other")
+        repository.bringBack(99, "Other")
+        assertEquals(listOf(id), repository.observeCounts().first().map { it.id })
+    }
+
+    @Test
+    fun undoingADelete_leavesNothingInTheDeletedOnes() = runTest {
+        val id = newCount()
+        val count = repository.observeCount(id).first()!!
+        repository.delete(id)
+        repository.restore(count)
+        assertEquals(emptyList(), repository.observeDeleted().first())
+    }
+
+    @Test
+    fun allJapa_addsUpEveryCount_deletedOnesIncluded() = runTest {
+        assertEquals(AllJapa(0, emptyList()), repository.observeAllJapa().first())
+        val first = newCount(goal = null)
+        val second = newCount("Shiva")
+        repository.adjust(first, 5)
+        repository.adjust(second, 7)
+        repository.delete(second)
+        val all = repository.observeAllJapa().first()
+        assertEquals(12L, all.total)
+        assertEquals(listOf(12), all.days.map { it.amount })
     }
 }

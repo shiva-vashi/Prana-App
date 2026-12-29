@@ -4,7 +4,6 @@ import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.data.backup.BackupFormat
-import com.shivavashi.prana.database.DailyCountEntity
 import com.shivavashi.prana.database.GroupMemberEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
@@ -75,11 +74,11 @@ class BackupRepositoryImpl(
             createdAt = clock.now(),
             counts = counts.selectAll().executeAsList().map { it.toDomain() },
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
-            members = groups.selectMembers(::GroupMember).executeAsList(),
+            members = groups.selectAllMembers(::GroupMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
             vows = vows.readVows().map { it.withCarriedJapa(daily) },
-            // Whatever the days above don't cover, so the lotus is the same after a restore.
+            // What an older file carried over, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
             silence = silence.selectSessions().executeAsList().map { it.toDomain() }.filter { it.isSaved },
@@ -87,33 +86,14 @@ class BackupRepositoryImpl(
             lastCountedId = counts.selectLastCounted().executeAsOneOrNull()?.id,
             shortcuts = shortcuts.chosen(),
             widgets = widgets.placed().take(MAX_BACKUP_WIDGETS),
+            deletedCounts = counts.selectDeleted().executeAsList().map { it.toDomain() },
         )
-    }
-
-    /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
-    fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
-        if (japa.isEmpty()) return this
-        val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
-        val carried = (amounts.keys + japa.keys)
-            .associateWith {
-                (
-                    (amounts[it] ?: 0) + (japa[it] ?: 0L) - (
-                        if (it in
-                            japa
-                        ) {
-                            saved[it] ?: 0L
-                        } else {
-                            0L
-                        }
-                        )
-                    ).toInt()
-            }
-        return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
     }
 
     fun replaceAll(data: BackupData) = counts.transaction {
         val before = vows.readVows().associateBy { it.id }
         counts.deleteAll()
+        counts.forgetAllDeleted()
         counts.deleteAllDaily()
         // The same id can be another count in the file.
         counts.forgetLastCounted()
@@ -125,6 +105,12 @@ class BackupRepositoryImpl(
         vows.deleteAllAmounts()
         silence.deleteAllSessions()
 
+        data.deletedCounts.forEach {
+            // In and out again, so that no new count is given its id, and its days with it.
+            counts.restoreCount(it.count.toEntity())
+            counts.deleteById(it.count.id)
+            counts.insertDeleted(it.toEntity())
+        }
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.lastCountedId?.let(counts::setLastCounted)
         data.groups.forEach { groups.restoreGroup(it.toEntity()) }

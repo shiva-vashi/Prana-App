@@ -17,6 +17,7 @@ import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.backup.navigation.BackupRoute
+import com.shivavashi.prana.feature.backup.navigation.CleanupRoute
 import com.shivavashi.prana.feature.backup.navigation.backupSection
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
@@ -37,6 +38,7 @@ import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.navigation.MoreRoute
+import com.shivavashi.prana.feature.settings.navigation.OpenOtherPages
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
 import com.shivavashi.prana.feature.shortcuts.ChosenShortcuts
 import com.shivavashi.prana.feature.shortcuts.HomeShortcuts
@@ -138,14 +140,17 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         settingsSection(
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
-            onEditShortcuts = { navController.navigateOnce(EditShortcutsRoute) },
-            onOpenReminders = { navController.navigateOnce(ReminderRoute) },
-            onOpenBackup = { navController.navigateOnce(BackupRoute) },
+            others = OpenOtherPages(
+                shortcuts = { navController.navigateOnce(EditShortcutsRoute) },
+                reminders = { navController.navigateOnce(ReminderRoute) },
+                backup = { navController.navigateOnce(BackupRoute) },
+                cleanup = { navController.navigateOnce(CleanupRoute) },
+                crashReport = openCrashReport,
+            ),
             hasCrashReport = { hasCrashReport() },
-            onOpenCrashReport = openCrashReport,
             onBack = back,
         )
-        backupSection(onBack = back)
+        backupSection(navController, onBack = back)
         shortcutsSection(onBack = back)
         crashSection(AppInfo.SUPPORT_EMAIL, onBack = back)
     }

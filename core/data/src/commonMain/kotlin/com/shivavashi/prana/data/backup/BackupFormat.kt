@@ -14,6 +14,7 @@ import com.shivavashi.prana.model.CountGroup
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
 import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.DeletedCount
 import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.MAX_BACKUP_WIDGETS
@@ -54,9 +55,10 @@ internal object BackupFormat {
      * 5 added `silence`, 6 added `breath` and `lastCountedId`, 7 added `shortcuts`,
      * 8 added `widgets`, 9 left out `collapsed` of `groups` and `baseline` of `members` ([BackupCollapsibleGroup]),
      * 10 added `showEyesClosed` to `settings`, 11 added `homeShortcutsAt` to `widgets`,
-     * 12 added the rhythm, target and amounts of a [BackupVow].
+     * 12 added the rhythm, target and amounts of a [BackupVow],
+     * 13 added `deletedCounts`, with their days and memberships, and the days of count 0.
      */
-    const val VERSION = 12
+    const val VERSION = 13
     private const val FIRST_WITH_ACTIONS = 4
     private const val FIRST_WITH_CURRENT_GROUPS = 9
     private const val MARKER = "prana-backup"
@@ -111,19 +113,7 @@ internal object BackupFormat {
         format = MARKER,
         version = VERSION,
         createdAt = createdAt.toEpochMilliseconds(),
-        counts = counts.map {
-            BackupCount(
-                id = it.id,
-                title = it.title,
-                done = it.done,
-                goal = it.goal,
-                startedAt = it.startedAt.toEpochMilliseconds(),
-                view = it.view?.name,
-                sound = it.sound,
-                haptics = it.haptics,
-                completedAt = it.completedAt?.toEpochMilliseconds(),
-            )
-        },
+        counts = counts.map { it.toFile() },
         groups = groups.map {
             BackupGroup(
                 id = it.id,
@@ -155,9 +145,11 @@ internal object BackupFormat {
         lastCountedId = lastCountedId,
         shortcuts = shortcuts,
         widgets = widgets.map { BackupWidget(it.sections, it.hasHomeShortcuts, it.homeShortcutsAt) },
+        deletedCounts = deletedCounts.map {
+            BackupDeletedCount(it.count.toFile(), it.deletedAt?.toEpochMilliseconds())
+        },
     )
 
-    /** Only for saved sessions, which have every answer. */
     fun SilenceSession.toFile() = BackupSilence(
         id = id,
         startedAt = startedAt.toEpochMilliseconds(),
@@ -193,6 +185,7 @@ internal object BackupFormat {
 
     fun CurrentGroupsFile<BackupVow>.toData(): BackupData {
         val countIds = counts.map { it.id }.requireUnique()
+        val allCountIds = (counts + deletedCounts.map { it.count }).map { it.id }.requireUnique()
         val groupIds = groups.map { it.id }.requireUnique()
         members.map { it.groupId to it.countId }.requireUnique()
         daily.map { it.countId to it.day }.requireUnique()
@@ -201,8 +194,8 @@ internal object BackupFormat {
         require(lotusAdded in -MAX_LOTUS_ADDED..MAX_LOTUS_ADDED)
         vows.map { it.id }.requireUnique()
         silence.map { it.id }.requireUnique()
-        require(members.all { it.groupId in groupIds && it.countId in countIds })
-        require(daily.all { it.countId in countIds })
+        require(members.all { it.groupId in groupIds && it.countId in allCountIds })
+        require(daily.all { it.countId in allCountIds || it.countId == NO_COUNT })
         require(lastCountedId == null || lastCountedId in countIds)
         shortcuts?.requireUnique()
         require(shortcuts == null || shortcuts.size <= MAX_SHORTCUTS && shortcuts.all(SHORTCUT_NAME::matches))
@@ -232,6 +225,7 @@ internal object BackupFormat {
             lastCountedId = lastCountedId,
             shortcuts = shortcuts?.withoutDeleted(countIds, groupIds, vows.map { it.id }.toSet()),
             widgets = widgets.map { it.toDomain() },
+            deletedCounts = deletedCounts.map { DeletedCount(it.count.toDomain(), it.deletedAt?.let(::instant)) },
         )
     }
 
@@ -356,6 +350,9 @@ internal object BackupFormat {
         return LocalDate.parse(text)
     }
 
+    /** Has the days of counts that are gone for good. */
+    private const val NO_COUNT = 0L
+
     // Far above anything real, and leaves the database room to number new rows.
     private const val MAX_ID = 1_000_000_000_000L
 
@@ -381,6 +378,20 @@ internal object BackupFormat {
     private val SHORTCUT_NAME = Regex("[A-Za-z0-9.:_-]{1,100}")
 }
 
+fun Count.toFile() = BackupCount(
+    id = id,
+    title = title,
+    done = done,
+    goal = goal,
+    startedAt = startedAt.toEpochMilliseconds(),
+    view = view?.name,
+    sound = sound,
+    haptics = haptics,
+    completedAt = completedAt?.toEpochMilliseconds(),
+)
+
+/** Only for saved sessions, which have every answer. */
+
 @Serializable
 private data class BackupHeader(val format: String, val version: Int)
 
@@ -404,6 +415,7 @@ data class BackupFile<V, G, M>(
     val lastCountedId: Long? = null,
     val shortcuts: List<String>? = null,
     val widgets: List<BackupWidget> = emptyList(),
+    val deletedCounts: List<BackupDeletedCount> = emptyList(),
 )
 
 /** A file with the groups and memberships of today. */
@@ -421,6 +433,10 @@ data class BackupCount(
     val haptics: Boolean?,
     val completedAt: Long?,
 )
+
+/** Without [deletedAt] the count was deleted before names were kept, and has none. */
+@Serializable
+data class BackupDeletedCount(val count: BackupCount, val deletedAt: Long?)
 
 @Serializable
 data class BackupGroup(
@@ -478,7 +494,7 @@ data class BackupVow(
     val monthDay: Int? = null,
     val target: Int? = null,
     val countsJapa: Boolean = false,
-    /** What was added towards the target. For an active vow that counts japa, only that of deleted counts. */
+    /** What was added towards the target. For an active vow that counts japa, only what `daily` doesn't have. */
     val amounts: List<BackupVowAmount> = emptyList(),
 )
 

@@ -15,3 +15,6 @@ WHERE id = 0;
 saveChoices:
 INSERT OR REPLACE INTO breathEntity(id, pattern, boxSeconds, omSeconds, minutes)
 VALUES (0, :pattern, :boxSeconds, :omSeconds, :minutes);
+
+forgetChoices:
+DELETE FROM breathEntity;

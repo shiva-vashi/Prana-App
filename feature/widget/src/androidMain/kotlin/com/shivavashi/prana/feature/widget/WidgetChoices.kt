@@ -75,6 +75,12 @@ internal class WidgetChoices(context: Context) {
         give(choices, placedIds().sorted())
     }
 
+    /** Forgets every choice, and what the last restore left over. */
+    fun reset() = synchronized(restoring) {
+        // One by one, because before Android 11 a clear() isn't told to those who follow the choices.
+        preferences.edit { preferences.all.keys.forEach { remove(it) } }
+    }
+
     /** Gives those of [ids] that have no choice yet, because they are new, what the last restore left over. */
     fun takeRestored(ids: IntArray) = synchronized(restoring) {
         val rest = preferences.getString(REST, null)?.split('\n').orEmpty()

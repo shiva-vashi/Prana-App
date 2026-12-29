@@ -43,7 +43,7 @@ CREATE TABLE sankalpaTickEntity (
 );
 
 -- What was added towards a target on a local day. An active vow that counts japa has here only the japa that
--- dailyCountEntity doesn't have, after a backup was restored.
+-- dailyCountEntity doesn't have, after an older backup was restored or the history erased.
 CREATE TABLE sankalpaAmountEntity (
     vowId INTEGER NOT NULL,
     day TEXT NOT NULL,

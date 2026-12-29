@@ -43,7 +43,7 @@
     <string name="count_reset_done">Reset “%1$s” to 0</string>
     <string name="action_reset">Reset</string>
     <string name="count_delete_title">Delete “%1$s”?</string>
-    <string name="count_delete_body">The count and its total are removed, including from its groups.</string>
+    <string name="count_delete_body">The count leaves your list and its groups. You can bring it back from Japa insights → Deleted counts.</string>
     <string name="action_delete">Delete</string>
 
     <!-- Settings -->
@@ -174,4 +174,20 @@
     <string name="shortcut_last_count">Last count</string>
     <string name="shortcut_all_counts">All counts</string>
     <string name="shortcut_insights">%1$s: insights</string>
+
+    <!-- Insights of all counts, and the deleted counts -->
+    <string name="all_insights_title">Japa insights</string>
+    <string name="all_insights_since">Daily history since %1$s, with the japa of counts you deleted.</string>
+    <string name="all_insights_without_days">%1$s of it came from an older backup, without its days.</string>
+    <string name="deleted_open">Deleted counts (%1$s)</string>
+    <string name="deleted_open_sub">See them and bring them back</string>
+    <string name="deleted_title">Deleted counts</string>
+    <string name="deleted_intro">A restored count comes back with its number, goal, groups and insights. To erase these for good, use More → Clean up data.</string>
+    <string name="deleted_none">No deleted counts.</string>
+    <string name="deleted_on">deleted %1$s</string>
+    <string name="deleted_unnamed">Japa from %1$s</string>
+    <string name="deleted_unnamed_hint">its name wasn’t kept</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_restore_label">Restore “%1$s”</string>
+    <string name="deleted_restored">“%1$s” is back in your list</string>
 </resources>

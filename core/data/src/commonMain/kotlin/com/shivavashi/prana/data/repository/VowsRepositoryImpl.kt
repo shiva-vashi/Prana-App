@@ -1,6 +1,7 @@
 package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.database.DailyCountEntity
 import com.shivavashi.prana.database.JapaOfDays
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.database.SankalpaActionEntity
@@ -177,6 +178,20 @@ fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
     return copy(
         japa = japa.associate { LocalDate.parse(it.day) to it.total }.filterKeys { it in days },
     )
+}
+
+/**
+ * The japa that isn't in [daily] any more, because that is erased or came from an older backup, goes with the vow, so
+ * that its total stays the same.
+ */
+internal fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
+    if (japa.isEmpty()) return this
+    val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
+    val carried = (amounts.keys + japa.keys).associateWith { day ->
+        val stillThere = if (day in japa) saved[day] ?: 0L else 0L
+        ((amounts[day] ?: 0) + (japa[day] ?: 0L) - stillThere).toInt()
+    }
+    return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
 }
 
 /** Only an active vow has no closed day, and a backup insists on that, also for a status this version doesn't know. */
