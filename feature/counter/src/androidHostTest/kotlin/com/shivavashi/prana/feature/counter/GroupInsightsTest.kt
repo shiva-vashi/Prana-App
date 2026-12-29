@@ -1,8 +1,11 @@
 package com.shivavashi.prana.feature.counter
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,16 +14,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.theme.PranaTheme
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.ObserveGroupInsightsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
 import com.shivavashi.prana.feature.counter.Fixtures.navaratri
 import com.shivavashi.prana.feature.counter.common.TestTags
+import com.shivavashi.prana.feature.counter.insights.DayColumn
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsScreen
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsState
 import com.shivavashi.prana.feature.counter.insights.GroupInsightsViewModel
 import com.shivavashi.prana.feature.counter.insights.MAX_DAYS
+import com.shivavashi.prana.feature.counter.insights.compact
 import com.shivavashi.prana.feature.counter.insights.dayRange
 import com.shivavashi.prana.model.DayTotal
 import com.shivavashi.prana.model.GroupInput
@@ -44,6 +50,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -114,6 +121,39 @@ class GroupInsightsTest {
         setContent { PranaTheme { GroupInsightsScreen(GroupInsightsState(), onBack = {}) } }
         onNodeWithText("Insights").assertExists()
     }
+
+    /** The chart of [day] as it is drawn, with a line at [pace]. */
+    private fun drawDay(day: DayTotal, pace: Int?, isFuture: Boolean = false): Bitmap {
+        var bitmap: Bitmap? = null
+        runComposeUiTest {
+            setContent {
+                PranaTheme { DayColumn(40.dp, day, max = 600, pace, isToday = false, isFuture, showMonth = false) }
+            }
+            val root = onNodeWithContentDescription("${day.day}: ${day.amount}").fetchSemanticsNode().root
+            bitmap = runOnIdle {
+                val view = (root as ViewRootForTest).view
+                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            }
+        }
+        return checkNotNull(bitmap)
+    }
+
+    @Test
+    fun aDay_hasALineForThePace() {
+        // Both are below the pace and have the same label, so only the line tells them apart.
+        val day = days.first()
+        assertFalse(drawDay(day, pace = null).sameAs(drawDay(day, pace = 450)))
+    }
+
+    @Test
+    fun anEmptyDay_isMarkedOnlyOnceItHasCome() {
+        val empty = DayTotal(today, 0)
+        assertFalse(drawDay(empty, pace = null).sameAs(drawDay(empty, pace = null, isFuture = true)))
+    }
+
+    @Test
+    fun largeAmounts_areShortened() =
+        assertEquals(listOf("999", "1.2k", "1.0m", "2.5m"), listOf(999, 1_234, 1_000_000, 2_599_999).map(::compact))
 
     @Test
     fun viewModel_startsOnTheDayTheGroupWasMadeWhereThePhoneIs() = runTest {

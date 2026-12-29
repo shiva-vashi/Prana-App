@@ -28,11 +28,15 @@ import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.domain.usecase.VowUseCases
+import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.feature.reminder.ReminderIntent
 import com.shivavashi.prana.feature.reminder.ReminderViewModel
+import com.shivavashi.prana.feature.silence.SilenceAlarm
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.silence.AndroidSilenceAlarm
+import com.shivavashi.prana.silence.androidSilenceModule
 import com.shivavashi.prana.testing.FakeReminderRepository
 import com.shivavashi.prana.testing.FakeVowsRepository
 import com.shivavashi.prana.testing.RecordingLogger
@@ -51,8 +55,10 @@ import kotlinx.datetime.toLocalDateTime
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +72,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -152,6 +159,25 @@ class ReminderAlarmTest {
     private fun broadcast(action: String) {
         context.sendBroadcast(Intent(action).setPackage(context.packageName))
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun theModules_bindTheAndroidRemindersAndBellOnceForTheWholeApp() {
+        val koin = koinApplication {
+            androidContext(context)
+            modules(
+                androidReminderModule,
+                androidSilenceModule,
+                module {
+                    single { observe() }
+                    single<Clock> { Clock.System }
+                    single { TimeZoneProvider { zone } }
+                    single<AppLogger> { recorder }
+                },
+            )
+        }.koin
+        assertSame<Any>(koin.get<AndroidReminderController>(), koin.get<ReminderController>())
+        assertSame<Any>(koin.get<AndroidSilenceAlarm>(), koin.get<SilenceAlarm>())
     }
 
     @Test

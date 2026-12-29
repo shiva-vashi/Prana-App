@@ -1,12 +1,23 @@
 package com.shivavashi.prana.feature.backup
 
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.domain.usecase.BackupUseCases
@@ -26,6 +37,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -241,10 +253,72 @@ class BackupTest {
     }
 
     @Test
+    fun everyMessageHasItsOwnWords() = runComposeUiTest {
+        var message by mutableStateOf<BackupMessage?>(null)
+        val texts = mutableSetOf<String>()
+        setContent { message?.let { texts += stringResource(it.text) } }
+        BackupMessage.entries.forEach {
+            message = it
+            waitForIdle()
+        }
+        assertEquals(BackupMessage.entries.size, texts.size)
+    }
+
+    /** Answers each picker with [answer], as the phone would after the user chose. */
+    private class FakeRegistry(private val answer: () -> Uri?) :
+        ActivityResultRegistry(),
+        ActivityResultRegistryOwner {
+        val asked = mutableListOf<Any?>()
+        override val activityResultRegistry get() = this
+
+        override fun <I, O> onLaunch(
+            requestCode: Int,
+            contract: ActivityResultContract<I, O>,
+            input: I,
+            options: ActivityOptionsCompat?,
+        ) {
+            asked += if (input is Array<*>) input.toList() else input
+            dispatchResult(requestCode, answer())
+        }
+    }
+
+    /** What the page hears after the user was asked for a new file and for a saved one. */
+    private fun pick(registry: FakeRegistry): List<String> {
+        val heard = mutableListOf<String>()
+        runComposeUiTest {
+            lateinit var picker: BackupFilePicker
+            setContent {
+                CompositionLocalProvider(LocalActivityResultRegistryOwner provides registry) {
+                    picker = rememberBackupFilePicker({ heard += "create" }, { heard += "open" }, { heard += "error" })
+                }
+            }
+            runOnIdle {
+                picker.create("prana.json")
+                picker.open()
+            }
+        }
+        return heard
+    }
+
+    @Test
+    fun aPickedFile_isHandedToThePage() {
+        val registry = FakeRegistry { Uri.parse("content://files/prana.json") }
+        assertEquals(listOf("create", "open"), pick(registry))
+        assertEquals(listOf<Any?>("prana.json", listOf("*/*")), registry.asked)
+    }
+
+    @Test
+    fun closingThePicker_doesNothing() = assertEquals(emptyList(), pick(FakeRegistry { null }))
+
+    @Test
+    fun aPhoneWithoutAFilePicker_isReported() =
+        assertEquals(listOf("error", "error"), pick(FakeRegistry { throw ActivityNotFoundException() }))
+
+    @Test
     fun documentWritesOverTheFileAndReadsOnlyUpToTheCap() = runTest {
         val context = RuntimeEnvironment.getApplication()
         val file = File(context.cacheDir, "backup.json").apply { writeText("a much longer old file") }
-        val document = UriBackupDocument(context.contentResolver, android.net.Uri.fromFile(file))
+        val document = UriBackupDocument(context.contentResolver, Uri.fromFile(file))
 
         assertTrue(document.write("0123456789".encodeToByteArray()))
         assertEquals("0123456789", file.readText())

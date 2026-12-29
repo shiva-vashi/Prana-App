@@ -26,6 +26,9 @@ workflow copies a version's section into its release notes.
 - **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed
+- **For developers:** the app's own functions are public instead of `private`, with the types they use. Test code keeps
+  its private helpers. New tests for the pond's drawing, group insights, the backup file picker, the sankalpa texts and
+  the Android modules bring line coverage to 99%. The build still fails below 90%.
 - **Edit shortcuts and Widget buttons** have the same layout: what you chose is on top, with a tick that takes it
   away, and everything you can add is below. Rows are put in order by dragging; the arrows are gone, and screen readers
   have "Move up" and "Move down" actions instead. The shortcuts page says how many of the five are chosen, and **Save**

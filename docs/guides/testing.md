@@ -1,6 +1,6 @@
 ---
 title: Testing guide
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 ---
 
 # Testing guide
@@ -137,6 +137,9 @@ PR workflow on that commit so the required `tests` check updates.
 The root project merges coverage from every module, so code that one module's
 tests exercise in another counts. The build fails below **90% line coverage**
 (`:koverVerify`, run in the PR, App Release and Code Release workflows).
+
+Coverage is about 99% of lines. Measure it together with `verifyRoborazziAndroidHostTest`, as CI does: without the
+screenshots, some drawing code never runs and the number comes out lower.
 
 Generated code (SQLDelight and Compose resources), `MainActivity`, `PranaApplication` and `:core:testing` are left out.
 

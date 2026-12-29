@@ -710,6 +710,41 @@ class AppNavigationTest {
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(TestTags.LIST).assertExists()
     }
+
+    @Test
+    fun groupInsights_openFromTheMenuAndReturnToTheList() = runComposeUiTest {
+        createGroupWithAFinishedCount()
+        setContent { App() }
+        openJapa()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.GROUP_MENU) }
+        onNodeWithTag(TestTags.GROUP_MENU).performClick()
+        onNodeWithText("Insights").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.INSIGHTS) }
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(TestTags.LIST).assertExists()
+    }
+
+    @Test
+    fun aGroupsCompletedCounts_areListedOnItsPageAndCanBeFolded() = runComposeUiTest {
+        createGroupWithAFinishedCount()
+        setContent { App() }
+        openJapa()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Family")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Family").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.GROUP_NEW_COUNT) }
+        fun isShown() = onAllNodes(hasText("Gayatri")).fetchSemanticsNodes().isNotEmpty()
+        val wasShown = isShown()
+        onNodeWithText("Completed", substring = true).performClick()
+        waitUntil(timeoutMillis = 5_000) { isShown() != wasShown }
+    }
+
+    private fun createGroupWithAFinishedCount() = runBlocking {
+        val koin = GlobalContext.get()
+        val counts = koin.get<CountsRepository>()
+        val count = (counts.create("Gayatri", goal = 108) as Outcome.Success).value
+        counts.adjust(count, 108)
+        koin.get<GroupsRepository>().create(GroupInput("Family", null, 1_080, null, setOf(count)))
+    }
 }
 
 /** Reminders are allowed, and none is shown. */
