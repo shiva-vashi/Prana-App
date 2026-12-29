@@ -55,8 +55,10 @@ fun Vow.shortestLength(today: LocalDate): Int = when {
  *
  * What was kept and missed before today stays as it is. With another rhythm or first day the vow begins again, and
  * its result until now is kept as the earlier one.
+ *
+ * [recordedJapa] is the japa of each day since the first one of [new]; it matters only if [new] counts japa.
  */
-fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate): Vow {
+fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate, recordedJapa: Map<LocalDate, Long>): Vow {
     val terms = copy(
         name = new.name,
         intention = new.intention,
@@ -68,7 +70,7 @@ fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate): Vow {
     )
     val hasSameActions = origins == actions.indices.toList()
     return when {
-        target != null && new.target != null -> terms.copy(amounts = amountsFor(new))
+        target != null && new.target != null -> terms.copy(amounts = amountsFor(new, recordedJapa))
         !hasStarted(today) -> terms.copy(done = emptyMap(), amounts = emptyMap())
         beginsAgainWith(new.rhythm, new.startDay, today) ->
             terms.copy(done = emptyMap(), amounts = emptyMap(), past = pastBeforeANewBeginning(today))
@@ -81,15 +83,27 @@ fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate): Vow {
     }
 }
 
-/** What was added stays. Japa that [new] doesn't count by itself is added to it, so that the total is the same. */
-fun Vow.amountsFor(new: Vow): Map<LocalDate, Int> {
-    val isCounted = { day: LocalDate -> new.target?.countsJapa == true && day >= new.startDay }
+/**
+ * What was added stays. Japa that [new] doesn't count by itself is added to it, so that the total is the same. On a day
+ * that only [new] counts by itself, what was added can be that same japa, so [recordedJapa] is taken off it.
+ */
+fun Vow.amountsFor(new: Vow, recordedJapa: Map<LocalDate, Long>): Map<LocalDate, Int> {
+    val amountOn = { day: LocalDate ->
+        val added = amounts[day] ?: 0
+        when {
+            !new.countsJapaOf(day) -> added + (japa[day] ?: 0L).toInt()
+            countsJapaOf(day) || added <= 0 -> added
+            else -> (added - (recordedJapa[day] ?: 0L)).coerceAtLeast(0).toInt()
+        }
+    }
     return (amounts.keys + japa.keys)
-        .associateWith { day -> (amounts[day] ?: 0) + (if (isCounted(day)) 0 else (japa[day] ?: 0L).toInt()) }
+        .associateWith(amountOn)
         // The user can't add less than nothing, but japa can be corrected down.
         .mapValues { (_, amount) -> if (new.target?.countsJapa == true) amount else amount.coerceAtLeast(0) }
         .filterValues { it != 0 }
 }
+
+fun Vow.countsJapaOf(day: LocalDate): Boolean = target?.countsJapa == true && day >= startDay
 
 fun Vow.pastBeforeANewBeginning(today: LocalDate): VowPast {
     // A number has no turns that were kept or missed.

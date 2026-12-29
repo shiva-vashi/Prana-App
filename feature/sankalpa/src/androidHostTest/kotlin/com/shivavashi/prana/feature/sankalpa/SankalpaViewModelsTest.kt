@@ -438,7 +438,7 @@ class SankalpaViewModelsTest {
             val warned = changes.mapValues { (_, change) -> form.change().beginsAgain(dayFive) }
             val emptied = changes.mapValues { (_, change) ->
                 val new = checkNotNull(form.change().toVow(dayFive))
-                val saved = before.editedTo(new, origins = listOf(0), dayFive)
+                val saved = before.editedTo(new, origins = listOf(0), dayFive, recordedJapa = emptyMap())
                 // Days before today can also be kept as marks.
                 saved.done.isEmpty() && saved.past.marks.isEmpty() && saved.amounts.isEmpty()
             }

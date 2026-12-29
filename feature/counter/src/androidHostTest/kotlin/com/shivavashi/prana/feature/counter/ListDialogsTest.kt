@@ -45,6 +45,7 @@ import com.shivavashi.prana.feature.counter.list.GroupState
 import com.shivavashi.prana.feature.counter.list.ListDialog
 import com.shivavashi.prana.feature.counter.list.ListNotice
 import com.shivavashi.prana.feature.counter.list.OpenInsights
+import com.shivavashi.prana.feature.counter.list.shareMessage
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
@@ -315,6 +316,14 @@ class ListDialogsTest {
             )!!
             .getStringExtra(android.content.Intent.EXTRA_TEXT)!!
         assertTrue("https://shiva-vashi.github.io/Prana-App/g.html?n=Navaratri%20Sadhana&t=10000" in shared, shared)
+    }
+
+    @Test
+    fun shareMessage_leavesTheNameAsItIs() {
+        val name = "100%2\$s %1\$s"
+        val link = "https://shiva-vashi.github.io/Prana-App/g.html?n=100%252%24s%20%251%24s&t=10000"
+        val group = navaratriGroup.copy(name = name, description = null, targetDate = null)
+        assertEquals("Join $name: $link", shareMessage(group, "Join %1\$s: %2\$s"))
     }
 
     @Test

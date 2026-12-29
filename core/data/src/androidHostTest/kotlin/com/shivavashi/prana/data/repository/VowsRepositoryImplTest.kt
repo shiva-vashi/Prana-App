@@ -234,6 +234,16 @@ class VowsRepositoryImplTest {
         assertEquals(listOf(0L, 128L), all().map { it.total })
     }
 
+    @Test
+    fun japaSince_addsUpAllCountsFromThatDayOn() = runTest {
+        val tomorrow = LocalDate(2026, 12, 2)
+        japaOn(1, LocalDate(2026, 11, 30), 5_000)
+        japaOn(1, today, 100)
+        japaOn(77, today, 8)
+        japaOn(1, tomorrow, 20)
+        assertEquals(Outcome.Success(mapOf(today to 108L, tomorrow to 20L)), vows.japaSince(today))
+    }
+
     /** Counting runs this on every tap, so without such a target it must cost nothing. */
     @Test
     fun japaIsReadOnlyWhileAnActiveVowCountsIt() = runTest(UnconfinedTestDispatcher()) {

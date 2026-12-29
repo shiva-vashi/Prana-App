@@ -10,6 +10,9 @@ interface VowsRepository {
     /** Newest first, closed ones included. */
     fun observeVows(): Flow<List<Vow>>
 
+    /** The japa of each day from [firstDay] on, over all counts. Days without any are left out. */
+    suspend fun japaSince(firstDay: LocalDate): Outcome<Map<LocalDate, Long>>
+
     /** Stores [vow] as active under a new id, which is returned. */
     suspend fun create(vow: Vow): Outcome<Long>
 

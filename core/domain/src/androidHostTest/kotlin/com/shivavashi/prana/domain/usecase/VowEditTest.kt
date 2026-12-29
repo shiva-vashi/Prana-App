@@ -17,6 +17,7 @@ import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** Editing a vow: what changes, and what was kept and missed before stays. */
@@ -196,6 +197,50 @@ class VowEditTest {
         // From today on it is counted by itself.
         val later = edit(chanted) { copy(startDay = today) }
         assertEquals(mapOf(day(2) to 40, day(3) to -5), later.amounts)
+    }
+
+    /** Of 40 japa on day 2 and 10 today. */
+    private suspend fun editedThereAndBack(there: Vow.() -> Vow): Vow {
+        vows.recordedJapa = mapOf(day(2) to 40L, day(5) to 10L)
+        val chanted = reading.copy(rhythm = chanting, japa = mapOf(day(2) to 40L, day(5) to 10L))
+        // It counts no japa by itself then.
+        val between = edit(chanted, change = there).copy(japa = emptyMap())
+        assertEquals(50, between.total)
+        return edit(between) { copy(rhythm = chanting, startDay = today) }
+    }
+
+    /** Today's japa is counted by itself again then, so it can't also be among what was added. */
+    @Test
+    fun aNumberThatCountsJapaAgain_countsTodaysOnlyOnce() = runTest {
+        assertEquals(mapOf(day(2) to 40), editedThereAndBack { copy(rhythm = verses) }.amounts)
+        assertEquals(mapOf(day(2) to 40), editedThereAndBack { copy(startDay = day(10)) }.amounts)
+    }
+
+    @Test
+    fun aNumberThatStartsToCountJapa_keepsWhatWasAddedBeyondTodaysJapa() = runTest {
+        vows.recordedJapa = mapOf(day(5) to 10L)
+        val kept = listOf(30, 10, 4).map { added ->
+            edit(reading.copy(amounts = mapOf(day(5) to added))) { copy(rhythm = chanting, startDay = today) }.amounts
+        }
+        assertEquals(listOf(mapOf(day(5) to 20), emptyMap(), emptyMap()), kept)
+    }
+
+    /** An active vow has there the japa whose history was erased. */
+    @Test
+    fun aNumberThatGoesOnCountingJapa_keepsItsAmounts() = runTest {
+        vows.recordedJapa = mapOf(day(5) to 10L)
+        val erased = reading.copy(rhythm = chanting, amounts = mapOf(day(5) to 30))
+        assertEquals(erased.amounts, edit(erased) { copy(name = "Evening") }.amounts)
+    }
+
+    @Test
+    fun japaThatCannotBeRead_leavesTheVowAsItIs() = runTest {
+        vows.recordedJapa = null
+        vows.vows.value = listOf(reading)
+        assertIs<Outcome.Failure>(useCases.edit(reading.copy(rhythm = chanting), emptyList()))
+        assertEquals(reading, vows.vows.value.single())
+        // It isn't needed for any other edit.
+        assertEquals("Evening", edit(reading) { copy(name = "Evening") }.name)
     }
 
     @Test

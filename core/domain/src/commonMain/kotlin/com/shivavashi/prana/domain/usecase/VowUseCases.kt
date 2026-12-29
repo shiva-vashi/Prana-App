@@ -30,7 +30,12 @@ class VowUseCases(private val vows: VowsRepository, private val today: TodayProv
         // Read again, for what was ticked or counted since the form opened.
         val before = observe().first().find { it.id == vow.id } ?: return Outcome.Success(Unit)
         val filledIn = vow.actions.zip(origins).filter { (action) -> action.isNotBlank() }.map { it.second }
-        return vows.update(before.editedTo(vow.trimmed(), filledIn, today.today()))
+        val new = vow.trimmed()
+        val recorded = if (new.target?.countsJapa == true) vows.japaSince(new.startDay) else Outcome.Success(emptyMap())
+        return when (recorded) {
+            is Outcome.Failure -> recorded
+            is Outcome.Success -> vows.update(before.editedTo(new, filledIn, today.today(), recorded.value))
+        }
     }
 
     /**

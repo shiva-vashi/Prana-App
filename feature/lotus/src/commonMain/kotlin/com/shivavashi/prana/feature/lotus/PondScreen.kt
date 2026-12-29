@@ -141,7 +141,14 @@ class PondView(private val scope: CoroutineScope, private val isStill: Boolean, 
     val isClose by derivedStateOf { this.camera.zoom > 1f }
 
     var size by mutableStateOf(Size.Zero)
+        private set
     private var glide: Job? = null
+
+    /** The pond got another size, such as on a turned phone, which can show what is past its edge. */
+    fun resize(view: Size) {
+        size = view
+        if (!view.isEmpty()) camera = camera.within(view)
+    }
 
     fun move(centroid: Offset, pan: Offset, spread: Float) {
         glide?.cancel()
@@ -163,7 +170,7 @@ class PondView(private val scope: CoroutineScope, private val isStill: Boolean, 
         val start = camera
         glide = scope.launch {
             animate(0f, 1f, animationSpec = tween(GLIDE_MS, easing = FastOutSlowInEasing)) { share, _ ->
-                camera = start.towards(goal, share)
+                camera = start.towards(goal, share).within(size)
             }
         }
     }
@@ -222,7 +229,7 @@ fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
-                .onSizeChanged { view.size = it.toSize() }
+                .onSizeChanged { view.resize(it.toSize()) }
                 .pointerInput(view) {
                     detectTransformGestures { centroid, pan, spread, _ -> view.move(centroid, pan, spread) }
                 }

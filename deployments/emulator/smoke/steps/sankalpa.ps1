@@ -133,4 +133,6 @@ $sankalpa = @(
     @{ Name = 'Of japa'; Do = 'run'; Arg = { Open-SankalpaForm 'One mala' '' 'By a date', 'A number', 'Add my japa by itself' }; Expect = '=How many'; Absent = '=Of what' }
     @{ Name = '108 today'; Do = 'run'; Arg = { Invoke-Action @{ Do = 'fill'; Arg = 'How many', '108' }; Invoke-Taps 'Last day', '^Today, ', 'OK', 'Done', 'Begin today' }; Expect = '=0 of 108 japa', '=About 108 a day'; Absent = '=Add to One mala' }
     @{ Name = 'Count one'; Do = 'run'; Arg = { Restart-App; Add-CountedCount; Invoke-Taps 'Sankalpa' }; Expect = '=1 of 108 japa', '=About 107 a day' }
+    @{ Name = 'Edit it to names'; Do = 'run'; Arg = { Invoke-Taps 'Sankalpas', 'One mala', 'Edit', 'How often?', 'Add my japa by itself'; Invoke-Action @{ Do = 'fill'; Arg = 'Of what', 'names' }; Invoke-Taps 'Done', 'Save' }; Expect = '=1 of 108 names' }
+    @{ Name = 'Back to japa, counted once'; Do = 'run'; Arg = { Invoke-Taps 'Edit', 'How often?', 'Add my japa by itself', 'Done', 'Save' }; Expect = '=1 of 108 japa'; Absent = '=2 of 108 japa', '=1 of 108 names' }
 )

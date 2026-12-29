@@ -155,7 +155,7 @@ flowchart TD
   | Name, intention, words of an action, length | Only the terms change |
   | Actions added or removed, the restart rule | The turns that ended before today are kept as `marks`, and the rest goes on from `resumeDay`. Ticks of the open turn stay with their action |
   | Another rhythm or first day | It begins again. The result until now is added to `earlierKept` and `earlierMissed` |
-  | A number to another number | The total stays. If it starts to count japa, that counts from today on |
+  | A number to another number | The total stays. If it starts to count japa, that counts from today on; today's recorded japa (`VowsRepository.japaSince`) is then taken off what was added today, so it isn't counted twice |
 
   A vow under way keeps at least the turns up to today (`Vow.shortestLength`). A closed one never changes.
 - Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days

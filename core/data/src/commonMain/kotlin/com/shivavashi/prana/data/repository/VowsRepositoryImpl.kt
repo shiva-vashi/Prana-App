@@ -39,6 +39,10 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
         }
         .distinctUntilChanged()
 
+    override suspend fun japaSince(firstDay: LocalDate): Outcome<Map<LocalDate, Long>> = storage.catching {
+        vows.japaOfDays(firstDay.toString()).executeAsList().byDay()
+    }
+
     override suspend fun create(vow: Vow): Outcome<Long> = storage.catching {
         vows.transactionWithResult {
             val rhythm = vow.rhythm.toColumns()
@@ -212,9 +216,11 @@ fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
     if (target?.countsJapa != true || status != VowStatus.ACTIVE) return this
     val days = VowTurn(startDay, startDay.plus(length - 1, DateTimeUnit.DAY))
     return copy(
-        japa = japa.associate { LocalDate.parse(it.day) to it.total }.filterKeys { it in days },
+        japa = japa.byDay().filterKeys { it in days },
     )
 }
+
+fun List<JapaOfDays>.byDay(): Map<LocalDate, Long> = associate { LocalDate.parse(it.day) to it.total }
 
 /**
  * The japa that isn't in [daily] any more, because that is erased or came from an older backup, goes with the vow, so

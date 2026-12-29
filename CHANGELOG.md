@@ -103,6 +103,10 @@ workflow copies a version's section into its release notes.
   sankalpa could be read half made, because its tables were read one by one.
 - A group link is read also with punctuation right after it, such as a full stop or a bracket. It was refused, or lost
   its target date.
+- A sankalpa edited to count your japa by itself no longer counts today's japa twice. That happened when its number already
+  had today's japa in it, such as after changing it to another unit, or to a later first day, and back.
+- The lotus pond no longer shows what is past its edge after the phone is turned while you look at it up close.
+- The message that shares a group keeps the group's name as it is, also with `%2$s` in it. The link took its place.
 
 ## [1.1.0] - 2026-12-24
 
