@@ -1,6 +1,6 @@
 ---
 title: Releasing and configuration
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # Releasing and configuration
@@ -105,6 +105,7 @@ Shortcuts on Home only under Settings.
 | List sort | Started, newest first | — |
 | Theme | Follow system | — |
 | Shortcuts on Home | On | — |
+| Show eyes-closed button | On | — |
 
 Reminders (More → Reminders) are stored apart, in `reminderEntity`, because they
 belong to the phone. They are not in backup files. There are none at first, and 8 at most.
@@ -115,6 +116,19 @@ belong to the phone. They are not in backup files. There are none at first, and 
 | Days | Every day |
 | Repeat during the day | Off; when turned on, every hour until 9:00 PM (or 11:59 PM after a later start) |
 | For | Any japa |
+
+Breathe, Silence, Home's shortcuts and the widget have no entry under Settings. They start with these, and then
+keep what the user chose last:
+
+| Choice | Default |
+| --- | --- |
+| Breathe: rhythm | Even breath (4 seconds in, 4 out) |
+| Breathe: session | 3 minutes |
+| Breathe: each side of a box breath | 4 seconds |
+| Breathe: whole Om | 14 seconds, after 4 to breathe in and before 4 to rest |
+| Silence: length | 10 minutes; later, the length of the last sitting |
+| Shortcuts chosen for Home | Last count, Silence insights, Reminders |
+| Buttons on a new Android widget | Japa, Breathe, Silence |
 
 The global Click sound and Haptics settings apply to every button in the app.
 On the counter, the count's own setting (or the global default) applies to the
