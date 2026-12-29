@@ -48,6 +48,9 @@ workflow copies a version's section into its release notes.
 - **For developers:** the app's own functions are public instead of `private`, with the types they use. Test code keeps
   its private helpers. New tests for the pond's drawing, group insights, the backup file picker, the sankalpa texts and
   the Android modules bring line coverage to 99%. The build still fails below 90%.
+- **For developers:** rules that were written in several places now have one each, with nothing changed for the user:
+  writing and erasing a whole sankalpa, whether an edit begins it again, bringing back a deleted count, showing a failed
+  save, and the app version and phone name. New tests hold them in place. Unused code is gone.
 - **Edit shortcuts and Widget buttons** have the same layout: what you chose is on top, with a tick that takes it
   away, and everything you can add is below. Rows are put in order by dragging; the arrows are gone, and screen readers
   have "Move up" and "Move down" actions instead. The shortcuts page says how many of the five are chosen, and **Save**

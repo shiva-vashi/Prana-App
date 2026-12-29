@@ -9,6 +9,8 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.shivavashi.prana.designsystem.device.appVersion
+import com.shivavashi.prana.designsystem.device.deviceInfo
 import com.shivavashi.prana.designsystem.device.shareText
 
 @Composable
@@ -19,13 +21,9 @@ actual fun rememberPlatformActions(): PlatformActions {
 
 private class AndroidPlatformActions(private val context: Context) : PlatformActions {
 
-    override val appVersion: String = run {
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        "${info.versionName} (${info.longVersionCode})"
-    }
+    override val appVersion: String = appVersion(context)
 
-    override val deviceInfo: String =
-        "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+    override val deviceInfo: String = deviceInfo()
 
     override val downloadUrl: String = AppInfo.PLAY_URL
 

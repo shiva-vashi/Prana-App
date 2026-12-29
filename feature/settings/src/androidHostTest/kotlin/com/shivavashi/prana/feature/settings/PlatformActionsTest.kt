@@ -12,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowPackageManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -101,9 +102,18 @@ class PlatformActionsTest {
     }
 
     @Test
-    fun versionAndDevice_areFilledIn() = withActions { actions ->
-        assertTrue(actions.appVersion.matches(Regex(""".+ \(\d+\)""")), actions.appVersion)
-        assertTrue(actions.deviceInfo.startsWith("Android "), actions.deviceInfo)
+    fun versionAndDevice_areFilledIn() {
+        ShadowBuild.setManufacturer("google")
+        ShadowBuild.setModel("Pixel 8")
+        val context = RuntimeEnvironment.getApplication()
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).apply {
+            versionName = "1.2.3"
+            longVersionCode = 45
+        }
+        withActions { actions ->
+            assertEquals("1.2.3 (45)", actions.appVersion)
+            assertEquals("Android 14 · Google Pixel 8", actions.deviceInfo)
+        }
     }
 
     @Test

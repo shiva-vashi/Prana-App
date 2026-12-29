@@ -170,7 +170,7 @@ flowchart TD
     testing[":core:testing"] -. fakes .-> domain
 ```
 
-`:feature:crash` is the exception: it needs only `:core:common` and `:core:designsystem`.
+`:feature:crash` is the exception: it needs `:core:common`, `:core:domain` and `:core:designsystem`.
 
 - Features depend on `:core:domain` interfaces, never on `:core:data`. Only the app module sees the
   implementations and wires them through Koin.
@@ -338,7 +338,7 @@ Build and app settings: [configuration reference](releasing.md).
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`23.sqm` so far).
+- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`25.sqm` so far).
 
 ### ADR-004: Layered modules with convention plugins
 

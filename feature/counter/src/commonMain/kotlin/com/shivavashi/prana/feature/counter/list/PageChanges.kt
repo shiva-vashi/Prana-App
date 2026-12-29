@@ -4,14 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.Undoable
-import com.shivavashi.prana.feature.counter.common.toUiError
+import com.shivavashi.prana.feature.counter.common.launchWrite
 import com.shivavashi.prana.model.Count
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /** What isn't stored of the list or a group's page. */
 internal data class PageState(
@@ -85,12 +84,8 @@ internal class PageChanges(
         _state.update { it.copy(dialog = dialog) }
     }
 
-    fun write(action: suspend () -> Outcome<*>) {
-        scope.launch {
-            val outcome = action()
-            if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
-        }
-    }
+    fun write(action: suspend () -> Outcome<*>) =
+        scope.launchWrite(onError = { error -> _state.update { it.copy(error = error) } }, action)
 }
 
 /** A group's form that was open when the system closed the app. What was typed comes back with it. */

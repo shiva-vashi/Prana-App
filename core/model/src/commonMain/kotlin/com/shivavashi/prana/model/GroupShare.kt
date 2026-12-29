@@ -11,11 +11,7 @@ data class SharedGroup(val name: String, val description: String?, val target: I
  * be pasted into the New group dialog.
  */
 object GroupShare {
-    const val SCHEME = "prana"
-    const val HOST = "group"
     const val WEB_PAGE = "https://shiva-vashi.github.io/Prana-App/g.html"
-
-    fun appLink(group: SharedGroup): String = "$SCHEME://$HOST?${query(group)}"
 
     fun webLink(group: SharedGroup): String = "$WEB_PAGE?${query(group)}"
 

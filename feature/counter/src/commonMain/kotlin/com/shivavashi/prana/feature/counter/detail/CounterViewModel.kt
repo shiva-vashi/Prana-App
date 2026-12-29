@@ -8,14 +8,13 @@ import com.shivavashi.prana.common.flow.whilePageIsOpen
 import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
 import com.shivavashi.prana.feature.counter.common.Undoable
-import com.shivavashi.prana.feature.counter.common.toUiError
+import com.shivavashi.prana.feature.counter.common.launchWrite
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * MVI holder for one count's counter screen, and for which of its dialogs is open. [CountGroupsViewModel] saves the
@@ -117,12 +116,8 @@ class CounterViewModel(
         _state.update { it.copy(dialog = dialog) }
     }
 
-    fun runWrite(action: suspend () -> Outcome<*>) {
-        viewModelScope.launch {
-            val outcome = action()
-            if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
-        }
-    }
+    fun runWrite(action: suspend () -> Outcome<*>) =
+        viewModelScope.launchWrite(onError = { error -> _state.update { it.copy(error = error) } }, action)
 }
 
 private const val DIALOG = "dialog"

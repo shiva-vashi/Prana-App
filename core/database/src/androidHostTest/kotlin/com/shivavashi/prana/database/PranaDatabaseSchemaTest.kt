@@ -568,8 +568,6 @@ class PranaDatabaseSchemaTest {
             ),
             q.selectDaily().executeAsList(),
         )
-        q.bringBack(title = "Japa", id = 50)
-        assertEquals("Japa", q.selectAll().executeAsList().single { it.id == 50L }.title)
     }
 
     /** Test builds of 1.1.0 made this column, and nothing removes it from them. */

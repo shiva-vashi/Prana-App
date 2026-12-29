@@ -104,11 +104,8 @@ insertDeleted:
 INSERT INTO deletedCountEntity
 VALUES ?;
 
--- With :title if it has no name of its own.
-bringBack:
-INSERT INTO japaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt)
-SELECT id, CASE WHEN deletedAt IS NULL THEN :title ELSE title END, done, goal, startedAt, viewMode, sound, haptics,
-    completedAt
+selectDeletedById:
+SELECT *
 FROM deletedCountEntity
 WHERE id = :id;
 

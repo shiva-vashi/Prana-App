@@ -133,7 +133,9 @@ class CountsRepositoryImpl(
 
     override suspend fun bringBack(id: Long, title: String): Outcome<Unit> = storage.catching {
         counts.transaction {
-            counts.bringBack(title = title, id = id)
+            val deleted = counts.selectDeletedById(id).executeAsOneOrNull() ?: return@transaction
+            val hasName = deleted.deletedAt != null
+            counts.restoreCount(deleted.toCountEntity(title = if (hasName) deleted.title else title))
             counts.forgetDeleted(id)
         }
     }
@@ -169,8 +171,12 @@ internal fun Count.toEntity() = JapaCountEntity(
     completedAt = completedAt?.toEpochMilliseconds(),
 )
 
+/** The count as it was, with another [title] if it has none. A new column has to be added here to compile. */
+internal fun DeletedCountEntity.toCountEntity(title: String = this.title) =
+    JapaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt)
+
 internal fun DeletedCountEntity.toDomain() = DeletedCount(
-    count = JapaCountEntity(id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt).toDomain(),
+    count = toCountEntity().toDomain(),
     deletedAt = deletedAt?.let(Instant::fromEpochMilliseconds),
 )
 

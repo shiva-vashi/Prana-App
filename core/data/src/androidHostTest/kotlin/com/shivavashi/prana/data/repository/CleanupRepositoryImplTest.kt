@@ -1,5 +1,7 @@
 package com.shivavashi.prana.data.repository
 
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
@@ -185,6 +187,17 @@ class CleanupRepositoryImplTest {
         assertEquals(japa, allJapa())
     }
 
+    /** By their names, so that a new table of a sankalpa is looked at too. */
+    @Test
+    fun sankalpas_leaveNoRowInAnyOfTheirTables() = runTest {
+        val vow = vows.observeVows().first().single { it.name == JAPA_VOW }
+        vows.setAmount(vow.id, TODAY, 5)
+        val before = rowsOfSankalpaTables()
+        assertTrue(before.isNotEmpty() && before.values.all { it > 0 }, "Each table needs a row to erase: $before")
+        erase(CleanupPart.SANKALPAS)
+        assertEquals(before.mapValues { 0L }, rowsOfSankalpaTables())
+    }
+
     @Test
     fun silence_goesWithTheOneThatIsRunning() = runTest {
         database.silenceQueries.startSession(1_000, "2026-12-21", 600)
@@ -252,6 +265,22 @@ class CleanupRepositoryImplTest {
         assertNull(widgets.restored)
         assertEquals(0, crashReportsDeleted)
     }
+
+    private fun rowsOfSankalpaTables(): Map<String, Long> {
+        val tables = query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'sankalpa%'") {
+            checkNotNull(it.getString(0))
+        }
+        return tables.associateWith { table ->
+            query("SELECT count(*) FROM $table") { checkNotNull(it.getLong(0)) }.single()
+        }
+    }
+
+    private fun <T> query(sql: String, read: (SqlCursor) -> T): List<T> = driver.executeQuery(
+        identifier = null,
+        sql = sql,
+        mapper = { cursor -> QueryResult.Value(buildList { while (cursor.next().value) add(read(cursor)) }) },
+        parameters = 0,
+    ).value
 
     private companion object {
         const val JAPA_VOW = "Japa"

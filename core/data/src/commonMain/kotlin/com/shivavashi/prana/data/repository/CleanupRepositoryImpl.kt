@@ -76,12 +76,7 @@ class CleanupRepositoryImpl(
             keepDaysWithoutCounts()
         }
         CleanupPart.JAPA_HISTORY -> eraseHistory()
-        CleanupPart.SANKALPAS -> {
-            vows.deleteAllVows()
-            vows.deleteAllActions()
-            vows.deleteAllTicks()
-            vows.deleteAllAmounts()
-        }
+        CleanupPart.SANKALPAS -> vows.deleteAllWhole()
         CleanupPart.SILENCE -> silence.deleteAllSessions()
         CleanupPart.LOTUS -> {
             lotus.ensureLotus()

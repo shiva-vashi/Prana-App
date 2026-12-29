@@ -4,12 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.usecase.GroupUseCases
-import com.shivavashi.prana.feature.counter.common.toUiError
+import com.shivavashi.prana.feature.counter.common.launchWrite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /** Saves which groups one count is in, for the counter page. [CounterViewModel] opens and closes its dialogs. */
 class CountGroupsViewModel(private val countId: Long, private val groups: GroupUseCases) : ViewModel() {
@@ -26,10 +25,6 @@ class CountGroupsViewModel(private val countId: Long, private val groups: GroupU
         }
     }
 
-    fun runWrite(action: suspend () -> Outcome<*>) {
-        viewModelScope.launch {
-            val outcome = action()
-            if (outcome is Outcome.Failure) _state.update { it.copy(error = outcome.error.toUiError()) }
-        }
-    }
+    fun runWrite(action: suspend () -> Outcome<*>) =
+        viewModelScope.launchWrite(onError = { error -> _state.update { it.copy(error = error) } }, action)
 }

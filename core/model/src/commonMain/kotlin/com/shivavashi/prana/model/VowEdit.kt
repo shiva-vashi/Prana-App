@@ -26,6 +26,19 @@ fun VowRhythm.goesOnAs(other: VowRhythm): Boolean {
     return this == other || before != null && after != null && (before.countsJapa || !after.countsJapa)
 }
 
+/** Whether this vow can go on with [rhythm] and [firstDay]. If not, an edit that has them starts it afresh. */
+fun Vow.goesOnWith(rhythm: VowRhythm, firstDay: LocalDate): Boolean =
+    startDay == firstDay && this.rhythm.goesOnAs(rhythm)
+
+/**
+ * Whether an edit [today] to [rhythm] and [firstDay] begins this vow again, which takes away what there is of it. One
+ * that hasn't started has nothing to lose, and a number that stays a number keeps what was added.
+ */
+fun Vow.beginsAgainWith(rhythm: VowRhythm, firstDay: LocalDate, today: LocalDate): Boolean {
+    val staysANumber = target != null && (rhythm as? VowRhythm.Once)?.target != null
+    return hasStarted(today) && !staysANumber && !goesOnWith(rhythm, firstDay)
+}
+
 /** The shortest [Vow.length] that doesn't end the vow before [today], if its rhythm and first day stay. */
 fun Vow.shortestLength(today: LocalDate): Int = when {
     !hasStarted(today) -> 1
@@ -54,11 +67,11 @@ fun Vow.editedTo(new: Vow, origins: List<Int?>, today: LocalDate): Vow {
         rhythm = new.rhythm,
     )
     val hasSameActions = origins == actions.indices.toList()
-    val goesOn = startDay == new.startDay && rhythm.goesOnAs(new.rhythm)
     return when {
         target != null && new.target != null -> terms.copy(amounts = amountsFor(new))
         !hasStarted(today) -> terms.copy(done = emptyMap(), amounts = emptyMap())
-        !goesOn -> terms.copy(done = emptyMap(), amounts = emptyMap(), past = pastBeforeANewBeginning(today))
+        beginsAgainWith(new.rhythm, new.startDay, today) ->
+            terms.copy(done = emptyMap(), amounts = emptyMap(), past = pastBeforeANewBeginning(today))
         hasSameActions && restartOnMiss == new.restartOnMiss -> terms
         else -> {
             // The only turn of a vow that is done once is still open.

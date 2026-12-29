@@ -1,22 +1,13 @@
 package com.shivavashi.prana.feature.crash
 
 import android.content.Context
-import android.os.Build
+import com.shivavashi.prana.designsystem.device.appVersion
+import com.shivavashi.prana.designsystem.device.deviceInfo
 import java.io.File
 
 internal actual fun Throwable.typeName(): String = javaClass.name
 
 internal actual fun Throwable.frames(): List<String> = stackTrace.map { "at $it" }
-
-/** e.g. "1.0.0 (1)". */
-fun appVersion(context: Context): String {
-    val info = context.packageManager.getPackageInfo(context.packageName, 0)
-    return "${info.versionName} (${info.longVersionCode})"
-}
-
-/** e.g. "Android 14 · Google Pixel 8". */
-fun deviceInfo(): String =
-    "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
 
 /** The report, to attach to an email. This module's shared_files.xml lets other apps be given this folder's files. */
 internal fun crashReportFile(context: Context) = File(crashFolder(context), REPORT)

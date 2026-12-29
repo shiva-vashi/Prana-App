@@ -99,10 +99,7 @@ class BackupRepositoryImpl(
         counts.forgetLastCounted()
         groups.deleteAllGroups()
         groups.deleteAllMembers()
-        vows.deleteAllVows()
-        vows.deleteAllActions()
-        vows.deleteAllTicks()
-        vows.deleteAllAmounts()
+        vows.deleteAllWhole()
         silence.deleteAllSessions()
 
         data.deletedCounts.forEach {
@@ -117,10 +114,7 @@ class BackupRepositoryImpl(
         data.members.forEach { groups.restoreMember(GroupMemberEntity(it.groupId, it.countId)) }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
         data.vows.forEach { vow ->
-            vows.restoreVow(vow.toEntity())
-            vow.actionEntities().forEach(vows::insertAction)
-            vow.tickEntities().forEach(vows::restoreTick)
-            vow.amountEntities().forEach(vows::restoreAmount)
+            vows.insertWhole(vow)
             // The same id can be another vow here; its reminder then stays as a general one.
             if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
         }

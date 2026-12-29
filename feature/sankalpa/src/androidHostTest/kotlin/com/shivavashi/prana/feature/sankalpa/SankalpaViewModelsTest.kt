@@ -10,6 +10,7 @@ import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTarget
+import com.shivavashi.prana.model.editedTo
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -407,6 +408,52 @@ class SankalpaViewModelsTest {
         assertEquals(listOf(dayFive, false), listOf(byItself.startDay(dayFive), byItself.beginsAgain(dayFive)))
         assertTrue(form.copy(terms = form.terms.copy(hasTarget = false)).beginsAgain(dayFive))
     }
+
+    /** The form warns that the vow begins again exactly when saving it takes away what there is of it. */
+    @Test
+    fun edit_warnsExactlyWhenSavingBeginsAgain() {
+        val ticked = vow.copy(done = mapOf(start to setOf(0)))
+        val number = vow.copy(
+            actions = emptyList(),
+            rhythm = VowRhythm.Once(VowTarget(700, "verses")),
+            amounts = mapOf(start to 20),
+        )
+        val changes = mapOf<String, NewVowState.() -> NewVowState>(
+            "nothing" to { this },
+            "name" to { copy(name = "Evening") },
+            "length" to { copy(length = "40") },
+            "restart rule" to { copy(restartOnMiss = true) },
+            "a later first day" to { copy(terms = terms.startingOn(LocalDate(2026, 12, 10), dayFive)) },
+            "days of the week" to {
+                copy(terms = terms.copy(choice = RhythmChoice.WEEK, weekdays = setOf(DayOfWeek.SATURDAY)))
+            },
+            "months" to { copy(terms = terms.copy(choice = RhythmChoice.MONTH), length = "3") },
+            "by a date" to { copy(terms = byADate(hasTarget = false)) },
+            "a number" to { copy(terms = byADate(hasTarget = true)) },
+            "a number of japa" to { copy(terms = byADate(hasTarget = true).copy(countsJapa = true)) },
+        )
+        listOf(ticked, number).forEach { before ->
+            // A number has no actions, and any other rhythm needs one.
+            val form = underWay(before).copy(actions = listOf("Lamp"))
+            val warned = changes.mapValues { (_, change) -> form.change().beginsAgain(dayFive) }
+            val emptied = changes.mapValues { (_, change) ->
+                val new = checkNotNull(form.change().toVow(dayFive))
+                val saved = before.editedTo(new, origins = listOf(0), dayFive)
+                // Days before today can also be kept as marks.
+                saved.done.isEmpty() && saved.past.marks.isEmpty() && saved.amounts.isEmpty()
+            }
+            assertEquals(emptied, warned)
+            assertEquals(setOf(true, false), warned.values.toSet())
+        }
+    }
+
+    private fun NewVowState.byADate(hasTarget: Boolean) = terms.copy(
+        choice = RhythmChoice.DATE,
+        hasTarget = hasTarget,
+        amount = "700",
+        unit = "verses",
+        lastDay = LocalDate(2026, 12, 21),
+    )
 
     private fun NewVowViewModel.changeTerms(change: VowTerms.() -> VowTerms) =
         onIntent(NewVowIntent.ChangeTerms(state.value.terms.change()))

@@ -11,7 +11,9 @@ import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
+import com.shivavashi.prana.model.beginsAgainWith
 import com.shivavashi.prana.model.goesOnAs
+import com.shivavashi.prana.model.goesOnWith
 import com.shivavashi.prana.model.shortestLength
 import com.shivavashi.prana.model.typedDigits
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,17 +64,14 @@ data class NewVowState(
     /** A vow under way can't end before today. */
     fun shortestLength(today: LocalDate): Int {
         val rhythm = terms.toRhythm() ?: return 1
-        val goesOn = original?.takeIf { it.rhythm.goesOnAs(rhythm) && it.startDay == startDay(today) }
-        return goesOn?.shortestLength(today) ?: 1
+        return original?.takeIf { it.goesOnWith(rhythm, startDay(today)) }?.shortestLength(today) ?: 1
     }
 
     /** Saving begins the vow again, because of another rhythm or first day. A number keeps what there is of it. */
     fun beginsAgain(today: LocalDate): Boolean {
-        val before = original?.takeIf { it.hasStarted(today) }
-        val rhythm = terms.toRhythm()
-        val staysANumber = before?.target != null && terms.isNumber
-        if (before == null || rhythm == null || staysANumber) return false
-        return before.startDay != startDay(today) || !before.rhythm.goesOnAs(rhythm)
+        // While something is missing nothing is decided yet.
+        val rhythm = terms.toRhythm() ?: return false
+        return original?.beginsAgainWith(rhythm, startDay(today), today) == true
     }
 
     /** Null until everything is filled in. */

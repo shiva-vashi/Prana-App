@@ -88,7 +88,7 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = storage.catching {
-        vows.transaction { deleteRows(id) }
+        vows.transaction { vows.deleteWhole(id) }
     }
 
     override suspend fun update(vow: Vow): Outcome<Unit> = storage.catching {
@@ -101,19 +101,34 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 
     fun replaceRows(vow: Vow) {
-        deleteRows(vow.id)
-        vows.restoreVow(vow.toEntity())
-        vow.actionEntities().forEach(vows::insertAction)
-        vow.tickEntities().forEach(vows::restoreTick)
-        vow.amountEntities().forEach(vows::restoreAmount)
+        vows.deleteWhole(vow.id)
+        vows.insertWhole(vow)
     }
+}
 
-    fun deleteRows(id: Long) {
-        vows.deleteVow(id)
-        vows.deleteActionsOfVow(id)
-        vows.deleteTicksOfVow(id)
-        vows.deleteAmountsOfVow(id)
-    }
+// A vow has rows in four tables. Those who write or erase whole vows do it with these three, in a transaction of their
+// own, so that a new table has one place to be added.
+
+/** Saves [vow] with its id and everything it has. There must be nothing of it yet. */
+internal fun SankalpaQueries.insertWhole(vow: Vow) {
+    restoreVow(vow.toEntity())
+    vow.actionEntities().forEach(::insertAction)
+    vow.tickEntities().forEach(::restoreTick)
+    vow.amountEntities().forEach(::restoreAmount)
+}
+
+internal fun SankalpaQueries.deleteWhole(id: Long) {
+    deleteVow(id)
+    deleteActionsOfVow(id)
+    deleteTicksOfVow(id)
+    deleteAmountsOfVow(id)
+}
+
+internal fun SankalpaQueries.deleteAllWhole() {
+    deleteAllVows()
+    deleteAllActions()
+    deleteAllTicks()
+    deleteAllAmounts()
 }
 
 /** All vows, read in one transaction, so that a change is never seen half made. */
