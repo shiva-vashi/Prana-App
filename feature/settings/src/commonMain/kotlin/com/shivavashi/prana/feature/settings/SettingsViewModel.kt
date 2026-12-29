@@ -46,7 +46,7 @@ class SettingsViewModel(
     val state: StateFlow<SettingsState> = _state.whilePageIsOpen(viewModelScope, showStored())
 
     /** Shows what is stored, except while a change is being saved: what is stored lacks the newest changes then. */
-    private fun showStored(): Flow<CounterSettings> = saves
+    fun showStored(): Flow<CounterSettings> = saves
         .flatMapLatest { if (it.areDone) observe() else emptyFlow() }
         .onEach { stored -> if (saves.value.areDone) _state.update { it.copy(settings = stored) } }
 
@@ -58,7 +58,7 @@ class SettingsViewModel(
     }
 
     /** Shows [change] at once. After the last save the stored settings are read again, which undoes a failed one. */
-    private fun save(change: (CounterSettings) -> CounterSettings) {
+    fun save(change: (CounterSettings) -> CounterSettings) {
         saves.update { it.copy(started = it.started + 1) }
         _state.update { it.copy(settings = it.settings?.let(change)) }
         viewModelScope.launch {

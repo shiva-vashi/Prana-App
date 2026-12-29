@@ -160,7 +160,7 @@ fun CounterScreen(
 }
 
 @Composable
-private fun CompletedBanner() {
+fun CompletedBanner() {
     Text(
         stringResource(Res.string.counter_locked),
         style = MaterialTheme.typography.titleSmall,
@@ -171,7 +171,7 @@ private fun CompletedBanner() {
 }
 
 @Composable
-private fun CounterBody(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
+fun CounterBody(count: Count, state: CounterState, onIntent: (CounterIntent) -> Unit) {
     when {
         state.needsGoal -> NeedsGoal(onSetGoal = { onIntent(CounterIntent.OpenDialog(CounterDialog.Settings)) })
         state.view == CounterViewMode.BIG_PLUS -> BigButtonLayout(count, state, onIntent, minus = false)
@@ -182,7 +182,7 @@ private fun CounterBody(count: Count, state: CounterState, onIntent: (CounterInt
 
 /** One small line per group this count is in. */
 @Composable
-private fun GroupLines(groups: List<GroupProgress>) {
+fun GroupLines(groups: List<GroupProgress>) {
     if (groups.isEmpty()) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         groups.forEach { p ->
@@ -198,7 +198,7 @@ private fun GroupLines(groups: List<GroupProgress>) {
 }
 
 @Composable
-private fun CounterDialogs(
+fun CounterDialogs(
     count: Count,
     state: CounterState,
     onIntent: (CounterIntent) -> Unit,

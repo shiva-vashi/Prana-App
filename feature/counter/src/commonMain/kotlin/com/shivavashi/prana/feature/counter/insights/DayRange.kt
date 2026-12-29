@@ -1,5 +1,6 @@
 package com.shivavashi.prana.feature.counter.insights
 
+import com.shivavashi.prana.domain.usecase.CountStats
 import com.shivavashi.prana.model.DayTotal
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -9,6 +10,18 @@ import kotlinx.datetime.plus
 
 /** Longest range drawn; older days drop off the start. */
 internal const val MAX_DAYS = 60
+
+/** The days to draw for [recorded] ones with these [stats]; none without history. */
+fun drawnDays(recorded: List<DayTotal>, stats: CountStats, today: LocalDate): List<DayTotal> =
+    stats.since?.let { since ->
+        dayRange(
+            recorded = recorded.filter { it.day >= since },
+            today = today,
+            start = since,
+            // Past today only for japa recorded there before travelling west, not for an empty row.
+            end = recorded.filter { it.amount > 0 }.maxOf { it.day },
+        )
+    }.orEmpty()
 
 /**
  * Days from [start] (or the first recorded day, if earlier) to [end] — or today when there's no

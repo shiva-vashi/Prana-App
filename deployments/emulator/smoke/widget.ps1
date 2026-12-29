@@ -1,12 +1,45 @@
 ﻿# The debug app's widget on the launcher: its page, its buttons and its size.
 # smoke-test.ps1 loads this file; it does nothing by itself.
 
-function Get-WidgetId {
+function Find-WidgetId {
     $widget = "id=(\d+)\s*\n\s*host=[^\n]*\n\s*provider=[^\n]*\{$([regex]::Escape($pkg))/"
-    if ((Adb shell dumpsys appwidget | Out-String) -notmatch $widget) {
-        throw "the launcher has no widget of $pkg; add it to the first page by hand"
+    if ((Adb shell dumpsys appwidget | Out-String) -match $widget) { $Matches[1] }
+}
+
+function Get-WidgetId {
+    $id = Find-WidgetId
+    if (-not $id) { throw "the launcher has no widget of $pkg" }
+    $id
+}
+
+# Adds the widget from the launcher's own list, unless it is there already. The launcher puts it where there is room.
+function Add-MissingWidget {
+    Exit-App
+    if (-not (Find-WidgetId)) {
+        # Touching and holding an empty place opens the launcher's menu. The page itself is a node over the whole screen.
+        $items = Get-Screen | Where-Object { $_.Y2 - $_.Y1 -lt 1000 }
+        $y = 500..1800 | Where-Object { $_ % 100 -eq 0 } |
+            Where-Object { $at = $_; -not ($items | Where-Object { $_.Y1 -le $at + 50 -and $_.Y2 -ge $at - 50 }) } | Select-Object -Last 1
+        if (-not $y) { throw "the launcher's first page has no room for the widget" }
+        Adb shell input swipe 540 $y 540 $y 1200
+        Invoke-Taps 'Widgets', 'Search'
+        $null = Get-KeyboardTop
+        # Not its whole name, which would then be on the screen twice.
+        Adb shell input text 'prana-d'
+        Invoke-Taps 'prana-debug'
+        # A tap on the widget shows its Add button in the same place, where a second touch already adds it.
+        $null = Wait-For 'the launcher to add the widget' {
+            if (Find-WidgetId) { return $true }
+            $script:screen = $null
+            $nodes = @(Get-Screen)
+            $next = Find-Node $nodes 'Add prana-debug widget'
+            if (-not $next) { $next = Find-Node $nodes 'Open the parts of Prana you choose with one tap.' }
+            if ($next) { Invoke-Tap $next }
+            $false
+        }
+        Adb shell input keyevent 3
     }
-    $Matches[1]
+    $null = Wait-For "the widget on the launcher's first page" { Get-WidgetFrame }
 }
 
 # As the launcher does when the user edits the widget.

@@ -27,7 +27,7 @@ class SettingsRepositoryImpl(database: PranaDatabase, private val storage: Stora
 /** There is no row until a setting is changed. */
 internal fun CounterSettingsEntity?.orDefaults(): CounterSettings = this?.toDomain() ?: CounterSettings()
 
-private fun CounterSettingsEntity.toDomain() = CounterSettings(
+fun CounterSettingsEntity.toDomain() = CounterSettings(
     defaultView = enumOrNull<CounterViewMode>(defaultView) ?: CounterViewMode.BIG_PLUS,
     sound = sound != 0L,
     haptics = haptics != 0L,

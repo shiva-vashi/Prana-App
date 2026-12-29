@@ -55,7 +55,7 @@ fun NavGraphBuilder.lotusSection(navController: NavController, onBack: () -> Uni
 }
 
 /** Leaves the summary for the pond, at [section]. A shortcut opens the summary without the pond behind it. */
-private fun NavController.openPondAt(section: PondSection, onBack: () -> Unit) {
+fun NavController.openPondAt(section: PondSection, onBack: () -> Unit) {
     val behind = previousBackStackEntry
     if (behind?.destination?.hasRoute<LotusRoute>() == true) {
         behind.savedStateHandle[OPEN_SECTION] = section.name
@@ -70,7 +70,7 @@ private fun NavController.openPondAt(section: PondSection, onBack: () -> Unit) {
 }
 
 @Composable
-private fun shownViewModel(): LotusViewModel {
+fun shownViewModel(): LotusViewModel {
     val viewModel: LotusViewModel = koinViewModel()
     LifecycleResumeEffect(viewModel) {
         viewModel.onIntent(LotusIntent.Shown)

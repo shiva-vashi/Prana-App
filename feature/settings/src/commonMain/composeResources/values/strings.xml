@@ -26,6 +26,8 @@
     <string name="more_reminder_sub">A gentle nudge to sit for japa</string>
     <string name="more_backup">Back up and restore</string>
     <string name="more_backup_sub">Keep your counts in a file</string>
+    <string name="more_cleanup">Clean up data</string>
+    <string name="more_cleanup_sub">Erase what you choose</string>
     <string name="more_privacy">Privacy policy</string>
     <string name="more_privacy_sub">Your data stays on your phone</string>
     <string name="more_about">About</string>
@@ -51,7 +53,7 @@
     <string name="privacy_short_title">In short</string>
     <string name="privacy_short_body">%1$s does not collect, send or share any of your data. Everything you enter stays on your phone.</string>
     <string name="privacy_stores_title">What the app stores</string>
-    <string name="privacy_stores_body">Your counts, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their actions, daily ticks, numbers and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, settings (view, sound, haptics, keep screen on, theme), Home's shortcuts and the buttons of your widgets. They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
+    <string name="privacy_stores_body">Your counts, also those you deleted, groups, goals, target dates, a daily total of japa for each count (for the Insights charts), sankalpas with their actions, daily ticks, numbers and intentions, silences with their length, thoughts and when you tapped them, attempts and notes, settings (view, sound, haptics, keep screen on, theme), Home's shortcuts and the buttons of your widgets. They are saved in the app's private storage on your device, and in any backup file you choose to save. If you use reminders, their times, their days and the sankalpas they are for are saved on your device too, but not in backup files.</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends_body">Nothing. The app has no internet permission, no accounts, no ads, no analytics and no tracking.</string>
     <string name="privacy_notifications_title">Notifications</string>
@@ -63,13 +65,13 @@
     <string name="privacy_crash_title">Crash reports</string>
     <string name="privacy_crash_body">If the app closes because of an error, it saves a report on your phone with the app version, Android version, phone model, time, and which part of the app's code failed. It never holds your counts, names or notes. The app asks once whether you want to send it, and under More → Send crash report you can read, send or delete it. Sending opens your own email app with the report attached, or your phone's share menu if there is no email app. Nothing is sent unless you send it. Only the latest report is kept, and it is in no backup.</string>
     <string name="privacy_keep_title">How long data is kept</string>
-    <string name="privacy_keep_body">Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, its daily totals stay without its name, so your lotus pond keeps its flowers. They go when you uninstall the app, clear its storage or restore a backup; a backup holds only their sum.</string>
+    <string name="privacy_keep_body">Everything stays on your phone until you delete it, with no time limit. We hold no copy, so there is nothing for us to keep or delete. When you delete a count, it is kept with its daily totals, so you can bring it back under Japa insights → Deleted counts. It goes when you erase it under More → Clean up data. Its daily totals then stay without its name, until you erase Japa insights there too. Restoring a backup, uninstalling the app or clearing its storage also removes them.</string>
     <string name="privacy_protect_title">How your data is protected</string>
     <string name="privacy_protect_body">Your data is in the app's private storage, which other apps can't open and which your phone's own encryption and screen lock protect. The app can't go online, so it can't send your data anywhere. A backup file you save is not encrypted, so keep it somewhere safe.</string>
     <string name="privacy_delete_title">Deleting your data</string>
-    <string name="privacy_delete_body">Delete counts, groups, past sankalpas and silences in the app, or remove everything by uninstalling the app or clearing its storage in your phone's settings. Uninstalling cannot be undone. Backup files you saved stay until you delete them yourself.</string>
+    <string name="privacy_delete_body">More → Clean up data erases what you tick, or everything, for good. You can also uninstall the app or clear its storage in your phone's settings. None of these can be undone. Backup files you saved stay until you delete them yourself.</string>
     <string name="privacy_backups_title">Backups</string>
-    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
+    <string name="privacy_backups_body">If Android's own device backup is turned on, your phone may include the app's data in its backup to your Google account. This is handled by Android, not by the app. You can also save a backup file yourself (More → Back up and restore). It holds your counts, also those you deleted, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets, is written only where you choose, and is not encrypted. The app never sends it anywhere; if you choose a cloud folder, that service stores it.</string>
     <string name="privacy_children_title">Children</string>
     <string name="privacy_children_body">The app is suitable for everyone and collects no information from anyone, including children.</string>
     <string name="privacy_changes_title">Changes</string>

@@ -12,7 +12,10 @@ import com.shivavashi.prana.model.BreathChoices
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CounterSettings
 import com.shivavashi.prana.model.CounterViewMode
+import com.shivavashi.prana.model.DailyCount
+import com.shivavashi.prana.model.DeletedCount
 import com.shivavashi.prana.model.GroupInput
+import com.shivavashi.prana.model.GroupMember
 import com.shivavashi.prana.model.MAX_BACKUP_BYTES
 import com.shivavashi.prana.model.SortField
 import com.shivavashi.prana.model.SortOption
@@ -34,6 +37,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** Backup and restore against the real queries, and the checks on a picked file. */
 class BackupRepositoryImplTest {
@@ -181,18 +185,55 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun aBackupLeavesOutRowsOfDeletedCounts() = runTest {
+    fun aDeletedCountComesBackOnAnotherPhoneWithItsDaysAndGroup() = runTest {
         val database = newDatabase()
         val counts = CountsRepositoryImpl(database, testStorage(), clock, TimeZoneProvider.System)
-        val id = (counts.create("A", null) as Outcome.Success).value
-        counts.adjust(id, 1)
+        val id = (counts.create("A", 108) as Outcome.Success).value
+        counts.adjust(id, 9)
         GroupsRepositoryImpl(database, testStorage(), clock).create(GroupInput("G", null, 10, null, setOf(id)))
+        val before = counts.observeCount(id).first()
         counts.delete(id)
 
-        val saved = exported(repository(database))
+        val otherPhone = newDatabase()
+        repository(otherPhone).restore(exported(repository(database)))
 
-        assertEquals(emptyList(), saved.members)
-        assertEquals(emptyList(), saved.daily)
+        val restored = CountsRepositoryImpl(otherPhone, testStorage(), clock, TimeZoneProvider.System)
+        // A new count never takes over the id, and with it the days, of a deleted one.
+        assertTrue((restored.create("New", null) as Outcome.Success).value > id)
+        restored.bringBack(id, "unused")
+        assertEquals(before, restored.observeCount(id).first())
+        assertEquals(9, restored.observeDailyTotals(id).first().single().amount)
+        val members = GroupsRepositoryImpl(otherPhone, testStorage(), clock).observeMembers().first()
+        assertEquals(listOf(id), members.map { it.countId })
+    }
+
+    @Test
+    fun deletedCountsAndTheDaysOfErasedOnesSurviveBackupAndRestore() = runTest {
+        val day = LocalDate(2026, 12, 18)
+        val old = Count(9, "", 4, null, Instant.fromEpochMilliseconds(0))
+        val deleted =
+            listOf(DeletedCount(data.counts[0].copy(id = 8), deletedAt = clock.now()), DeletedCount(old, null))
+        val withDeleted = data.copy(
+            deletedCounts = deleted,
+            members = data.members + GroupMember(5, 8),
+            daily = listOf(DailyCount(0, day, 27)) + data.daily + DailyCount(8, day, 108) + DailyCount(9, day, 4),
+        )
+        backups.restore(withDeleted)
+        assertEquals(withDeleted, exported())
+        // Restoring a file without them forgets them.
+        backups.restore(data)
+        assertEquals(data, exported())
+    }
+
+    @Test
+    fun rejectsDeletedCountsThatMakeNoSense() = runTest {
+        val count = "{\"id\":7,\"title\":\"A\",\"done\":1,\"goal\":null,\"startedAt\":0,\"view\":null," +
+            "\"sound\":null,\"haptics\":null,\"completedAt\":null}"
+        fun deleted(count: String, deletedAt: Long = 5) =
+            "\"deletedCounts\":[{\"count\":$count,\"deletedAt\":$deletedAt}]"
+        assertInvalidWith("\"deletedCounts\":[]", deleted(count)) // the id of a count that is there
+        assertInvalidWith("\"deletedCounts\":[]", deleted(count.replace("\"id\":7", "\"id\":0")))
+        assertInvalidWith("\"deletedCounts\":[]", deleted(count.replace("\"id\":7", "\"id\":8"), deletedAt = -1))
     }
 
     @Test
@@ -418,7 +459,8 @@ class BackupRepositoryImplTest {
 
         val otherPhone = newDatabase()
         val saved = exported(repository(phone))
-        assertEquals(mapOf(day to 100), saved.vows.single().amounts)
+        // The days of the deleted count are in the file, so nothing has to travel with the vow.
+        assertEquals(emptyMap(), saved.vows.single().amounts)
         repository(otherPhone).restore(saved)
 
         val restored = VowsRepositoryImpl(otherPhone, testStorage()).observeVows().first().single()
@@ -564,7 +606,8 @@ class BackupRepositoryImplTest {
             parameters = 0,
         ).value
         val backedUp = setOf(
-            "japaCountEntity", "dailyCountEntity", "lastCountedEntity", "japaGroupEntity", "groupMemberEntity",
+            "japaCountEntity", "deletedCountEntity", "dailyCountEntity", "lastCountedEntity", "japaGroupEntity",
+            "groupMemberEntity",
             "counterSettingsEntity", "sankalpaEntity", "sankalpaActionEntity", "sankalpaTickEntity",
             "sankalpaAmountEntity", "lotusEntity", "silenceEntity", "breathEntity", "shortcutsEntity",
         )
@@ -600,7 +643,7 @@ class BackupRepositoryImplTest {
         listOf("", "hello", "{}", "[]", "[".repeat(100_000), "{\"a\":".repeat(100_000), good.dropLast(10))
             .forEach { assertRejected(BackupRejection.INVALID, it) }
         assertInvalidWith("prana-backup", "other-app")
-        assertInvalidWith("\"version\":12", "\"version\":0")
+        assertInvalidWith("\"version\":14", "\"version\":0")
         assertInvalidWith("\"counts\":", "\"extra\":1,\"counts\":")
         assertInvalidWith("\"done\":108,", "")
         val notUtf8 = good.encodeToByteArray().also { it[good.indexOf("Hanuman")] = 0xFF.toByte() }
@@ -611,7 +654,7 @@ class BackupRepositoryImplTest {
     fun rejectsANewerVersionEvenWithUnknownFields() = runTest {
         assertRejected(
             BackupRejection.NEWER_VERSION,
-            json().replaceFirst("\"version\":12", "\"version\":13,\"panchang\":[[{}]]"),
+            json().replaceFirst("\"version\":14", "\"version\":15,\"panchang\":[[{}]]"),
         )
     }
 

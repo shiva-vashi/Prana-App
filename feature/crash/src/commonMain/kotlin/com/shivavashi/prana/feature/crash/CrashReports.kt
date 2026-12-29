@@ -1,6 +1,7 @@
 package com.shivavashi.prana.feature.crash
 
 import com.shivavashi.prana.common.logging.AppLogger
+import com.shivavashi.prana.domain.repository.CrashReportEraser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +35,7 @@ class CrashReports(
     private val platform: CrashReportPlatform,
     private val clock: Clock,
     private val logger: AppLogger,
-) {
+) : CrashReportEraser {
 
     private val _latest = MutableStateFlow<CrashReport?>(null)
 
@@ -57,7 +58,7 @@ class CrashReports(
         logged { platform.write(ASKED, "") }
     }
 
-    fun delete() {
+    override fun delete() {
         logged {
             platform.delete(REPORT)
             platform.delete(ASKED)
@@ -66,7 +67,7 @@ class CrashReports(
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun logged(work: () -> Unit) = try {
+    fun logged(work: () -> Unit) = try {
         work()
     } catch (error: Exception) {
         logger.error("CrashReports", "Reading or writing the crash report failed", error)

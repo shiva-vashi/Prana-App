@@ -112,7 +112,7 @@ fun EditShortcutsScreen(state: ShortcutsState, onIntent: (ShortcutsIntent) -> Un
 
 /** Opens and closes a group. Screen readers say which it is instead of the arrow. */
 @Composable
-private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onToggle: () -> Unit) {
+fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onToggle: () -> Unit) {
     val title = stringResource(group.title ?: Res.string.shortcuts_more)
     val state = stringResource(if (isOpen) Res.string.shortcuts_group_open else Res.string.shortcuts_group_closed)
     Row(
@@ -143,7 +143,7 @@ private fun GroupHeader(group: ShortcutGroup, chosen: Int, isOpen: Boolean, onTo
 
 /** The whole row is the checkbox, so screen readers say its name. */
 @Composable
-private fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boolean, onChange: (Boolean) -> Unit) {
+fun ChoiceRow(shortcut: AppShortcut, isChosen: Boolean, isEnabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

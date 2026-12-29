@@ -3,10 +3,12 @@ package com.shivavashi.prana.testing
 import com.shivavashi.prana.common.error.AppError
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
+import com.shivavashi.prana.model.AllJapa
 import com.shivavashi.prana.model.Count
 import com.shivavashi.prana.model.CountChange
 import com.shivavashi.prana.model.CountSettings
 import com.shivavashi.prana.model.DayTotal
+import com.shivavashi.prana.model.DeletedCount
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,6 +50,17 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
         totals.values.flatten().filter { it.day == day }.sumOf { it.amount.toLong() }
     }
 
+    override fun observeAllJapa(): Flow<AllJapa> = dailyTotals.map { totals ->
+        val days = totals.values.flatten().groupBy { it.day }.toList().sortedBy { (day, _) -> day }
+            .map { (day, all) -> DayTotal(day, all.sumOf { it.amount }) }
+        AllJapa(days.sumOf { it.amount.toLong() }, days)
+    }
+
+    /** What was deleted; set directly by tests for counts without a name. */
+    val deleted = MutableStateFlow(emptyList<DeletedCount>())
+
+    override fun observeDeleted(): Flow<List<DeletedCount>> = deleted.asStateFlow()
+
     /** Puts a new count in a group; set by [FakeGroupsRepository], which holds the memberships. */
     internal var enroll: (groupId: Long, countId: Long) -> Unit = { _, _ -> error("No groups repository") }
 
@@ -75,9 +88,6 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
 
     override suspend fun undoReset(id: Long, done: Int) = update(id) { it.copy(done = it.done + done) }
 
-    /** Zeroes and unlocks a count, as a group reset does. */
-    internal fun resetAndUnlock(id: Long) = update(id) { it.copy(done = 0, completedAt = null) }
-
     override suspend fun completeReached(): Outcome<Unit> = write {
         countsState.value = countsState.value.map {
             if (!it.isCompleted && it.isGoalReached && (it.goal ?: 0) > 0) it.copy(completedAt = now) else it
@@ -95,14 +105,23 @@ class FakeCountsRepository(private val now: Instant = Instant.fromEpochMilliseco
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = write {
+        deleted.value = counts.filter { it.id == id }.map { DeletedCount(it, deletedAt = now) } + deleted.value
         countsState.value = countsState.value.filterNot { it.id == id }
     }
 
     override suspend fun restore(count: Count): Outcome<Unit> = write {
         countsState.value = countsState.value.filterNot { it.id == count.id } + count
+        deleted.value = deleted.value.filterNot { it.count.id == count.id }
     }
 
-    private fun update(id: Long, transform: (Count) -> Count): Outcome<Unit> = write {
+    override suspend fun bringBack(id: Long, title: String): Outcome<Unit> = write {
+        val found = deleted.value.filter { it.count.id == id }
+        countsState.value += found.map { if (it.hasName) it.count else it.count.copy(title = title) }
+        deleted.value -= found.toSet()
+    }
+
+    /** Also for [FakeGroupsRepository], whose reset changes counts. */
+    internal fun update(id: Long, transform: (Count) -> Count): Outcome<Unit> = write {
         countsState.value = countsState.value.map { if (it.id == id) transform(it) else it }
     }
 

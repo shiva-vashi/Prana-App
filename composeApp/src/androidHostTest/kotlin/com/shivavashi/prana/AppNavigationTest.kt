@@ -39,6 +39,7 @@ import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.feature.backup.BackupTags
+import com.shivavashi.prana.feature.backup.cleanup.CleanupTags
 import com.shivavashi.prana.feature.breath.BreathTags
 import com.shivavashi.prana.feature.counter.common.TestTags
 import com.shivavashi.prana.feature.counter.groups.IncomingGroupLinks
@@ -47,6 +48,7 @@ import com.shivavashi.prana.feature.lotus.LotusTags
 import com.shivavashi.prana.feature.reminder.ReminderController
 import com.shivavashi.prana.feature.reminder.ReminderTags
 import com.shivavashi.prana.feature.sankalpa.SankalpaTags
+import com.shivavashi.prana.feature.sankalpa.navigation.EditVowRoute
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.MoreTags
 import com.shivavashi.prana.feature.shortcuts.ShortcutsTags
@@ -266,7 +268,12 @@ class AppNavigationTest {
             AppNavHost(navController)
         }
         waitForIdle()
-        val leftOut = setOf(HomeRoute::class, EditShortcutsRoute::class)
+        // A vow is edited from its opened card, which has a shortcut.
+        val leftOut = setOf(
+            HomeRoute::class,
+            EditShortcutsRoute::class,
+            EditVowRoute::class,
+        )
         val pages = navController.graph.map { it.route.orEmpty().substringBefore('?').substringBefore('/') }.toSet()
         val covered = (offered.map { it.route::class } + leftOut).map { it.qualifiedName.orEmpty() }.toSet()
         assertEquals(pages, covered)
@@ -355,10 +362,8 @@ class AppNavigationTest {
                 // An entry is found only by a route with the same arguments.
                 offered.filter { runCatching { navController.getBackStackEntry(it.route) }.getOrNull() == page }
             }
-            assertEquals(listOfNotNull(section.homeShortcutId), samePage.map { it.id }, "$section")
-            // Breathe has a shortcut for each rhythm instead of one for its page.
-            val matching = section.homeShortcutId ?: "breathe:EVEN"
-            assertSame(offered.single { it.id == matching }.icon, section.icon, "$section")
+            assertEquals(listOf(section.homeShortcutId), samePage.map { it.id }, "$section")
+            assertSame(offered.single { it.id == section.homeShortcutId }.icon, section.icon, "$section")
         }
     }
 
@@ -423,6 +428,26 @@ class AppNavigationTest {
         waitUntil(timeoutMillis = 5_000) { !isPaused() && exists(BreathTags.START) }
         onNodeWithContentDescription("Back").performClick()
         waitUntil(timeoutMillis = 5_000) { isPaused() }
+    }
+
+    @Test
+    fun breatheWithoutARhythmFromTheWidget_goesBackToAPausedSession() = runComposeUiTest {
+        val shortcuts = GlobalContext.get().get<IncomingShortcuts>()
+        fun open(id: String) = runOnIdle { shortcuts.offer(HomeShortcut(id)) }
+        shortcuts.offer(HomeShortcut("breathe:OM"))
+        setContent { App() }
+        waitUntil(timeoutMillis = 5_000) { exists(BreathTags.OM_SECONDS_PREFIX + 14) }
+        onNodeWithTag(BreathTags.START).performClick()
+        onNodeWithTag(BreathTags.PAUSE).performClick()
+
+        open("breathe")
+        waitUntil(timeoutMillis = 5_000) { shortcuts.pending.value == null }
+        waitForIdle()
+        onNodeWithText("Paused").assertExists()
+        open("silence")
+        waitUntil(timeoutMillis = 5_000) { exists(SilenceTags.START) }
+        open("breathe")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Paused")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -600,6 +625,13 @@ class AppNavigationTest {
         onNodeWithTag(BackupTags.SAVE).assertExists()
         onNodeWithContentDescription("Back").performClick()
 
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.CLEANUP))
+        onNodeWithTag(MoreTags.CLEANUP).performClick()
+        onNodeWithTag(CleanupTags.BACK_UP).performClick()
+        onNodeWithTag(BackupTags.SAVE).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithContentDescription("Back").performClick()
+
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithText("Last updated ${AppInfo.PRIVACY_UPDATED}").assertExists()
@@ -709,6 +741,41 @@ class AppNavigationTest {
         }
         onNodeWithContentDescription("Back").performClick()
         onNodeWithTag(TestTags.LIST).assertExists()
+    }
+
+    @Test
+    fun groupInsights_openFromTheMenuAndReturnToTheList() = runComposeUiTest {
+        createGroupWithAFinishedCount()
+        setContent { App() }
+        openJapa()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.GROUP_MENU) }
+        onNodeWithTag(TestTags.GROUP_MENU).performClick()
+        onNodeWithText("Insights").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.INSIGHTS) }
+        onNodeWithContentDescription("Back").performClick()
+        onNodeWithTag(TestTags.LIST).assertExists()
+    }
+
+    @Test
+    fun aGroupsCompletedCounts_areListedOnItsPageAndCanBeFolded() = runComposeUiTest {
+        createGroupWithAFinishedCount()
+        setContent { App() }
+        openJapa()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Family")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Family").performClick()
+        waitUntil(timeoutMillis = 5_000) { exists(TestTags.GROUP_NEW_COUNT) }
+        fun isShown() = onAllNodes(hasText("Gayatri")).fetchSemanticsNodes().isNotEmpty()
+        val wasShown = isShown()
+        onNodeWithText("Completed", substring = true).performClick()
+        waitUntil(timeoutMillis = 5_000) { isShown() != wasShown }
+    }
+
+    private fun createGroupWithAFinishedCount() = runBlocking {
+        val koin = GlobalContext.get()
+        val counts = koin.get<CountsRepository>()
+        val count = (counts.create("Gayatri", goal = 108) as Outcome.Success).value
+        counts.adjust(count, 108)
+        koin.get<GroupsRepository>().create(GroupInput("Family", null, 1_080, null, setOf(count)))
     }
 }
 

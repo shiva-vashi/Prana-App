@@ -3,7 +3,7 @@ package com.shivavashi.prana.model
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** Japa done by one count on one local day. */
+/** Japa done by one count on one local day. A [countId] of 0 stands for counts that are gone for good. */
 data class DailyCount(val countId: Long, val day: LocalDate, val amount: Int)
 
 /**
@@ -22,7 +22,7 @@ data class BackupData(
     val daily: List<DailyCount>,
     val settings: CounterSettings,
     val vows: List<Vow> = emptyList(),
-    /** Japa that made the lotus grow but isn't in [daily], because its count was deleted. */
+    /** Japa of deleted counts that isn't in [daily], because it came from a file before version 13. */
     val lotusCarried: Long = 0,
     /** What the user added to the lotus pond by editing its total; negative if they lowered it. */
     val lotusAdded: Long = 0,
@@ -36,6 +36,8 @@ data class BackupData(
     val shortcuts: List<String>? = null,
     /** One for each placed widget, in a fixed order. Empty also if the file has none or the phone has no widgets. */
     val widgets: List<WidgetButtons> = emptyList(),
+    /** Their days and memberships are in [daily] and [members]. */
+    val deletedCounts: List<DeletedCount> = emptyList(),
 )
 
 /** Why a picked file can't be restored. */

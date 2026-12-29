@@ -16,13 +16,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.designsystem.theme.PranaTheme
-import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
-import com.shivavashi.prana.domain.usecase.DeleteSilenceUseCase
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.SaveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.feature.silence.navigation.SilenceHost
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeSettingsRepository
@@ -50,26 +45,22 @@ class SilencePageTest {
     private val settings = FakeSettingsRepository()
     private val today = LocalDate(2026, 12, 23)
     private val clock = FakeClock(today)
+    private val silences = SilenceUseCases(repository, { today }, clock)
     private val sittingSaved = SavedStateHandle()
     private val formSaved = SavedStateHandle()
     private var sitting by mutableStateOf(newSitting())
     private var form by mutableStateOf(newForm())
 
     private fun newSitting() = SilenceViewModel(
-        ObserveSilenceUseCase(repository),
+        silences,
         ObserveCounterSettingsUseCase(settings),
-        StartSilenceUseCase(repository, { today }, clock),
-        CountThoughtUseCase(repository, clock),
-        EndSilenceUseCase(repository, clock),
         FakeSilenceAlarm(),
         clock,
         sittingSaved,
     )
 
     private fun newForm() = SilenceFormViewModel(
-        ObserveSilenceUseCase(repository),
-        SaveSilenceUseCase(repository),
-        DeleteSilenceUseCase(repository),
+        silences,
         formSaved,
     )
 

@@ -130,7 +130,7 @@ internal val BreathPattern.icon: ImageVector
 
 /** Uses the usual seconds while what is typed makes no sense. */
 @Composable
-private fun BreathPattern.explanation(state: BreathState): String = when (this) {
+fun BreathPattern.explanation(state: BreathState): String = when (this) {
     BreathPattern.EVEN -> stringResource(Res.string.breath_even_sub)
     BreathPattern.BOX ->
         stringResource(Res.string.breath_box_sub, (state.boxSeconds ?: DEFAULT_BOX_SECONDS).toString())
@@ -181,7 +181,7 @@ fun BreathScreen(state: BreathState, onIntent: (BreathIntent) -> Unit, onBack: (
 
 /** A short pulse at each phase and a long one at the end, when the app's haptics are on. */
 @Composable
-private fun Cues(state: BreathState) {
+fun Cues(state: BreathState) {
     val haptics = rememberHaptics()
     var previous by remember { mutableIntStateOf(state.cues) }
     LaunchedEffect(state.cues) {
@@ -193,7 +193,7 @@ private fun Cues(state: BreathState) {
 }
 
 @Composable
-private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Unit) {
+fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -239,7 +239,7 @@ private fun ColumnScope.Setup(state: BreathState, onIntent: (BreathIntent) -> Un
 
 /** The seconds of a rhythm that has a choice of them. */
 @Composable
-private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit) {
+fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit) {
     when (state.pattern) {
         BreathPattern.EVEN -> Unit
         BreathPattern.BOX -> NumberField(
@@ -262,11 +262,11 @@ private fun PatternSeconds(state: BreathState, onIntent: (BreathIntent) -> Unit)
 }
 
 @Composable
-private fun secondsError(range: IntRange) =
+fun secondsError(range: IntRange) =
     stringResource(Res.string.breath_seconds_error, range.first.toString(), range.last.toString())
 
 @Composable
-private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Boolean, onSelect: () -> Unit) {
+fun PatternRow(pattern: BreathPattern, explanation: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -290,7 +290,7 @@ private fun PatternRow(pattern: BreathPattern, explanation: String, selected: Bo
 }
 
 @Composable
-private fun DizzyNote() {
+fun DizzyNote() {
     Text(
         stringResource(Res.string.breath_dizzy),
         style = MaterialTheme.typography.bodySmall,
@@ -301,7 +301,7 @@ private fun DizzyNote() {
 }
 
 @Composable
-private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> Unit) {
+fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> Unit) {
     val isPaused = state.status == BreathStatus.PAUSED
     // The rest is a pause, not another step to follow.
     val strength by animateFloatAsState(if (state.moment.phase == BreathPhase.REST) RESTING else 1f, label = "strength")
@@ -352,7 +352,7 @@ private fun ColumnScope.Session(state: BreathState, onIntent: (BreathIntent) -> 
  * A [strength] below 1 makes it fainter.
  */
 @Composable
-private fun BreathCircle(fullness: Float, strength: Float, modifier: Modifier) {
+fun BreathCircle(fullness: Float, strength: Float, modifier: Modifier) {
     val reduceMotion = rememberReduceMotion()
     val size by animateFloatAsState(
         targetValue = if (reduceMotion) 1f else SMALLEST + (1f - SMALLEST) * fullness,
@@ -368,7 +368,7 @@ private fun BreathCircle(fullness: Float, strength: Float, modifier: Modifier) {
 }
 
 @Composable
-private fun ColumnScope.Finished(onDone: () -> Unit) {
+fun ColumnScope.Finished(onDone: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),

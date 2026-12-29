@@ -148,4 +148,12 @@
         <item quantity="one">%1$s day left</item>
         <item quantity="other">%1$s days left</item>
     </plurals>
+
+    <!-- Editing one -->
+    <string name="sankalpa_edit">Edit sankalpa</string>
+    <string name="vow_edit">Edit</string>
+    <string name="vow_earlier">Before you changed it: kept %1$s, missed %2$s</string>
+    <string name="edit_again">This begins the sankalpa again. What you kept and missed until now stays on its card.</string>
+    <string name="edit_again_number">This begins the sankalpa again, without the number you have so far.</string>
+    <string name="edit_number_error">Enter a number from %1$s to %2$s.</string>
 </resources>

@@ -8,6 +8,15 @@ workflow copies a version's section into its release notes.
 ## [Unreleased]
 
 ### Added
+- **Japa insights:** a chart button at the top of the Japa page opens the insights of all japa together: total, today,
+  streaks, best day, average and the daily chart. Counts you deleted are in it too. It can be a shortcut on Home.
+- **Deleted counts can be restored**, from the end of Japa insights, with their number, goal, settings, groups and insights.
+  They are kept until they are erased under Clean up data. Counts deleted before this version come back without their
+  name and goal. Stored in the new `deletedCountEntity` (migration `24.sqm`, schema version 25) and in backup files, now
+  version 13. Older files still restore; older versions of the app refuse the new ones.
+- **Clean up data** (More) erases what you tick: counts and groups, deleted counts, Japa insights, sankalpas, silences, the
+  lotus pond, reminders, settings and shortcuts, or everything. Each says how much there is and what stays. Nothing is
+  ticked at first, and it asks once more before erasing for good.
 - **Show eyes-closed button** (Settings, and the ⚙ on the Japa page), on at first: hides the button on every counter.
   Stored in a new `counterSettingsEntity` column (migration `22.sqm`, schema version 23) and in backup files, now
   version 10. Older files still restore.
@@ -23,9 +32,25 @@ workflow copies a version's section into its release notes.
     each, and their rows say what is chosen.
   - Stored in new `sankalpaEntity` columns and `sankalpaAmountEntity` (migration `23.sqm`, schema version 24), and in
     backup files, now version 12. Older files still restore, and the sankalpas you have stay daily.
+- **Sankalpas can be edited:** the opened card of an active one has **Edit**, for everything it was made with.
+  - What was kept and missed before today stays as it is, also with other actions or another restart rule. With those,
+    yesterday can't be ticked any more.
+  - Another rhythm or first day begins it again, and the card keeps the result from before. The form says so. A number keeps
+    what there is of it, unless it becomes something else.
+  - One under way can't be made to end before today. Completed and ended ones can't be edited.
+  - Stored in new `sankalpaEntity` columns (migration `25.sqm`, schema version 26) and in backup files, now version 14.
+    Older files still restore; older versions of the app refuse the new ones.
+- **More shortcuts for Home:** Deleted counts, Clean up data, and Breathe with your last rhythm. A widget that shows Home's
+  shortcuts leaves out its own Breathe button while that one is among them.
 - **Undo** after a reminder is removed, and after a sankalpa is ended or removed. Those two no longer ask first.
 
 ### Changed
+- **For developers:** the app's own functions are public instead of `private`, with the types they use. Test code keeps
+  its private helpers. New tests for the pond's drawing, group insights, the backup file picker, the sankalpa texts and
+  the Android modules bring line coverage to 99%. The build still fails below 90%.
+- **For developers:** rules that were written in several places now have one each, with nothing changed for the user:
+  writing and erasing a whole sankalpa, whether an edit begins it again, bringing back a deleted count, showing a failed
+  save, and the app version and phone name. New tests hold them in place. Unused code is gone.
 - **Edit shortcuts and Widget buttons** have the same layout: what you chose is on top, with a tick that takes it
   away, and everything you can add is below. Rows are put in order by dragging; the arrows are gone, and screen readers
   have "Move up" and "Move down" actions instead. The shortcuts page says how many of the five are chosen, and **Save**
@@ -47,9 +72,18 @@ workflow copies a version's section into its release notes.
   the same number, not to a black screen.
 - Counting no longer adds up the whole japa history for sankalpas after every tap: only while an active one counts japa,
   and only from its first day.
+- Testing: the smoke test has a new part, `Cleanup`, for Japa insights, restoring a deleted count and Clean up data.
 - Testing: the smoke test has a new part, `Links`, for groups from shared links.
+- Testing: the smoke test takes the permission for exact alarms away for `Reminders` and puts it back at the end. The part
+  failed on an emulator where it was allowed.
+- Testing: the smoke test has a new part, `Backups`, that restores two files kept in the repository: one with test data of
+  every kind, and one that clears it. It no longer saves the emulator's own app data and puts it back.
+- Testing: the smoke test adds the widget to the launcher itself when it is missing. It had to be added by hand.
+- Testing: the smoke test ends with when it started and ended, and how long it took.
 - **Screenshots:** all of `docs/screenshots/` are retaken with the current pages. The README has a row for sankalpas, with
   five new pictures: all of them, the form, how often, a number to reach, and the history.
+- Google Play: the store text says that a sankalpa can be weekly, monthly, by a date or a number to reach, in all three
+  languages.
 
 ### Fixed
 - Tapping a colour in the lotus summary opens the pond also when a shortcut on Home or the widget opened the summary.
@@ -65,8 +99,14 @@ workflow copies a version's section into its release notes.
   of the minute, and the app could open on Home, without a button to stop it.
 - A count that reached its goal locks however you leave its counter. Back on a group's page, or on Home from a shortcut
   or the widget, it stayed open until the Japa list was shown.
+- A sankalpa that counts japa no longer shows its total doubled for a moment when it is completed or ended. A change to a
+  sankalpa could be read half made, because its tables were read one by one.
 - A group link is read also with punctuation right after it, such as a full stop or a bracket. It was refused, or lost
   its target date.
+- A sankalpa edited to count your japa by itself no longer counts today's japa twice. That happened when its number already
+  had today's japa in it, such as after changing it to another unit, or to a later first day, and back.
+- The lotus pond no longer shows what is past its edge after the phone is turned while you look at it up close.
+- The message that shares a group keeps the group's name as it is, also with `%2$s` in it. The link took its place.
 
 ## [1.1.0] - 2026-12-24
 

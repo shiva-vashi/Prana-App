@@ -128,7 +128,7 @@ internal fun ReminderContent(
 }
 
 @Composable
-private fun AddButton(onAdd: () -> Unit) {
+fun AddButton(onAdd: () -> Unit) {
     val label = stringResource(Res.string.reminder_add)
     IconButton(
         onClick = onAdd,
@@ -138,7 +138,7 @@ private fun AddButton(onAdd: () -> Unit) {
 
 /** What reminders are, and a large button for the first one. */
 @Composable
-private fun NoReminders(onAdd: () -> Unit) {
+fun NoReminders(onAdd: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -154,7 +154,7 @@ private fun NoReminders(onAdd: () -> Unit) {
 
 /** What keeps reminders from being shown, or from being on time. */
 @Composable
-private fun PermissionNotes(state: ReminderState, onOpenSettings: () -> Unit, onOpenExactSettings: () -> Unit) {
+fun PermissionNotes(state: ReminderState, onOpenSettings: () -> Unit, onOpenExactSettings: () -> Unit) {
     val isOn = state.isAnyOn
     if (!state.isAllowed && (isOn || state.wasRefused)) {
         Text(
@@ -173,7 +173,7 @@ private fun PermissionNotes(state: ReminderState, onOpenSettings: () -> Unit, on
 
 /** Says that the phone can hold reminders back, and opens the settings that change it. */
 @Composable
-private fun LateNote(onOpen: () -> Unit) {
+fun LateNote(onOpen: () -> Unit) {
     Column(Modifier.testTag(ReminderTags.EXACT_NOTE)) {
         SmallHint(stringResource(Res.string.reminder_late))
         TextButton(

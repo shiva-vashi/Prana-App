@@ -39,5 +39,5 @@ actual fun rememberNotificationPermission(onAnswered: () -> Unit): NotificationP
     }
 }
 
-private fun settingsIntent(context: Context): Intent =
+fun settingsIntent(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

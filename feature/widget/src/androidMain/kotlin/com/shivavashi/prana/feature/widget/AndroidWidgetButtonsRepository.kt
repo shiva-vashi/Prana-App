@@ -14,4 +14,9 @@ internal class AndroidWidgetButtonsRepository(private val context: Context) : Wi
         choices.restore(saved) { ShortcutsWidget.placedIds(context) }
         ShortcutsWidget.refresh(context)
     }
+
+    override fun reset() {
+        choices.reset()
+        ShortcutsWidget.refresh(context)
+    }
 }

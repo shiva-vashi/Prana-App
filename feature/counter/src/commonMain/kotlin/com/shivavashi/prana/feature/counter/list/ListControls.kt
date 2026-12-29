@@ -183,7 +183,7 @@ internal fun SortMenu(sort: SortOption, onSort: (SortOption) -> Unit) {
 }
 
 @Composable
-private fun DirectionIcon(isDescending: Boolean) = Icon(
+fun DirectionIcon(isDescending: Boolean) = Icon(
     if (isDescending) PranaIcons.ArrowDown else PranaIcons.ArrowUp,
     contentDescription = stringResource(if (isDescending) Res.string.sort_descending else Res.string.sort_ascending),
     Modifier.size(18.dp),

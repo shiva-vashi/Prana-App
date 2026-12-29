@@ -10,6 +10,22 @@ function Test-ReminderShown {
     (Adb shell dumpsys notification | Out-String) -match "NotificationRecord\([^\n]*pkg=$([regex]::Escape($pkg)) "
 }
 
+# Whether Prana may set exact alarms. The mode of the app's uid goes over the one a person chose, so that one stays as it was.
+$exactAlarms = 'SCHEDULE_EXACT_ALARM'
+function Get-ExactAlarmsMode {
+    if ((Adb shell appops get $pkg $exactAlarms | Out-String) -match "Uid mode: ${exactAlarms}: (\w+)") { $Matches[1] } else { 'default' }
+}
+
+# The note that reminders can be late shows only without them.
+function Disable-ExactAlarms {
+    $script:exactBefore = Get-ExactAlarmsMode
+    Adb shell appops set --uid $pkg $exactAlarms deny
+}
+
+function Restore-ExactAlarms {
+    if ($script:exactBefore) { Adb shell appops set --uid $pkg $exactAlarms $script:exactBefore }
+}
+
 # Android's permission dialog ignores a tap that comes too soon after it opens, so tap until it closes.
 # Only for that one: a tap that Prana ignores must fail the test.
 function Invoke-SystemTap([string]$label) {

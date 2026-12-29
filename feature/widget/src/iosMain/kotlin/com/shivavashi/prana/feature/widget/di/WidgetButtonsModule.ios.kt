@@ -14,4 +14,6 @@ private object NoWidgets : WidgetButtonsRepository {
     override fun placed(): List<WidgetButtons> = emptyList()
 
     override fun restore(saved: List<WidgetButtons>) = Unit
+
+    override fun reset() = Unit
 }

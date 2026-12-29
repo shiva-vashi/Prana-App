@@ -4,28 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.GroupsRepository
 import com.shivavashi.prana.domain.repository.SettingsRepository
-import com.shivavashi.prana.domain.usecase.AdjustCountUseCase
-import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
-import com.shivavashi.prana.domain.usecase.CreateCountUseCase
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteCountUseCase
-import com.shivavashi.prana.domain.usecase.DeleteGroupUseCase
+import com.shivavashi.prana.domain.usecase.GroupUseCases
 import com.shivavashi.prana.domain.usecase.ObserveCountDetailUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCountListUseCase
-import com.shivavashi.prana.domain.usecase.ObserveCountUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
 import com.shivavashi.prana.domain.usecase.ObserveGroupProgressUseCase
-import com.shivavashi.prana.domain.usecase.ReadGroupLinkUseCase
-import com.shivavashi.prana.domain.usecase.RenameCountUseCase
-import com.shivavashi.prana.domain.usecase.ResetCountUseCase
-import com.shivavashi.prana.domain.usecase.ResetGroupUseCase
-import com.shivavashi.prana.domain.usecase.RestoreCountUseCase
-import com.shivavashi.prana.domain.usecase.SaveGroupUseCase
-import com.shivavashi.prana.domain.usecase.SetDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetGroupsForCountUseCase
 import com.shivavashi.prana.domain.usecase.TimeZoneProvider
-import com.shivavashi.prana.domain.usecase.UndoResetCountUseCase
-import com.shivavashi.prana.domain.usecase.UpdateCountSettingsUseCase
 import com.shivavashi.prana.domain.usecase.UpdateCounterSettingsUseCase
 import com.shivavashi.prana.feature.counter.detail.CountGroupsViewModel
 import com.shivavashi.prana.feature.counter.detail.CounterViewModel
@@ -50,23 +36,9 @@ internal class CounterFeature(
     }
     private val india = TimeZoneProvider { UtcOffset(hours = 5, minutes = 30).asTimeZone() }
 
-    private val countActions = CountActions(
-        CreateCountUseCase(repository),
-        RenameCountUseCase(repository),
-        ResetCountUseCase(repository),
-        UndoResetCountUseCase(repository),
-        UpdateCountSettingsUseCase(repository),
-        DeleteCountUseCase(repository),
-        RestoreCountUseCase(repository),
-        CompleteReachedCountsUseCase(repository),
-    )
-    private val groupActions = GroupActions(
-        SaveGroupUseCase(groups),
-        ResetGroupUseCase(groups),
-        DeleteGroupUseCase(groups),
-        SetGroupsForCountUseCase(groups),
-        ReadGroupLinkUseCase(groups),
-    )
+    private val counts = CountsUseCases(repository)
+    private val countActions = CountActions(counts)
+    private val groupActions = GroupActions(GroupUseCases(groups))
 
     fun list(saved: SavedStateHandle = SavedStateHandle(), saveTo: SettingsRepository = settings) = CountListViewModel(
         ObserveCountListUseCase(repository, groups, settings, currentDay),
@@ -93,17 +65,13 @@ internal class CounterFeature(
     fun counter(id: Long, saved: SavedStateHandle = SavedStateHandle()) = CounterViewModel(
         id,
         ObserveCountDetailUseCase(
-            ObserveCountUseCase(repository),
+            counts,
             ObserveCounterSettingsUseCase(settings),
             ObserveGroupProgressUseCase(repository, groups, currentDay),
         ),
-        AdjustCountUseCase(repository),
-        SetDoneUseCase(repository),
-        ResetCountUseCase(repository),
-        UndoResetCountUseCase(repository),
-        UpdateCountSettingsUseCase(repository),
+        counts,
         saved,
     )
 
-    fun countGroups(id: Long) = CountGroupsViewModel(id, SetGroupsForCountUseCase(groups), SaveGroupUseCase(groups))
+    fun countGroups(id: Long) = CountGroupsViewModel(id, GroupUseCases(groups))
 }

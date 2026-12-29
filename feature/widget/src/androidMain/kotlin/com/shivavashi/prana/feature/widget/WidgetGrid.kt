@@ -7,7 +7,7 @@ import kotlin.math.min
  * How a button looks, the roomiest first. It needs a place of at least [minWidth] by [minHeight], and [twoLineHeight]
  * for a name on two lines. All in dp, at the phone's normal font size.
  */
-internal enum class ButtonLook(val minWidth: Float, val minHeight: Float, val twoLineHeight: Float) {
+enum class ButtonLook(val minWidth: Float, val minHeight: Float, val twoLineHeight: Float) {
     ROOMY(minWidth = 64f, minHeight = 60f, twoLineHeight = 78f),
     SMALL(minWidth = 56f, minHeight = 40f, twoLineHeight = 56f),
 
@@ -19,7 +19,7 @@ internal enum class ButtonLook(val minWidth: Float, val minHeight: Float, val tw
 }
 
 /** The number of buttons in each of [rows], from the top, and the place that the narrowest button gets, in dp. */
-internal data class WidgetGrid(
+data class WidgetGrid(
     val rows: List<Int>,
     val look: ButtonLook,
     val labelLines: Int,
@@ -42,7 +42,7 @@ internal fun widgetGrid(count: Int, width: Float, height: Float, fontScale: Floa
 
 private val WidgetGrid.hasLonelyButton get() = rows.last() == 1 && rows.first() > 1
 
-private fun gridOf(count: Int, rows: Int, width: Float, height: Float, fontScale: Float): WidgetGrid {
+fun gridOf(count: Int, rows: Int, width: Float, height: Float, fontScale: Float): WidgetGrid {
     val cellWidth = width / ceil(count / rows.toFloat())
     val cellHeight = height / rows
     val look = ButtonLook.entries.first {

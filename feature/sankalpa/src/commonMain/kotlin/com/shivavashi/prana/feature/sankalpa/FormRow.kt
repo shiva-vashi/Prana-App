@@ -72,7 +72,7 @@ internal fun FormRow(title: String, summary: String?, tag: String, onOpen: () ->
 }
 
 @Composable
-private fun Summary(summary: String?) {
+fun Summary(summary: String?) {
     if (summary != null) {
         SmallHint(summary)
     } else {
@@ -98,7 +98,7 @@ internal fun rhythmSummary(state: NewVowState, today: LocalDate): String? {
 }
 
 @Composable
-private fun rhythmParts(vow: Vow): List<String> {
+fun rhythmParts(vow: Vow): List<String> {
     val length = vow.length.toString()
     return when (val rhythm = vow.rhythm) {
         VowRhythm.Daily -> listOf(

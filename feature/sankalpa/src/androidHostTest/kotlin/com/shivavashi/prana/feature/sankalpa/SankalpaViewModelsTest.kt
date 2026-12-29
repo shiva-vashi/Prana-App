@@ -1,22 +1,16 @@
 package com.shivavashi.prana.feature.sankalpa
 
 import androidx.lifecycle.SavedStateHandle
-import com.shivavashi.prana.domain.usecase.CreateVowUseCase
 import com.shivavashi.prana.domain.usecase.CurrentDay
-import com.shivavashi.prana.domain.usecase.DeleteVowUseCase
-import com.shivavashi.prana.domain.usecase.EndVowUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.domain.usecase.RestoreVowUseCase
-import com.shivavashi.prana.domain.usecase.SetVowActionDoneUseCase
-import com.shivavashi.prana.domain.usecase.SetVowAmountUseCase
-import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
 import com.shivavashi.prana.domain.usecase.TodayProvider
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_VOW_ACTIONS
 import com.shivavashi.prana.model.VOW_LENGTHS
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTarget
+import com.shivavashi.prana.model.editedTo
 import com.shivavashi.prana.testing.FakeClock
 import com.shivavashi.prana.testing.FakeVowsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -60,19 +54,8 @@ class SankalpaViewModelsTest {
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun CoroutineScope.listViewModel(): SankalpaViewModel {
-        val observe = ObserveVowsUseCase(vows)
-        return SankalpaViewModel(
-            observe,
-            SetVowActionDoneUseCase(vows, today),
-            SetVowAmountUseCase(vows, today),
-            SettleVowsUseCase(observe, vows, today),
-            EndVowUseCase(vows, today),
-            DeleteVowUseCase(vows),
-            RestoreVowUseCase(vows),
-            currentDay,
-        ).also { it.state.launchIn(this) }
-    }
+    private fun CoroutineScope.listViewModel() =
+        SankalpaViewModel(VowUseCases(vows, today), currentDay).also { it.state.launchIn(this) }
 
     /** That many days later the user returns to the app. */
     private fun TestScope.returnAfter(days: Int) {
@@ -81,7 +64,7 @@ class SankalpaViewModelsTest {
     }
 
     private fun newVowViewModel(saved: SavedStateHandle = SavedStateHandle()) =
-        NewVowViewModel(CreateVowUseCase(vows), currentDay, saved)
+        NewVowViewModel(VowUseCases(vows, today), currentDay, saved)
 
     private fun NewVowViewModel.canBegin() = state.value.canBegin(today.value)
 
@@ -328,6 +311,149 @@ class SankalpaViewModelsTest {
         vm.onIntent(NewVowIntent.Begin)
         assertEquals(11, vows.vows.value.single().length)
     }
+
+    private suspend fun editing(vow: Vow, saved: SavedStateHandle = SavedStateHandle()): NewVowViewModel {
+        vows.create(vow)
+        saved["vowId"] = 1L
+        return newVowViewModel(saved)
+    }
+
+    @Test
+    fun edit_opensWithEverythingOfTheVow() = runTest(dispatcher) {
+        val kinds = listOf(
+            VowRhythm.Daily,
+            VowRhythm.Weekly(setOf(DayOfWeek.MONDAY)),
+            VowRhythm.Monthly(day = 31),
+            VowRhythm.Monthly(day = null),
+            VowRhythm.Once(),
+            VowRhythm.Once(VowTarget(700, "verses")),
+            VowRhythm.Once(VowTarget(700, unit = null)),
+        )
+        kinds.forEach { rhythm ->
+            vows.vows.value = emptyList()
+            val before = Vow(1, "Morning", "Peace", listOf("Lamp", "Shloka"), 12, start, false, rhythm = rhythm)
+                .let { if (it.target == null) it else it.copy(actions = emptyList()) }
+            val vm = editing(before)
+            assertEquals(before, vm.state.value.toVow(start), "$rhythm")
+            vm.onIntent(NewVowIntent.Begin)
+            assertTrue(vm.state.value.isSaved)
+            assertEquals(listOf(before), vows.vows.value)
+        }
+    }
+
+    @Test
+    fun edit_savesTheNewTermsAndKeepsTheTicksOfTheirActions() = runTest(dispatcher) {
+        val vm = editing(vow.copy(actions = listOf("Lamp", "Shloka"), done = mapOf(start to setOf(1))))
+        vm.onIntent(NewVowIntent.AddAction)
+        vm.onIntent(NewVowIntent.ChangeAction(2, "Walk"))
+        vm.onIntent(NewVowIntent.RemoveAction(0))
+        vm.onIntent(NewVowIntent.ChangeName("Evening"))
+        vm.onIntent(NewVowIntent.Begin)
+        val edited = vows.vows.value.single()
+        assertEquals(listOf("Evening", listOf("Shloka", "Walk")), listOf(edited.name, edited.actions))
+        assertEquals(mapOf(start to setOf(0)), edited.done)
+    }
+
+    @Test
+    fun edit_comesBackAsTyped() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        editing(vow, saved).onIntent(NewVowIntent.ChangeName("Evening"))
+        val after = newVowViewModel(saved).state.value
+        assertEquals(listOf("Evening", true), listOf(after.name, after.isEditing))
+        assertEquals(1L, after.toVow(start)?.id)
+    }
+
+    @Test
+    fun edit_ofAVowThatIsGone_closesThePage() = runTest(dispatcher) {
+        assertTrue(newVowViewModel(SavedStateHandle(mapOf("vowId" to 9L))).state.value.isSaved)
+    }
+
+    /** The form of a vow under way since day 1, on day 5. */
+    private fun underWay(vow: Vow = this.vow) = vow.toForm().copy(isEditing = true, original = vow)
+    private val dayFive = LocalDate(2026, 12, 5)
+
+    @Test
+    fun edit_keepsTheFirstDayUntilItCannotGoOn() {
+        val form = underWay()
+        assertEquals(listOf(start, false), listOf(form.startDay(dayFive), form.beginsAgain(dayFive)))
+        val monthly = form.copy(terms = form.terms.copy(choice = RhythmChoice.MONTH), length = "3")
+        assertEquals(listOf(dayFive, true), listOf(monthly.startDay(dayFive), monthly.beginsAgain(dayFive)))
+        // While something is missing nothing is decided yet.
+        val unfinished = monthly.copy(terms = monthly.terms.copy(hasMonthDay = true))
+        assertEquals(listOf(start, false), listOf(unfinished.startDay(dayFive), unfinished.beginsAgain(dayFive)))
+        assertEquals(1, unfinished.shortestLength(dayFive))
+
+        val moved = form.copy(terms = form.terms.startingOn(dayFive, dayFive))
+        assertTrue(moved.beginsAgain(dayFive))
+        assertEquals(1, moved.shortestLength(dayFive))
+    }
+
+    @Test
+    fun edit_cannotEndBeforeToday() {
+        val form = underWay()
+        assertFalse(form.copy(length = "4").canBegin(dayFive))
+        assertTrue(form.copy(length = "5").canBegin(dayFive))
+
+        val once = underWay(vow.copy(rhythm = VowRhythm.Once(), length = 10))
+        assertTrue(once.canBegin(dayFive))
+        val past = once.copy(terms = once.terms.copy(lastDay = LocalDate(2026, 12, 4)))
+        assertFalse(past.canBegin(dayFive))
+        assertTrue(past.terms.isLastDayWrong(dayFive, start))
+    }
+
+    @Test
+    fun edit_ofANumber_beginsAgainOnlyWithoutOne() {
+        val form = underWay(vow.copy(actions = emptyList(), rhythm = VowRhythm.Once(VowTarget(700, "verses"))))
+        val byItself = form.copy(terms = form.terms.copy(countsJapa = true))
+        assertEquals(listOf(dayFive, false), listOf(byItself.startDay(dayFive), byItself.beginsAgain(dayFive)))
+        assertTrue(form.copy(terms = form.terms.copy(hasTarget = false)).beginsAgain(dayFive))
+    }
+
+    /** The form warns that the vow begins again exactly when saving it takes away what there is of it. */
+    @Test
+    fun edit_warnsExactlyWhenSavingBeginsAgain() {
+        val ticked = vow.copy(done = mapOf(start to setOf(0)))
+        val number = vow.copy(
+            actions = emptyList(),
+            rhythm = VowRhythm.Once(VowTarget(700, "verses")),
+            amounts = mapOf(start to 20),
+        )
+        val changes = mapOf<String, NewVowState.() -> NewVowState>(
+            "nothing" to { this },
+            "name" to { copy(name = "Evening") },
+            "length" to { copy(length = "40") },
+            "restart rule" to { copy(restartOnMiss = true) },
+            "a later first day" to { copy(terms = terms.startingOn(LocalDate(2026, 12, 10), dayFive)) },
+            "days of the week" to {
+                copy(terms = terms.copy(choice = RhythmChoice.WEEK, weekdays = setOf(DayOfWeek.SATURDAY)))
+            },
+            "months" to { copy(terms = terms.copy(choice = RhythmChoice.MONTH), length = "3") },
+            "by a date" to { copy(terms = byADate(hasTarget = false)) },
+            "a number" to { copy(terms = byADate(hasTarget = true)) },
+            "a number of japa" to { copy(terms = byADate(hasTarget = true).copy(countsJapa = true)) },
+        )
+        listOf(ticked, number).forEach { before ->
+            // A number has no actions, and any other rhythm needs one.
+            val form = underWay(before).copy(actions = listOf("Lamp"))
+            val warned = changes.mapValues { (_, change) -> form.change().beginsAgain(dayFive) }
+            val emptied = changes.mapValues { (_, change) ->
+                val new = checkNotNull(form.change().toVow(dayFive))
+                val saved = before.editedTo(new, origins = listOf(0), dayFive, recordedJapa = emptyMap())
+                // Days before today can also be kept as marks.
+                saved.done.isEmpty() && saved.past.marks.isEmpty() && saved.amounts.isEmpty()
+            }
+            assertEquals(emptied, warned)
+            assertEquals(setOf(true, false), warned.values.toSet())
+        }
+    }
+
+    private fun NewVowState.byADate(hasTarget: Boolean) = terms.copy(
+        choice = RhythmChoice.DATE,
+        hasTarget = hasTarget,
+        amount = "700",
+        unit = "verses",
+        lastDay = LocalDate(2026, 12, 21),
+    )
 
     private fun NewVowViewModel.changeTerms(change: VowTerms.() -> VowTerms) =
         onIntent(NewVowIntent.ChangeTerms(state.value.terms.change()))

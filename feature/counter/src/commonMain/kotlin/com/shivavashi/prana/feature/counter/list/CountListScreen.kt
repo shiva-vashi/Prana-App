@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shivavashi.prana.designsystem.LargePageTopBar
 import com.shivavashi.prana.designsystem.MessageEffect
+import com.shivavashi.prana.designsystem.PageIcon
+import com.shivavashi.prana.designsystem.PageIcons
 import com.shivavashi.prana.designsystem.PranaIcons
 import com.shivavashi.prana.designsystem.device.rememberShareText
 import com.shivavashi.prana.feature.counter.common.TestTags
@@ -43,6 +45,7 @@ import com.shivavashi.prana.feature.counter.common.UndoEffect
 import com.shivavashi.prana.feature.counter.common.Undoable
 import com.shivavashi.prana.feature.counter.common.message
 import com.shivavashi.prana.feature.counter.generated.resources.Res
+import com.shivavashi.prana.feature.counter.generated.resources.all_insights_title
 import com.shivavashi.prana.feature.counter.generated.resources.list_empty
 import com.shivavashi.prana.feature.counter.generated.resources.list_more
 import com.shivavashi.prana.feature.counter.generated.resources.list_section_active
@@ -57,8 +60,8 @@ import com.shivavashi.prana.model.GroupProgress
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
-/** The two insights pages the list leads to. */
-class OpenInsights(val group: (Long) -> Unit = {}, val count: (Long) -> Unit = {})
+/** The insights pages the list leads to; [all] is the one of all counts together. */
+class OpenInsights(val group: (Long) -> Unit = {}, val count: (Long) -> Unit = {}, val all: () -> Unit = {})
 
 /** The master page: groups and ungrouped counts, split into Active and Completed. */
 @Composable
@@ -100,12 +103,22 @@ fun CountListScreen(
         topBar = {
             val settingsLabel = stringResource(Res.string.settings_title)
             val moreLabel = stringResource(Res.string.list_more)
+            val insightsLabel = stringResource(Res.string.all_insights_title)
             LargePageTopBar(
                 title = stringResource(Res.string.list_title),
                 scroll = scroll,
                 onBack = onBack,
                 backTag = TestTags.BACK,
                 actions = {
+                    IconButton(
+                        // A deleted count can be brought back there, so a pending Undo must not outlive it.
+                        onClick = {
+                            onIntent(CountListIntent.ClearUndo)
+                            onOpenInsights.all()
+                        },
+                        modifier = Modifier.testTag(TestTags.ALL_INSIGHTS)
+                            .semantics { contentDescription = insightsLabel },
+                    ) { PageIcon(PageIcons.Insights) }
                     SortMenu(sort = state.settings.sort, onSort = { onIntent(CountListIntent.SetSort(it)) })
                     IconButton(
                         onClick = { onIntent(CountListIntent.OpenDialog(ListDialog.GlobalSettings)) },
@@ -196,7 +209,7 @@ internal fun PageEffects(
 }
 
 @Composable
-private fun EmptyState(modifier: Modifier = Modifier) {
+fun EmptyState(modifier: Modifier = Modifier) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize().padding(32.dp)) {
         Text(
             stringResource(Res.string.list_empty),
@@ -207,7 +220,7 @@ private fun EmptyState(modifier: Modifier = Modifier) {
     }
 }
 
-private suspend fun ListNotice.text(): String = when (this) {
+suspend fun ListNotice.text(): String = when (this) {
     is ListNotice.GroupAdded -> getString(Res.string.notice_group_added, name)
     is ListNotice.GroupExists -> getString(Res.string.notice_group_exists, name)
     ListNotice.NotALink -> getString(Res.string.notice_not_a_link)

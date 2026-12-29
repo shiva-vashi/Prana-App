@@ -17,6 +17,7 @@ import com.shivavashi.prana.designsystem.formatCount
 import com.shivavashi.prana.designsystem.navigation.navigateOnce
 import com.shivavashi.prana.designsystem.navigation.popBackStackSafely
 import com.shivavashi.prana.feature.backup.navigation.BackupRoute
+import com.shivavashi.prana.feature.backup.navigation.CleanupRoute
 import com.shivavashi.prana.feature.backup.navigation.backupSection
 import com.shivavashi.prana.feature.breath.navigation.BreathRoute
 import com.shivavashi.prana.feature.breath.navigation.breathSection
@@ -32,11 +33,13 @@ import com.shivavashi.prana.feature.lotus.navigation.LotusRoute
 import com.shivavashi.prana.feature.lotus.navigation.lotusSection
 import com.shivavashi.prana.feature.reminder.navigation.ReminderRoute
 import com.shivavashi.prana.feature.reminder.navigation.reminderSection
+import com.shivavashi.prana.feature.sankalpa.navigation.EditVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.NewVowRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.SankalpaRoute
 import com.shivavashi.prana.feature.sankalpa.navigation.sankalpaSection
 import com.shivavashi.prana.feature.settings.AppInfo
 import com.shivavashi.prana.feature.settings.navigation.MoreRoute
+import com.shivavashi.prana.feature.settings.navigation.OpenOtherPages
 import com.shivavashi.prana.feature.settings.navigation.settingsSection
 import com.shivavashi.prana.feature.shortcuts.ChosenShortcuts
 import com.shivavashi.prana.feature.shortcuts.HomeShortcuts
@@ -130,7 +133,11 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             )
         }
         counterSection(navController, onOpenMore = { navController.navigateOnce(MoreRoute) }, onBackFromList = back)
-        sankalpaSection(onBack = back, onNewVow = { navController.navigateOnce(NewVowRoute) })
+        sankalpaSection(
+            onBack = back,
+            onNewVow = { navController.navigateOnce(NewVowRoute) },
+            onEditVow = { navController.navigateOnce(EditVowRoute(it)) },
+        )
         breathSection(onBack = back)
         lotusSection(navController, onBack = back)
         silenceSection(navController, onBack = back)
@@ -138,14 +145,17 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         settingsSection(
             navController = navController,
             settingsFields = { settings, onChange -> GlobalSettingsFields(settings, onChange = onChange) },
-            onEditShortcuts = { navController.navigateOnce(EditShortcutsRoute) },
-            onOpenReminders = { navController.navigateOnce(ReminderRoute) },
-            onOpenBackup = { navController.navigateOnce(BackupRoute) },
+            others = OpenOtherPages(
+                shortcuts = { navController.navigateOnce(EditShortcutsRoute) },
+                reminders = { navController.navigateOnce(ReminderRoute) },
+                backup = { navController.navigateOnce(BackupRoute) },
+                cleanup = { navController.navigateOnce(CleanupRoute) },
+                crashReport = openCrashReport,
+            ),
             hasCrashReport = { hasCrashReport() },
-            onOpenCrashReport = openCrashReport,
             onBack = back,
         )
-        backupSection(onBack = back)
+        backupSection(navController, onBack = back)
         shortcutsSection(onBack = back)
         crashSection(AppInfo.SUPPORT_EMAIL, onBack = back)
     }
@@ -155,7 +165,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
  * Opens the section of [shortcut], from which Back leads to Home. The Breathe page is kept, below the new one if
  * need be, because a paused session would end with it. A silence goes on without its page.
  */
-private fun NavController.open(shortcut: Shortcut) {
+fun NavController.open(shortcut: Shortcut) {
     val (route, type) = when (shortcut) {
         Shortcut.JAPA -> CountListRoute to CountListRoute::class
         Shortcut.SANKALPA -> SankalpaRoute() to SankalpaRoute::class
@@ -170,25 +180,25 @@ private fun NavController.open(shortcut: Shortcut) {
 
 /**
  * Opens the page of one of Home's shortcuts, from which Back leads to Home. A Breathe page is kept as in [open]; one
- * with another rhythm stays below the new one.
+ * with another rhythm stays below the new one. The Breathe page without a rhythm is the section itself.
  */
-private fun NavController.openShortcut(route: Any) {
+fun NavController.openShortcut(route: Any) {
+    if (route == BreathRoute()) return open(Shortcut.BREATHE)
     val existing = entryOrNull { getBackStackEntry(route) }
     if (existing != null && existing == currentBackStackEntry) return
     val isOpenBelow = route is BreathRoute && breathPage()?.toRoute<BreathRoute>() == route
-    if (isOpenBelow && popBackStack<BreathRoute>(inclusive = false)) return
-    openAboveHome(route)
+    if (!isOpenBelow || !popBackStack<BreathRoute>(inclusive = false)) openAboveHome(route)
 }
 
-private fun NavController.openAboveHome(route: Any) {
+fun NavController.openAboveHome(route: Any) {
     val isBreathing = breathPage() != null
     navigate(route) { if (isBreathing) popUpTo<BreathRoute>() else popUpTo(HomeRoute) }
 }
 
 /** The latest one, with any rhythm chosen. */
-private fun NavController.breathPage(): NavBackStackEntry? = entryOrNull { getBackStackEntry<BreathRoute>() }
+fun NavController.breathPage(): NavBackStackEntry? = entryOrNull { getBackStackEntry<BreathRoute>() }
 
-private fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try {
+fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try {
     find()
 } catch (_: IllegalArgumentException) {
     null
@@ -196,7 +206,7 @@ private fun entryOrNull(find: () -> NavBackStackEntry): NavBackStackEntry? = try
 
 /** "324 today · 3 malas"; null before the day's first japa. */
 @Composable
-private fun japaStatus(japa: Long): String? {
+fun japaStatus(japa: Long): String? {
     val malas = (japa / MALA_BEADS).toInt()
     return when {
         japa == 0L -> null
@@ -207,14 +217,14 @@ private fun japaStatus(japa: Long): String? {
 
 /** "2 actions left today"; null when no sankalpa asks for anything today. */
 @Composable
-private fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
+fun sankalpaStatus(actionsLeft: Int?): String? = when (actionsLeft) {
     null -> null
     0 -> stringResource(Res.string.home_sankalpa_done)
     else -> pluralStringResource(Res.plurals.home_sankalpa_left, actionsLeft, formatCount(actionsLeft))
 }
 
 /** Home's tiles, in order. New sections add a tile here. */
-private fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
+fun homeTiles(navController: NavController, japa: String?, sankalpa: String?): List<HomeTile> = buildList {
     add(
         HomeTile("japa", TileIcons.Japa, Res.string.home_japa, Res.string.home_japa_sub, japa) {
             navController.navigateOnce(CountListRoute)

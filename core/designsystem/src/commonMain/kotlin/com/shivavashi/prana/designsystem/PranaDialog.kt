@@ -92,7 +92,7 @@ fun PranaDialog(
 }
 
 @Composable
-private fun ActionButton(action: DialogAction, modifier: Modifier, isMain: Boolean = false) {
+fun ActionButton(action: DialogAction, modifier: Modifier, isMain: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,

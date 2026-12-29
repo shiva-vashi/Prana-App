@@ -165,15 +165,11 @@ object PranaIcons {
     }
 }
 
-private fun icon(name: String, isDirectional: Boolean = false, draw: ImageVector.Builder.() -> Unit): ImageVector =
+fun icon(name: String, isDirectional: Boolean = false, draw: ImageVector.Builder.() -> Unit): ImageVector =
     ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = isDirectional).apply(draw).build()
 
 /** Black, because `Icon` puts its own colour over it. */
-private fun ImageVector.Builder.stroke(
-    width: Float = 2f,
-    cap: StrokeCap = StrokeCap.Round,
-    draw: PathBuilder.() -> Unit,
-) {
+fun ImageVector.Builder.stroke(width: Float = 2f, cap: StrokeCap = StrokeCap.Round, draw: PathBuilder.() -> Unit) {
     path(
         stroke = SolidColor(Color.Black),
         strokeLineWidth = width,
@@ -184,12 +180,12 @@ private fun ImageVector.Builder.stroke(
 }
 
 /** From one point to the next, each an x and a y. */
-private fun PathBuilder.line(vararg points: Float) {
+fun PathBuilder.line(vararg points: Float) {
     moveTo(points[0], points[1])
     for (i in 2..<points.size step 2) lineTo(points[i], points[i + 1])
 }
 
-private fun PathBuilder.circle(x: Float, y: Float, radius: Float) {
+fun PathBuilder.circle(x: Float, y: Float, radius: Float) {
     moveTo(x - radius, y)
     arcToRelative(radius, radius, 0f, isMoreThanHalf = true, isPositiveArc = true, 2 * radius, 0f)
     arcToRelative(radius, radius, 0f, isMoreThanHalf = true, isPositiveArc = true, -2 * radius, 0f)

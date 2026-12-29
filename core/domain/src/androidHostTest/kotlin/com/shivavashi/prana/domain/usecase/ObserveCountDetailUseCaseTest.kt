@@ -20,7 +20,7 @@ class ObserveCountDetailUseCaseTest {
     private val groups = FakeGroupsRepository(counts)
     private val settings = FakeSettingsRepository()
     private val observe = ObserveCountDetailUseCase(
-        ObserveCountUseCase(counts),
+        CountsUseCases(counts),
         ObserveCounterSettingsUseCase(settings),
         ObserveGroupProgressUseCase(counts, groups, CurrentDay(FakeClock(LocalDate(2026, 12, 23))) { TimeZone.UTC }),
     )

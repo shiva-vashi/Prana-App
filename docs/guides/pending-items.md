@@ -1,6 +1,6 @@
 ---
 title: Pending items
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # Pending items
@@ -54,7 +54,7 @@ What is left to do for version 1.1.0 and later. Delete an item in the commit tha
   required yet.
 - [ ] **Build the release again.** The `v1.1.0` draft on GitHub was built before counting with the volume keys was removed,
   so its `.aab` and notes still have it. Don't upload it. Merge `stage` into `main`, delete the draft and run App Release.
-- [ ] **Check the live privacy policy** after that merge: it should say 24 December 2026 and not name the volume keys.
+- [ ] **Check the live privacy policy** after that merge: it should say 29 December 2026 and not name the volume keys.
 - [ ] **Publish on Google Play.** Follow the
   [guide](../release/google-play/publish-to-google-play.md), and settle two things first: the signing key, and whether
   Google wants an organization account (Step 1). **Don't release to users before the listing is live**: Share Prana and

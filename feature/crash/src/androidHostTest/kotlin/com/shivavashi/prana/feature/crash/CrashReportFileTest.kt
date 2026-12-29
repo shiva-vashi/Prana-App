@@ -6,7 +6,9 @@ import com.shivavashi.prana.common.logging.DefaultLogger
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowBuild
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +26,18 @@ class CrashReportFileTest {
 
     @AfterTest
     fun restoreHandler() = Thread.setDefaultUncaughtExceptionHandler(handlerBefore)
+
+    @Test
+    fun theDetails_areTheVersionAndThePhone() {
+        ShadowBuild.setManufacturer("google")
+        ShadowBuild.setModel("Pixel 8")
+        val context = RuntimeEnvironment.getApplication()
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).apply {
+            versionName = "1.2.3"
+            longVersionCode = 45
+        }
+        assertEquals("Prana 1.2.3 (45)\nAndroid 14 · Google Pixel 8", AndroidCrashReportPlatform(context).details)
+    }
 
     @Test
     fun aCrash_isWrittenToTheFileThatCanBeAttached_andStillReachesAndroid() {

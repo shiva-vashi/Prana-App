@@ -32,7 +32,7 @@ class ObserveTodayUseCase(
     }
 }
 
-private fun actionsLeft(vows: List<Vow>, today: LocalDate): Int? = vows
+fun actionsLeft(vows: List<Vow>, today: LocalDate): Int? = vows
     .filter { it.status == VowStatus.ACTIVE && it.target == null }
     .mapNotNull { vow ->
         // What can also be done on a later day isn't left for today.

@@ -113,7 +113,7 @@ class BreathViewModel(
     }
 
     /** Goes back to the last choices, with the rhythm the page was opened for, then saves each new one. */
-    private suspend fun rememberChoices() {
+    suspend fun rememberChoices() {
         val untouched = BreathState().choices(last = null)
         val remembered = getChoices()
         // Only once: what the user chooses after it counts more.
@@ -152,10 +152,10 @@ class BreathViewModel(
         }
     }
 
-    private fun choose(change: (BreathState) -> BreathState) =
+    fun choose(change: (BreathState) -> BreathState) =
         session.update { if (it.status == BreathStatus.SETUP) change(it) else it }
 
-    private fun run() {
+    fun run() {
         session.update {
             val isNew = it.status == BreathStatus.SETUP
             it.copy(status = BreathStatus.RUNNING, cues = it.cues + if (isNew) 1 else 0)
@@ -170,13 +170,13 @@ class BreathViewModel(
         }
     }
 
-    private fun pause() {
+    fun pause() {
         ticker?.cancel()
         advance()
         session.update { if (it.status == BreathStatus.RUNNING) it.copy(status = BreathStatus.PAUSED) else it }
     }
 
-    private fun advance() {
+    fun advance() {
         val elapsed = elapsedBefore + startedAt.elapsedNow()
         session.update {
             if (elapsed >= it.length) {

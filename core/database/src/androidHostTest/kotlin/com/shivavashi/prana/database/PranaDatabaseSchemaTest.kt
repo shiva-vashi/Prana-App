@@ -27,8 +27,8 @@ class PranaDatabaseSchemaTest {
     private fun exec(sql: String) = driver.execute(identifier = null, sql = sql, parameters = 0)
 
     @Test
-    fun schemaIsAtVersionTwentyFour() {
-        assertEquals(24L, PranaDatabase.Schema.version)
+    fun schemaIsAtVersionTwentySix() {
+        assertEquals(26L, PranaDatabase.Schema.version)
     }
 
     @Test
@@ -249,6 +249,7 @@ class PranaDatabaseSchemaTest {
     private fun migrateVowsFromV14() {
         PranaDatabase.Schema.migrate(driver, oldVersion = 14, newVersion = 15)
         PranaDatabase.Schema.migrate(driver, oldVersion = 23, newVersion = 24)
+        PranaDatabase.Schema.migrate(driver, oldVersion = 25, newVersion = 26)
     }
 
     private fun insertV14Vow(countId: Int, title: String, groupId: Int?, status: String = "ACTIVE") = exec(
@@ -267,7 +268,7 @@ class PranaDatabaseSchemaTest {
         assertEquals("Gayatri", db.japaCountQueries.selectAll().executeAsOne().title)
         db.sankalpaQueries.insertVow("Morning", "", 40, "2026-12-22", 0, "DAILY", 0, null, null, 0)
         assertEquals(
-            SankalpaEntity(1, "Morning", "", 40, "2026-12-22", 0, "ACTIVE", null, 0, 0, "DAILY", 0, null, null, 0),
+            dailyVow(1, "Morning", "", 40, "2026-12-22", 0, "ACTIVE", null, 0, 0),
             db.sankalpaQueries.selectVows().executeAsOne(),
         )
         db.lotusQueries.restoreLotus(carried = 7, added = 5)
@@ -303,7 +304,7 @@ class PranaDatabaseSchemaTest {
         val q = PranaDatabase(driver).sankalpaQueries
         assertEquals(listOf("Deleted", "Family", "Renamed"), q.selectVows().executeAsList().map { it.name })
         assertEquals(
-            SankalpaEntity(3, "Deleted", "Peace", 40, "2026-12-02", 1, "ENDED", null, 0, 0, "DAILY", 0, null, null, 0),
+            dailyVow(3, "Deleted", "Peace", 40, "2026-12-02", 1, "ENDED", null, 0, 0),
             q.selectVows().executeAsList().first(),
         )
         assertEquals((1L..3L).map { SankalpaActionEntity(it, 0, "108 japa") }, q.selectActions().executeAsList())
@@ -512,13 +513,61 @@ class PranaDatabaseSchemaTest {
         fillV21()
         PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 23)
         PranaDatabase.Schema.migrate(driver, oldVersion = 23, newVersion = 24)
+        // Its queries need the newest columns.
+        PranaDatabase.Schema.migrate(driver, oldVersion = 24, newVersion = 26)
         val q = PranaDatabase(driver).sankalpaQueries
         assertEquals(
-            SankalpaEntity(4, "V", "", 9, "2026-12-22", 0, "ACTIVE", null, 0, 0, "DAILY", 0, null, null, 0),
+            dailyVow(4, "V", "", 9, "2026-12-22", 0, "ACTIVE", null, 0, 0),
             q.selectVows().executeAsOne(),
         )
         assertEquals(SankalpaTickEntity(4, "2026-12-22", 0), q.selectTicks().executeAsOne())
         assertEquals(emptyList(), q.selectAmounts().executeAsList())
+    }
+
+    /** A daily vow that was never edited. */
+    @Suppress("LongParameterList")
+    private fun dailyVow(
+        id: Long,
+        name: String,
+        intention: String,
+        lengthDays: Long,
+        startDay: String,
+        restartOnMiss: Long,
+        status: String,
+        closedDay: String?,
+        keptDays: Long,
+        missedDays: Long,
+    ) = SankalpaEntity(
+        id, name, intention, lengthDays, startDay, restartOnMiss, status, closedDay, keptDays, missedDays,
+        rhythm = "DAILY", weekdays = 0, monthDay = null, target = null, countsJapa = 0,
+        pastMarks = "", pastMissed = 0, resumeDay = null, earlierKept = 0, earlierMissed = 0,
+    )
+
+    @Test
+    fun migrationFromV24MakesDeletedCountsRecoverable_andKeepsAllJapa() {
+        createV21()
+        fillV21()
+        exec("INSERT INTO dailyCountEntity VALUES (50, '2026-12-20', 30), (50, '2026-12-22', 10);")
+        PranaDatabase.Schema.migrate(driver, oldVersion = 21, newVersion = 24)
+
+        PranaDatabase.Schema.migrate(driver, oldVersion = 24, newVersion = 25)
+
+        val q = PranaDatabase(driver).japaCountQueries
+        // Count 77 has less than nothing to bring back.
+        val startedAt = 1_797_768_000_000 // noon of 2026-12-20, in UTC
+        assertEquals(
+            DeletedCountEntity(50, "", 40, null, startedAt, null, null, null, null, deletedAt = null),
+            q.selectDeleted().executeAsOne(),
+        )
+        assertEquals(
+            listOf(
+                DailyCountEntity(0, "2026-12-22", -3),
+                DailyCountEntity(1, "2026-12-22", 108),
+                DailyCountEntity(50, "2026-12-20", 30),
+                DailyCountEntity(50, "2026-12-22", 10),
+            ),
+            q.selectDaily().executeAsList(),
+        )
     }
 
     /** Test builds of 1.1.0 made this column, and nothing removes it from them. */

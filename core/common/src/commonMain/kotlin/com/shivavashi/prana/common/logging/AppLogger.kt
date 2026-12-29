@@ -18,7 +18,7 @@ class DefaultLogger : AppLogger {
     override fun warn(tag: String, message: String, throwable: Throwable?) = log("WARN", tag, message, throwable)
     override fun error(tag: String, message: String, throwable: Throwable?) = log("ERROR", tag, message, throwable)
 
-    private fun log(level: String, tag: String, message: String, throwable: Throwable?) {
+    fun log(level: String, tag: String, message: String, throwable: Throwable?) {
         println("[$level] $tag: $message")
         throwable?.printStackTrace()
     }

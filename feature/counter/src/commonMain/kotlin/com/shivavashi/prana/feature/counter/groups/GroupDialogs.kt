@@ -282,7 +282,7 @@ internal fun DeleteGroupDialog(group: CountGroup, onDelete: (deleteCounts: Boole
 }
 
 @Composable
-private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggle: (Boolean) -> Unit) {
+fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggle: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,12 +304,12 @@ private fun CheckRow(checked: Boolean, title: String, subtitle: String?, onToggl
 /** Reads plain text from the clipboard, if any. */
 @Suppress("DEPRECATION") // LocalClipboardManager is fine for reading plain text
 @Composable
-private fun rememberClipboardReader(): () -> String? {
+fun rememberClipboardReader(): () -> String? {
     val clipboard = LocalClipboardManager.current
     return remember(clipboard) { { clipboard.getText()?.text } }
 }
 
-private fun String.isNewAmong(names: List<String>): Boolean = names.none { it.equals(trim(), ignoreCase = true) }
+fun String.isNewAmong(names: List<String>): Boolean = names.none { it.equals(trim(), ignoreCase = true) }
 
 /** What the last Import tap did; turned into text when shown. */
 private sealed interface ImportResult {
@@ -320,7 +320,7 @@ private sealed interface ImportResult {
 
 /** Fills the New group form from a copied share link, or says why it can't. */
 @Composable
-private fun ImportFromLink(readClipboard: () -> String?, existingNames: List<String>, onImport: (SharedGroup) -> Unit) {
+fun ImportFromLink(readClipboard: () -> String?, existingNames: List<String>, onImport: (SharedGroup) -> Unit) {
     var result by remember { mutableStateOf<ImportResult?>(null) }
     SecondaryButton(
         onClick = {

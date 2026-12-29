@@ -163,4 +163,15 @@ class GroupsRepositoryImplTest {
         val days = groups.observeDailyTotals(id).first()
         assertEquals(58, days.single().amount)
     }
+
+    @Test
+    fun countsDeletedWithTheirGroup_canBeBroughtBack() = runTest {
+        val a = count("A", 3)
+        val kept = count("B", 4)
+        val id = (groups.create(GroupInput("G", null, 10, null, setOf(a))) as Outcome.Success).value
+        groups.delete(id, deleteCounts = true)
+        assertEquals(listOf(a), counts.observeDeleted().first().map { it.count.id })
+        counts.bringBack(a, "unused")
+        assertEquals(setOf(a, kept), counts.observeCounts().first().map { it.id }.toSet())
+    }
 }

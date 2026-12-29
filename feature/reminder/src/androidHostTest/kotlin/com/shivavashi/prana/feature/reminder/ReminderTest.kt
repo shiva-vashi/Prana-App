@@ -22,9 +22,9 @@ import com.shivavashi.prana.domain.repository.ReminderRepository
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
@@ -99,10 +99,10 @@ class ReminderTest {
         closedPage(repository).also { it.state.launchIn(pages) }
 
     private fun closedPage(repository: ReminderRepository): ReminderViewModel {
-        val observeVows = ObserveVowsUseCase(vows)
+        val vowUseCases = VowUseCases(vows) { start }
         return ReminderViewModel(
-            ObserveRemindersUseCase(repository, observeVows, CurrentDay(FakeClock(start)) { TimeZone.UTC }) { start },
-            observeVows,
+            ObserveRemindersUseCase(repository, vowUseCases, CurrentDay(FakeClock(start)) { TimeZone.UTC }) { start },
+            vowUseCases,
             SaveReminderUseCase(repository),
             DeleteReminderUseCase(repository),
             controller,

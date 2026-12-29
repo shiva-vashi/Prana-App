@@ -23,7 +23,7 @@ internal fun PondSection.place(index: Int): Offset = places[ordinal][index]
 private val places by lazy { dealt(scattered()) }
 
 /** A place for every flower there can be. They start anywhere, and then push each other away until all have room. */
-private fun scattered(): List<Offset> {
+fun scattered(): List<Offset> {
     val random = Random(SEED)
     val places = MutableList(PondSection.entries.size * MAX_DRAWN) {
         freePlace(random)
@@ -50,7 +50,7 @@ internal fun freePlace(random: Random): Offset =
     free(Offset(random.nextFloat() * POND_SIZE.width, random.nextFloat() * POND_SIZE.height))
 
 /** The nearest place to [place] that is inside the pond and not on a growing flower's leaf or among the lamps. */
-private fun free(place: Offset): Offset {
+fun free(place: Offset): Offset {
     val inside = Offset(
         place.x.coerceIn(EDGE, POND_SIZE.width - EDGE),
         place.y.coerceIn(EDGE, POND_SIZE.height - EDGE),
@@ -60,7 +60,7 @@ private fun free(place: Offset): Offset {
     }
 }
 
-private fun outside(place: Offset, center: Offset, radius: Float): Offset {
+fun outside(place: Offset, center: Offset, radius: Float): Offset {
     val away = place - center
     val distance = away.getDistance()
     return if (distance >= radius || distance == 0f) place else center + away / distance * radius
@@ -70,7 +70,7 @@ private fun outside(place: Offset, center: Offset, radius: Float): Offset {
  * Gives every colour its share of [all] places in turn, each time the one with the most room around it, but the first
  * ones near the middle. So the pond looks scattered in all colours and in only one, and spreads as it grows.
  */
-private fun dealt(all: List<Offset>): List<List<Offset>> {
+fun dealt(all: List<Offset>): List<List<Offset>> {
     val left = all.sortedBy(::fromCenter).toMutableList()
     val dealt = PondSection.entries.map { mutableListOf<Offset>() }
     repeat(MAX_DRAWN) {
@@ -88,11 +88,11 @@ private fun dealt(all: List<Offset>): List<List<Offset>> {
 }
 
 /** 0 in the center, 0.5 at the edge. */
-private fun fromCenter(place: Offset): Float = (place - POND_SIZE.center).run {
+fun fromCenter(place: Offset): Float = (place - POND_SIZE.center).run {
     max(abs(x) / POND_SIZE.width, abs(y) / POND_SIZE.height)
 }
 
-private fun room(place: Offset, among: List<Offset>): Float =
+fun room(place: Offset, among: List<Offset>): Float =
     among.minOfOrNull { (it - place).getDistance() } ?: POND_SIZE.maxDimension
 
 private const val SEED = 108

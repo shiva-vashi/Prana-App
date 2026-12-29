@@ -80,7 +80,7 @@ private class SectionDrawing(
     }
 
     /** How far the growing flower is, around its leaf. */
-    private fun DrawScope.drawRing() {
+    fun DrawScope.drawRing() {
         val radius = growingRadius
         drawCircle(Color.White.copy(alpha = RING_TRACK), radius, growingPlace, style = Stroke(RING_WIDTH))
         drawArc(
@@ -94,7 +94,7 @@ private class SectionDrawing(
         )
     }
 
-    private fun DrawScope.drawFlowers() {
+    fun DrawScope.drawFlowers() {
         val largest = 2 * FLOWER * (1 + FLOWER_WIDER * room) * scale
         val flower = pictures.lotuses.getValue(section).flower.forWidth(largest)
         val leaf = pictures.leaf.forWidth(largest)
@@ -126,7 +126,7 @@ private class SectionDrawing(
     }
 
     /** The growing flower. */
-    private fun DrawScope.drawGrowing() {
+    fun DrawScope.drawGrowing() {
         val radius = growingRadius * LEAF_IN_RING
         val pixels = 2 * radius * scale
         val turn = sway(seconds, section.ordinal, SLOWER) * GROWING_SWAY
@@ -135,14 +135,14 @@ private class SectionDrawing(
     }
 
     /** Where a flower from [place] is while a hundred of them gather at the next colour's growing one. */
-    private fun gathering(place: Offset): Offset {
+    fun gathering(place: Offset): Offset {
         val goal = PondSection.entries.getOrNull(section.ordinal + 1)?.middle ?: section.middle
         return place + (goal - place) * frame.leaving
     }
 }
 
 /** A leaf with its shadow on the water. */
-private fun DrawScope.drawLeaf(photo: ImageBitmap, at: Offset, radius: Float, turn: Float) {
+fun DrawScope.drawLeaf(photo: ImageBitmap, at: Offset, radius: Float, turn: Float) {
     drawCircle(LeafShadow, radius * INSIDE_LEAF, at + Offset(radius, radius * 2) * SHADOW_ASIDE)
     drawPhoto(photo, at, radius, turn)
 }

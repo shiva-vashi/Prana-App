@@ -73,6 +73,8 @@ class MoreScreensTest {
         onNodeWithTag(MoreTags.REMINDER).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.BACKUP))
         onNodeWithTag(MoreTags.BACKUP).performClick()
+        onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.CLEANUP))
+        onNodeWithTag(MoreTags.CLEANUP).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.PRIVACY))
         onNodeWithTag(MoreTags.PRIVACY).performClick()
         onNodeWithTag(MoreTags.LIST).performScrollToNode(hasTestTag(MoreTags.ABOUT))

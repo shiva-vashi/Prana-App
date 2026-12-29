@@ -8,16 +8,19 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowRhythm
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTarget
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,6 +53,34 @@ class VowsRepositoryImplTest {
         assertEquals(Outcome.Success(1L), vows.create(vow))
         assertEquals(Outcome.Success(2L), vows.create(vow.copy(intention = "")))
         assertEquals(listOf(vow.copy(id = 2, intention = ""), vow.copy(id = 1)), all())
+    }
+
+    @Test
+    fun update_replacesEveryFieldOfOneActiveVow() = runTest {
+        vows.create(vow)
+        vows.create(vow)
+        vows.setDone(1, today, position = 1, isDone = true)
+        val edited = vow.copy(
+            id = 1,
+            name = "Evening",
+            actions = listOf("Walk"),
+            length = 21,
+            startDay = LocalDate(2026, 11, 1),
+            done = mapOf(today to setOf(0)),
+            past = VowPast(listOf(true, false), 1, resumeDay = today, earlierKept = 4, earlierMissed = 2),
+        )
+        assertEquals(Outcome.Success(Unit), vows.update(edited))
+        assertEquals(listOf(vow.copy(id = 2), edited), all())
+    }
+
+    @Test
+    fun update_neverChangesAClosedVowOrBringsARemovedOneBack() = runTest {
+        vows.create(vow)
+        val closed = vow.copy(id = 1, status = VowStatus.ENDED, closedDay = today)
+        vows.close(closed)
+        vows.update(vow.copy(id = 1, name = "Evening"))
+        vows.update(vow.copy(id = 7))
+        assertEquals(listOf(closed), all())
     }
 
     @Test
@@ -203,22 +234,21 @@ class VowsRepositoryImplTest {
         assertEquals(listOf(0L, 128L), all().map { it.total })
     }
 
+    @Test
+    fun japaSince_addsUpAllCountsFromThatDayOn() = runTest {
+        val tomorrow = LocalDate(2026, 12, 2)
+        japaOn(1, LocalDate(2026, 11, 30), 5_000)
+        japaOn(1, today, 100)
+        japaOn(77, today, 8)
+        japaOn(1, tomorrow, 20)
+        assertEquals(Outcome.Success(mapOf(today to 108L, tomorrow to 20L)), vows.japaSince(today))
+    }
+
     /** Counting runs this on every tap, so without such a target it must cost nothing. */
     @Test
     fun japaIsReadOnlyWhileAnActiveVowCountsIt() = runTest(UnconfinedTestDispatcher()) {
         val reads = mutableListOf<String>()
-        val recording = object : SqlDriver by driver {
-            override fun <R> executeQuery(
-                identifier: Int?,
-                sql: String,
-                mapper: (SqlCursor) -> QueryResult<R>,
-                parameters: Int,
-                binders: (SqlPreparedStatement.() -> Unit)?,
-            ): QueryResult<R> {
-                if ("dailyCountEntity" in sql) reads += sql
-                return driver.executeQuery(identifier, sql, mapper, parameters, binders)
-            }
-        }
+        val recording = readingFrom(driver) { sql -> if ("dailyCountEntity" in sql) reads += sql }
         val watched = VowsRepositoryImpl(PranaDatabase(recording), testStorage())
         var shown = emptyList<Vow>()
         backgroundScope.launch { watched.observeVows().collect { shown = it } }
@@ -254,6 +284,53 @@ class VowsRepositoryImplTest {
         assertEquals(100L, all().single().total)
         vows.restore(before)
         assertEquals(150L, all().single().total)
+    }
+
+    /**
+     * Closing moves the japa into the amounts, so rows from before and after it together would count it twice. Here the
+     * vow is closed on a connection of its own while the page is between two tables.
+     */
+    @Test
+    fun aVowClosedWhileItIsRead_neverCountsItsJapaTwice() = runTest {
+        val file = File.createTempFile("vows", ".db")
+        val phone = JdbcSqliteDriver("jdbc:sqlite:${file.path}")
+        val other = JdbcSqliteDriver("jdbc:sqlite:${file.path}")
+        try {
+            // Lets one connection write while another reads.
+            phone.executeQuery(null, "PRAGMA journal_mode=WAL", { it.next() }, 0)
+            PranaDatabase.Schema.create(phone)
+            val writer = VowsRepositoryImpl(PranaDatabase(other), testStorage())
+            writer.create(japaVow)
+            PranaDatabase(other).japaCountQueries.insertDaily(1, today.toString(), 100)
+            val closed = writer.observeVows().first().single()
+                .copy(status = VowStatus.ENDED, closedDay = today, amounts = mapOf(today to 100), japa = emptyMap())
+            val interrupted = readingFrom(phone) { sql ->
+                if ("FROM sankalpaAmountEntity" in sql) runBlocking { writer.close(closed) }
+            }
+
+            val shown = VowsRepositoryImpl(PranaDatabase(interrupted), testStorage()).observeVows().first().single()
+
+            assertEquals(VowStatus.ENDED, writer.observeVows().first().single().status)
+            assertEquals(VowStatus.ACTIVE to 100L, shown.status to shown.total)
+        } finally {
+            phone.close()
+            other.close()
+            listOf("", "-wal", "-shm").forEach { File(file.path + it).delete() }
+        }
+    }
+
+    /** [driver], with [beforeRead] called with the SQL of each query before it runs. */
+    private fun readingFrom(driver: SqlDriver, beforeRead: (String) -> Unit) = object : SqlDriver by driver {
+        override fun <R> executeQuery(
+            identifier: Int?,
+            sql: String,
+            mapper: (SqlCursor) -> QueryResult<R>,
+            parameters: Int,
+            binders: (SqlPreparedStatement.() -> Unit)?,
+        ): QueryResult<R> {
+            beforeRead(sql)
+            return driver.executeQuery(identifier, sql, mapper, parameters, binders)
+        }
     }
 
     @Test

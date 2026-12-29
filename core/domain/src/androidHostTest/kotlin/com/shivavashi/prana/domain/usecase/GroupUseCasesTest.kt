@@ -38,7 +38,7 @@ class GroupUseCasesTest {
 
     private val counts = FakeCountsRepository()
     private val groups = FakeGroupsRepository(counts)
-    private val save = SaveGroupUseCase(groups)
+    private val useCases = GroupUseCases(groups)
     private val today = LocalDate(2026, 11, 27)
     private val clock = FakeClock(today)
     private val currentDay = CurrentDay(clock) { TimeZone.UTC }
@@ -46,8 +46,8 @@ class GroupUseCasesTest {
 
     @Test
     fun save_updatesExistingGroupWithTrimmedFields() = runTest {
-        val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
-        val updated = save(id, GroupInput("  Navaratri Sadhana ", "  ", 0, today, emptySet()))
+        val id = (useCases.save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
+        val updated = useCases.save(id, GroupInput("  Navaratri Sadhana ", "  ", 0, today, emptySet()))
         assertEquals(Outcome.Success(id), updated)
         val group = groups.groups.single()
         assertEquals("Navaratri Sadhana", group.name)
@@ -58,14 +58,14 @@ class GroupUseCasesTest {
 
     @Test
     fun save_passesUpdateFailureThrough() = runTest {
-        val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
+        val id = (useCases.save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
         groups.failWrites = true
-        assertIs<Outcome.Failure>(save(id, GroupInput("Navaratri", null, 500, null, emptySet())))
+        assertIs<Outcome.Failure>(useCases.save(id, GroupInput("Navaratri", null, 500, null, emptySet())))
     }
 
     @Test
     fun groups_followTheDateWithoutAnyChangeToThem() = runTest {
-        save(null, GroupInput("Navaratri", null, 100, today.plus(1, DateTimeUnit.DAY), emptySet()))
+        useCases.save(null, GroupInput("Navaratri", null, 100, today.plus(1, DateTimeUnit.DAY), emptySet()))
         val lists = mutableListOf<CountListOverview>()
         val groupsShown = mutableListOf<GroupProgress>()
         backgroundScope.launch {
@@ -91,7 +91,7 @@ class GroupUseCasesTest {
 
     @Test
     fun insights_combineProgressAndDailyTotals() = runTest {
-        val id = (save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
+        val id = (useCases.save(null, GroupInput("Navaratri", null, 1000, null, emptySet())) as Outcome.Success).value
         val days = listOf(DayTotal(today, 108))
         groups.dailyTotals.value = mapOf(id to days)
         val insights = ObserveGroupInsightsUseCase(progress, groups)(id).first()
@@ -120,24 +120,22 @@ class GroupUseCasesTest {
 
     @Test
     fun groupLink_isReadWithoutAddingTheGroup() = runTest {
-        val read = ReadGroupLinkUseCase(groups)
         val link = "prana://group?n=Ekadashi&t=1008"
-        assertEquals(GroupLinkResult.New(SharedGroup("Ekadashi", null, 1008, null)), read(link))
+        assertEquals(GroupLinkResult.New(SharedGroup("Ekadashi", null, 1008, null)), useCases.readLink(link))
         assertEquals(emptyList(), groups.groups)
-        save(null, GroupInput("ekadashi", null, 1000, null, emptySet()))
-        assertEquals(GroupLinkResult.AlreadyExists("Ekadashi"), read(link))
+        useCases.save(null, GroupInput("ekadashi", null, 1000, null, emptySet()))
+        assertEquals(GroupLinkResult.AlreadyExists("Ekadashi"), useCases.readLink(link))
     }
 
     @Test
     fun groupLink_leavesOutWhatTheGroupDialogWouldNotTake() = runTest {
-        val read = ReadGroupLinkUseCase(groups)
         listOf("%2B12027-01-31", "-0001-01-31", "soon").forEach { date ->
             val expected = GroupLinkResult.New(SharedGroup("Far", null, 1008, targetDate = null))
-            assertEquals(expected, read("prana://group?n=Far&t=1008&d=$date"), date)
+            assertEquals(expected, useCases.readLink("prana://group?n=Far&t=1008&d=$date"), date)
         }
-        assertIs<GroupLinkResult.New>(read("prana://group?n=Big&t=99999999"))
+        assertIs<GroupLinkResult.New>(useCases.readLink("prana://group?n=Big&t=99999999"))
         listOf("100000000", "2147483647", "0", "-5").forEach { target ->
-            assertEquals(GroupLinkResult.NotALink, read("prana://group?n=Big&t=$target"), target)
+            assertEquals(GroupLinkResult.NotALink, useCases.readLink("prana://group?n=Big&t=$target"), target)
         }
     }
 

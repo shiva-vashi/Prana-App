@@ -51,6 +51,13 @@ $sankalpa = @(
     @{ Name = 'Begin'; Do = 'tap'; Arg = 'Begin today'; Expect = '=0 of 2 done', "=$vow", '=Sankalpas', '=History'; Checked = 'Today'; Unchecked = 'Light the lamp', 'Read one shloka'; Absent = "=$intention", '=Show yesterday' }
     @{ Name = 'Active ones'; Do = 'tap'; Arg = 'Sankalpas'; Expect = "=$vow", '=Day 1 of 40'; Checked = 'Sankalpas'; Absent = '=Light the lamp', "=$intention", '=End early' }
     @{ Name = 'Open it'; Do = 'tap'; Arg = $vow; Expect = "=$intention", '=• Light the lamp', '=Kept: 0 · Missed: 0', 'Last day: ', '=End early' }
+    # Editing it, with another action for a moment
+    @{ Name = 'Edit'; Do = 'tap'; Arg = 'Edit'; Expect = '=Edit sankalpa', "=$vow", "=$intention", '=Light the lamp, Read one shloka', '=Every day · 40 days'; Enabled = 'Save'; Absent = '=Begin today' }
+    @{ Name = 'Another name and action'; Do = 'run'; Arg = { Invoke-Action @{ Do = 'fill'; Arg = 'Name', 'Evening practice' }; Invoke-Taps 'Actions', 'Add an action'; Invoke-Action @{ Do = 'fill'; Arg = 'Action 3', 'Walk' }; Invoke-Taps 'Done' }; Expect = '=Light the lamp, Read one shloka, Walk'; Enabled = 'Save' }
+    @{ Name = 'Save it'; Do = 'tap'; Arg = 'Save'; Expect = '=Evening practice', '=• Walk', '=Day 1 of 40'; Absent = "=$vow" }
+    @{ Name = 'Another rhythm begins again'; Do = 'run'; Arg = { Invoke-Taps 'Edit', 'How often?', 'Week' }; Expect = 'This begins the sankalpa again' }
+    @{ Name = 'Leaving keeps it as it was'; Do = 'run'; Arg = { Invoke-Path 'Done', '<' }; Expect = '=Evening practice', '=Day 1 of 40' }
+    @{ Name = 'Edit it back'; Do = 'run'; Arg = { Invoke-Taps 'Edit'; Invoke-Action @{ Do = 'fill'; Arg = 'Name', $vow }; Invoke-Taps 'Actions', 'Remove action 3', 'Done', 'Save' }; Expect = "=$vow", '=• Read one shloka'; Absent = '=• Walk', '=Evening practice' }
     @{ Name = 'Close it'; Do = 'tap'; Arg = $vow; Expect = '=Day 1 of 40'; Absent = "=$intention", '=End early' }
     @{ Name = 'No history yet'; Do = 'tap'; Arg = 'History'; Expect = 'Completed and ended sankalpas'; Absent = "=$vow" }
 
@@ -126,4 +133,6 @@ $sankalpa = @(
     @{ Name = 'Of japa'; Do = 'run'; Arg = { Open-SankalpaForm 'One mala' '' 'By a date', 'A number', 'Add my japa by itself' }; Expect = '=How many'; Absent = '=Of what' }
     @{ Name = '108 today'; Do = 'run'; Arg = { Invoke-Action @{ Do = 'fill'; Arg = 'How many', '108' }; Invoke-Taps 'Last day', '^Today, ', 'OK', 'Done', 'Begin today' }; Expect = '=0 of 108 japa', '=About 108 a day'; Absent = '=Add to One mala' }
     @{ Name = 'Count one'; Do = 'run'; Arg = { Restart-App; Add-CountedCount; Invoke-Taps 'Sankalpa' }; Expect = '=1 of 108 japa', '=About 107 a day' }
+    @{ Name = 'Edit it to names'; Do = 'run'; Arg = { Invoke-Taps 'Sankalpas', 'One mala', 'Edit', 'How often?', 'Add my japa by itself'; Invoke-Action @{ Do = 'fill'; Arg = 'Of what', 'names' }; Invoke-Taps 'Done', 'Save' }; Expect = '=1 of 108 names' }
+    @{ Name = 'Back to japa, counted once'; Do = 'run'; Arg = { Invoke-Taps 'Edit', 'How often?', 'Add my japa by itself', 'Done', 'Save' }; Expect = '=1 of 108 japa'; Absent = '=2 of 108 japa', '=1 of 108 names' }
 )

@@ -30,3 +30,15 @@ function Open-DamagedBackupFile {
     Adb shell "echo damaged > '$($script:backupFile)'"
     Open-BackupFile
 }
+
+# Restores one of the backup files in smoke/backups, such as 'empty', from any page.
+function Restore-TrackedBackup([string]$name) {
+    $script:backupFile = "/sdcard/Download/prana-backup-smoke-$name.json"
+    $script:madeFiles += $script:backupFile
+    Adb push (Join-Path $PSScriptRoot "backups\$name.json") $script:backupFile *> $null
+    if ($LASTEXITCODE -ne 0) { throw "couldn't copy the backup file '$name' to the emulator" }
+    Restart-App
+    Invoke-Taps 'More', 'Back up and restore'
+    Open-BackupFile
+    Invoke-Taps 'Replace'
+}

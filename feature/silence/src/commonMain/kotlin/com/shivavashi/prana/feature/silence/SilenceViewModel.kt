@@ -5,11 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
-import com.shivavashi.prana.domain.usecase.CountThoughtUseCase
-import com.shivavashi.prana.domain.usecase.EndSilenceUseCase
 import com.shivavashi.prana.domain.usecase.ObserveCounterSettingsUseCase
-import com.shivavashi.prana.domain.usecase.ObserveSilenceUseCase
-import com.shivavashi.prana.domain.usecase.StartSilenceUseCase
+import com.shivavashi.prana.domain.usecase.SilenceUseCases
 import com.shivavashi.prana.model.MAX_SILENCE_MINUTES
 import com.shivavashi.prana.model.MIN_SILENCE_SECONDS
 import com.shivavashi.prana.model.SilenceSession
@@ -82,11 +79,8 @@ sealed interface SilenceIntent {
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SilenceViewModel(
-    observe: ObserveSilenceUseCase,
+    private val silences: SilenceUseCases,
     observeSettings: ObserveCounterSettingsUseCase,
-    private val start: StartSilenceUseCase,
-    private val countThought: CountThoughtUseCase,
-    private val end: EndSilenceUseCase,
     private val alarm: SilenceAlarm,
     clock: Clock,
     private val saved: SavedStateHandle,
@@ -103,7 +97,7 @@ class SilenceViewModel(
 
     private val local = MutableStateFlow(Local(typedMinutes = saved[MINUTES]))
 
-    private val ticking = observe().flatMapLatest { sessions ->
+    private val ticking = silences.observe().flatMapLatest { sessions ->
         flow {
             do {
                 emit(sessions to clock.now())
@@ -151,22 +145,22 @@ class SilenceViewModel(
                 local.update { it.copy(typedMinutes = typed) }
             }
             SilenceIntent.Start -> now.seconds?.takeIf { now.status == SilenceStatus.SETUP }?.let { seconds ->
-                write { start(seconds) }
+                write { silences.start(seconds) }
             }
             SilenceIntent.CountThought -> tapThought(now)
-            SilenceIntent.End -> now.session?.takeIf { it.isRunning }?.let { write { end(it) } }
+            SilenceIntent.End -> now.session?.takeIf { it.isRunning }?.let { write { silences.end(it) } }
             SilenceIntent.OpenExactSettings -> alarm.openExactSettings()
             SilenceIntent.DismissError -> local.update { it.copy(hasError = false) }
         }
     }
 
     /** Once the bell rings, a tap is no thought. */
-    private fun tapThought(now: SilenceState) {
+    fun tapThought(now: SilenceState) {
         val session = now.session?.takeIf { now.status == SilenceStatus.RUNNING } ?: return
-        write { countThought(session) }
+        write { silences.countThought(session) }
     }
 
-    private fun write(block: suspend () -> Outcome<Unit>) {
+    fun write(block: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             val hasFailed = block() is Outcome.Failure
             local.update { it.copy(hasError = hasFailed) }
@@ -185,7 +179,7 @@ private const val HUNDRED = 100
 private const val MINUTES_DIGITS = 3
 
 /** [seconds] as the user would type it: 600 is "10", 90 is "1.5" and 6 is "0.1". */
-private fun minutesText(seconds: Int): String {
+fun minutesText(seconds: Int): String {
     val hundredths = (seconds * HUNDRED / SECONDS_PER_MINUTE.toDouble()).roundToInt()
     val decimals = (hundredths % HUNDRED).toString().padStart(2, '0').trimEnd('0')
     return (hundredths / HUNDRED).toString() + if (decimals.isEmpty()) "" else ".$decimals"

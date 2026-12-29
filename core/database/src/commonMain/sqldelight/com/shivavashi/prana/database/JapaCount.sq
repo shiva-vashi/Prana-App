@@ -72,7 +72,52 @@ WHERE completedAt IS NULL AND goal IS NOT NULL AND goal > 0 AND done >= goal;
 deleteAll:
 DELETE FROM japaCountEntity;
 
--- Net japa per count per local day (yyyy-MM-dd). Rows outlive a deleted count so undo keeps them.
+-- Deleted counts as they were, so that they can be brought back. Their days and memberships stay in their own tables.
+CREATE TABLE deletedCountEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    -- Empty when deletedAt is NULL.
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL,
+    goal INTEGER,
+    startedAt INTEGER NOT NULL,
+    viewMode TEXT,
+    sound INTEGER,
+    haptics INTEGER,
+    completedAt INTEGER,
+    -- NULL if the count was deleted before version 25, which kept only its days.
+    deletedAt INTEGER
+);
+
+-- The latest first, and those without a date at the end.
+selectDeleted:
+SELECT *
+FROM deletedCountEntity
+ORDER BY deletedAt DESC, id DESC;
+
+keepDeleted:
+INSERT OR REPLACE INTO deletedCountEntity
+SELECT id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt, :now
+FROM japaCountEntity
+WHERE id = :id;
+
+insertDeleted:
+INSERT INTO deletedCountEntity
+VALUES ?;
+
+selectDeletedById:
+SELECT *
+FROM deletedCountEntity
+WHERE id = :id;
+
+forgetDeleted:
+DELETE FROM deletedCountEntity
+WHERE id = :id;
+
+forgetAllDeleted:
+DELETE FROM deletedCountEntity;
+
+-- Net japa per count per local day (yyyy-MM-dd). Rows outlive a deleted count. Those of countId 0, which no count has,
+-- are the japa of counts that are gone for good.
 CREATE TABLE dailyCountEntity (
     countId INTEGER NOT NULL,
     day TEXT NOT NULL,
@@ -109,12 +154,42 @@ FROM dailyCountEntity
 WHERE countId = :countId
 ORDER BY day;
 
--- For a backup. Rows of a deleted count are left out.
+-- For a backup.
 selectDaily:
 SELECT *
 FROM dailyCountEntity
-WHERE countId IN (SELECT id FROM japaCountEntity)
 ORDER BY countId, day;
+
+-- Over all counts, deleted ones included.
+dailyForAll:
+SELECT day, CAST(coalesce(sum(amount), 0) AS INTEGER) AS total
+FROM dailyCountEntity
+GROUP BY day
+ORDER BY day;
+
+-- The next three, in this order, move the days of counts that are gone for good to countId 0.
+ensureDaysOfNoCount:
+INSERT OR IGNORE INTO dailyCountEntity(countId, day, amount)
+SELECT DISTINCT 0, day, 0
+FROM dailyCountEntity
+WHERE countId NOT IN (SELECT id FROM japaCountEntity) AND countId NOT IN (SELECT id FROM deletedCountEntity);
+
+addDaysOfNoCount:
+UPDATE dailyCountEntity
+SET amount = (
+    SELECT sum(other.amount)
+    FROM dailyCountEntity other
+    WHERE other.day = dailyCountEntity.day
+        AND other.countId NOT IN (SELECT id FROM japaCountEntity)
+        AND other.countId NOT IN (SELECT id FROM deletedCountEntity)
+)
+WHERE countId = 0;
+
+deleteDaysOfNoCount:
+DELETE FROM dailyCountEntity
+WHERE countId <> 0
+    AND countId NOT IN (SELECT id FROM japaCountEntity)
+    AND countId NOT IN (SELECT id FROM deletedCountEntity);
 
 insertDaily:
 INSERT INTO dailyCountEntity(countId, day, amount)

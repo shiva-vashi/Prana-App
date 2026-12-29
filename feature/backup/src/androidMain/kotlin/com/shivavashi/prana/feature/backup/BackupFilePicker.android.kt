@@ -36,7 +36,7 @@ actual fun rememberBackupFilePicker(
             // Some file providers don't label .json files as JSON, so every type is offered.
             override fun open() = launch { openLauncher.launch(arrayOf("*/*")) }
 
-            private fun launch(picker: () -> Unit) {
+            fun launch(picker: () -> Unit) {
                 try {
                     picker()
                 } catch (_: ActivityNotFoundException) {

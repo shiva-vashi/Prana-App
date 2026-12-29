@@ -53,4 +53,4 @@ private class DaysIn(private val days: ClosedRange<LocalDate>) : SelectableDates
     override fun isSelectableYear(year: Int) = year in days.start.year..days.endInclusive.year
 }
 
-private fun Long.toDay(): LocalDate = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).date
+fun Long.toDay(): LocalDate = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).date

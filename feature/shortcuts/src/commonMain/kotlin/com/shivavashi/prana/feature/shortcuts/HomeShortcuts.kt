@@ -57,7 +57,7 @@ internal fun ShortcutRow(shortcuts: List<AppShortcut>, onOpen: (AppShortcut) -> 
 }
 
 @Composable
-private fun ShortcutIcon(shortcut: AppShortcut, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
+fun ShortcutIcon(shortcut: AppShortcut, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier

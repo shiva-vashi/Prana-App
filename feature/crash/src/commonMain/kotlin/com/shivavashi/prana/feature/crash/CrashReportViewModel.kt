@@ -27,7 +27,7 @@ class CrashReportViewModel(private val reports: CrashReports, private val dispat
         CrashReportIntent.DELETE -> run(reports::delete)
     }
 
-    private fun run(change: () -> Unit) {
+    fun run(change: () -> Unit) {
         viewModelScope.launch(dispatchers.io) { change() }
     }
 }

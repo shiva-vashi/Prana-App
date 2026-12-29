@@ -13,15 +13,12 @@ sealed interface WidgetTarget
  */
 enum class Shortcut : WidgetTarget { JAPA, SANKALPA, BREATHE, SILENCE, LOTUS }
 
-/**
- * The id of the shortcut on Home that opens the same page, which `AppNavigationTest` checks. Null for Breathe: each of
- * its shortcuts opens one rhythm.
- */
-val Shortcut.homeShortcutId: String?
+/** The id of the shortcut on Home that opens the same page, which `AppNavigationTest` checks. */
+val Shortcut.homeShortcutId: String
     get() = when (this) {
         Shortcut.JAPA -> "japa"
         Shortcut.SANKALPA -> "sankalpa"
-        Shortcut.BREATHE -> null
+        Shortcut.BREATHE -> "breathe"
         Shortcut.SILENCE -> "silence"
         Shortcut.LOTUS -> "lotus"
     }

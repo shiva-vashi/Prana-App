@@ -62,6 +62,7 @@ object SankalpaTags {
     // Followed by the vow's id.
     const val VOW_PREFIX = "sankalpa_vow_"
     const val HEADER_PREFIX = "sankalpa_header_"
+    const val EDIT_PREFIX = "sankalpa_edit_"
     const val END_PREFIX = "sankalpa_end_"
     const val SHARE_PREFIX = "sankalpa_share_"
     const val REMOVE_PREFIX = "sankalpa_remove_"
@@ -123,6 +124,7 @@ fun SankalpaScreen(
     onBack: () -> Unit,
     /** The vow to show opened at first. */
     shownVowId: Long? = null,
+    onEditVow: (Long) -> Unit = {},
 ) {
     val isForOne = shownVowId != null && shownVowId > 0
     var tab by rememberSaveable { mutableStateOf(if (isForOne) SankalpaTab.SANKALPAS else SankalpaTab.TODAY) }
@@ -157,7 +159,7 @@ fun SankalpaScreen(
                     } else {
                         TodayTab(state.active, onIntent)
                     }
-                    SankalpaTab.SANKALPAS -> ActiveVows(state.active, onIntent, onNew, shownVowId)
+                    SankalpaTab.SANKALPAS -> ActiveVows(state.active, onIntent, onNew, shownVowId, onEditVow)
                     SankalpaTab.HISTORY -> History(state.closed, onIntent)
                 }
             }
@@ -165,7 +167,7 @@ fun SankalpaScreen(
     }
 }
 
-private fun SankalpaTab.title() = when (this) {
+fun SankalpaTab.title() = when (this) {
     SankalpaTab.TODAY -> Res.string.vow_today
     SankalpaTab.SANKALPAS -> Res.string.tab_sankalpas
     SankalpaTab.HISTORY -> Res.string.tab_history
@@ -181,11 +183,12 @@ internal fun TabList(list: LazyListState = rememberLazyListState(), content: Laz
 )
 
 @Composable
-private fun ActiveVows(
+fun ActiveVows(
     active: List<ActiveVow>,
     onIntent: (SankalpaIntent) -> Unit,
     onNewVow: () -> Unit,
     shownVowId: Long?,
+    onEditVow: (Long) -> Unit,
 ) {
     val list = rememberLazyListState()
     ScrollOnce(list, active.indexOfFirst { it.vow.id == shownVowId })
@@ -196,13 +199,14 @@ private fun ActiveVows(
                 it,
                 isOpenAtFirst = it.vow.id == shownVowId,
                 onIntent = onIntent,
+                onEdit = { onEditVow(it.vow.id) },
             )
         }
     }
 }
 
 @Composable
-private fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = TabList {
+fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = TabList {
     if (closed.isEmpty()) {
         item { Text(stringResource(Res.string.history_empty), Modifier.padding(vertical = 16.dp)) }
     }
@@ -212,7 +216,7 @@ private fun History(closed: List<Vow>, onIntent: (SankalpaIntent) -> Unit) = Tab
 }
 
 @Composable
-private fun NewButton(onNewVow: () -> Unit) {
+fun NewButton(onNewVow: () -> Unit) {
     val label = stringResource(Res.string.sankalpa_new)
     IconButton(
         onClick = onNewVow,
@@ -222,7 +226,7 @@ private fun NewButton(onNewVow: () -> Unit) {
 
 /** What a sankalpa is, and a large button for the first one. */
 @Composable
-private fun NoVows(onNewVow: () -> Unit) {
+fun NoVows(onNewVow: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -238,7 +242,7 @@ private fun NoVows(onNewVow: () -> Unit) {
 
 /** Goes to the item at [index] when there is one, but never again after that. */
 @Composable
-private fun ScrollOnce(list: LazyListState, index: Int) {
+fun ScrollOnce(list: LazyListState, index: Int) {
     var isDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(index) {
         if (isDone || index < 0) return@LaunchedEffect

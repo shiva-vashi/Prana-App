@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Back up and restore</string>
-    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Reminders are not included.</string>
+    <string name="backup_intro">A backup is a file with your counts, groups, daily totals, deleted counts, sankalpas, silences and settings, with Home's shortcuts and the buttons of your widgets. Save it somewhere safe, and restore it after reinstalling or on a new phone. The file is not encrypted. Reminders are not included.</string>
     <string name="backup_save">Back up to a file</string>
     <string name="backup_restore">Restore from a file</string>
     <string name="backup_confirm_title">Replace everything?</string>
@@ -24,4 +24,47 @@
     <string name="backup_invalid">That isn’t a Prana backup, or it is damaged. Nothing was changed.</string>
     <string name="backup_newer">That backup was made by a newer version of Prana. Update the app first. Nothing was changed.</string>
     <string name="backup_no_picker">No file picker found on this phone.</string>
+
+    <string name="cleanup_title">Clean up data</string>
+    <string name="cleanup_intro">Tick what you want to erase from this phone. It is gone for good, so save a backup first if you may want it back.</string>
+    <string name="cleanup_back_up">Back up first</string>
+    <string name="cleanup_everything">Everything</string>
+    <string name="cleanup_everything_sub">Leaves the app as if it were new. Backup files you saved, the language and permissions stay.</string>
+    <string name="cleanup_counts">Counts and groups</string>
+    <string name="cleanup_counts_sub">They don’t go to the deleted counts. Their japa stays in Japa insights.</string>
+    <string name="cleanup_deleted">Deleted counts</string>
+    <string name="cleanup_deleted_sub">They can’t be restored any more. Their japa stays in Japa insights.</string>
+    <string name="cleanup_history">Japa insights</string>
+    <string name="cleanup_history_sub">The japa of each day. Your counts, the lotus pond and active sankalpas keep their numbers.</string>
+    <string name="cleanup_sankalpas">Sankalpas</string>
+    <string name="cleanup_sankalpas_sub">Active and past ones, with the lamps on the lotus pond. Your japa stays.</string>
+    <string name="cleanup_silence">Silence</string>
+    <string name="cleanup_silence_sub">All silences with their notes, and one that is running.</string>
+    <string name="cleanup_lotus">Lotus pond</string>
+    <string name="cleanup_lotus_sub">Its flowers start again from zero. The lamps stay unless you tick Sankalpas too.</string>
+    <string name="cleanup_reminders">Reminders</string>
+    <string name="cleanup_reminders_sub">With their alarms.</string>
+    <string name="cleanup_settings">Settings and shortcuts</string>
+    <string name="cleanup_settings_sub">With Home’s shortcuts, the buttons of your widgets, your choices for breathing and the crash report.</string>
+    <string name="cleanup_android">If Android backs up your phone, your Google account may still hold an older copy. The app can’t delete that one.</string>
+    <string name="cleanup_erase">Erase…</string>
+    <string name="cleanup_confirm_title">Erase this for good?</string>
+    <string name="cleanup_confirm_body">This can’t be undone.</string>
+    <string name="cleanup_confirm_erase">Erase</string>
+    <string name="cleanup_erased">Erased.</string>
+    <string name="cleanup_failed">Couldn’t erase. Nothing was changed.</string>
+    <string name="cleanup_pond_japa">%1$s japa</string>
+    <string name="cleanup_two">%1$s, %2$s</string>
+    <plurals name="cleanup_vow_count">
+        <item quantity="one">%1$d sankalpa</item>
+        <item quantity="other">%1$d sankalpas</item>
+    </plurals>
+    <plurals name="cleanup_silence_count">
+        <item quantity="one">%1$d silence</item>
+        <item quantity="other">%1$d silences</item>
+    </plurals>
+    <plurals name="cleanup_reminder_count">
+        <item quantity="one">%1$d reminder</item>
+        <item quantity="other">%1$d reminders</item>
+    </plurals>
 </resources>

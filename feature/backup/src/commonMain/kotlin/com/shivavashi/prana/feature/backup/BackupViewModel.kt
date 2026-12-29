@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
-import com.shivavashi.prana.domain.usecase.CreateBackupUseCase
-import com.shivavashi.prana.domain.usecase.ReadBackupUseCase
-import com.shivavashi.prana.domain.usecase.RestoreBackupUseCase
+import com.shivavashi.prana.domain.usecase.BackupUseCases
 import com.shivavashi.prana.domain.usecase.TodayProvider
 import com.shivavashi.prana.model.BackupData
 import com.shivavashi.prana.model.BackupReadResult
@@ -55,9 +53,7 @@ sealed interface BackupIntent {
 
 /** Back up to a file the user picks, and restore from one after they confirm. */
 class BackupViewModel(
-    private val create: CreateBackupUseCase,
-    private val read: ReadBackupUseCase,
-    private val restore: RestoreBackupUseCase,
+    private val backups: BackupUseCases,
     private val dispatchers: DispatcherProvider,
     private val today: TodayProvider,
 ) : ViewModel() {
@@ -75,7 +71,7 @@ class BackupViewModel(
             BackupIntent.ConfirmRestore -> {
                 val data = _state.value.pending ?: return
                 run {
-                    when (restore(data)) {
+                    when (backups.restore(data)) {
                         is Outcome.Success -> BackupMessage.RESTORED
                         is Outcome.Failure -> BackupMessage.RESTORE_FAILED
                     }
@@ -88,7 +84,7 @@ class BackupViewModel(
     }
 
     /** Shows the app as busy while [work] runs, then its message. One piece of work at a time. */
-    private fun run(work: suspend () -> BackupMessage?) {
+    fun run(work: suspend () -> BackupMessage?) {
         if (_state.value.isBusy) return
         _state.update { it.copy(isBusy = true, pending = null, message = null) }
         viewModelScope.launch {
@@ -97,16 +93,16 @@ class BackupViewModel(
         }
     }
 
-    private suspend fun save(document: BackupDocument): BackupMessage? {
-        val bytes = when (val outcome = create()) {
+    suspend fun save(document: BackupDocument): BackupMessage? {
+        val bytes = when (val outcome = backups.create()) {
             is Outcome.Success -> outcome.value
             is Outcome.Failure -> return BackupMessage.SAVE_FAILED
         }
         return onFile(BackupMessage.SAVE_FAILED) { if (document.write(bytes)) BackupMessage.SAVED else null }
     }
 
-    private suspend fun open(document: BackupDocument): BackupMessage? = onFile(BackupMessage.READ_FAILED) {
-        when (val result = read(document.read(MAX_BACKUP_BYTES))) {
+    suspend fun open(document: BackupDocument): BackupMessage? = onFile(BackupMessage.READ_FAILED) {
+        when (val result = backups.read(document.read(MAX_BACKUP_BYTES))) {
             is BackupReadResult.Ready -> {
                 _state.update { it.copy(pending = result.data) }
                 null
@@ -120,7 +116,7 @@ class BackupViewModel(
     }
 
     /** File providers throw all sorts of exceptions; each becomes [failed]. */
-    private suspend fun onFile(failed: BackupMessage, work: suspend () -> BackupMessage?): BackupMessage? =
+    suspend fun onFile(failed: BackupMessage, work: suspend () -> BackupMessage?): BackupMessage? =
         withContext(dispatchers.io) {
             @Suppress("TooGenericExceptionCaught", "SwallowedException")
             try {

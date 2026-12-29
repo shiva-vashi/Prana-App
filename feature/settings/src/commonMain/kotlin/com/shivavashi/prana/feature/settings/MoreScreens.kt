@@ -50,6 +50,8 @@ import com.shivavashi.prana.feature.settings.generated.resources.licences_intro
 import com.shivavashi.prana.feature.settings.generated.resources.more_about
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup
 import com.shivavashi.prana.feature.settings.generated.resources.more_backup_sub
+import com.shivavashi.prana.feature.settings.generated.resources.more_cleanup
+import com.shivavashi.prana.feature.settings.generated.resources.more_cleanup_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_crash
 import com.shivavashi.prana.feature.settings.generated.resources.more_crash_sub
 import com.shivavashi.prana.feature.settings.generated.resources.more_feedback
@@ -79,11 +81,11 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Where each More row leads. */
-enum class MoreDestination { CrashReport, Settings, Shortcuts, Reminder, Backup, Privacy, About, Licenses }
+enum class MoreDestination { CrashReport, Settings, Shortcuts, Reminder, Backup, Cleanup, Privacy, About, Licenses }
 
 /**
- * The "More" page: feedback, updates, share, settings, shortcuts, reminders, backup, privacy, about, licences. The
- * crash report's row is there only while there is one.
+ * The "More" page: feedback, updates, share, settings, shortcuts, reminders, backup, clean-up, privacy, about,
+ * licences. The crash report's row is there only while there is one.
  */
 @Composable
 fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashReport: Boolean = false) {
@@ -154,7 +156,7 @@ fun MoreScreen(onBack: () -> Unit, onOpen: (MoreDestination) -> Unit, hasCrashRe
     }
 }
 
-private fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () -> Unit = {
+fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () -> Unit = {
     MoreRow(
         PageIcons.CrashReport,
         stringResource(Res.string.more_crash),
@@ -165,7 +167,7 @@ private fun crashReportRow(onOpen: (MoreDestination) -> Unit): @Composable () ->
 
 /** Settings, and what the user has set up or saved. */
 @Composable
-private fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
+fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
     {
         MoreRow(
             PageIcons.Settings,
@@ -198,10 +200,18 @@ private fun OwnThings(onOpen: (MoreDestination) -> Unit) = RowGroup(
             MoreTags.BACKUP,
         ) { onOpen(MoreDestination.Backup) }
     },
+    {
+        MoreRow(
+            PageIcons.Cleanup,
+            stringResource(Res.string.more_cleanup),
+            stringResource(Res.string.more_cleanup_sub),
+            MoreTags.CLEANUP,
+        ) { onOpen(MoreDestination.Cleanup) }
+    },
 )
 
 @Composable
-private fun AboutTheApp(version: String, onOpen: (MoreDestination) -> Unit) = RowGroup(
+fun AboutTheApp(version: String, onOpen: (MoreDestination) -> Unit) = RowGroup(
     {
         MoreRow(
             PageIcons.Privacy,
@@ -373,7 +383,7 @@ internal fun MoreRow(
 }
 
 @Composable
-private fun Section(title: String, body: String) {
+fun Section(title: String, body: String) {
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
@@ -387,6 +397,7 @@ object MoreTags {
     const val CRASH_REPORT = "more_crash_report"
     const val PRIVACY = "more_privacy"
     const val BACKUP = "more_backup"
+    const val CLEANUP = "more_cleanup"
     const val SETTINGS = "more_settings"
     const val SHORTCUTS = "more_shortcuts"
     const val SHORTCUTS_SWITCH = "settings_shortcuts"

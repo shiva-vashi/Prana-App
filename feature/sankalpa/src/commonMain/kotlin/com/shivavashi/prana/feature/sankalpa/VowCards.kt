@@ -43,6 +43,8 @@ import com.shivavashi.prana.feature.sankalpa.generated.resources.Res
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_completed
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_dates
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_done_on
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_earlier
+import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_edit
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_end
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_ended
 import com.shivavashi.prana.feature.sankalpa.generated.resources.vow_finished
@@ -61,7 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The name of a vow, [status] beside it and [below] under it. Tapping them opens or closes [content]. */
 @Composable
-private fun VowCard(
+fun VowCard(
     vow: Vow,
     status: String,
     isOpenAtFirst: Boolean = false,
@@ -112,7 +114,12 @@ private fun VowCard(
 
 /** One row with how far the vow is. The open card has the terms and the result so far; ticking is in Today. */
 @Composable
-internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: (SankalpaIntent) -> Unit) {
+internal fun ActiveVowCard(
+    active: ActiveVow,
+    isOpenAtFirst: Boolean,
+    onIntent: (SankalpaIntent) -> Unit,
+    onEdit: () -> Unit,
+) {
     val (vow, progress, today) = active
     val lastDay = stringResource(Res.string.vow_last_day, formatDay(progress.lastDay))
     val isOnce = vow.rhythm is VowRhythm.Once && vow.target == null
@@ -147,15 +154,32 @@ internal fun ActiveVowCard(active: ActiveVow, isOpenAtFirst: Boolean, onIntent: 
                 )
             }
         }
+        EarlierResult(vow)
         SmallHint(lastDay)
         HorizontalDivider()
-        EndButton(active, onIntent)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            EditButton(vow, onEdit)
+            EndButton(active, onIntent)
+        }
     }
+}
+
+@Composable
+fun EditButton(vow: Vow, onEdit: () -> Unit) = PrimaryButton(
+    onClick = onEdit,
+    modifier = Modifier.testTag(SankalpaTags.EDIT_PREFIX + vow.id),
+) { Text(stringResource(Res.string.vow_edit)) }
+
+/** What was kept and missed before an edit began the vow again. */
+@Composable
+fun EarlierResult(vow: Vow) {
+    val (kept, missed) = vow.past.earlierKept to vow.past.earlierMissed
+    if (kept + missed > 0) SmallHint(stringResource(Res.string.vow_earlier, kept.toString(), missed.toString()))
 }
 
 /** Before its first day there is nothing to end, so it is removed. */
 @Composable
-private fun EndButton(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit) {
+fun EndButton(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit) {
     val (vow, _, today) = active
     if (vow.hasStarted(today)) {
         RedButton(
@@ -202,6 +226,7 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
         Text(termsText(vow))
         if (vow.target == null) vow.actions.forEach { Text("• $it") } else Text("• ${targetText(vow)}")
         if (vow.rhythm !is VowRhythm.Once) SmallHint(resultText(vow.restartOnMiss, vow.keptTurns, vow.missedTurns))
+        EarlierResult(vow)
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (isCompleted) ShareButton(vow)
@@ -211,7 +236,7 @@ internal fun ClosedVowCard(vow: Vow, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun ShareButton(vow: Vow) {
+fun ShareButton(vow: Vow) {
     val share = rememberShareText()
     val text = shareText(vow)
     PrimaryButton(onClick = { share(text) }, modifier = Modifier.testTag(SankalpaTags.SHARE_PREFIX + vow.id)) {
@@ -220,7 +245,7 @@ private fun ShareButton(vow: Vow) {
 }
 
 @Composable
-private fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
+fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
     stringResource(Res.string.vow_remove),
     onClick = onRemove,
     modifier = Modifier.testTag(SankalpaTags.REMOVE_PREFIX + vow.id),
@@ -228,7 +253,7 @@ private fun RemoveButton(vow: Vow, onRemove: () -> Unit) = RedButton(
 )
 
 @Composable
-private fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, hasBin: Boolean = false) {
+fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, hasBin: Boolean = false) {
     TextButton(
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -242,7 +267,7 @@ private fun RedButton(label: String, onClick: () -> Unit, modifier: Modifier = M
 
 /** Days kept, with days missed or, if a miss restarts the vow, how often it did. */
 @Composable
-private fun resultText(restartOnMiss: Boolean, kept: Int, missed: Int): String = if (restartOnMiss) {
+fun resultText(restartOnMiss: Boolean, kept: Int, missed: Int): String = if (restartOnMiss) {
     stringResource(Res.string.vow_restarts, missed.toString())
 } else {
     stringResource(Res.string.vow_kept_missed, kept.toString(), missed.toString())

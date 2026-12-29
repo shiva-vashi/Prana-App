@@ -1,22 +1,23 @@
 package com.shivavashi.prana.data.repository
 
 import com.shivavashi.prana.common.error.Outcome
+import com.shivavashi.prana.database.DailyCountEntity
 import com.shivavashi.prana.database.JapaOfDays
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.database.SankalpaActionEntity
 import com.shivavashi.prana.database.SankalpaAmountEntity
 import com.shivavashi.prana.database.SankalpaEntity
+import com.shivavashi.prana.database.SankalpaQueries
 import com.shivavashi.prana.database.SankalpaTickEntity
 import com.shivavashi.prana.domain.repository.VowsRepository
 import com.shivavashi.prana.model.Vow
+import com.shivavashi.prana.model.VowPast
 import com.shivavashi.prana.model.VowStatus
 import com.shivavashi.prana.model.VowTurn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -28,19 +29,19 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     private val vows = database.sankalpaQueries
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeVows(): Flow<List<Vow>> = storage.guarded(
-        combine(
-            storage.observeList(vows.selectVows()) { it },
-            storage.observeList(vows.selectActions()) { it },
-            storage.observeList(vows.selectTicks()) { it },
-            storage.observeList(vows.selectAmounts()) { it },
-            ::VowRows,
-        ).flatMapLatest { rows ->
-            // Every tap of a counter changes the japa, so it is read only for a vow that counts it.
-            val firstDay = rows.firstJapaDay ?: return@flatMapLatest flowOf(rows.toVows(emptyList()))
-            storage.observeList(vows.japaOfDays(firstDay)) { it }.map(rows::toVows)
-        }.distinctUntilChanged(),
-    )
+    override fun observeVows(): Flow<List<Vow>> = storage.observeList(vows.selectVows()) { it }
+        .map { it.firstJapaDay }
+        .distinctUntilChanged()
+        .flatMapLatest { firstJapaDay ->
+            val tables = listOf(vows.selectVows(), vows.selectActions(), vows.selectTicks(), vows.selectAmounts())
+            // Every tap of a counter changes the japa, so it is followed only for a vow that counts it.
+            storage.observeAll(tables + listOfNotNull(firstJapaDay?.let(vows::japaOfDays))) { vows.readVows() }
+        }
+        .distinctUntilChanged()
+
+    override suspend fun japaSince(firstDay: LocalDate): Outcome<Map<LocalDate, Long>> = storage.catching {
+        vows.japaOfDays(firstDay.toString()).executeAsList().byDay()
+    }
 
     override suspend fun create(vow: Vow): Outcome<Long> = storage.catching {
         vows.transactionWithResult {
@@ -91,43 +92,74 @@ class VowsRepositoryImpl(private val database: PranaDatabase, private val storag
     }
 
     override suspend fun delete(id: Long): Outcome<Unit> = storage.catching {
-        vows.transaction { deleteRows(id) }
+        vows.transaction { vows.deleteWhole(id) }
+    }
+
+    override suspend fun update(vow: Vow): Outcome<Unit> = storage.catching {
+        vows.transaction { if (vows.isActive(vow.id).executeAsOne()) replaceRows(vow) }
     }
 
     override suspend fun restore(vow: Vow): Outcome<Unit> = storage.catching {
-        vows.transaction {
-            // A closed vow still has its rows.
-            deleteRows(vow.id)
-            vows.restoreVow(vow.toEntity())
-            vow.actionEntities().forEach(vows::insertAction)
-            vow.tickEntities().forEach(vows::restoreTick)
-            vow.amountEntities().forEach(vows::restoreAmount)
-        }
+        // A closed vow still has its rows.
+        vows.transaction { replaceRows(vow) }
     }
 
-    private fun deleteRows(id: Long) {
-        vows.deleteVow(id)
-        vows.deleteActionsOfVow(id)
-        vows.deleteTicksOfVow(id)
-        vows.deleteAmountsOfVow(id)
+    fun replaceRows(vow: Vow) {
+        vows.deleteWhole(vow.id)
+        vows.insertWhole(vow)
     }
 }
 
+// A vow has rows in four tables. Those who write or erase whole vows do it with these three, in a transaction of their
+// own, so that a new table has one place to be added.
+
+/** Saves [vow] with its id and everything it has. There must be nothing of it yet. */
+internal fun SankalpaQueries.insertWhole(vow: Vow) {
+    restoreVow(vow.toEntity())
+    vow.actionEntities().forEach(::insertAction)
+    vow.tickEntities().forEach(::restoreTick)
+    vow.amountEntities().forEach(::restoreAmount)
+}
+
+internal fun SankalpaQueries.deleteWhole(id: Long) {
+    deleteVow(id)
+    deleteActionsOfVow(id)
+    deleteTicksOfVow(id)
+    deleteAmountsOfVow(id)
+}
+
+internal fun SankalpaQueries.deleteAllWhole() {
+    deleteAllVows()
+    deleteAllActions()
+    deleteAllTicks()
+    deleteAllAmounts()
+}
+
+/** All vows, read in one transaction, so that a change is never seen half made. */
+internal fun SankalpaQueries.readVows(): List<Vow> = transactionWithResult {
+    val rows = selectVows().executeAsList()
+    VowRows(
+        rows,
+        selectActions().executeAsList(),
+        selectTicks().executeAsList(),
+        selectAmounts().executeAsList(),
+    ).toVows(rows.firstJapaDay?.let { japaOfDays(it).executeAsList() }.orEmpty())
+}
+
+/** The first day whose japa an active vow counts, or null if none counts any. */
+private val List<SankalpaEntity>.firstJapaDay: String?
+    get() = filter { it.countsJapa != 0L && it.vowStatus == VowStatus.ACTIVE }.minOfOrNull { it.startDay }
+
 /** The rows of the four tables. */
-internal class VowRows(
+private class VowRows(
     private val rows: List<SankalpaEntity>,
     private val actions: List<SankalpaActionEntity>,
     private val ticks: List<SankalpaTickEntity>,
     private val amounts: List<SankalpaAmountEntity>,
 ) {
-    /** The first day whose japa an active vow counts, or null if none counts any. */
-    val firstJapaDay: String?
-        get() = rows.filter { it.countsJapa != 0L && it.vowStatus == VowStatus.ACTIVE }.minOfOrNull { it.startDay }
-
     /**
-     * Puts the rows together, with the [japa] of each day since [firstJapaDay] for the active vows that count it. While
-     * a new vow is being written its row can be here before its actions; it is left out until they are, because a vow
-     * without actions would count as kept every day.
+     * Puts the rows together, with the [japa] of each day since [firstJapaDay] for the active vows that count it. A row
+     * without actions is left out, because such a vow would count as kept every day.
      */
     fun toVows(japa: List<JapaOfDays>): List<Vow> {
         val actionsOf = actions.groupBy({ it.vowId }, { it.title })
@@ -152,12 +184,26 @@ internal class VowRows(
                     .mapValues { (_, positions) -> positions.toSet() },
                 rhythm = rhythm,
                 amounts = amountsOf[row.id].orEmpty().associate { LocalDate.parse(it.day) to it.amount.toInt() },
+                past = row.past(),
             ).withJapa(japa)
         }
     }
 }
 
-private fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
+fun SankalpaEntity.past() = VowPast(
+    marks = marksOf(pastMarks),
+    missedTurns = pastMissed.toInt(),
+    resumeDay = resumeDay?.let(LocalDate::parse),
+    earlierKept = earlierKept.toInt(),
+    earlierMissed = earlierMissed.toInt(),
+)
+
+/** Results as tables and files have them: 1 for a kept turn, 0 for a missed one. */
+internal fun List<Boolean>.toMarks(): String = joinToString("") { if (it) "1" else "0" }
+
+internal fun marksOf(text: String): List<Boolean> = text.map { it == '1' }
+
+fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
     name = enumOrNull<RhythmName>(rhythm) ?: RhythmName.DAILY,
     weekdays = weekdaysOf(weekdays),
     monthDay = monthDay?.toInt(),
@@ -166,12 +212,28 @@ private fun SankalpaEntity.rhythm(actions: List<String>) = RhythmColumns(
 ).toRhythm(actions)
 
 /** A closed vow has its japa in its amounts. */
-private fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
+fun Vow.withJapa(japa: List<JapaOfDays>): Vow {
     if (target?.countsJapa != true || status != VowStatus.ACTIVE) return this
     val days = VowTurn(startDay, startDay.plus(length - 1, DateTimeUnit.DAY))
     return copy(
-        japa = japa.associate { LocalDate.parse(it.day) to it.total }.filterKeys { it in days },
+        japa = japa.byDay().filterKeys { it in days },
     )
+}
+
+fun List<JapaOfDays>.byDay(): Map<LocalDate, Long> = associate { LocalDate.parse(it.day) to it.total }
+
+/**
+ * The japa that isn't in [daily] any more, because that is erased or came from an older backup, goes with the vow, so
+ * that its total stays the same.
+ */
+internal fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
+    if (japa.isEmpty()) return this
+    val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
+    val carried = (amounts.keys + japa.keys).associateWith { day ->
+        val stillThere = if (day in japa) saved[day] ?: 0L else 0L
+        ((amounts[day] ?: 0) + (japa[day] ?: 0L) - stillThere).toInt()
+    }
+    return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
 }
 
 /** Only an active vow has no closed day, and a backup insists on that, also for a status this version doesn't know. */
@@ -194,6 +256,11 @@ internal fun Vow.toEntity(columns: RhythmColumns = rhythm.toColumns()) = Sankalp
     monthDay = columns.monthDay?.toLong(),
     target = columns.target?.toLong(),
     countsJapa = columns.countsJapa.toLong(),
+    pastMarks = past.marks.toMarks(),
+    pastMissed = past.missedTurns.toLong(),
+    resumeDay = past.resumeDay?.toString(),
+    earlierKept = past.earlierKept.toLong(),
+    earlierMissed = past.earlierMissed.toLong(),
 )
 
 internal fun Vow.actionEntities() =

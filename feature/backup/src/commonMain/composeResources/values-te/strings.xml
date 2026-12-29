@@ -2,7 +2,7 @@
 <!-- The same names as in values/strings.xml, where the comments are. -->
 <resources>
     <string name="backup_title">బ్యాకప్, పునరుద్ధరణ</string>
-    <string name="backup_intro">బ్యాకప్ అంటే మీ లెక్కలు, సమూహాలు, రోజువారీ మొత్తాలు, సంకల్పాలు, మౌనాలు, సెట్టింగ్‌లు, హోమ్‌లోని షార్ట్‌కట్‌లు, మీ విడ్జెట్‌ల బటన్లు ఉన్న ఒక ఫైల్. దాన్ని సురక్షితమైన చోట ఉంచండి, యాప్‌ను మళ్లీ ఇన్‌స్టాల్ చేసినప్పుడు లేదా కొత్త ఫోన్‌లో పునరుద్ధరించండి. ఫైల్ ఎన్‌క్రిప్ట్ చేయబడదు. రిమైండర్లు ఇందులో ఉండవు.</string>
+    <string name="backup_intro">బ్యాకప్ అంటే మీ లెక్కలు, సమూహాలు, రోజువారీ మొత్తాలు, తొలగించిన లెక్కలు, సంకల్పాలు, మౌనాలు, సెట్టింగ్‌లు, హోమ్‌లోని షార్ట్‌కట్‌లు, మీ విడ్జెట్‌ల బటన్లు ఉన్న ఒక ఫైల్. దాన్ని సురక్షితమైన చోట ఉంచండి, యాప్‌ను మళ్లీ ఇన్‌స్టాల్ చేసినప్పుడు లేదా కొత్త ఫోన్‌లో పునరుద్ధరించండి. ఫైల్ ఎన్‌క్రిప్ట్ చేయబడదు. రిమైండర్లు ఇందులో ఉండవు.</string>
     <string name="backup_save">ఫైల్‌లోకి బ్యాకప్ చేయండి</string>
     <string name="backup_restore">ఫైల్ నుండి పునరుద్ధరించండి</string>
     <string name="backup_confirm_title">అన్నింటినీ మార్చేయాలా?</string>
@@ -25,4 +25,47 @@
     <string name="backup_invalid">అది ప్రాణ బ్యాకప్ కాదు, లేదా పాడైపోయింది. ఏదీ మారలేదు.</string>
     <string name="backup_newer">ఆ బ్యాకప్ ప్రాణ కొత్త వెర్షన్‌తో చేసినది. ముందు యాప్‌ను అప్‌డేట్ చేయండి. ఏదీ మారలేదు.</string>
     <string name="backup_no_picker">ఈ ఫోన్‌లో ఫైల్ ఎంచుకునే యాప్ కనబడలేదు.</string>
+
+    <string name="cleanup_title">డేటాను శుభ్రం చేయండి</string>
+    <string name="cleanup_intro">ఈ ఫోన్ నుండి తుడిచివేయాలనుకున్న వాటిని టిక్ చేయండి. అవి శాశ్వతంగా పోతాయి, కాబట్టి మళ్లీ కావాల్సి వస్తే ముందు బ్యాకప్ చేయండి.</string>
+    <string name="cleanup_back_up">ముందు బ్యాకప్ చేయండి</string>
+    <string name="cleanup_everything">అన్నీ</string>
+    <string name="cleanup_everything_sub">యాప్ కొత్తదానిలా మారుతుంది. మీరు సేవ్ చేసిన బ్యాకప్ ఫైల్‌లు, భాష, అనుమతులు ఉంటాయి.</string>
+    <string name="cleanup_counts">లెక్కలు, సమూహాలు</string>
+    <string name="cleanup_counts_sub">ఇవి తొలగించిన లెక్కలలోకి వెళ్లవు. వీటి జపం గణాంకాలలో ఉంటుంది.</string>
+    <string name="cleanup_deleted">తొలగించిన లెక్కలు</string>
+    <string name="cleanup_deleted_sub">వీటిని ఇక తిరిగి తెచ్చుకోలేరు. వీటి జపం గణాంకాలలో ఉంటుంది.</string>
+    <string name="cleanup_history">జప గణాంకాలు</string>
+    <string name="cleanup_history_sub">ప్రతి రోజు జపం. మీ లెక్కలు, కమలాల కొలను, నడుస్తున్న సంకల్పాల సంఖ్యలు అలాగే ఉంటాయి.</string>
+    <string name="cleanup_sankalpas">సంకల్పాలు</string>
+    <string name="cleanup_sankalpas_sub">నడుస్తున్నవి, గతంలోవి, కమలాల కొలనులోని దీపాలతో సహా. మీ జపం ఉంటుంది.</string>
+    <string name="cleanup_silence">మౌనం</string>
+    <string name="cleanup_silence_sub">అన్ని మౌనాలు, వాటి గమనికలు, ఇప్పుడు నడుస్తున్నది కూడా.</string>
+    <string name="cleanup_lotus">కమలాల కొలను</string>
+    <string name="cleanup_lotus_sub">దీని పువ్వులు మళ్లీ సున్నా నుండి మొదలవుతాయి. సంకల్పాలను కూడా టిక్ చేస్తే తప్ప దీపాలు ఉంటాయి.</string>
+    <string name="cleanup_reminders">రిమైండర్లు</string>
+    <string name="cleanup_reminders_sub">వాటి అలారాలతో సహా.</string>
+    <string name="cleanup_settings">సెట్టింగ్‌లు, షార్ట్‌కట్‌లు</string>
+    <string name="cleanup_settings_sub">హోమ్‌లోని షార్ట్‌కట్‌లు, మీ విడ్జెట్‌ల బటన్లు, శ్వాస కోసం మీ ఎంపికలు, క్రాష్ రిపోర్ట్‌తో సహా.</string>
+    <string name="cleanup_android">Android మీ ఫోన్‌ను బ్యాకప్ చేస్తుంటే, మీ Google ఖాతాలో పాత కాపీ ఉండవచ్చు. దాన్ని యాప్ తొలగించలేదు.</string>
+    <string name="cleanup_erase">తుడిచివేయండి…</string>
+    <string name="cleanup_confirm_title">శాశ్వతంగా తుడిచివేయాలా?</string>
+    <string name="cleanup_confirm_body">దీన్ని వెనక్కి తీసుకోలేరు.</string>
+    <string name="cleanup_confirm_erase">తుడిచివేయండి</string>
+    <string name="cleanup_erased">తుడిచివేశాం.</string>
+    <string name="cleanup_failed">తుడిచివేయలేకపోయాం. ఏదీ మారలేదు.</string>
+    <string name="cleanup_pond_japa">%1$s జపం</string>
+    <string name="cleanup_two">%1$s, %2$s</string>
+    <plurals name="cleanup_vow_count">
+        <item quantity="one">%1$d సంకల్పం</item>
+        <item quantity="other">%1$d సంకల్పాలు</item>
+    </plurals>
+    <plurals name="cleanup_silence_count">
+        <item quantity="one">%1$d మౌనం</item>
+        <item quantity="other">%1$d మౌనాలు</item>
+    </plurals>
+    <plurals name="cleanup_reminder_count">
+        <item quantity="one">%1$d రిమైండర్</item>
+        <item quantity="other">%1$d రిమైండర్లు</item>
+    </plurals>
 </resources>

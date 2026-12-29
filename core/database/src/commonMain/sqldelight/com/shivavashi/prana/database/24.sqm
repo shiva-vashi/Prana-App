@@ -1,0 +1,34 @@
+-- Migration v24 -> v25: deleted counts can be brought back.
+CREATE TABLE deletedCountEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL,
+    goal INTEGER,
+    startedAt INTEGER NOT NULL,
+    viewMode TEXT,
+    sound INTEGER,
+    haptics INTEGER,
+    completedAt INTEGER,
+    deletedAt INTEGER
+);
+
+-- Of a count deleted until now only the days are left: no name, and a number added up from them. It starts at noon of
+-- the first one, which is the same day in nearly every time zone.
+INSERT INTO deletedCountEntity(id, title, done, startedAt)
+SELECT countId, '', sum(amount), (CAST(strftime('%s', min(day)) AS INTEGER) + 43200) * 1000
+FROM dailyCountEntity
+WHERE countId NOT IN (SELECT id FROM japaCountEntity)
+GROUP BY countId
+HAVING sum(amount) > 0;
+
+-- Those with nothing to bring back: their days go to count 0 (see JapaCount.sq).
+INSERT INTO dailyCountEntity(countId, day, amount)
+SELECT 0, day, sum(amount)
+FROM dailyCountEntity
+WHERE countId NOT IN (SELECT id FROM japaCountEntity) AND countId NOT IN (SELECT id FROM deletedCountEntity)
+GROUP BY day;
+
+DELETE FROM dailyCountEntity
+WHERE countId <> 0
+    AND countId NOT IN (SELECT id FROM japaCountEntity)
+    AND countId NOT IN (SELECT id FROM deletedCountEntity);

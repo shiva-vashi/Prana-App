@@ -133,7 +133,7 @@ internal fun EyesClosedCounter(
 
 /** What the gestures do, shown dimly on entry and then gone. Screen readers skip it: they have the actions. */
 @Composable
-private fun GestureHint() {
+fun GestureHint() {
     var isVisible by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         delay(HINT_MS)
@@ -158,7 +158,7 @@ private fun GestureHint() {
  * put for [HOLD_MS] is a hold; one that moves too far for a tap, but not left
  * far enough for a swipe, does nothing rather than guess.
  */
-private suspend fun PointerInputScope.detectEyesClosedGestures(
+suspend fun PointerInputScope.detectEyesClosedGestures(
     onTap: () -> Unit,
     onSwipeLeft: () -> Unit,
     onHold: () -> Unit,
@@ -182,7 +182,7 @@ private suspend fun PointerInputScope.detectEyesClosedGestures(
     }
 }
 
-private sealed interface Movement {
+sealed interface Movement {
     data object Moving : Movement
 
     /** The system took the touch over, e.g. for its own back or home gesture. */
@@ -191,11 +191,7 @@ private sealed interface Movement {
 }
 
 /** Follows a finger until it lifts, its touch is taken over, or [isFar] says it has moved far enough. */
-private suspend fun AwaitPointerEventScope.awaitMove(
-    id: PointerId,
-    start: Offset,
-    isFar: (Offset) -> Boolean,
-): Movement {
+suspend fun AwaitPointerEventScope.awaitMove(id: PointerId, start: Offset, isFar: (Offset) -> Boolean): Movement {
     var movement: Movement? = null
     while (movement == null) {
         val change = awaitPointerEvent().changes.firstOrNull { it.id == id }

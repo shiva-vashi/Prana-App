@@ -49,7 +49,7 @@ class GroupViewModel(
     }
 
     /** Asked for on the page, so [state] is current. */
-    private fun addCount() {
+    fun addCount() {
         val current = state.value
         val group = current.progress ?: return
         page.write { counts.create(clock.now().toLocalDateTime(timeZone.current()), current.counts, group) }

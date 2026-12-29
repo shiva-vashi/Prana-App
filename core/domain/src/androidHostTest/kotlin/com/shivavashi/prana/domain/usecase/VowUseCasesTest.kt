@@ -20,9 +20,7 @@ class VowUseCasesTest {
     private val vows = FakeVowsRepository()
     private val start = LocalDate(2026, 12, 1)
     private var today = start
-    private val observe = ObserveVowsUseCase(vows)
-    private val settle = SettleVowsUseCase(observe, vows) { today }
-    private val setDone = SetVowActionDoneUseCase(vows) { today }
+    private val useCases = VowUseCases(vows) { today }
     private val vow = Vow(0, "Morning", "", listOf("Lamp"), length = 21, startDay = start, false)
 
     private fun day(number: Int) = start.plus(number - 1, DateTimeUnit.DAY)
@@ -35,11 +33,11 @@ class VowUseCasesTest {
         ),
     )
 
-    private suspend fun saved() = observe().first().single()
+    private suspend fun saved() = useCases.observe().first().single()
 
     @Test
     fun create_trimsTheTextsAndLeavesOutEmptyActions() = runTest {
-        CreateVowUseCase(vows)(
+        useCases.create(
             vow.copy(name = " Morning ", intention = "  For peace \n", actions = listOf(" Lamp ", "", "  ", "Shloka")),
         )
         assertEquals(listOf("Morning", "For peace"), listOf(saved().name, saved().intention))
@@ -50,10 +48,10 @@ class VowUseCasesTest {
     fun setDone_ticksAndUnticksTodayAndYesterday() = runTest {
         createKeptOn(IntRange.EMPTY)
         today = day(3)
-        setDone(saved(), day(3), position = 0, isDone = true)
-        setDone(saved(), day(2), position = 0, isDone = true)
+        useCases.setActionDone(saved(), day(3), position = 0, isDone = true)
+        useCases.setActionDone(saved(), day(2), position = 0, isDone = true)
         assertEquals(mapOf(day(3) to setOf(0), day(2) to setOf(0)), saved().done)
-        setDone(saved(), day(3), position = 0, isDone = false)
+        useCases.setActionDone(saved(), day(3), position = 0, isDone = false)
         assertEquals(mapOf(day(2) to setOf(0)), saved().done)
     }
 
@@ -62,7 +60,7 @@ class VowUseCasesTest {
         createKeptOn(IntRange.EMPTY)
         today = day(3)
         listOf(day(1) to 0, day(4) to 0, day(3) to 1, day(3) to -1).forEach { (day, position) ->
-            assertEquals(Outcome.Success(Unit), setDone(saved(), day, position, isDone = true))
+            assertEquals(Outcome.Success(Unit), useCases.setActionDone(saved(), day, position, isDone = true))
         }
         assertEquals(emptyMap(), saved().done)
     }
@@ -71,7 +69,7 @@ class VowUseCasesTest {
     fun end_leavesAVowThatHasNotStartedAlone() = runTest {
         vows.create(vow)
         today = day(0)
-        assertEquals(Outcome.Success(Unit), EndVowUseCase(vows) { today }(saved()))
+        assertEquals(Outcome.Success(Unit), useCases.end(saved()))
         assertEquals(listOf(VowStatus.ACTIVE, null), listOf(saved().status, saved().closedDay))
     }
 
@@ -82,36 +80,35 @@ class VowUseCasesTest {
     fun setDone_unticksAnyDayOfTheMonth() = runTest {
         vows.create(monthly)
         today = day(3)
-        setDone(saved(), day(3), position = 0, isDone = true)
+        useCases.setActionDone(saved(), day(3), position = 0, isDone = true)
         assertEquals(setOf(day(3)), saved().done.keys)
         today = day(20)
-        setDone(saved(), day(20), position = 0, isDone = false)
+        useCases.setActionDone(saved(), day(20), position = 0, isDone = false)
         assertEquals(emptyMap(), saved().done)
         // Not ahead of time.
-        setDone(saved(), day(25), position = 0, isDone = true)
+        useCases.setActionDone(saved(), day(25), position = 0, isDone = true)
         assertEquals(emptyMap(), saved().done)
     }
 
     @Test
     fun setAmount_changesOnlyOpenDaysOfANumberTheUserCounts() = runTest {
-        val setAmount = SetVowAmountUseCase(vows) { today }
         vows.create(reading)
-        setAmount(saved(), day(1), 40)
-        setAmount(saved(), day(2), 40)
+        useCases.setAmount(saved(), day(1), 40)
+        useCases.setAmount(saved(), day(2), 40)
         assertEquals(mapOf(day(1) to 40), saved().amounts)
-        setAmount(saved(), day(1), -5)
+        useCases.setAmount(saved(), day(1), -5)
         assertEquals(emptyMap(), saved().amounts)
 
         // It has no actions to tick.
-        setDone(saved(), day(1), position = 0, isDone = true)
+        useCases.setActionDone(saved(), day(1), position = 0, isDone = true)
         assertEquals(emptyMap(), saved().done)
 
         today = day(23)
-        setAmount(saved(), day(21), 40)
+        useCases.setAmount(saved(), day(21), 40)
         assertEquals(emptyMap(), saved().amounts)
         vows.vows.value = listOf(reading.copy(id = 1, rhythm = VowRhythm.Once(VowTarget(100, unit = null))))
         today = day(1)
-        setAmount(saved(), day(1), 40)
+        useCases.setAmount(saved(), day(1), 40)
         assertEquals(emptyMap(), saved().amounts)
     }
 
@@ -125,7 +122,7 @@ class VowUseCasesTest {
             ),
         )
         today = day(5)
-        settle()
+        useCases.settle()
         assertEquals(listOf(VowStatus.COMPLETED, day(3)), listOf(saved().status, saved().closedDay))
         assertEquals(mapOf(day(1) to 60, day(3) to 45, day(4) to 9), saved().amounts)
         assertEquals(emptyMap(), saved().japa)
@@ -135,10 +132,10 @@ class VowUseCasesTest {
     fun settle_endsWhatWasNotDoneByItsDate_oneDayLater() = runTest {
         vows.create(vow.copy(rhythm = VowRhythm.Once()))
         today = day(22)
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.ACTIVE, saved().status)
         today = day(23)
-        settle()
+        useCases.settle()
         assertEquals(listOf(VowStatus.ENDED, day(21)), listOf(saved().status, saved().closedDay))
     }
 
@@ -146,7 +143,7 @@ class VowUseCasesTest {
     fun settle_leavesUnfinishedVowsOpen() = runTest {
         createKeptOn(1..20)
         today = day(21)
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.ACTIVE, saved().status)
     }
 
@@ -154,14 +151,14 @@ class VowUseCasesTest {
     fun settle_completesAFinishedVowAndItNeverChangesAgain() = runTest {
         createKeptOn(2..21)
         today = day(21)
-        settle()
+        useCases.settle()
         val done = saved()
         assertEquals(VowStatus.COMPLETED, done.status)
         assertEquals(listOf(20, 1), listOf(done.keptTurns, done.missedTurns))
         assertEquals(day(21), done.closedDay)
 
-        setDone(done, day(21), position = 0, isDone = false)
-        settle()
+        useCases.setActionDone(done, day(21), position = 0, isDone = false)
+        useCases.settle()
         assertEquals(done, saved())
     }
 
@@ -169,10 +166,10 @@ class VowUseCasesTest {
     fun settle_waitsADayForAMissedLastDay() = runTest {
         createKeptOn(1..20)
         today = day(22)
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.ACTIVE, saved().status)
         today = day(23)
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.COMPLETED, saved().status)
         assertEquals(day(21), saved().closedDay)
     }
@@ -181,7 +178,7 @@ class VowUseCasesTest {
     fun settle_longAfterTheEndUsesTheLastDay() = runTest {
         createKeptOn(1..21)
         today = day(100)
-        settle()
+        useCases.settle()
         assertEquals(day(21), saved().closedDay)
     }
 
@@ -189,7 +186,7 @@ class VowUseCasesTest {
     fun settle_aVowNeverKeptIsNotCompleted() = runTest {
         createKeptOn(IntRange.EMPTY)
         today = day(23)
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.ENDED, saved().status)
         assertEquals(21, saved().missedTurns)
     }
@@ -199,10 +196,10 @@ class VowUseCasesTest {
         createKeptOn(1..21)
         today = day(21)
         vows.failWrites = true
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.ACTIVE, saved().status)
         vows.failWrites = false
-        settle()
+        useCases.settle()
         assertEquals(VowStatus.COMPLETED, saved().status)
     }
 
@@ -210,7 +207,7 @@ class VowUseCasesTest {
     fun end_storesTheResultSoFar() = runTest {
         createKeptOn(1..3)
         today = day(5)
-        EndVowUseCase(vows) { today }(saved())
+        useCases.end(saved())
         assertEquals(VowStatus.ENDED, saved().status)
         assertEquals(day(5), saved().closedDay)
         assertEquals(listOf(3, 1), listOf(saved().keptTurns, saved().missedTurns))
@@ -221,8 +218,8 @@ class VowUseCasesTest {
         createKeptOn(1..3)
         today = day(5)
         val before = saved()
-        EndVowUseCase(vows) { today }(before)
-        assertEquals(Outcome.Success(Unit), RestoreVowUseCase(vows)(before))
+        useCases.end(before)
+        assertEquals(Outcome.Success(Unit), useCases.restore(before))
         assertEquals(before, saved())
     }
 
@@ -230,9 +227,9 @@ class VowUseCasesTest {
     fun failures_areReported() = runTest {
         createKeptOn(IntRange.EMPTY)
         vows.failWrites = true
-        assertIs<Outcome.Failure>(CreateVowUseCase(vows)(vow))
-        assertIs<Outcome.Failure>(setDone(saved(), start, position = 0, isDone = true))
-        assertIs<Outcome.Failure>(DeleteVowUseCase(vows)(1))
-        assertIs<Outcome.Failure>(RestoreVowUseCase(vows)(saved()))
+        assertIs<Outcome.Failure>(useCases.create(vow))
+        assertIs<Outcome.Failure>(useCases.setActionDone(saved(), start, position = 0, isDone = true))
+        assertIs<Outcome.Failure>(useCases.delete(1))
+        assertIs<Outcome.Failure>(useCases.restore(saved()))
     }
 }

@@ -130,7 +130,7 @@ fun PondScreen(
 
 /** Where the user is looking, and at which flowers. */
 @Stable
-internal class PondView(private val scope: CoroutineScope, private val isStill: Boolean, camera: PondCamera) {
+class PondView(private val scope: CoroutineScope, private val isStill: Boolean, camera: PondCamera) {
     var camera by mutableStateOf(camera)
         private set
 
@@ -141,7 +141,14 @@ internal class PondView(private val scope: CoroutineScope, private val isStill: 
     val isClose by derivedStateOf { this.camera.zoom > 1f }
 
     var size by mutableStateOf(Size.Zero)
+        private set
     private var glide: Job? = null
+
+    /** The pond got another size, such as on a turned phone, which can show what is past its edge. */
+    fun resize(view: Size) {
+        size = view
+        if (!view.isEmpty()) camera = camera.within(view)
+    }
 
     fun move(centroid: Offset, pan: Offset, spread: Float) {
         glide?.cancel()
@@ -154,7 +161,7 @@ internal class PondView(private val scope: CoroutineScope, private val isStill: 
 
     fun showAll() = glideTo(PondCamera())
 
-    private fun glideTo(goal: PondCamera) {
+    fun glideTo(goal: PondCamera) {
         glide?.cancel()
         if (isStill) {
             camera = goal
@@ -163,14 +170,14 @@ internal class PondView(private val scope: CoroutineScope, private val isStill: 
         val start = camera
         glide = scope.launch {
             animate(0f, 1f, animationSpec = tween(GLIDE_MS, easing = FastOutSlowInEasing)) { share, _ ->
-                camera = start.towards(goal, share)
+                camera = start.towards(goal, share).within(size)
             }
         }
     }
 }
 
 @Composable
-private fun rememberPondView(): PondView {
+fun rememberPondView(): PondView {
     val scope = rememberCoroutineScope()
     val isStill = rememberReduceMotion()
     return rememberSaveable(
@@ -188,7 +195,7 @@ private fun rememberPondView(): PondView {
 
 /** Draws the pond, first growing it from what it showed last time. A tap ends that early. */
 @Composable
-private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
+fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
     val growth = lotus.growth
     // Kept while this total is shown, because `seen` changes as soon as it has been.
     val from = remember(growth.japa) { LotusGrowth(lotus.seen ?: growth.japa) }
@@ -222,7 +229,7 @@ private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
-                .onSizeChanged { view.size = it.toSize() }
+                .onSizeChanged { view.resize(it.toSize()) }
                 .pointerInput(view) {
                     detectTransformGestures { centroid, pan, spread, _ -> view.move(centroid, pan, spread) }
                 }
@@ -261,12 +268,12 @@ private fun GrowingPond(lotus: Lotus, view: PondView, onSeen: (Long) -> Unit) {
 
 /** How much of each colour is shown, 0..1: all of them, or [only] one. */
 @Composable
-private fun rememberShown(only: PondSection?, isStill: Boolean): List<State<Float>> = PondSection.entries.map {
+fun rememberShown(only: PondSection?, isStill: Boolean): List<State<Float>> = PondSection.entries.map {
     animateFloatAsState(if (only == null || only == it) 1f else 0f, if (isStill) snap() else tween(FILTER_MS))
 }
 
 @Composable
-private fun ClearedMessage(section: PondSection, modifier: Modifier) {
+fun ClearedMessage(section: PondSection, modifier: Modifier) {
     val next = PondSection.entries[section.ordinal + 1]
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -286,7 +293,7 @@ private fun ClearedMessage(section: PondSection, modifier: Modifier) {
 
 /** The ways back to all flowers and to all of the pond. */
 @Composable
-private fun WayBack(view: PondView, modifier: Modifier) {
+fun WayBack(view: PondView, modifier: Modifier) {
     Row(modifier, Arrangement.spacedBy(8.dp)) {
         if (view.only != null) PondButton(stringResource(Res.string.pond_all)) { view.only = null }
         if (view.isClose) PondButton(stringResource(Res.string.pond_whole), view::showAll)
@@ -294,7 +301,7 @@ private fun WayBack(view: PondView, modifier: Modifier) {
 }
 
 @Composable
-private fun PondButton(text: String, onClick: () -> Unit) = Button(
+fun PondButton(text: String, onClick: () -> Unit) = Button(
     onClick = onClick,
     colors = ButtonDefaults.buttonColors(
         containerColor = MaterialTheme.colorScheme.surface.copy(alpha = BUTTON_ALPHA),

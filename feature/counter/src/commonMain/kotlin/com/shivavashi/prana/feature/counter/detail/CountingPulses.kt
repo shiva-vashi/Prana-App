@@ -53,7 +53,7 @@ private class TargetPulse {
 
 /** Calls [pulse] the moment the goal is first crossed on this screen. */
 @Composable
-private fun GoalReachedPulse(count: Count, pulse: () -> Unit) {
+fun GoalReachedPulse(count: Count, pulse: () -> Unit) {
     var previous by remember(count.id) { mutableStateOf<Boolean?>(null) }
     val reached = count.isGoalReached
     LaunchedEffect(reached) {
@@ -64,7 +64,7 @@ private fun GoalReachedPulse(count: Count, pulse: () -> Unit) {
 
 /** Calls [pulse] when any of this count's groups becomes completed while counting. */
 @Composable
-private fun GroupsCompletedPulse(groups: List<GroupProgress>, pulse: (GroupProgress) -> Unit) {
+fun GroupsCompletedPulse(groups: List<GroupProgress>, pulse: (GroupProgress) -> Unit) {
     val completed = groups.filter { it.isCompleted }.map { it.group.id }.toSet()
     var previous by remember { mutableStateOf<Set<Long>?>(null) }
     LaunchedEffect(completed) {
@@ -76,7 +76,7 @@ private fun GroupsCompletedPulse(groups: List<GroupProgress>, pulse: (GroupProgr
 
 /** Calls [pulse] each time [pulses] grows. */
 @Composable
-private fun PulseOnGrowth(pulses: Int, pulse: () -> Unit) {
+fun PulseOnGrowth(pulses: Int, pulse: () -> Unit) {
     var previous by remember { mutableIntStateOf(pulses) }
     LaunchedEffect(pulses) {
         if (pulses > previous) pulse()

@@ -94,7 +94,7 @@ internal fun lightAt(seconds: Float, pictures: Int): LightMoment {
     return LightMoment(picture % pictures, (picture + 1) % pictures, at - picture)
 }
 
-private inline fun drawEverywhere(draw: (Offset, Size) -> Unit) =
+inline fun drawEverywhere(draw: (Offset, Size) -> Unit) =
     draw(Offset(-ENDLESS, -ENDLESS), Size(2 * ENDLESS, 2 * ENDLESS))
 
 /** The turquoise water between the stones and the fish, so that these and the flowers stand out. */
@@ -108,4 +108,5 @@ private const val MESH = 75f
 private const val MOST_MESHES = 48
 
 /** Far past the pond's edges. */
-private const val ENDLESS = 20_000f
+@PublishedApi
+internal const val ENDLESS = 20_000f

@@ -42,7 +42,8 @@ MADE FOR PRACTICE
 • Malas of 108 counted for you, with a stronger vibration as each one completes
 • The screen stays on while you count
 • Fits phones, tablets and foldables, upright or sideways
-• Sankalpa: choose what to do every day and tick it off, for 21, 40, 108 or your own number of days, and see the days you kept
+• Sankalpa: choose what to do every day, week or month, or by a date, and tick it off. Keep a daily one for 21, 40, 108 or your own number of days, and see the days you kept
+• A sankalpa can also be a number to reach by a date, such as 700 verses: see how much is left and how much that is a day
 • Home shows today's japa and malas, and what is left of your sankalpas
 • Shortcuts on Home to the counts, groups and pages you use most
 • A home screen widget that opens the parts you choose, and your shortcuts from Home

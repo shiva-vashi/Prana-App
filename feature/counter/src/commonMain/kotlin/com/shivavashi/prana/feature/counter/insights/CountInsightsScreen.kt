@@ -42,6 +42,7 @@ import com.shivavashi.prana.feature.counter.generated.resources.insights_since
 import com.shivavashi.prana.feature.counter.generated.resources.insights_to_go
 import com.shivavashi.prana.feature.counter.generated.resources.insights_total
 import com.shivavashi.prana.model.Count
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A count's insights: total, streaks, best day and japa per day. */
@@ -68,7 +69,7 @@ fun CountInsightsScreen(state: CountInsightsState, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Total(count: Count) {
+fun Total(count: Count) {
     ChartCard(stringResource(Res.string.insights_total)) {
         val goal = count.goal
         Text(
@@ -94,8 +95,9 @@ private fun Total(count: Count) {
     }
 }
 
+/** [since] says from when there is a history, with the day as %1$s. */
 @Composable
-private fun Stats(stats: CountStats) {
+fun Stats(stats: CountStats, since: StringResource = Res.string.insights_since) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatRow(stringResource(Res.string.insights_japa_today), formatCount(stats.today))
@@ -108,7 +110,7 @@ private fun Stats(stats: CountStats) {
                 )
             }
             StatRow(stringResource(Res.string.insights_day_average), formatCount(stats.activeAverage))
-            stats.since?.let { InsightsHint(stringResource(Res.string.insights_since, formatDay(it))) }
+            stats.since?.let { InsightsHint(stringResource(since, formatDay(it))) }
         }
     }
 }

@@ -108,18 +108,18 @@ internal fun NumberDetails(active: ActiveVow, onIntent: (SankalpaIntent) -> Unit
 private val ActiveVow.left: Long get() = ((vow.target?.amount ?: 0) - vow.total).coerceAtLeast(0)
 
 /** How much of it a day, or null when there is nothing left or it isn't running. */
-private fun ActiveVow.pace(): Long? {
+fun ActiveVow.pace(): Long? {
     val days = today.daysUntil(progress.lastDay) + 1
     return if (left > 0 && days > 0 && vow.hasStarted(today)) perDay(left, days) else null
 }
 
 /** Today and yesterday, as far as they belong to the vow. */
-private fun ActiveVow.openDays(): List<LocalDate> =
+fun ActiveVow.openDays(): List<LocalDate> =
     listOf(today, today.minus(1, DateTimeUnit.DAY)).filter { day -> progress.openTurns.any { day in it } }
 
 /** Adds to today, or to the last day if that was yesterday. */
 @Composable
-private fun AddButton(active: ActiveVow, label: String, onIntent: (SankalpaIntent) -> Unit) {
+fun AddButton(active: ActiveVow, label: String, onIntent: (SankalpaIntent) -> Unit) {
     val (vow) = active
     val day = active.openDays().firstOrNull() ?: return
     var isAdding by rememberSaveable { mutableStateOf(false) }
@@ -150,7 +150,7 @@ private fun AddButton(active: ActiveVow, label: String, onIntent: (SankalpaInten
 
 /** What was added on [day]. Tapping it corrects that. */
 @Composable
-private fun AmountRow(vow: Vow, day: LocalDate, label: String, onIntent: (SankalpaIntent) -> Unit) {
+fun AmountRow(vow: Vow, day: LocalDate, label: String, onIntent: (SankalpaIntent) -> Unit) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     val amount = vow.amounts[day] ?: 0
     Row(
@@ -183,7 +183,7 @@ private fun AmountRow(vow: Vow, day: LocalDate, label: String, onIntent: (Sankal
 
 /** One number. Without an [initial] one it is something to add, so it can't be 0. */
 @Composable
-private fun AmountDialog(
+fun AmountDialog(
     title: String,
     unit: String,
     confirm: String,

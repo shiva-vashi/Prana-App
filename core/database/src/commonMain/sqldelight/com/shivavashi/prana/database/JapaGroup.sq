@@ -24,6 +24,13 @@ SELECT m.*
 FROM groupMemberEntity m
 JOIN japaCountEntity c ON c.id = m.countId;
 
+-- For a backup: with those of deleted counts, which come back with them.
+selectAllMembers:
+SELECT *
+FROM groupMemberEntity
+WHERE groupId IN (SELECT id FROM japaGroupEntity)
+    AND (countId IN (SELECT id FROM japaCountEntity) OR countId IN (SELECT id FROM deletedCountEntity));
+
 insertGroup:
 INSERT INTO japaGroupEntity(name, description, target, targetDate, createdAt)
 VALUES (:name, :description, :target, :targetDate, :createdAt);
@@ -53,6 +60,12 @@ deleteMembersOfGroup:
 DELETE FROM groupMemberEntity
 WHERE groupId = :groupId;
 
+keepDeletedOfGroup:
+INSERT OR REPLACE INTO deletedCountEntity
+SELECT id, title, done, goal, startedAt, viewMode, sound, haptics, completedAt, :now
+FROM japaCountEntity
+WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
+
 deleteCountsOfGroup:
 DELETE FROM japaCountEntity
 WHERE id IN (SELECT countId FROM groupMemberEntity WHERE groupId = :groupId);
@@ -70,6 +83,11 @@ VALUES ?;
 restoreMember:
 INSERT INTO groupMemberEntity(groupId, countId)
 VALUES ?;
+
+-- Of counts that are gone for good.
+deleteMembersOfNoCount:
+DELETE FROM groupMemberEntity
+WHERE countId NOT IN (SELECT id FROM japaCountEntity) AND countId NOT IN (SELECT id FROM deletedCountEntity);
 
 deleteAllGroups:
 DELETE FROM japaGroupEntity;

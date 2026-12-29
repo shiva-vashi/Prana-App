@@ -94,12 +94,7 @@ internal fun SilenceChart(points: List<SilencePoint>, metric: SilenceMetric, mod
 }
 
 @Composable
-private fun Bars(
-    points: List<SilencePoint>,
-    highest: Double,
-    selected: SilencePoint?,
-    onSelect: (SilencePoint) -> Unit,
-) {
+fun Bars(points: List<SilencePoint>, highest: Double, selected: SilencePoint?, onSelect: (SilencePoint) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.Bottom,
@@ -124,7 +119,7 @@ private fun Bars(
 
 /** No bar where there was no sitting; a stub for zero, which is a result too. */
 @Composable
-private fun Bar(value: Double?, highest: Double, isDimmed: Boolean) {
+fun Bar(value: Double?, highest: Double, isDimmed: Boolean) {
     if (value == null) return
     val share = if (highest > 0) (value / highest).toFloat() else 0f
     val height: Dp = maxOf(BAR_AREA * share, STUB)
@@ -135,7 +130,7 @@ private fun Bar(value: Double?, highest: Double, isDimmed: Boolean) {
 }
 
 @Composable
-private fun describe(point: SilencePoint): String {
+fun describe(point: SilencePoint): String {
     val days = if (point.from == point.to) {
         formatDay(point.from)
     } else {

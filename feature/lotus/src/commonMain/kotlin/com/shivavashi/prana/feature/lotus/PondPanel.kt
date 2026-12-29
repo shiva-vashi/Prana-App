@@ -20,12 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -63,7 +61,7 @@ internal fun SectionRow(growth: LotusGrowth, view: PondView) {
 }
 
 @Composable
-private fun SectionCard(
+fun SectionCard(
     section: PondSection,
     growth: LotusGrowth,
     isChosen: Boolean,
@@ -164,7 +162,7 @@ internal fun Details(growth: LotusGrowth, section: PondSection?, onSummary: () -
 
 /** With an arrow, which hints that a tap leads somewhere. */
 @Composable
-private fun LinkTitle(text: String, style: TextStyle) {
+fun LinkTitle(text: String, style: TextStyle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = style)
         // As large as the text, also with a large phone font size. Its own margin keeps it off the text.
@@ -180,19 +178,13 @@ private fun LinkTitle(text: String, style: TextStyle) {
 
 /** "Next flower: 89 japa to go" and, below it, "1 flower = 108 japa". */
 @Composable
-private fun NextFlower(section: PondSection, growth: LotusGrowth) {
+fun NextFlower(section: PondSection, growth: LotusGrowth) {
     Text(stringResource(Res.string.pond_next, formatCount(growth.japaLeft(section))))
     Hint(stringResource(Res.string.pond_flower_worth, formatCount(section.japaPerFlower)))
 }
 
 internal fun LotusGrowth.japaLeft(section: PondSection) = section.japaPerFlower - japaTowardsNext(section)
 
-/** Also when the theme was chosen in the app and isn't the phone's. */
-@Composable
-@ReadOnlyComposable
-internal fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < HALF
-
-private const val HALF = 0.5f
 private const val CHOSEN = 0.22f
 private const val NOT_YET = 0.35f
 private const val TRACK = 0.12f

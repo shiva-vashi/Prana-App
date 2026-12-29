@@ -3,7 +3,7 @@ package com.shivavashi.prana.feature.counter
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.domain.repository.CountsRepository
 import com.shivavashi.prana.domain.repository.SettingsRepository
-import com.shivavashi.prana.domain.usecase.CompleteReachedCountsUseCase
+import com.shivavashi.prana.domain.usecase.CountsUseCases
 import com.shivavashi.prana.domain.usecase.CurrentDay
 import com.shivavashi.prana.feature.counter.common.UiError
 import com.shivavashi.prana.feature.counter.common.Undoable
@@ -581,7 +581,7 @@ class CounterViewModelsTest {
         repeat(3) { vm.onIntent(CounterIntent.Increment) }
         assertTrue(vm.state.value.isEyesClosed)
 
-        CompleteReachedCountsUseCase(repository)()
+        CountsUseCases(repository).completeReached()
         assertFalse(vm.state.value.isEyesClosed)
         vm.onIntent(CounterIntent.OpenEyesClosed)
         assertFalse(vm.state.value.isEyesClosed)

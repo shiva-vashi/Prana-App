@@ -81,13 +81,13 @@ internal fun Vow.turnAt(index: Int, from: LocalDate): VowTurn = when (rhythm) {
     is VowRhythm.Once -> VowTurn(from, from.plus(length - 1, DateTimeUnit.DAY))
 }
 
-private fun LocalDate.asTurn() = VowTurn(this, this)
+fun LocalDate.asTurn() = VowTurn(this, this)
 
 /** The first day of the month that is [months] later. */
-private fun LocalDate.monthAfter(months: Int) = LocalDate(year, month, 1).plus(months, DateTimeUnit.MONTH)
+fun LocalDate.monthAfter(months: Int) = LocalDate(year, month, 1).plus(months, DateTimeUnit.MONTH)
 
-private fun LocalDate.lastOfMonth() = monthAfter(1).minus(1, DateTimeUnit.DAY)
+fun LocalDate.lastOfMonth() = monthAfter(1).minus(1, DateTimeUnit.DAY)
 
-private fun LocalDate.atDay(day: Int) = LocalDate(year, month, minOf(day, lastOfMonth().day))
+fun LocalDate.atDay(day: Int) = LocalDate(year, month, minOf(day, lastOfMonth().day))
 
 private const val DAYS_PER_WEEK = 7

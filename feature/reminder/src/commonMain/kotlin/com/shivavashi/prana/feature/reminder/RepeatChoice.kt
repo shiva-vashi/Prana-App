@@ -88,7 +88,7 @@ internal fun timesText(reminder: Reminder, repeat: ReminderRepeat): String {
 
 /** A number of minutes or hours. It counts as soon as it makes sense, and until then says what would. */
 @Composable
-private fun EveryField(id: Long, everyMinutes: Int, onValid: (Boolean) -> Unit, onChange: (Int) -> Unit) {
+fun EveryField(id: Long, everyMinutes: Int, onValid: (Boolean) -> Unit, onChange: (Int) -> Unit) {
     var isHours by rememberSaveable { mutableStateOf(everyMinutes % MINUTES_PER_HOUR == 0) }
     var text by rememberSaveable {
         mutableStateOf((if (isHours) everyMinutes / MINUTES_PER_HOUR else everyMinutes).toString())
@@ -132,7 +132,7 @@ private fun EveryField(id: Long, everyMinutes: Int, onValid: (Boolean) -> Unit, 
 
 /** The end of the hours it keeps to. A time before the first one is refused, so it can't run past midnight. */
 @Composable
-private fun UntilRow(reminder: Reminder, until: LocalTime, onChange: (LocalTime) -> Unit) {
+fun UntilRow(reminder: Reminder, until: LocalTime, onChange: (LocalTime) -> Unit) {
     var isPickingTime by rememberSaveable { mutableStateOf(false) }
     // Another first time can make the refused one fine, so the message goes.
     var isTooEarly by rememberSaveable(reminder.time) { mutableStateOf(false) }
@@ -160,7 +160,7 @@ private fun UntilRow(reminder: Reminder, until: LocalTime, onChange: (LocalTime)
 }
 
 @Composable
-private fun ErrorText(text: String) =
+fun ErrorText(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
 private const val MINUTES_PER_HOUR = 60

@@ -1,11 +1,8 @@
 package com.shivavashi.prana.feature.crash
 
+import com.shivavashi.prana.designsystem.device.appVersion
+import com.shivavashi.prana.designsystem.device.deviceInfo
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.alloc
-import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.ptr
-import kotlinx.cinterop.toKString
-import platform.Foundation.NSBundle
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -14,9 +11,6 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
-import platform.UIKit.UIDevice
-import platform.posix.uname
-import platform.posix.utsname
 import kotlin.experimental.ExperimentalNativeApi
 
 internal actual fun Throwable.typeName(): String = this::class.qualifiedName ?: "Unknown error"
@@ -24,24 +18,10 @@ internal actual fun Throwable.typeName(): String = this::class.qualifiedName ?: 
 @OptIn(ExperimentalNativeApi::class)
 internal actual fun Throwable.frames(): List<String> = getStackTrace().toList()
 
-/** e.g. "1.0.0 (1)". */
-private fun appVersion(): String {
-    val info = NSBundle.mainBundle.infoDictionary.orEmpty()
-    return "${info["CFBundleShortVersionString"]} (${info["CFBundleVersion"]})"
-}
-
-/** e.g. "iOS 26.0 · iPhone17,1"; "arm64" on the simulator. */
-@OptIn(ExperimentalForeignApi::class)
-private fun deviceInfo(): String = memScoped {
-    val info = alloc<utsname>()
-    uname(info.ptr)
-    "iOS ${UIDevice.currentDevice.systemVersion} · ${info.machine.toKString()}"
-}
-
 /** The report's file, for the share sheet. */
 internal fun crashReportPath(): String = path(REPORT)
 
-private fun path(name: String) =
+fun path(name: String) =
     "${NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first()}/$name"
 
 @OptIn(ExperimentalForeignApi::class)

@@ -4,7 +4,6 @@ import com.shivavashi.prana.common.dispatcher.DispatcherProvider
 import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.logging.AppLogger
 import com.shivavashi.prana.data.backup.BackupFormat
-import com.shivavashi.prana.database.DailyCountEntity
 import com.shivavashi.prana.database.GroupMemberEntity
 import com.shivavashi.prana.database.PranaDatabase
 import com.shivavashi.prana.domain.repository.BackupRepository
@@ -59,7 +58,7 @@ class BackupRepositoryImpl(
     }
 
     /** Never throws: the data is restored by now, and a failure would say that nothing changed. */
-    private fun restoreWidgets(saved: List<WidgetButtons>) {
+    fun restoreWidgets(saved: List<WidgetButtons>) {
         @Suppress("TooGenericExceptionCaught")
         try {
             widgets.restore(saved)
@@ -69,17 +68,17 @@ class BackupRepositoryImpl(
     }
 
     /** One transaction, so the tables are read at the same moment. */
-    private fun snapshot(): BackupData = counts.transactionWithResult {
+    fun snapshot(): BackupData = counts.transactionWithResult {
         val daily = counts.selectDaily().executeAsList()
         BackupData(
             createdAt = clock.now(),
             counts = counts.selectAll().executeAsList().map { it.toDomain() },
             groups = groups.selectGroups().executeAsList().map { it.toDomain() },
-            members = groups.selectMembers(::GroupMember).executeAsList(),
+            members = groups.selectAllMembers(::GroupMember).executeAsList(),
             daily = daily.map { DailyCount(it.countId, LocalDate.parse(it.day), it.amount.toInt()) },
             settings = settings.selectSettings().executeAsOneOrNull().orDefaults(),
-            vows = savedVows().map { it.withCarriedJapa(daily) },
-            // Whatever the days above don't cover, so the lotus is the same after a restore.
+            vows = vows.readVows().map { it.withCarriedJapa(daily) },
+            // What an older file carried over, so the lotus is the same after a restore.
             lotusCarried = lotus.recordedJapa().executeAsOne() - daily.sumOf { it.amount },
             lotusAdded = lotus.selectLotus().executeAsOneOrNull()?.added ?: 0,
             silence = silence.selectSessions().executeAsList().map { it.toDomain() }.filter { it.isSaved },
@@ -87,64 +86,35 @@ class BackupRepositoryImpl(
             lastCountedId = counts.selectLastCounted().executeAsOneOrNull()?.id,
             shortcuts = shortcuts.chosen(),
             widgets = widgets.placed().take(MAX_BACKUP_WIDGETS),
+            deletedCounts = counts.selectDeleted().executeAsList().map { it.toDomain() },
         )
     }
 
-    private fun savedVows(): List<Vow> {
-        val rows = VowRows(
-            vows.selectVows().executeAsList(),
-            vows.selectActions().executeAsList(),
-            vows.selectTicks().executeAsList(),
-            vows.selectAmounts().executeAsList(),
-        )
-        return rows.toVows(rows.firstJapaDay?.let { vows.japaOfDays(it).executeAsList() }.orEmpty())
-    }
-
-    /** The japa that [daily] doesn't have, that of deleted counts, goes with the vow, so its total stays the same. */
-    private fun Vow.withCarriedJapa(daily: List<DailyCountEntity>): Vow {
-        if (japa.isEmpty()) return this
-        val saved = daily.groupBy({ LocalDate.parse(it.day) }, { it.amount }).mapValues { (_, all) -> all.sum() }
-        val carried = (amounts.keys + japa.keys)
-            .associateWith {
-                (
-                    (amounts[it] ?: 0) + (japa[it] ?: 0L) - (
-                        if (it in
-                            japa
-                        ) {
-                            saved[it] ?: 0L
-                        } else {
-                            0L
-                        }
-                        )
-                    ).toInt()
-            }
-        return copy(amounts = carried.filterValues { it != 0 }, japa = emptyMap())
-    }
-
-    private fun replaceAll(data: BackupData) = counts.transaction {
-        val before = savedVows().associateBy { it.id }
+    fun replaceAll(data: BackupData) = counts.transaction {
+        val before = vows.readVows().associateBy { it.id }
         counts.deleteAll()
+        counts.forgetAllDeleted()
         counts.deleteAllDaily()
         // The same id can be another count in the file.
         counts.forgetLastCounted()
         groups.deleteAllGroups()
         groups.deleteAllMembers()
-        vows.deleteAllVows()
-        vows.deleteAllActions()
-        vows.deleteAllTicks()
-        vows.deleteAllAmounts()
+        vows.deleteAllWhole()
         silence.deleteAllSessions()
 
+        data.deletedCounts.forEach {
+            // In and out again, so that no new count is given its id, and its days with it.
+            counts.restoreCount(it.count.toEntity())
+            counts.deleteById(it.count.id)
+            counts.insertDeleted(it.toEntity())
+        }
         data.counts.forEach { counts.restoreCount(it.toEntity()) }
         data.lastCountedId?.let(counts::setLastCounted)
         data.groups.forEach { groups.restoreGroup(it.toEntity()) }
         data.members.forEach { groups.restoreMember(GroupMemberEntity(it.groupId, it.countId)) }
         data.daily.forEach { counts.insertDaily(it.countId, it.day.toString(), it.amount.toLong()) }
         data.vows.forEach { vow ->
-            vows.restoreVow(vow.toEntity())
-            vow.actionEntities().forEach(vows::insertAction)
-            vow.tickEntities().forEach(vows::restoreTick)
-            vow.amountEntities().forEach(vows::restoreAmount)
+            vows.insertWhole(vow)
             // The same id can be another vow here; its reminder then stays as a general one.
             if (before[vow.id]?.isSameVowAs(vow) != true) reminders.unlinkVow(vow.id)
         }
@@ -159,14 +129,14 @@ class BackupRepositoryImpl(
     }
 
     /** Leaves out those to a count, group or vow, since the same id can be another one in the file. */
-    private fun shortcutsThatStay(): List<String>? {
+    fun shortcutsThatStay(): List<String>? {
         val chosen = shortcuts.chosen() ?: return null
         val staying = chosen.filter { id -> ShortcutTarget.entries.none { it.thingIn(id) != null } }
         // Null brings the first ones back, unless the user wanted none.
         return staying.takeIf { it.isNotEmpty() || chosen.isEmpty() }
     }
 
-    private fun Vow.isSameVowAs(other: Vow) = name == other.name &&
+    fun Vow.isSameVowAs(other: Vow) = name == other.name &&
         startDay == other.startDay &&
         length == other.length &&
         rhythm == other.rhythm

@@ -8,7 +8,7 @@ import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.Lotus
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
-import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,7 +38,7 @@ class LotusViewModel(
     observe: ObserveLotusUseCase,
     private val edit: EditLotusTotalUseCase,
     private val markSeen: MarkLotusSeenUseCase,
-    private val settleVows: SettleVowsUseCase,
+    private val vows: VowUseCases,
 ) : ViewModel() {
 
     private val hasError = MutableStateFlow(false)
@@ -49,7 +49,7 @@ class LotusViewModel(
     fun onIntent(intent: LotusIntent) {
         when (intent) {
             // A vow may have finished since the Sankalpa page was last open; its lamp belongs here.
-            LotusIntent.Shown -> viewModelScope.launch { settleVows() }
+            LotusIntent.Shown -> viewModelScope.launch { vows.settle() }
             // If this can't be saved, the growth is shown once more: nothing to tell the user.
             is LotusIntent.Seen -> viewModelScope.launch { markSeen(intent.total) }
             is LotusIntent.SetTotal ->

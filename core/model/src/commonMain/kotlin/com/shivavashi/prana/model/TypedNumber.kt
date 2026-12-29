@@ -15,4 +15,4 @@ fun typedDecimal(text: String, maxDigits: Int): String {
     return Regex("""^\d{0,$maxDigits}(\.\d{0,2})?""").find(number)?.value.orEmpty()
 }
 
-private fun plainDigit(char: Char): Char? = char.digitToIntOrNull()?.digitToChar()
+fun plainDigit(char: Char): Char? = char.digitToIntOrNull()?.digitToChar()

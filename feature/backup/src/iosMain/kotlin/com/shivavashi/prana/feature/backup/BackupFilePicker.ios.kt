@@ -110,17 +110,17 @@ private class ExportDocument(private val name: String, private val dispatchers: 
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun removeTemporary(url: NSURL) {
+    fun removeTemporary(url: NSURL) {
         NSFileManager.defaultManager.removeItemAtURL(url, null)
     }
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-private fun ByteArray.toNSData(): NSData =
+fun ByteArray.toNSData(): NSData =
     if (isEmpty()) NSData() else usePinned { NSData.create(bytes = it.addressOf(0), length = size.convert()) }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun NSData.toByteArray(): ByteArray {
+fun NSData.toByteArray(): ByteArray {
     val out = ByteArray(length.convert())
     if (out.isNotEmpty()) out.usePinned { memcpy(it.addressOf(0), bytes, length) }
     return out

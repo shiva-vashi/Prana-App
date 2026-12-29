@@ -6,9 +6,9 @@ import com.shivavashi.prana.common.error.Outcome
 import com.shivavashi.prana.common.flow.WhilePageIsOpen
 import com.shivavashi.prana.domain.usecase.DeleteReminderUseCase
 import com.shivavashi.prana.domain.usecase.ObserveRemindersUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
 import com.shivavashi.prana.domain.usecase.ReminderItem
 import com.shivavashi.prana.domain.usecase.SaveReminderUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.MAX_REMINDERS
 import com.shivavashi.prana.model.Reminder
 import com.shivavashi.prana.model.ReminderRepeat
@@ -109,7 +109,7 @@ sealed interface ReminderIntent {
  */
 class ReminderViewModel(
     private val observe: ObserveRemindersUseCase,
-    observeVows: ObserveVowsUseCase,
+    vows: VowUseCases,
     private val save: SaveReminderUseCase,
     private val delete: DeleteReminderUseCase,
     private val controller: ReminderController,
@@ -120,7 +120,7 @@ class ReminderViewModel(
         ReminderState(skipsKeptDays = controller.skipsKeptDays, limitsRepeats = controller.limitsRepeats),
     )
 
-    val state: StateFlow<ReminderState> = combine(observe(), observeVows(), local) { reminders, vows, local ->
+    val state: StateFlow<ReminderState> = combine(observe(), vows.observe(), local) { reminders, vows, local ->
         local.copy(reminders = reminders, vows = vows.filter { it.status == VowStatus.ACTIVE })
     }.stateIn(viewModelScope, WhilePageIsOpen, local.value)
 
@@ -148,7 +148,7 @@ class ReminderViewModel(
         }
     }
 
-    private fun onEdit(intent: ReminderIntent.Edit) {
+    fun onEdit(intent: ReminderIntent.Edit) {
         when (intent) {
             is ReminderIntent.Toggle -> toggle(intent.reminder)
             is ReminderIntent.SetTime -> edit { it.startingAt(intent.time) }
@@ -160,21 +160,21 @@ class ReminderViewModel(
         }
     }
 
-    private fun toggle(reminder: Reminder) {
+    fun toggle(reminder: Reminder) {
         if (state.value.isChanged) return say(ReminderMessage.UNSAVED)
         local.update { it.copy(draft = reminder.takeIf { _ -> it.draft?.id != reminder.id }) }
     }
 
-    private fun edit(change: (Reminder) -> Reminder) = local.update { it.copy(draft = it.draft?.let(change)) }
+    fun edit(change: (Reminder) -> Reminder) = local.update { it.copy(draft = it.draft?.let(change)) }
 
-    private fun saveDraft() {
+    fun saveDraft() {
         val draft = local.value.draft ?: return
         change(draft.id, onSaved = { local.update { it.copy(draft = null) } }) { draft.copy(isOn = it.isOn) }
     }
 
-    private fun say(message: ReminderMessage) = local.update { it.copy(message = message) }
+    fun say(message: ReminderMessage) = local.update { it.copy(message = message) }
 
-    private fun turnOn(reminder: Reminder) {
+    fun turnOn(reminder: Reminder) {
         viewModelScope.launch {
             if (checkAllowed()) {
                 setOn(reminder, on = true)
@@ -185,7 +185,7 @@ class ReminderViewModel(
         }
     }
 
-    private fun onAnswered() {
+    fun onAnswered() {
         val reminder = waiting ?: return
         waiting = null
         viewModelScope.launch {
@@ -196,10 +196,10 @@ class ReminderViewModel(
         }
     }
 
-    private fun setOn(reminder: Reminder, on: Boolean) =
+    fun setOn(reminder: Reminder, on: Boolean) =
         if (reminder.id == 0L) add(reminder.copy(isOn = on)) else change(reminder.id) { it.copy(isOn = on) }
 
-    private suspend fun checkAllowed(): Boolean {
+    suspend fun checkAllowed(): Boolean {
         val allowed = controller.isAllowed()
         local.update {
             it.copy(
@@ -211,18 +211,18 @@ class ReminderViewModel(
         return allowed
     }
 
-    private fun add(reminder: Reminder) = oneAtATime {
+    fun add(reminder: Reminder) = oneAtATime {
         if (observe().first().size < MAX_REMINDERS) {
             // The new one can take the removed one's place, so that one can't come back any more.
             apply(reminder) { id -> local.update { it.copy(draft = reminder.copy(id = id), removed = null) } }
         }
     }
 
-    private fun change(id: Long, onSaved: () -> Unit = {}, edit: (Reminder) -> Reminder) = oneAtATime {
+    fun change(id: Long, onSaved: () -> Unit = {}, edit: (Reminder) -> Reminder) = oneAtATime {
         find(id)?.let { apply(edit(it)) { onSaved() } }
     }
 
-    private fun remove(id: Long) = oneAtATime {
+    fun remove(id: Long) = oneAtATime {
         val removed = find(id)
         if (delete(id) is Outcome.Failure) {
             say(ReminderMessage.SAVE_FAILED)
@@ -231,15 +231,15 @@ class ReminderViewModel(
         }
     }
 
-    private fun bringBack() {
+    fun bringBack() {
         val removed = local.value.removed ?: return
         local.update { it.copy(removed = null) }
         oneAtATime { apply(removed.copy(id = 0)) }
     }
 
-    private suspend fun find(id: Long): Reminder? = observe().first().find { it.reminder.id == id }?.reminder
+    suspend fun find(id: Long): Reminder? = observe().first().find { it.reminder.id == id }?.reminder
 
-    private fun oneAtATime(block: suspend () -> Unit) {
+    fun oneAtATime(block: suspend () -> Unit) {
         viewModelScope.launch {
             // Leaving the page must not drop a change that is waiting for the one before it.
             withContext(NonCancellable) {
@@ -251,17 +251,16 @@ class ReminderViewModel(
         }
     }
 
-    private suspend fun apply(reminder: Reminder, onSaved: (id: Long) -> Unit = {}) =
-        when (val result = save(reminder)) {
-            is Outcome.Success -> onSaved(result.value)
-            is Outcome.Failure -> say(ReminderMessage.SAVE_FAILED)
-        }
+    suspend fun apply(reminder: Reminder, onSaved: (id: Long) -> Unit = {}) = when (val result = save(reminder)) {
+        is Outcome.Success -> onSaved(result.value)
+        is Outcome.Failure -> say(ReminderMessage.SAVE_FAILED)
+    }
 }
 
 /** For one change; it usually takes milliseconds. */
 private val TIME_LIMIT = 5.seconds
 
-private fun Reminder.toggled(day: DayOfWeek): Reminder {
+fun Reminder.toggled(day: DayOfWeek): Reminder {
     val changed = if (day in days) days - day else days + day
     return if (changed.isEmpty()) this else copy(days = changed)
 }

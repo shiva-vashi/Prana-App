@@ -30,7 +30,7 @@ fun presentShareSheet(item: Any) {
     presenter.presentViewController(sheet, animated = true, completion = null)
 }
 
-private fun topViewController(): UIViewController? {
+fun topViewController(): UIViewController? {
     val window = UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()
         .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }

@@ -1,6 +1,6 @@
 ---
 title: How it works
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # How it works
@@ -17,14 +17,14 @@ sequenceDiagram
     actor User
     participant UI as CounterScreen
     participant VM as CounterViewModel
-    participant UC as AdjustCountUseCase
+    participant UC as CountsUseCases
     participant Repo as CountsRepositoryImpl
     participant DB as SQLite
 
     User->>UI: Tap (or a gesture with eyes closed)
     UI->>UI: Click sound / haptic (if enabled)
     UI->>VM: onIntent(Increment)
-    VM->>UC: invoke(id, +1)
+    VM->>UC: adjust(id, 1)
     UC->>Repo: adjust(id, 1)
     Repo->>DB: BEGIN; adjust (only if not completed); add the change to today's daily row; COMMIT
     DB-->>Repo: Query change notifies Flow
@@ -51,8 +51,33 @@ sequenceDiagram
 ## Completing counts
 
 A count with a goal locks once `done >= goal` **and** the user leaves its counter. The pages it can lead back to, which are
-the list, a group's page and Home, run `CompleteReachedCountsUseCase` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
+the list, a group's page and Home, run `CountsUseCases.completeReached` each time they are shown. Locked counts reject changes at the SQL level, except the Undo of an earlier reset. A higher goal, no goal, or a reset of
 the count's group unlocks it.
+
+## Deleting and restoring a count
+
+- Deleting copies the count to `deletedCountEntity`. Its memberships and days stay, so **Undo** and **Restore** (Japa insights →
+  Deleted counts) both bring back all of it, under the same id. A group that was deleted meanwhile doesn't come back.
+- **Japa insights** add up every row of `dailyCountEntity`, whatever became of the count. The total also has `carried`, the
+  japa an older backup brought without its days. Japa from before daily recording began is only in its count's number.
+- Counts deleted before schema version 25 have no name or goal left. They are listed as "Japa from" their first day, with
+  the sum of their days, and get that text as their name when restored.
+
+## Cleaning up data
+
+**More → Clean up data** erases the ticked `CleanupPart`s in one transaction, in the order of the enum, so a failure
+changes nothing. What stays keeps its numbers:
+
+| Erased | What stays right, and how |
+| --- | --- |
+| Counts and groups, or deleted counts | Japa insights and the pond: the days are added up under `countId` 0 |
+| Japa insights | The pond, whose `added` takes over the sum, and active sankalpas that count japa, whose days go to `sankalpaAmountEntity` |
+| Lotus pond | Japa insights: `added` becomes the opposite of the recorded japa, so the total is 0 |
+
+- The alarms of erased reminders go by themselves, because they follow the table.
+- With the settings go Home's shortcuts, the Breathe choices, the widgets' buttons and the crash report. The last two are
+  outside the database, so they follow after the transaction.
+- Backup files, the language and permissions stay. The app can't reach a copy that Android put in the user's Google account.
 
 ## Group progress
 
@@ -122,9 +147,20 @@ flowchart TD
   count don't change it.
 - A vow can start on a later day. Until then it asks for nothing, and it can be removed but not ended: ending it would
   give it a last day before its first.
+- An active vow can be edited (`Vow.editedTo`). Its progress is worked out again from the ticks, so `Vow.past` holds the
+  results that new terms must not change:
+
+  | Edit | What happens |
+  | --- | --- |
+  | Name, intention, words of an action, length | Only the terms change |
+  | Actions added or removed, the restart rule | The turns that ended before today are kept as `marks`, and the rest goes on from `resumeDay`. Ticks of the open turn stay with their action |
+  | Another rhythm or first day | It begins again. The result until now is added to `earlierKept` and `earlierMissed` |
+  | A number to another number | The total stays. If it starts to count japa, that counts from today on; today's recorded japa (`VowsRepository.japaSince`) is then taken off what was added today, so it isn't counted twice |
+
+  A vow under way keeps at least the turns up to today (`Vow.shortestLength`). A closed one never changes.
 - Home and the first heading of Today count only the actions whose turn ends today. A vow's reminder is quiet on days
   that it doesn't ask for, and once a turn is kept.
-- `SettleVowsUseCase` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
+- `VowUseCases.settle` runs when the Sankalpa page or the pond comes to the front. It saves a finished vow as
   `COMPLETED`, or `ENDED` if no turn was kept, once no missed one can still be ticked. A closed vow never changes again, except by Undo.
 - The page has three tabs. **Today** lists the actions that are due today, those left first, then those that can wait,
   the numbers, and yesterday's actions behind a button. **Sankalpas** has a card per active vow and **History** one per closed vow; tapping a
@@ -149,8 +185,8 @@ flowchart TD
   or skipped. Less japa is never animated.
 - `PondPlaces` gives each of the 396 possible flowers a fixed place, so none cover each other.
 - The pond's motion stops in the background, and never starts with Reduce Motion.
-- A backup leaves out the days of deleted counts and holds their sum as `lotusCarried`, so the total is the same after
-  a restore. A restore forgets `seen`.
+- A backup has the days of deleted counts too, and `carried` as `lotusCarried`, so the total is the same after a restore.
+  A restore forgets `seen`.
 
 ## Breath session
 
@@ -242,7 +278,7 @@ flowchart TD
     C --> C2[AppNavHost opens the Japa list]
     C2 --> D[CountListHost consumes it]
     B -- Pasted in New group dialog --> E[Dialog reads text]
-    D --> F[OpenGroupLink intent → ReadGroupLinkUseCase]
+    D --> F[OpenGroupLink intent → GroupUseCases.readLink]
     F --> G{GroupShare.parse valid? name + target in range}
     G -- No --> H([Notice: That link isn't a Prana group])
     G -- Yes --> K{Group with same name exists?}
@@ -260,7 +296,8 @@ Any web page can open a `prana://group` link, so nothing is added before the use
 ## Opening a section from the widget
 
 - A button starts `MainActivity`, which offers its `WidgetTarget` to `IncomingShortcuts`. `AppNavHost` opens the page right
-  above Home. An open Breathe page stays below the new one, because its session would end with it.
+  above Home. An open Breathe page stays below the new one, because its session would end with it. Home's shortcut to
+  Breathe without a rhythm goes back to that page, as the section does.
 - A widget shows Home's shortcuts only if the user ticks them, because they can hold the user's own words. A copy is
   kept in `WidgetHomeShortcuts` while one does, because Android can ask for the widget at any time.
 - Home's shortcuts have one place in the order of the sections, and keep the order they have on Home.

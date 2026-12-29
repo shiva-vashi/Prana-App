@@ -22,6 +22,16 @@ function Find-ShortcutBelow([string]$what, [scriptblock]$find) {
     throw "no $what on the page"
 }
 
+# Scrolls the Edit shortcuts page back up to what is chosen; open groups can push it off the screen.
+function Show-ChosenShortcuts {
+    for ($try = 1; $try -le 15; $try++) {
+        if (Find-Node @(Get-Nodes) '^On Home · ') { return }
+        Adb shell input swipe 540 1000 540 1700 400
+        Start-Sleep -Milliseconds 300
+    }
+    throw 'the chosen shortcuts are not on the page'
+}
+
 # Opens or closes a group by its heading, such as "Japa · 1 chosen". All are closed when the page opens.
 function Switch-ShortcutGroup([string]$group) {
     Invoke-Tap (Find-ShortcutBelow "group '$group'" { Find-Node @(Get-Nodes) "^$group · " })
@@ -32,8 +42,10 @@ function Add-Shortcut([string]$group, [string]$name) {
     Switch-ShortcutGroup $group
     Invoke-Tap (Find-ShortcutBelow "shortcut '$name'" { Find-ShortcutChoice $name })
     $null = Wait-For "'$name' to be ticked" {
-        $choice = Find-ShortcutChoice $name
-        $choice -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $choice.Y1 -and $_.Y2 -ge $choice.Y2 })
+        # The new row on top can push the one under "Add" off the screen.
+        $row = Find-ShortcutChoice $name
+        if (-not $row) { $row = Find-OrderRow $name }
+        $row -and (Get-Nodes | Where-Object { $_.Checked -and $_.Y1 -le $row.Y1 -and $_.Y2 -ge $row.Y2 })
     }
 }
 

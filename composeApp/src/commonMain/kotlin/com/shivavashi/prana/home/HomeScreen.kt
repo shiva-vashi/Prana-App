@@ -75,7 +75,7 @@ fun HomeScreen(tiles: List<HomeTile>, shortcuts: @Composable () -> Unit = {}) {
 }
 
 @Composable
-private fun Tile(tile: HomeTile) {
+fun Tile(tile: HomeTile) {
     Card(
         onClick = tile.onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp).testTag(HomeTags.TILE_PREFIX + tile.key),

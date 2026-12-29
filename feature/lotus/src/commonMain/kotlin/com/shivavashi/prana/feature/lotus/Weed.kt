@@ -51,14 +51,14 @@ internal val weeds: List<Weed> by lazy {
     // The bushes stand out most, so they get the pond to themselves first, and the grass grows in between.
     kinds.sortedByDescending { it.isBush }.map { kind ->
         val radius = SMALL + random.nextFloat() * (LARGE - SMALL)
-        val place = random.gap(taken) { room(it, taken) }
+        val place = random.gap(taken) { weedRoom(it, taken) }
         val turn = random.nextFloat() * FULL_TURN
         Weed(kind, place, radius, if (kind.isUpright) 0f else turn)
     }
 }
 
 /** How far [place] is from other clumps and from the pond's edge, where they would hardly be seen. */
-private fun room(place: Offset, taken: List<Offset>): Float {
+fun weedRoom(place: Offset, taken: List<Offset>): Float {
     val edge = min(min(place.x, POND_SIZE.width - place.x), min(place.y, POND_SIZE.height - place.y))
     return min(edge * 2, place.nearest(taken))
 }

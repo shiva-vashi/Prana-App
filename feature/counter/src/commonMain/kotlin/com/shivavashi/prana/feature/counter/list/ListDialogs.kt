@@ -39,7 +39,8 @@ import org.jetbrains.compose.resources.stringResource
  */
 internal fun shareMessage(group: CountGroup, template: String): String {
     val link = GroupShare.webLink(SharedGroup(group.name, group.description, group.target, group.targetDate))
-    return template.replace("%1\$s", group.name).replace("%2\$s", link)
+    // The name comes last, because only it can have "%2$s" in it; the link has every % encoded.
+    return template.replace("%2\$s", link).replace("%1\$s", group.name)
 }
 
 @Composable
@@ -97,7 +98,7 @@ internal fun PageDialogs(
 }
 
 @Composable
-private fun GroupDialogs(
+fun GroupDialogs(
     dialog: GroupListDialog,
     counts: List<Count>,
     groups: List<GroupProgress>,

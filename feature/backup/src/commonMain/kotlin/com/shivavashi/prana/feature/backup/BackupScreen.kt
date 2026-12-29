@@ -100,7 +100,7 @@ internal fun BackupContent(
 }
 
 @Composable
-private fun ConfirmRestoreDialog(data: BackupData, onIntent: (BackupIntent) -> Unit) {
+fun ConfirmRestoreDialog(data: BackupData, onIntent: (BackupIntent) -> Unit) {
     val counts = pluralStringResource(Res.plurals.backup_counts, data.counts.size, data.counts.size)
     val groups = pluralStringResource(Res.plurals.backup_groups, data.groups.size, data.groups.size)
     ConfirmDialog(
@@ -114,7 +114,7 @@ private fun ConfirmRestoreDialog(data: BackupData, onIntent: (BackupIntent) -> U
     )
 }
 
-private val BackupMessage.text
+internal val BackupMessage.text
     get() = when (this) {
         BackupMessage.SAVED -> Res.string.backup_saved
         BackupMessage.SAVE_FAILED -> Res.string.backup_save_failed

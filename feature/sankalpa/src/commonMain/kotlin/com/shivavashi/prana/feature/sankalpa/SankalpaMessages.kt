@@ -37,7 +37,7 @@ internal fun SankalpaMessages(state: SankalpaState, snackbar: SnackbarHostState,
     }
 }
 
-private fun VowUndo.message(): StringResource = when {
+fun VowUndo.message(): StringResource = when {
     !isRemoved -> Res.string.vow_end_done
     before.status == VowStatus.COMPLETED -> Res.string.vow_removed_completed
     else -> Res.string.vow_removed

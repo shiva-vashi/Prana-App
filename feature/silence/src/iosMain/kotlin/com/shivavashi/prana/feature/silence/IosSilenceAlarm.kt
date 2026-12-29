@@ -117,13 +117,13 @@ class IosSilenceAlarm(private val clock: Clock) : SilenceAlarm {
         player = null
     }
 
-    private fun clearNotification() {
+    fun clearNotification() {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(ID))
         center.removeDeliveredNotificationsWithIdentifiers(listOf(ID))
     }
 
     /** The bell, where iOS looks for notification sounds that aren't in the app's bundle. */
-    private suspend fun bellFile(): String {
+    suspend fun bellFile(): String {
         val library = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, true).first()
         val folder = "$library/Sounds"
         val path = "$folder/$BELL"

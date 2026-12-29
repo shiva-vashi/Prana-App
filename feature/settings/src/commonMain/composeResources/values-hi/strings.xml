@@ -24,6 +24,8 @@
     <string name="more_reminder_sub">जप के लिए बैठने की एक सौम्य याद</string>
     <string name="more_backup">बैकअप और वापसी</string>
     <string name="more_backup_sub">अपनी गिनतियाँ एक फ़ाइल में रखें</string>
+    <string name="more_cleanup">डेटा साफ़ करें</string>
+    <string name="more_cleanup_sub">जो आप चुनें, उसे मिटाएँ</string>
     <string name="more_privacy">गोपनीयता नीति</string>
     <string name="more_privacy_sub">आपका डेटा आपके फ़ोन पर ही रहता है</string>
     <string name="more_about">ऐप के बारे में</string>

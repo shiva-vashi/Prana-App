@@ -25,3 +25,6 @@ VALUES (
     0, :defaultView, :sound, :haptics, :sortField, :sortDescending, :themeMode, :keepScreenOn,
     :showShortcuts, :showEyesClosed
 );
+
+deleteSettings:
+DELETE FROM counterSettingsEntity;

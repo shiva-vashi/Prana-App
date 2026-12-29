@@ -4,8 +4,7 @@ import com.shivavashi.prana.domain.usecase.EditLotusTotalUseCase
 import com.shivavashi.prana.domain.usecase.Lotus
 import com.shivavashi.prana.domain.usecase.MarkLotusSeenUseCase
 import com.shivavashi.prana.domain.usecase.ObserveLotusUseCase
-import com.shivavashi.prana.domain.usecase.ObserveVowsUseCase
-import com.shivavashi.prana.domain.usecase.SettleVowsUseCase
+import com.shivavashi.prana.domain.usecase.VowUseCases
 import com.shivavashi.prana.model.LotusGrowth
 import com.shivavashi.prana.model.Vow
 import com.shivavashi.prana.testing.FakeLotusRepository
@@ -43,7 +42,7 @@ class LotusViewModelTest {
         ObserveLotusUseCase(lotus, vows),
         EditLotusTotalUseCase(lotus),
         MarkLotusSeenUseCase(lotus),
-        SettleVowsUseCase(ObserveVowsUseCase(vows), vows) {
+        VowUseCases(vows) {
             LocalDate(2027, 1, 1)
         },
     )

@@ -37,15 +37,7 @@ class CountInsightsViewModel(countId: Long, observe: ObserveCountInsightsUseCase
                 isLoading = false,
                 count = insights.count,
                 stats = stats,
-                days = stats.since?.let { since ->
-                    dayRange(
-                        recorded = insights.days.filter { it.day >= since },
-                        today = date,
-                        start = since,
-                        // Past today only for japa recorded there before travelling west, not for an empty row.
-                        end = insights.days.filter { it.amount > 0 }.maxOf { it.day },
-                    )
-                }.orEmpty(),
+                days = drawnDays(insights.days, stats, date),
                 today = date,
             )
         }

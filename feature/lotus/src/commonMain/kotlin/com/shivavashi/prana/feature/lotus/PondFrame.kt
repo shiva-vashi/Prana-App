@@ -6,7 +6,7 @@ import com.shivavashi.prana.model.PondSection
 import kotlin.math.min
 
 /** What the pond shows of one colour at one moment. */
-internal data class SectionFrame(
+data class SectionFrame(
     /** Flowers in their places. */
     val settled: Int,
     /** The growing flower, 0..1. */
@@ -54,7 +54,7 @@ internal fun pondFrame(from: LotusGrowth, to: LotusGrowth, time: Float): Map<Pon
 }
 
 /** Nothing clears here: the bud grows, or it blooms, moves away, and the next one starts. */
-private fun grow(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame {
+fun grow(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame {
     val before = from.drawn(section)
     val new = to.drawn(section) - before
     return when {
@@ -65,7 +65,7 @@ private fun grow(from: LotusGrowth, to: LotusGrowth, section: PondSection, time:
     }
 }
 
-private fun clear(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame = when {
+fun clear(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame = when {
     time < FILLED -> part(time, 0f, FILLED).let {
         val filled = between(from.drawn(section).toFloat(), MAX_DRAWN.toFloat(), it).toInt()
         SectionFrame(filled, between(from.progress(section), 1f, it))
@@ -75,7 +75,7 @@ private fun clear(from: LotusGrowth, to: LotusGrowth, section: PondSection, time
 }
 
 /** The colour whose growing flower the others gather at: they open its bud, which then finds its place. */
-private fun receive(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame {
+fun receive(from: LotusGrowth, to: LotusGrowth, section: PondSection, time: Float): SectionFrame {
     val before = from.drawn(section)
     if (time < DRIFTED) {
         return SectionFrame(before, between(from.progress(section), 1f, part(time, 0f, DRIFTED)))
@@ -85,12 +85,12 @@ private fun receive(from: LotusGrowth, to: LotusGrowth, section: PondSection, ti
 }
 
 /** The empty places fill with what is there in the end. */
-private fun appear(to: LotusGrowth, section: PondSection, share: Float) =
+fun appear(to: LotusGrowth, section: PondSection, share: Float) =
     SectionFrame(settled = 0, to.progress(section) * share, arriving = to.drawn(section), arrival = share)
 
-private fun part(time: Float, start: Float, end: Float) = ((time - start) / (end - start)).coerceIn(0f, 1f)
+fun part(time: Float, start: Float, end: Float) = ((time - start) / (end - start)).coerceIn(0f, 1f)
 
-private fun between(from: Float, to: Float, share: Float) = from + (to - from) * share
+fun between(from: Float, to: Float, share: Float) = from + (to - from) * share
 
 private const val BLOOMED = 0.5f
 private const val FILLED = 0.3f

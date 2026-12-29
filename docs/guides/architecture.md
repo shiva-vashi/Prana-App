@@ -1,6 +1,6 @@
 ---
 title: Architecture
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # Architecture
@@ -19,13 +19,15 @@ Multiplatform (KMP) with Compose Multiplatform, and the same shared code runs on
 
 - **Japa:** named counts with an optional goal, three counter layouts, malas of 108, eyes-closed counting.
 - **Groups:** a shared target over several counts, an optional date with a daily pace, and links that share a group's definition.
-- **Insights:** daily totals per group and count, with streaks and averages.
+- **Insights:** daily totals per group, per count and for all japa, with streaks and averages. Deleted counts stay in them and can
+  be restored.
 - **Sankalpa:** a vow of up to 10 actions, daily, weekly, monthly or once by a date, or a number to reach by a date.
 - **Lotus:** a pond that grows with all japa.
 - **Breathe and Silence:** a breathing and Om timer, and a timed sitting with a bell, thoughts and a graph.
 - **Reminders:** up to 8, for japa or a sankalpa. None by default.
 - **Shortcuts and widget:** up to 5 shortcuts on Home, and an Android home screen widget.
 - **Backup:** everything but the reminders, in a file the user chooses.
+- **Clean up data:** erases the parts the user ticks.
 - **Languages:** English, Hindi and Telugu.
 
 A scripture reader and a regional calendar (panchang) are planned, each as its own `:feature:*` module.
@@ -168,7 +170,7 @@ flowchart TD
     testing[":core:testing"] -. fakes .-> domain
 ```
 
-`:feature:crash` is the exception: it needs only `:core:common` and `:core:designsystem`.
+`:feature:crash` is the exception: it needs `:core:common`, `:core:domain` and `:core:designsystem`.
 
 - Features depend on `:core:domain` interfaces, never on `:core:data`. Only the app module sees the
   implementations and wires them through Koin.
@@ -183,7 +185,7 @@ flowchart TD
 | `:feature:counter` | Count list, counter, groups, insights, and the fields of the app-wide settings |
 | `:feature:reminder` | Reminders page, the `ReminderController` interface and its iOS implementation |
 | `:feature:settings` | More, Settings, About, Privacy and Licences; `PlatformActions` |
-| `:feature:backup` | Back up and restore page and file picker. The file format is in `:core:data` |
+| `:feature:backup` | Back up and restore page and file picker, and the Clean up data page. The file format is in `:core:data` |
 | `:feature:breath` | Breath and Om timer |
 | `:feature:sankalpa` | Vows |
 | `:feature:silence` | Timed silence, its form and insights; `SilenceKeeper` and the `SilenceAlarm` interface |
@@ -213,7 +215,7 @@ C4Component
     title Component Diagram - :feature:counter
 
     Container_Boundary(f, ":feature:counter") {
-        Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights, CountInsights")
+        Component(nav, "CounterNavigation", "NavGraphBuilder", "Routes: CountList, Counter, Group, GroupInsights, CountInsights, AllInsights, DeletedCounts")
         Component(listVm, "CountListViewModel", "ViewModel", "The list; group links, sort order")
         Component(groupVm, "GroupViewModel", "ViewModel", "One group's page")
         Component(changes, "PageChanges", "class", "Dialogs, changes, undo and errors of both pages")
@@ -252,6 +254,8 @@ C4Component
     one that was asked for is finished even if its page is closed.
   - `observeList`, `observeOne` and `guarded` turn queries into flows. A failed read is logged and tried again after 1 to 30
     seconds. Nothing is emitted meanwhile, because an empty list would look like lost data.
+  - `observeAll` follows several tables and reads them again together. The read runs in one transaction, as `readVows` does,
+    so a change to more than one of them is never seen half made.
 - Because such a flow can make `first()` wait, a save that depends on one needs a time limit.
 - Settings are changed with a function, `update { it.copy(sound = false) }`, so quick changes can't undo each other.
 - A saved enum name that this version doesn't know (`enumOrNull`) becomes a usual one, not a crash.
@@ -334,7 +338,7 @@ Build and app settings: [configuration reference](releasing.md).
 - **Status:** Accepted
 - **Context:** Need typed queries, transactions and reactive reads on both platforms.
 - **Decision:** SQLDelight 2 with Android and native drivers.
-- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`23.sqm` so far).
+- **Consequences:** Every schema change ships as a numbered migration (`1.sqm`–`25.sqm` so far).
 
 ### ADR-004: Layered modules with convention plugins
 
@@ -414,7 +418,8 @@ Build and app settings: [configuration reference](releasing.md).
 | Daily pace | Japa per day needed to finish on time, counting today |
 | Ended (group) | Not complete and past its target date |
 | Big Plus / Big Minus / Classic | Counter layouts: large add button, countdown from goal, or compact |
-| Insights | Charts and figures on daily totals, for a group or for one count |
+| Insights | Charts and figures on daily totals, for a group, for one count or for all japa |
+| Deleted count | A count out of the list that can still be restored (`DeletedCount`) |
 | Streak | Local days in a row with a net total above 0; the current one still stands while today has nothing yet |
 | Sankalpa (vow) | Up to 10 actions that the user ticks every day, on chosen weekdays, every month or once by a date, or a number to reach by a date (`Vow`, `VowRhythm`) |
 | Turn | The day or days in which a vow asks for its actions once: a day, a month, or all days up to its date (`VowTurn`) |

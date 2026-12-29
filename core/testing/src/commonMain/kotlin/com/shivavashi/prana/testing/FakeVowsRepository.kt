@@ -15,13 +15,24 @@ class FakeVowsRepository : VowsRepository {
     var failWrites: Boolean = false
     val vows = MutableStateFlow(emptyList<Vow>())
 
+    /** What [japaSince] finds, or null if it can't be read. */
+    var recordedJapa: Map<LocalDate, Long>? = emptyMap()
+
     override fun observeVows(): Flow<List<Vow>> = vows
+
+    override suspend fun japaSince(firstDay: LocalDate): Outcome<Map<LocalDate, Long>> =
+        recordedJapa?.let { japa -> Outcome.Success(japa.filterKeys { it >= firstDay }) }
+            ?: Outcome.Failure(AppError.Storage())
 
     override suspend fun create(vow: Vow): Outcome<Long> {
         val id = (vows.value.maxOfOrNull { it.id } ?: 0) + 1
         return write { vows.value = listOf(vow.copy(id = id)) + vows.value }.let {
             if (it is Outcome.Failure) it else Outcome.Success(id)
         }
+    }
+
+    override suspend fun update(vow: Vow): Outcome<Unit> = write {
+        vows.value = vows.value.map { if (it.id == vow.id && it.status == VowStatus.ACTIVE) vow else it }
     }
 
     override suspend fun setDone(id: Long, day: LocalDate, position: Int, isDone: Boolean): Outcome<Unit> = write {

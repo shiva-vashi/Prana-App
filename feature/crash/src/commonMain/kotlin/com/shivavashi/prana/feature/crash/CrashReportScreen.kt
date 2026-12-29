@@ -96,7 +96,7 @@ fun CrashReportScreen(supportEmail: String, onBack: () -> Unit, viewModel: Crash
 }
 
 @Composable
-private fun rememberSend(supportEmail: String): () -> Unit = rememberSendReport(
+fun rememberSend(supportEmail: String): () -> Unit = rememberSendReport(
     ReportEmail(
         to = supportEmail,
         subject = stringResource(Res.string.crash_email_subject, stringResource(Res.string.app_name)),

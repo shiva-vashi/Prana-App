@@ -24,7 +24,7 @@ class LotusRepositoryImpl(database: PranaDatabase, private val storage: StorageA
 
     override suspend fun markSeen(total: Long): Outcome<Unit> = write { lotus.setSeen(total) }
 
-    private suspend fun write(change: () -> Unit): Outcome<Unit> = storage.catching {
+    suspend fun write(change: () -> Unit): Outcome<Unit> = storage.catching {
         lotus.transaction {
             lotus.ensureLotus()
             change()

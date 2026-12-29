@@ -38,6 +38,9 @@ data class GroupInput(
 /** Japa done on one day. */
 data class DayTotal(val day: LocalDate, val amount: Int)
 
+/** The japa of all counts together, deleted ones included. [total] can hold japa that no longer has a day in [days]. */
+data class AllJapa(val total: Long, val days: List<DayTotal>)
+
 /** A count's membership in a group. Groups count each member's full total. */
 data class GroupMember(val groupId: Long, val countId: Long)
 

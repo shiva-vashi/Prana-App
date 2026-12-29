@@ -125,7 +125,7 @@ fun RoundCheck(isChecked: Boolean, modifier: Modifier = Modifier, isEnabled: Boo
     }
 }
 
-private fun DrawScope.drawTick(color: Color, share: Float = 1f) {
+fun DrawScope.drawTick(color: Color, share: Float = 1f) {
     fun at(x: Float, y: Float) = center + Offset((x - 0.5f) * size.width, (y - 0.5f) * size.height) * share
     val path = Path().apply {
         val (start, corner, end) = listOf(at(0.15f, 0.55f), at(0.4f, 0.8f), at(0.85f, 0.22f))

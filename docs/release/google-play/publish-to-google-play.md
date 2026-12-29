@@ -20,7 +20,7 @@ Everything from "I have the app on my phone" to "anyone can install it from the 
 | App icon (in-app + 512 px) | `docs/release/google-play/play-icon-512.png` | ✅ |
 | Store text | `docs/release/google-play/store-listing.md` | ✅ |
 | Store text in Hindi and Telugu | `docs/release/google-play/store-listing-translations.md` | ⚠️ have a native speaker read it and the app |
-| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but the text of 24 December 2026 only shows once `stage` is merged into `main`. Check it then |
+| Privacy policy text | `docs/privacy-policy.md` | ⚠️ online, but the text of 29 December 2026 only shows once `stage` is merged into `main`. Check it then |
 | Feedback / Privacy / About pages | In the app: **≡ More** | ✅ |
 | Phone and foldable screenshots | `docs/screenshots/`, listed in [store-listing.md](store-listing.md#alt-text-max-140-each) | ✅ |
 | Feature graphic | `docs/release/google-play/feature-graphic.png` | ✅ |

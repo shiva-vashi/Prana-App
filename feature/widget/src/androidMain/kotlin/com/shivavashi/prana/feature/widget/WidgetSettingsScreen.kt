@@ -97,28 +97,28 @@ internal fun WidgetSettingsScreen(
     }
 }
 
-private fun WidgetChoice.toButtons(): List<Shortcut?> =
+fun WidgetChoice.toButtons(): List<Shortcut?> =
     if (hasHomeShortcuts) sections.take(homeShortcutsAt) + null + sections.drop(homeShortcutsAt) else sections
 
-private fun List<Shortcut?>.toChoice() =
+fun List<Shortcut?>.toChoice() =
     WidgetChoice(filterNotNull(), hasHomeShortcuts = null in this, homeShortcutsAt = indexOf(null).coerceAtLeast(0))
 
 /** Moves [button] to the index [to] of those that are [shown]; the others keep their places. */
-private fun List<Shortcut?>.withMovedAmong(shown: List<Shortcut?>, button: Shortcut?, to: Int): List<Shortcut?> {
+fun List<Shortcut?>.withMovedAmong(shown: List<Shortcut?>, button: Shortcut?, to: Int): List<Shortcut?> {
     val moved = shown.withMoved(button, to).iterator()
     return map { if (it in shown) moved.next() else it }
 }
 
-private fun buttonOf(id: String): Shortcut? = Shortcut.entries.find { it.name == id }
+fun buttonOf(id: String): Shortcut? = Shortcut.entries.find { it.name == id }
 
 private val Shortcut?.buttonIcon: ImageVector get() = this?.icon ?: PageIcons.Shortcuts
 
 @Composable
-private fun Shortcut?.buttonName(): String = stringResource(this?.label ?: R.string.widget_home_shortcuts)
+fun Shortcut?.buttonName(): String = stringResource(this?.label ?: R.string.widget_home_shortcuts)
 
 /** Stays at the bottom while the page scrolls. */
 @Composable
-private fun SaveRow(isEnabled: Boolean, onSave: () -> Unit, onCancel: () -> Unit) {
+fun SaveRow(isEnabled: Boolean, onSave: () -> Unit, onCancel: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -134,7 +134,7 @@ private fun SaveRow(isEnabled: Boolean, onSave: () -> Unit, onCancel: () -> Unit
 
 /** The whole row is the checkbox, so screen readers say its name and the [note] under it. */
 @Composable
-private fun ChoiceRow(
+fun ChoiceRow(
     icon: ImageVector,
     name: String,
     tag: String,

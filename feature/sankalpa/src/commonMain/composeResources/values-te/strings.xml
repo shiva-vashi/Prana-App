@@ -115,4 +115,12 @@
         <item quantity="one">%1$s రోజు మిగిలింది</item>
         <item quantity="other">%1$s రోజులు మిగిలాయి</item>
     </plurals>
+
+    <!-- Editing one -->
+    <string name="sankalpa_edit">సంకల్పాన్ని మార్చండి</string>
+    <string name="vow_edit">మార్చండి</string>
+    <string name="vow_earlier">మార్చడానికి ముందు: పాటించినవి %1$s, తప్పినవి %2$s</string>
+    <string name="edit_again">దీనితో సంకల్పం మళ్లీ మొదలవుతుంది. ఇప్పటివరకు పాటించినవి, తప్పినవి దాని కార్డులో ఉంటాయి.</string>
+    <string name="edit_again_number">దీనితో సంకల్పం మళ్లీ మొదలవుతుంది, ఇప్పటివరకు ఉన్న సంఖ్య ఉండదు.</string>
+    <string name="edit_number_error">%1$s నుండి %2$s వరకు ఒక సంఖ్య రాయండి.</string>
 </resources>

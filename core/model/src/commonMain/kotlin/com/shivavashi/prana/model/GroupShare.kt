@@ -11,11 +11,7 @@ data class SharedGroup(val name: String, val description: String?, val target: I
  * be pasted into the New group dialog.
  */
 object GroupShare {
-    const val SCHEME = "prana"
-    const val HOST = "group"
     const val WEB_PAGE = "https://shiva-vashi.github.io/Prana-App/g.html"
-
-    fun appLink(group: SharedGroup): String = "$SCHEME://$HOST?${query(group)}"
 
     fun webLink(group: SharedGroup): String = "$WEB_PAGE?${query(group)}"
 
@@ -46,9 +42,9 @@ object GroupShare {
     }
 
     /** A link at the end of a sentence or in brackets takes what follows it along, such as "108." or "108)". */
-    private fun String.withoutPunctuation(): String = trimEnd { !it.isLetterOrDigit() }
+    fun String.withoutPunctuation(): String = trimEnd { !it.isLetterOrDigit() }
 
-    private fun query(group: SharedGroup): String = buildList {
+    fun query(group: SharedGroup): String = buildList {
         add("n=${encode(group.name)}")
         add("t=${group.target}")
         group.targetDate?.let { add("d=$it") }
